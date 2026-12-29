@@ -12,7 +12,7 @@
 
 import { useCallback } from 'react'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
-import { getEntitlement } from '../lib/cloud/account-client'
+import { getEntitlement, planInUse } from '../lib/cloud/account-client'
 import type { StoredPlan } from '../lib/plans/entitlements'
 
 export type EntitlementPlan = StoredPlan
@@ -40,7 +40,7 @@ export function useEntitlement(): EntitlementState {
     const token = await getToken?.()
     if (!token) return
     const r = await getEntitlement(token)
-    if (r.ok) setPlanCache({ plan: r.value.plan, planStatus: r.value.planStatus })
+    if (r.ok) setPlanCache(planInUse(r.value))
   }, [getToken, setPlanCache])
 
   if (status === 'disabled' || status === 'anonymous') {

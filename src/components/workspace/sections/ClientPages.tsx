@@ -11,9 +11,17 @@ import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Monitor, Plus, Smartphon
 import type { SectionProps } from '../registry'
 import { Banner, Danger, Empty, Field, Head, Primary, Quiet, Toggle, inputClass, notifyNav } from '../ui'
 import { useTx, type Tx } from '../i18n'
-import ClientPageView, { statusLabel } from './ClientPageView'
+import { useRoundOn } from './round/on'
+import { showsSamples } from '../sample-data'
+import ClientPageView, { pageData, pageScene, statusLabel } from './ClientPageView'
+import PublishPage, { PublishedElsewhere, usePublished } from './company/PublishPage'
+import { useC } from './company/strings'
+import { usePaidLive } from '../../../hooks/usePaidQuery'
+import { clientPagesOpen } from '../../../lib/client-pages/publish'
 import { useScenes } from '../studio/useScenes'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
+import { brandFor, loadOwns } from '../../../lib/brand/own'
+import { loadProjects } from '../../../lib/workspace/projects/store'
 import { loadCompanyBrand } from '../../../lib/brand/company-brand'
 import { localDay } from '../../../lib/workspace/work/model'
 import {
@@ -50,7 +58,7 @@ function usePages() {
 }
 
 /** The saved page on its own, full screen, as the client lands on it. */
-function PublicPreview({ slug, data, scenes, onOpenScene }: { slug: string; data: SectionProps['data']; scenes: FileScene[]; onOpenScene: (id: string) => void }) {
+function PublicPreview({ slug, data, scenes, onOpenScene }: { slug: string; data: SectionProps['data']; scenes: FileScene[]; onOpenScene?: (id: string) => void }) {
   const tx = useTx()
   const pages = usePages()
   const page = findBySlug(pages, slug)
@@ -108,7 +116,7 @@ function Fitted({ width, height, children, testId, label }: { width: number; hei
 
 /** The page a template starts as, with this company's brand and its real projects. `example`: with dates and sentences to see what they look like. Nobody has said them, so the page that is made starts without them: a client would believe them. */
 export function fromTemplate(tx: Tx, t: TemplateId, pages: ClientPage[], projectId: string, projectName: string | undefined, example = false): ClientPage {
-  const brand = loadCompanyBrand()
+  const brand = brandFor(loadCompanyBrand(), loadOwns(), loadProjects().find((p) => p.id === projectId) ?? { id: projectId }).brand
   const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d) }
   return {
     ...newPage(projectName ?? templateText(tx, t).name, pages), template: t, projectId, blocks: [...TEMPLATE_BLOCKS[t]], pattern: t === 'dossier' ? 'grid' : 'none',
@@ -130,9 +138,11 @@ const templateText = (tx: Tx, t: TemplateId): { name: string; when: string } => 
 })[t]
 
 function Gallery({ pages, data, scenes, project, onPick, onClose }: { project?: string; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onPick: (p: ClientPage) => void; onClose?: () => void }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
+  // Next to what is theirs, nothing invented: only the demo shows what dates and sentences look like.
+  const example = !round || showsSamples(data)
   const [projectId, setProjectId] = useState(data.projects.some((p) => p.id === project) ? project! : data.projects[0]?.id ?? '')
-  const drafts = useMemo(() => TEMPLATE_IDS.map((t) => fromTemplate(tx, t, pages, projectId, data.projects.find((p) => p.id === projectId)?.name, true)), [tx, pages, projectId, data.projects])
+  const drafts = useMemo(() => TEMPLATE_IDS.map((t) => fromTemplate(tx, t, pages, projectId, data.projects.find((p) => p.id === projectId)?.name, example)), [tx, pages, projectId, data.projects, example])
   return (
     <div data-testid="cp-gallery">
       <div className="mb-5 flex flex-wrap items-end gap-3">
@@ -142,7 +152,7 @@ function Gallery({ pages, data, scenes, project, onPick, onClose }: { project?: 
             <option value="">{tx('All projects')}</option>
           </select>
         </Field>
-        <p className="flex-1 min-w-[220px] pb-1.5 text-[13px] text-[var(--text-dim)]">{tx('These are your own data and your brand. The dates and sentences of “Progress” are an example: yours starts without them.')}</p>
+        {!example && <span className="flex-1" />}{example && <p className="flex-1 min-w-[220px] pb-1.5 text-[13px] text-[var(--text-dim)]">{tx('These are your own data and your brand. The dates and sentences of “Progress” are an example: yours starts without them.')}</p>}
         {onClose && <Quiet onClick={onClose}>{tx('Cancel')}</Quiet>}
       </div>
       <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6">
@@ -172,7 +182,7 @@ function Group({ title, open, children }: { title: string; open?: boolean; child
 const iconBtn = 'shrink-0 w-[38px] h-[38px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
 function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: { page: ClientPage; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onChange: (p: ClientPage) => void; onDelete: () => void; onOpenScene: (id: string) => void }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   const [logoError, setLogoError] = useState('')
   const [heroError, setHeroError] = useState('')
   const heroFile = useRef<HTMLInputElement>(null)
@@ -227,7 +237,7 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
         </Group>
         <Group title={tx('What it shows')} open>
           <ul className="-my-1">
-            {[...page.blocks, ...BLOCK_IDS.filter((b) => !page.blocks.includes(b))].map((b) => {
+            {[...page.blocks, ...BLOCK_IDS.filter((b) => !page.blocks.includes(b))].filter((b) => !data.own || b !== 'documents').map((b) => {
               const on = page.blocks.includes(b), i = page.blocks.indexOf(b)
               return (
                 <li key={b} className="py-1 text-[13.5px]">
@@ -300,8 +310,8 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
             <textarea className={`${inputClass} min-h-[84px] py-2`} value={page.statusNote} maxLength={MAX_STATUS_NOTE} onChange={(e) => set('statusNote', e.target.value)} data-testid="cp-status-note" />
           </Field>
           <div className="flex items-center justify-between gap-3 text-[12.5px] text-[var(--text-dim)]">
-            <span>{page.statusAt ? tx('Published {{date}}', { date: new Date(page.statusAt).toLocaleDateString() }) : tx('Not published yet')}</span>
-            <Quiet onClick={() => set('statusAt', new Date().toISOString())}>{tx('Publish update')}</Quiet>
+            <span>{page.statusAt ? (round ? tx('The date your client reads: {{date}}', { date: new Date(page.statusAt).toLocaleDateString() }) : tx('Published {{date}}', { date: new Date(page.statusAt).toLocaleDateString() })) : round ? tx('Without a date') : tx('Not published yet')}</span>
+            <Quiet onClick={() => set('statusAt', new Date().toISOString())}>{round ? tx('Put today’s date') : tx('Publish update')}</Quiet>
           </div>
         </Group>
         <Group title={tx('Name and address')}>
@@ -322,7 +332,7 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
           <div role="radiogroup" aria-label={tx('Preview width')} className="inline-flex shrink-0 rounded-[8px] border border-[var(--border)] overflow-hidden">
             {(['desktop', 'phone'] as const).map((w) => (
               <button key={w} type="button" role="radio" aria-checked={width === w} onClick={() => setWidth(w)} aria-label={w === 'desktop' ? tx('Desktop') : tx('Phone')} title={w === 'desktop' ? tx('Desktop') : tx('Phone')}
-                className={`w-[40px] h-[38px] sm:w-[34px] sm:h-[30px] grid place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${width === w ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>{w === 'desktop' ? <Monitor size={15} aria-hidden /> : <Smartphone size={15} aria-hidden />}</button>
+                className={`w-[40px] h-[38px] sm:w-[34px] sm:h-[30px] grid place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${width === w ? 'bg-[var(--chosen,var(--surface-2))] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>{w === 'desktop' ? <Monitor size={15} aria-hidden /> : <Smartphone size={15} aria-hidden />}</button>
             ))}
           </div>
           <Quiet onClick={() => { history.pushState(null, '', previewPath(page.slug)); dispatchEvent(new PopStateEvent('popstate')) }}><ExternalLink size={14} aria-hidden />{tx('Open page')}</Quiet>
@@ -345,12 +355,14 @@ function EmailField({ value, onChange }: { value: string; onChange: (v: string) 
   return <input type="email" className={inputClass} value={draft} maxLength={120} aria-label={tx('Contact email')} placeholder={tx('Contact email')} aria-invalid={!ok} onChange={(e) => { const v = e.target.value.trim(); setDraft(v); if (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) onChange(v) }} />
 }
 
-export default function ClientPages({ data, actions }: SectionProps) {
-  const tx = useTx()
+export default function ClientPages({ data: given, actions }: SectionProps) {
+  const tx = useTx(), round = useRoundOn(), { t } = useC(), online = usePaidLive() && clientPagesOpen() && !!given.own
+  // With an account the page is signed by the company, as the client will read it.
+  const net = usePublished(online), data = useMemo(() => (net.company ? { ...given, account: { ...given.account, org: net.company } } : given), [given, net.company])
   const [path, setPath] = useState(() => (typeof location !== 'undefined' ? location.pathname : ''))
   useEffect(() => { const on = () => setPath(location.pathname); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
   const viewSlug = slugFromPreviewPath(path)
-  const { scenes } = useScenes(data.projects.length > 0)
+  const { scenes } = useScenes(showsSamples(data))
 
   const pages = usePages()
   const [selected, setSelected] = useState<string>(() => pages[0]?.id ?? '')
@@ -369,22 +381,24 @@ export default function ClientPages({ data, actions }: SectionProps) {
   const remove = (p: ClientPage) => { const next = pages.filter((x) => x.id !== p.id); commit(next); setSelected(next[0]?.id ?? ''); setGone(p) }
   const openScene = (id: string) => { actions.go('scenes'); history.replaceState(null, '', `/workspace/scenes/${id}${location.search}`); notifyNav() }
 
-  if (viewSlug) return <PublicPreview slug={viewSlug} data={data} scenes={scenes} onOpenScene={openScene} />
+  if (viewSlug) return <PublicPreview slug={viewSlug} data={data} scenes={scenes} onOpenScene={online ? undefined : openScene} />
   const gallery = picking || pages.length === 0 || !page
   return (
     <div data-testid="ws-client-pages">
-      <Head title={tx('Client pages')} sub={gallery ? tx('One link where your client finds everything. Choose by what you need to tell them.') : tx('Saved on this device as you edit. Sharing the link opens with the paid plans.')}
+      <Head title={tx('Client pages')} sub={online ? (gallery ? t('Choose by what you need to tell your client. Then you publish it and send them the link.') : t('What your client opens. It is saved in this browser as you edit.')) : round ? (gallery ? tx('One page with everything for your client. The link cannot be sent yet: only this browser opens it.') : tx('Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.')) : gallery ? tx('One link where your client finds everything. Choose by what you need to tell them.') : tx('Saved on this device as you edit. Sharing the link opens with the paid plans.')}
         action={gallery ? undefined : <Primary onClick={() => setPicking(true)} disabled={pages.length >= MAX_PAGES}><Plus size={15} aria-hidden />{tx('New page')}</Primary>} />
       {saveFailed && <Banner tone="danger" title={tx('Could not save')}>{tx('This browser refused to store the page. A smaller logo usually helps.')}</Banner>}
       {gone && <div role="status" className="mb-4 flex items-center gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"><span className="flex-1 min-w-0">{tx('“{{name}}” deleted.', { name: gone.name })}</span><Quiet onClick={() => { create(gone); setGone(null) }}>{tx('Undo')}</Quiet></div>}
       {gallery ? <Gallery key={wanted?.[1] ?? ''} project={wanted?.[1]} pages={pages} data={data} scenes={scenes} onPick={create} onClose={pages.length ? leaveNew : undefined} /> : <>
         {pages.length > 1 && (
           <div className="flex flex-wrap gap-1 mb-4" role="tablist" aria-label={tx('Client pages')}>
-            {pages.map((p) => <button key={p.id} type="button" role="tab" aria-selected={p.id === page.id} onClick={() => setSelected(p.id)} className={`max-w-[240px] truncate h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${p.id === page.id ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.name}</button>)}
+            {pages.map((p) => <button key={p.id} type="button" role="tab" aria-selected={p.id === page.id} onClick={() => setSelected(p.id)} className={`max-w-[240px] truncate h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${p.id === page.id ? 'bg-[var(--chosen,var(--surface-2))] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.name}</button>)}
           </div>
         )}
+        {net.pages && <PublishPage key={`net-${page.id}`} page={page} projects={pageData(page, data).projects} scene={pageScene(page, scenes)} pages={net.pages} reload={net.reload} />}
         <Editor key={page.id} page={page} pages={pages} data={data} scenes={scenes} onChange={update} onDelete={() => remove(page)} onOpenScene={openScene} />
       </>}
+      {net.pages && <PublishedElsewhere pages={net.pages} here={new Set(pages.map((p) => p.id))} reload={net.reload} />}
     </div>
   )
 }

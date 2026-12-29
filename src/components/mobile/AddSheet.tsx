@@ -5,7 +5,7 @@
 // a video, a scan or a splat opens exactly as if it had been dropped.
 //
 // iPhone notes: inputs carry accept (mime + extensions, so Photos/Files offer
-// the right items) and `capture` for the camera rows; HEIC/MOV are checked up
+// the right items) and `capture` for the camera rows; MOV is checked up
 // front with a plain explanation instead of a silent failure; rows are ≥ 52 px;
 // nothing depends on hover; the sheet never covers the left screen edge with a
 // drag handler (MobileSheet drags vertically from its grip only), so Safari's
@@ -19,6 +19,7 @@ import { haptic } from '../../lib/haptics'
 import { ADD_KINDS, ADD_OPTIONS, CAMERA_OPTIONS, matchSidecar, planAdd, probeMediaSupport, type AddKind, type AddOption } from '../../lib/addmedia/add-kinds'
 import { parseDjiSrt, readXmpFromVideo, trackSummary, type TrackPoint } from '../../lib/addmedia/dji-track'
 import { addSheetReducer } from '../../lib/addmedia/add-sheet-state'
+import { acceptFor } from '../../lib/photos/heic'
 import { useAddMediaStore } from '../../stores/addMediaStore'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
@@ -74,7 +75,7 @@ export default function AddSheet() {
   const openPicker = (kind: AddKind, opt: AddOption): void => {
     haptic('tick')
     pickKind.current = kind
-    setOption(opt)
+    setOption(kind === 'photo' && !opt.capture ? { ...opt, accept: acceptFor('gallery') } : opt)
     dispatch({ type: 'pick', kind })
     // The input's attributes must be in the DOM before click(): iOS reads them on open.
     requestAnimationFrame(() => inputRef.current?.click())

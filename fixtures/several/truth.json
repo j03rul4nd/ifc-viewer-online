@@ -1,0 +1,81 @@
+{
+  "about": "Written by hand on 27 Dec 2026 from the changes that were put in, before any of our code. A letter is what the piece is in that version: the same letter, the same piece; '-', it is not there. 'steps': nothing from one version to the next, and yet it is not where it began. Corrected once, still before any of our code: five sums of the structure were added up wrong by hand (47 pieces and not 48 in v1, and what follows from it); they were counted again one by one.",
+  "S": {
+    "versions": ["S-v1.ifc", "S-v2.ifc", "S-v3.ifc", "S-v4.ifc"],
+    "pieces": [47, 48, 48, 48],
+    "all": 50,
+    "same": 33,
+    "unmeasured": ["Cota 0"],
+    "steps": { "P-07": { "1-2": 3, "2-3": 3, "3-4": 3, "1-3": 6, "2-4": 6, "1-4": 9 } },
+    "rows": {
+      "P-03": "ABBB", "P-09": "ABBC", "P-12": "AAA-",
+      "P-13": "AABB", "P-14": "AABB", "P-15": "AABB", "P-16": "AABB", "P-17": "AABB", "P-18": "AABB",
+      "P-25": "--AA", "P-26": "--AA", "Z-05": "AA-A", "V-02": "ABAA", "V-05": "ABCD", "Apeo": "-A--"
+    },
+    "pairs": { "1-2": 5, "2-3": 12, "3-4": 4, "1-4": 13, "1-3": 13, "2-4": 14 },
+    "cells_first": { "P-03": ["", "moved 20", "moved 20", "moved 20"], "P-09": ["", "moved 20", "moved 20", "moved 50"], "P-13": ["", "same", "FireRating R60>R90", "FireRating R60>R90"], "V-02": ["", "height 400>500", "same", "same"] }
+  },
+  "A": {
+    "versions": ["A-v1.ifc", "A-v2.ifc", "A-v3.ifc", "A-v4.ifc"],
+    "pieces": [16, 15, 14, 14],
+    "all": 16,
+    "same": 13,
+    "unmeasured": [],
+    "steps": {},
+    "rows": { "M-04": "ABBB", "PT-3": "A---", "PT-5": "AA--" },
+    "new_identifiers_from": 3,
+    "pairs": { "1-2": 2, "2-3": 1, "3-4": 0, "1-4": 3, "1-3": 3, "2-4": 1 }
+  },
+  "I": {
+    "versions": ["I-v1.ifc", "I-v2.ifc", "I-v3.ifc", "I-v4.ifc"],
+    "pieces": [6, 6, 6, 6],
+    "all": 6,
+    "same": 3,
+    "unmeasured": [],
+    "steps": {},
+    "rows": { "C-1": "AABB", "C-2": "AABB", "C-3": "AABB" },
+    "whole_moved": { "1-2": 2, "1-3": 2, "1-4": 2 },
+    "pairs": { "1-2": 0, "2-3": 3, "3-4": 0, "1-4": 3, "1-3": 3, "2-4": 3 }
+  },
+  "cut": { "versions": ["I-v3.ifc", "I-v4.ifc", "I-v5-cut.ifc"], "says": "I-v5-cut cannot be read; of the other two, 6 pieces, all the same; never «the same in the three»" },
+  "sets": {
+    "arrived": { "S-v1.ifc": "2027-03-02", "A-v1.ifc": "2027-03-03", "A-v2.ifc": "2027-03-18", "S-v2.ifc": "2027-03-20", "S-v3.ifc": "2027-04-10", "I-v1.ifc": "2027-04-12" },
+    "2027-03-31": { "S": "S-v2.ifc", "A": "A-v2.ifc", "I": null },
+    "2027-04-30": { "S": "S-v3.ifc", "A": "A-v2.ifc", "I": "I-v1.ifc" },
+    "says": { "S": { "changed": 12, "same": 37, "unmeasured": 1, "all": 50 }, "A": "the same file in both", "I": "not in March: 6 pieces, and none of them is said to be new" }
+  },
+  "rules": {
+    "models": { "S": "S-v4.ifc", "A": "A-v4.ifc", "I": "I-v4.ifc" },
+    "of_the_set": ["rooms", "lift"],
+    "cells": {
+      "walls": { "S": "nothing", "A": "not met 1 of 10", "I": "nothing", "all": "not met" },
+      "columns": { "S": "met 25", "A": "nothing", "I": "nothing", "all": "met" },
+      "ducts": { "S": "nothing", "A": "nothing", "I": "not met 2 of 6", "all": "not met" },
+      "rooms": { "S": "nothing", "A": "met 3", "I": "nothing", "all": "met, by A" },
+      "lift": { "S": "nothing", "A": "nothing", "I": "nothing", "all": "no model gives it" },
+      "beams": { "S": "could not", "A": "could not", "I": "could not", "all": "could not" }
+    },
+    "rooms_when_each_model": { "S": "not met", "A": "met 3", "I": "not met", "all": "not met" },
+    "failing": { "walls": ["M-10"], "ducts": ["C-5", "C-6"] },
+    "with_a_file_that_cannot_be_read": "I-v5-cut.ifc: could not, in the six rules; and «rooms» goes on being met by A, and «lift» is not known, because one could not be read"
+  },
+  "bcf": {
+    "issues": [
+      { "title": "Pilar desplazado", "pieces": { "S-v4.ifc": ["P-03"] } },
+      { "title": "Vigas sin estado", "pieces": { "S-v4.ifc": ["V-05", "V-02"] } },
+      { "title": "Zapata que vuelve", "pieces": { "S-v4.ifc": ["Z-05"] } },
+      { "title": "Muro sin resistencia al fuego", "pieces": { "A-v4.ifc": ["M-10"] } },
+      { "title": "Puerta estrecha", "pieces": { "A-v4.ifc": ["PT-1"] } },
+      { "title": "Conductos sin presión", "pieces": { "I-v4.ifc": ["C-5", "C-6"] } },
+      { "title": "El muro no llega al pilar", "pieces": { "S-v4.ifc": ["P-09"], "A-v4.ifc": ["M-04"] } },
+      { "title": "Conducto bajo la losa y sobre la puerta", "pieces": { "S-v4.ifc": ["L-1"], "A-v4.ifc": ["PT-2"], "I-v4.ifc": ["C-1"] } }
+    ],
+    "chosen": ["Pilar desplazado", "Vigas sin estado", "Muro sin resistencia al fuego", "El muro no llega al pilar", "Conducto bajo la losa y sobre la puerta"],
+    "back": {
+      "all_here": "the eight, each piece in the model it is of",
+      "installations_not_here": { "whole": ["Conductos sin presión"], "in_part": { "Conducto bajo la losa y sobre la puerta": ["C-1"] }, "says": "I-v4.ifc is not here" },
+      "architecture_with_another_name": "found by its GlobalIds, and it is said",
+      "structure_twice": "P-03, V-05, V-02, Z-05, P-09 and L-1 are in two models: it is asked"
+    }
+  }
+}

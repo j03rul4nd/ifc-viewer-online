@@ -1,0 +1,41 @@
+// The usual rules, said for somebody who never saw a model: every one of them
+// (rule-words.test.ts). The ones of a client keep the name that the client gave. By itself: the page of the link loads it too.
+
+/** Something that was not written in the model: it is there and it looks right, and whoever measures or buys with it misses it. Not the same as something badly drawn. */
+export const NOT_WRITTEN: ReadonlySet<string> = new Set(['RULE_EMPTY_NAME', 'RULE_EMPTY_LONGNAME', 'RULE_MISSING_TYPE', 'RULE_MISSING_MATERIAL', 'RULE_MISSING_CLASSIFICATION', 'RULE_EMPTY_PROPERTY_VALUE', 'RULE_PROJECT_LONGNAME_MISSING', 'RULE_FILE_AUTHOR_MISSING', 'RULE_FILE_DESCRIPTION_MISSING'])
+export const RULE: Record<string, string> = {
+  BUILT_CHANGED: 'Already built, and it has changed',
+  RULE_EMPTY_NAME: 'Elements without a name', RULE_EMPTY_LONGNAME: 'Spaces, storeys or buildings without a full name', RULE_DUPLICATE_NAME: 'Repeated names', RULE_NAMING_CONVENTION: 'Names that do not follow the agreed form', RULE_DUPLICATE_GUID: 'Repeated identifiers',
+  RULE_MISSING_TYPE: 'Elements without a type', RULE_MISSING_MATERIAL: 'Elements without a material', RULE_MISSING_CLASSIFICATION: 'Elements without a classification', RULE_EMPTY_PROPERTY_VALUE: 'Data left empty', RULE_MISSING_PROPERTY_SET: 'Elements without the data asked for',
+  RULE_ORPHAN_ELEMENT: 'Elements without a storey', RULE_EMPTY_STOREY: 'Storeys with nothing in them', RULE_ELEMENT_CLASH: 'Elements that overlap', RULE_CLASH_MEP_STRUCTURAL: 'Services that run into the structure', RULE_INVALID_IFC_VERSION: 'Version of the file format',
+  RULE_INVALID_GUID_FORMAT: 'Codes of elements that are badly written',
+  RULE_WRONG_CONTAINER: 'Elements in the wrong part of the project',
+  RULE_BROKEN_AGGREGATE: 'Parts that point to something that is not in the file',
+  RULE_SPATIAL_HIERARCHY: 'The order of site, building and storeys is not right',
+  RULE_CIRCULAR_REFERENCE: 'Elements that contain themselves',
+  RULE_ELEMENT_IN_BUILDING: 'Elements in the building but on no storey',
+  RULE_MISSING_PROJECT: 'The file has no project',
+  RULE_MISSING_BUILDING: 'The file has no building',
+  RULE_MISSING_STOREY: 'The file has no storeys',
+  RULE_FILE_DESCRIPTION_MISSING: 'The file has no description',
+  RULE_FILE_AUTHOR_MISSING: 'The file does not say who made it',
+  RULE_PROJECT_LONGNAME_MISSING: 'The project has no full name',
+  RULE_STOREY_ELEVATION_MISSING: 'Storeys that do not say their height',
+  RULE_ISO19650_PROJECT_INFO: 'Details of the project that ISO 19650 asks for are missing',
+  RULE_ISO19650_AUTHOR_INFO: 'The author that ISO 19650 asks for is missing',
+  RULE_LOD_PSET_MISSING: 'Elements without the data of their level of detail',
+  RULE_LOD_QUANTITY_MISSING: 'Elements without quantities',
+  RULE_LOD_MATERIAL_LAYER_MISSING: 'Elements that do not say their layers',
+  RULE_MEP_SYSTEM_MISSING: 'Services that belong to no system',
+  RULE_ISO19650_FILENAME: 'The name of the file does not follow the agreed form',
+  RULE_PROXY_OVERUSE: 'Elements that do not say what they are',
+  RULE_COORDINATE_OFFSET: 'The model is very far from the origin',
+  RULE_FILE_SIZE_ANOMALY: 'The file is very heavy for what it holds',
+  RULE_OPENING_WITHOUT_HOST: 'Openings that belong to no wall or slab',
+  RULE_STOREY_ELEVATION_DUPLICATE: 'Storeys at the same height',
+  RULE_UNIT_CONSISTENCY: 'The unit of length has to be checked',
+  RULE_SPACE_AREA_MISSING: 'Rooms without their area',
+  RULE_CONNECTED_MEP: 'Pipes and ducts that do not say what they connect to',
+  RULE_STOREY_ELEVATION_ORDER: 'Storeys that are not in order of height',
+  RULE_NO_GEOMETRY: 'Elements without a 3D shape',
+}

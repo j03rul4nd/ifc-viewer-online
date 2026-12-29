@@ -15,7 +15,7 @@ import { isEmbedded } from '../lib/url-params'
 type SidebarTab = 'props' | 'cats' | 'qty' | 'site'
 // Site (snags / units / progress): its own chunk, loaded when the tab opens.
 const SiteHub = React.lazy(() => import('./site/SiteHub'))
-import { makeHiddenKey } from '../lib/visibility'
+import { makeHiddenKey, hostsOf } from '../lib/visibility'
 import { setSelectedVisible } from '../lib/selection-actions'
 import { useSeveralSelected } from '../hooks/useSelectionSet'
 import { buildNameIndex, elementName, type NameIndex } from '../lib/spatial-tree'
@@ -993,11 +993,15 @@ function PropertiesPanel({
   // ── Load real IFC data — pass modelId so the viewer targets the right model ──
   const ifcState = useIFCItemData(expressId, selected?.modelId ?? null, viewerApiRef)
 
+  const decompMap = useValidationStore((s) => selected?.modelId ? s.decompMaps[selected.modelId] : undefined)
   // ── Spatial path from tree (still used for Location breadcrumb) ──────────
   const spatialPath = useMemo(() => {
     if (!selected || spatialTree.length === 0) return null
-    return findSpatialPath(spatialTree, parseInt(selected.id, 10))
-  }, [selected, spatialTree])
+    const id = parseInt(selected.id, 10)
+    // A part (the railing of a stair) is where its host is.
+    for (const at of [id, ...hostsOf(id, decompMap)]) { const path = findSpatialPath(spatialTree, at); if (path?.length) return path }
+    return null
+  }, [selected, spatialTree, decompMap])
 
   // ── Issues for this element ──────────────────────────────────────────────
   // Scoped to its model. Without that, selecting a column in the structural
@@ -1283,8 +1287,8 @@ function PropertiesPanel({
           )}
         </div>
 
-        {/* Quick actions */}
-        <div className="flex gap-1.5 mt-3">
+        {/* Quick actions: on two rows where the words are long, never out of the panel. */}
+        <div className="flex flex-wrap gap-1.5 mt-3 [&>button]:whitespace-nowrap">
           <button
             onClick={() => onFrame?.(expressId, selected.modelId)}
             className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[11px] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-colors"
@@ -1314,8 +1318,8 @@ function PropertiesPanel({
               </button>
             )
           })()}
-          <button
-            onClick={() => onRevealInTree?.(expressId, selected?.modelId)}
+          {onRevealInTree && <button
+            onClick={() => onRevealInTree(expressId, selected?.modelId)}
             className="flex items-center gap-1.5 h-7 px-2.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[11px] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-colors"
             title={t('actions.revealInTree')}
           >
@@ -1325,7 +1329,7 @@ function PropertiesPanel({
               <path d="M11 8l1.5 1.5" />
             </svg>
             {t('actions.revealInTree')}
-          </button>
+          </button>}
           <button
             onClick={() => setSelectedVisible(setElementsVisible, expressId!, isHidden, selected?.modelId ?? '')}
             className={`flex items-center gap-1.5 h-7 px-2.5 rounded-lg border text-[11px] transition-colors ${
@@ -2568,7 +2572,7 @@ export default function Sidebar({
                 isolated={isolated}
                 viewerApiRef={viewerApiRef}
                 onFrame={handleFrame}
-                onRevealInTree={handleRevealInTree}
+                onRevealInTree={onRevealInTree && handleRevealInTree}
                 onIsolate={handleIsolate}
                 selectionIsolated={selectionIsolated}
                 panelVisible={docked || (window.matchMedia?.('(min-width: 768px)').matches ? !desktopCollapsed : mobileOpen)}

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Camera, ListTodo, MessageSquareText, MoreHorizontal, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { useTx } from '../i18n'
 import { inputClass, Primary, Quiet } from '../ui'
+import { useRoundOn } from '../sections/round/on'
 import { Pop, MenuItem } from '../Pop'
 import { MAX_VIEWS, moveView, type SceneView } from '../../../lib/workspace/scenes/views'
 import { ViewThumb } from './ViewThumb'
@@ -16,7 +17,7 @@ export function Views({ views, active, canSave, busy, onGo, onSave, onSuggest, o
 }) {
   const tx = useTx()
   const [editing, setEditing] = useState<string | null>(null)
-  const [drag, setDrag] = useState<string | null>(null)
+  const [drag, setDrag] = useState<string | null>(null), round = useRoundOn()
   const patch = (id: string, p: Partial<SceneView>) => onChange(views.map((v) => (v.id === id ? { ...v, ...p } : v)))
   return (
     <aside aria-label={tx('Views')} className="shrink-0 flex sm:flex-col gap-2 border-[var(--border)] bg-[var(--bg)] max-sm:order-3 max-sm:border-t max-sm:p-2 max-sm:overflow-x-auto sm:w-[212px] sm:border-r sm:p-3 sm:overflow-y-auto" data-testid="studio-views">
@@ -35,7 +36,7 @@ export function Views({ views, active, canSave, busy, onGo, onSave, onSuggest, o
           const on = v.id === active
           return (
             <li key={v.id} draggable={editing !== v.id} onDragStart={(e) => { setDrag(v.id); e.dataTransfer.effectAllowed = 'move' }} onDragEnd={() => setDrag(null)}
-              onDragOver={(e) => { if (drag) e.preventDefault() }} onDrop={(e) => { e.preventDefault(); if (drag && drag !== v.id) onChange(moveView(views, drag, i)); setDrag(null) }}
+              onDragOver={(e) => { if (drag) e.preventDefault() }} onDrop={(e) => { if (round && !drag) return; e.preventDefault(); if (drag && drag !== v.id) onChange(moveView(views, drag, i)); setDrag(null) }}
               className={`group relative shrink-0 max-sm:w-[132px] ${drag === v.id ? 'opacity-50' : ''}`}>
               <button type="button" onClick={() => onGo(v)} aria-current={on ? 'true' : undefined}
                 className={`block w-full text-left rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]`}>

@@ -8,6 +8,9 @@ import { MoreHorizontal, Play, Trash2, Upload, FolderOpen, Copy } from 'lucide-r
 import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Head, Primary, Quiet, Dialog, Field, inputClass, notifyNav, NAV_EVENT } from '../ui'
+import { FunctionPicture } from '../../covers/WhatItDoes'
+import { useRoundOn } from './round/on'
+import { useW } from '../clean/strings'
 import { Pop, MenuItem } from '../Pop'
 import { dayText } from '../dates'
 import { useTx, type Tx } from '../i18n'
@@ -43,7 +46,7 @@ function contentText(tx: Tx, s: FileScene, cde: CdeState | null): string {
 }
 
 export default function Scenes({ actions, data }: SectionProps) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn(), w = useW()
   const sample = showsSamples(data)
   const { scenes, save, remove } = useScenes(sample)
   const work = useWork({ sample })
@@ -91,9 +94,9 @@ export default function Scenes({ actions, data }: SectionProps) {
     const [next, ids] = addPaths(state, null, ok.map((f) => ({ path: f.name, size: f.size })), ME)
     try {
       await Promise.all(ids.map((id, i) => localCdeStore.putBlob(id, ok[i])))
-      await localCdeStore.save(next)
-      setCde(next)
-      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, next)
+      const saved = await localCdeStore.save(next, state)
+      setCde(saved)
+      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, saved)
     } catch { setNote({ text: tx('There is no room left on this device for these files.') }) }
   }
 
@@ -102,13 +105,20 @@ export default function Scenes({ actions, data }: SectionProps) {
   return (
     <div onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
       onDrop={(e) => { e.preventDefault(); setOver(false); void take([...e.dataTransfer.files]) }} className="relative">
-      <Head title={tx('Scenes')} sub={tx('Models, scans and data, framed to show something. Open one to look around, or present it as it is.')} action={<>
+      <Head title={tx('Scenes')} help="scenes" sub={round ? undefined : tx('Models, scans and data, framed to show something. Open one to look around, or present it as it is.')} action={round && scenes.length === 0 ? undefined : <>
         <Quiet onClick={() => setCreating(true)}><FolderOpen aria-hidden size={15} />{tx('From Files')}</Quiet>
         <Primary onClick={() => file.current?.click()}><Upload aria-hidden size={15} />{tx('Open a model or scan')}</Primary></>} />
       <input ref={file} type="file" multiple hidden accept=".ifc,.las,.laz,.ply,.xyz,.e57,.geojson,.kml,.gpx" onChange={(e) => { void take([...(e.target.files ?? [])]); e.target.value = '' }} />
       {note && <div role="status" className="mb-4 flex items-center gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"><span className="flex-1 min-w-0">{note.text}</span>{note.undo && <Quiet onClick={() => { note.undo?.(); setNote(null) }}>{tx('Undo')}</Quiet>}</div>}
 
-      {scenes.length === 0 ? (
+      {scenes.length === 0 && round ? (
+        <div data-tour="scene-list" className="rounded-[12px] border border-dashed border-[var(--border-control)] px-6 py-10 sm:text-center">
+          <span className="block sm:mx-auto mb-5 max-w-[320px]"><FunctionPicture id="scenes" small className="rounded-[10px] border border-[var(--border-subtle)]" /></span>
+          <p className="text-[17px] font-semibold">{tx('Drop a model or a scan here')}</p>
+          <p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{w('Save the views that matter and show them to your client.')}</p>
+          <div className="mt-4 flex flex-wrap sm:justify-center gap-2"><Primary className="!h-[44px] sm:!h-[34px]" onClick={() => file.current?.click()}><Upload aria-hidden size={15} />{tx('Open a model or scan')}</Primary><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setCreating(true)}><FolderOpen aria-hidden size={15} />{tx('From Files')}</Quiet></div>
+        </div>
+      ) : scenes.length === 0 ? (
         <button type="button" onClick={() => file.current?.click()} data-tour="scene-list" className="w-full rounded-[12px] border border-dashed border-[var(--border-control)] px-6 py-16 text-left sm:text-center hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
           <span className="block text-[17px] font-semibold">{tx('Drop a model or a scan here')}</span>
           <span className="block mt-1.5 mx-auto max-w-[52ch] text-[13.5px] text-[var(--text-dim)]">{tx('It opens in seconds and stays on this device. Save the views that matter and you have something to present.')}</span>

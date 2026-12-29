@@ -4,6 +4,8 @@
 
 import { useSyncExternalStore } from 'react'
 import type { RuleSet, RuleSetVersion } from '../../../components/workspace/sections/rules/rules-lib'
+import { saveText } from '../keep/keep'
+import { join, readMessages } from '../threads/model'
 import type { Project, ProjectCheck } from '../projects/model'
 
 const KEY = 'ifc:workspace-rules:v1'
@@ -25,7 +27,14 @@ export function readRuleSets(v: unknown): RuleSet[] {
     if (!obj(x) || ![x.id, x.name, x.discipline].every(str) || !Array.isArray(x.versions)) return []
     const versions = x.versions.flatMap(readVersion)
     const comments = (Array.isArray(x.comments) ? x.comments : []).filter((c) => obj(c) && [c.author, c.date, c.text].every(str) && Number.isInteger(c.version))
-    return versions.length ? [{ id: x.id, name: x.name, discipline: x.discipline, versions, comments } as RuleSet] : []
+    if (!versions.length) return []
+    const talk = readMessages(x.talk), tags = Array.isArray(x.tags) ? x.tags.filter(str) : [], from = x.from, gone = x.withdrawn
+    return [{
+      id: x.id, name: x.name, discipline: x.discipline, versions, comments,
+      ...(talk.length ? { talk } : {}), ...(tags.length ? { tags } : {}),
+      ...(obj(from) && str(from.set) && str(from.name) && Number.isInteger(from.version) ? { from: { set: from.set, name: from.name, version: from.version, ...(Number.isInteger(from.start) ? { start: from.start as number } : {}) } } : {}),
+      ...(obj(gone) && str(gone.by) && str(gone.at) ? { withdrawn: { by: gone.by, at: gone.at } } : {}),
+    } as RuleSet]
   })
 }
 
@@ -47,7 +56,7 @@ export function changeRuleSets(f: (l: RuleSet[]) => RuleSet[]): boolean {
   const list = f(loadRuleSets())
   if (list.length > MAX_SETS) return false
   const raw = JSON.stringify({ v: 1, sets: list })
-  try { localStorage.setItem(KEY, raw) } catch { return false }
+  try { saveText(KEY, raw) } catch { return false }
   cache = { raw, list }
   subs.forEach((s) => s())
   return true
@@ -68,7 +77,11 @@ export function mergeRuleSets(here: readonly RuleSet[], there: readonly RuleSet[
   for (const s of there) {
     const i = out.findIndex((x) => x.id === s.id)
     if (i < 0) { if (out.length < MAX_SETS) out.push(s) }
-    else if (s.versions.length > out[i].versions.length) out[i] = s
+    else {
+      // The longer history stays, and what was said is joined: it can only be added.
+      const talk = join(out[i].talk ?? [], s.talk ?? []), keep = s.versions.length > out[i].versions.length ? s : out[i]
+      out[i] = talk.length ? { ...keep, talk } : keep
+    }
   }
   return out
 }
@@ -83,7 +96,7 @@ export async function ruleSetCheck(s: RuleSet): Promise<ProjectCheck | null> {
   const v = inForce(s)
   if (!v) return null
   const { exportSetIds } = await import('../../../components/workspace/sections/rules/rules-lib')
-  return { kind: 'ids', name: `${s.name} · v${v.version}`, xml: exportSetIds(s, v), set: { id: s.id, version: v.version } }
+  return { kind: 'ids', name: `${s.name} · v${v.version}`, xml: exportSetIds(s, v, true), set: { id: s.id, version: v.version } }
 }
 
 /** The set a project uses, when a newer version than the project's has been approved. */

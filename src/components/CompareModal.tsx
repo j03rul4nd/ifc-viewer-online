@@ -26,7 +26,7 @@ import CompareDock from './compare/CompareDock'
 import { Button, Check, Hint, stamp } from './compare/ui'
 import RevisionDrop from './compare/RevisionDrop'
 import RevisionWorkspace from './compare/RevisionWorkspace'
-import { runRevision, useRevisionStore } from './compare/revisionStore'
+import { runRevision, takeRevision, useRevisionStore } from './compare/revisionStore'
 import { submitIfcFiles } from '../lib/loading'
 import { fetchDemoPair, readCompareParams, stripTourParam } from '../lib/compare/demo'
 import { trackRcOpened } from '../lib/analytics'
@@ -95,7 +95,7 @@ export default function CompareModal({ onClose, viewerApiRef, entry = 'ui', revi
     const ref = getStoredEntrySource()?.source
     const demo = entry === 'link' && p.demo
     trackRcOpened({ source: demo ? 'demo' : entry === 'link' ? 'link' : 'own', ref })
-    if (!demo) return
+    if (!demo) { if (takeRevision()) { setMode('revision'); void runRevision(loadRevisionIntoScene) } return }
     pendingTour.current = p.tour
     stripTourParam()
     const rs = useRevisionStore.getState()

@@ -25,11 +25,14 @@ export function prefersShareSheet(): boolean {
 
 /** Whether this browser can share this file at all. */
 export function canShareFile(file: File): boolean {
+  return canShareFiles([file])
+}
+export function canShareFiles(files: readonly File[]): boolean {
   try {
-    return typeof navigator !== 'undefined'
+    return files.length > 0 && typeof navigator !== 'undefined'
       && typeof navigator.share === 'function'
       && typeof navigator.canShare === 'function'
-      && navigator.canShare({ files: [file] })
+      && navigator.canShare({ files: [...files] })
   } catch {
     return false
   }
@@ -69,5 +72,20 @@ export async function shareOrDownload(
     }
   }
   downloadFile(blob, fileName)
+  return 'downloaded'
+}
+
+/** The same for several at once: with one that the device does not take, all of them are saved. */
+export async function shareOrDownloadAll(files: readonly File[], opts: { title?: string; text?: string } = {}): Promise<ShareOutcome> {
+  if (prefersShareSheet() && canShareFiles(files)) {
+    try {
+      await navigator.share({ files: [...files], title: opts.title, text: opts.text })
+      return 'shared'
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled'
+    }
+  }
+  // One after the other: a browser drops some of the ones that start together.
+  for (const [i, f] of files.entries()) { if (i) await new Promise((r) => setTimeout(r, 250)); downloadFile(f, f.name) }
   return 'downloaded'
 }

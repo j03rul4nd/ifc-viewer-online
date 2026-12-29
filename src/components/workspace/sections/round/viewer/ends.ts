@@ -1,0 +1,23 @@
+// The two elements of a crossing in the order its sentence names them: "The
+// ground crosses 15 elements" has the ground first and in the first colour, in
+// the review, in the list and in the picture.
+
+import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
+
+export function endsInOrder(run: Pick<ClashRun, 'causes' | 'clashes'>, at: number): [ClashElement, ClashElement] {
+  const c = run.clashes[at], main = run.causes.find((x) => x.clashes.includes(at))?.main
+  return main && c.b.d === main.d && c.b.g === main.g && !(c.a.d === main.d && c.a.g === main.g) ? [c.b, c.a] : [c.a, c.b]
+}
+
+/** More painted than this says nothing more. */
+const MOST = 60
+/** The other elements of the same cause, by side, the nearest to this crossing first: they are one decision, so they are in the picture too. */
+export function restOf(run: Pick<ClashRun, 'causes' | 'clashes'>, at: number): [string[], string[]] {
+  const pair = endsInOrder(run, at), p = run.clashes[at].at, seen = new Set(pair.map((e) => `${e.d}|${e.g}`)), out: [string[], string[]] = [[], []]
+  const far = (k: number): number => Math.hypot(...run.clashes[k].at.map((x, i) => x - p[i]))
+  for (const k of (run.causes.find((x) => x.clashes.includes(at))?.clashes ?? []).filter((x) => run.clashes[x]).sort((a, b) => far(a) - far(b)).slice(0, MOST)) {
+    // Always the side of its colour, whatever the order each crossing was written in.
+    for (const e of endsInOrder(run, k)) { const i = pair.findIndex((x) => x.d === e.d && (pair[0].d !== pair[1].d || x.c === e.c)), id = `${e.d}|${e.g}`; if (i >= 0 && e.g && !seen.has(id)) { seen.add(id); out[i].push(e.g) } }
+  }
+  return out
+}

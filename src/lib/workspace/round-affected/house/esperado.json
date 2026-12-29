@@ -1,0 +1,1046 @@
+{
+ "tolerancias": {
+  "cruce_m": 0.01,
+  "contacto_m": 0.02,
+  "margen_minimo_m": 0.03,
+  "explicacion": "Se cruza si entra mas de 0,01 en lo macizo; se toca si esta a 0,02 o menos. Todo hueco libre o distancia es de 0,05 o mas y todo lo que entra es de 0,04 o mas. Los contactos son de 0 justo: es lo unico que no puede estar a 0,03 de los limites.",
+  "cilindros": "Las cuentas usan el circulo exacto; un cilindro hecho de triangulos puede quedar un poco mas delgado (unos 2 mm con 12 lados y radio 0,05)."
+ },
+ "regla_de_contacto": "Se dice cuando lo que tocaba esta ahora a mas de 0,02 o ya no esta, y ningun otro elemento de arquitectura ocupa el sitio donde se tocaban. Da igual que siga tocando otra cosa en otro sitio: eso va en sigue_tocando.",
+ "palabras": {
+  "antes_y_ahora": {
+   "pasa-por-hueco": "atraviesa el muro por un hueco sin tocar",
+   "cruza": "entra en lo macizo",
+   "toca": "a 0 de algo de arquitectura",
+   "libre": "ni toca ni cruza"
+  },
+  "numeros": {
+   "holgura_m": "lo que sobra entre el tubo y el borde mas cercano del hueco",
+   "mete_m": "cuanto tubo hay en lo macizo, medido a lo largo del muro por el centro del tubo",
+   "distancia_m": "distancia a lo mas cercano de la arquitectura (0 si toca)"
+  },
+  "sigue_tocando": "elementos de arquitectura que todavia toca (lista vacia si ninguno); va en todos los se-ha-separado y ya-no-esta-lo-que-tenia",
+  "igual": "tenia que ver con un muro que ha cambiado, pero sigue como estaba: no afectado",
+  "nada": "solo tiene que ver con cosas que no cambian, o con nada: no afectado"
+ },
+ "arquitectura_v1_a_v2": {
+  "movidos": [
+   {
+    "guid": "2xqRVl3Q64B0t7gtptGS2q",
+    "nombre": "Muro del pasillo",
+    "mueve_m": [
+     0.2,
+     0.0,
+     0.0
+    ],
+    "huecos_que_van_con_el": 10
+   }
+  ],
+  "borrados": [
+   {
+    "guid": "03gGn4n3wQbnN2Ila$_QRi",
+    "nombre": "Muro del trastero"
+   }
+  ],
+  "dibujados_otra_vez": [
+   {
+    "guid_v1": "3PdB7CsOLuFMTHHDjU2s$l",
+    "guid_v2": "3mI85ThWsB0o8SlkL8ybPJ",
+    "nombre": "Muro del baño",
+    "hueco_guid_v1": "1mi_zcM2XuUVAlcOR_jGwl",
+    "hueco_guid_v2": "3L4_l$pjWpvcTVrESS2bkk"
+   }
+  ],
+  "sin_cambios": [
+   "Losa de planta baja",
+   "Losa de planta primera",
+   "Muro sur",
+   "Muro norte",
+   "Muro oeste",
+   "Muro este",
+   "Muro de la cocina",
+   "Muro del armario",
+   "Muro girado 30 grados",
+   "Muro del dormitorio"
+  ]
+ },
+ "v1_a_v2": [
+  {
+   "disciplina": "P",
+   "guid": "29CuhOcKYM0RwzUHN8nBm$",
+   "nombre": "Tubo 01 pierde su hueco",
+   "caso": 1,
+   "antes": "pasa-por-hueco",
+   "ahora": "cruza",
+   "se_dice": "ya-no-pasa-por-su-hueco",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 01 del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.07
+    },
+    "ahora": {
+     "mete_m": 0.1
+    }
+   },
+   "cuenta": "tubo x 2,750 a 2,850; hueco antes 2,680 a 2,920 (sobran 0,070); hueco ahora 2,880 a 3,120: quedan 0,100 de tubo en lo macizo"
+  },
+  {
+   "disciplina": "P",
+   "guid": "1LpFQ6suhhkf0FFW0qjNja",
+   "nombre": "Tubo 02 pierde su hueco",
+   "caso": 1,
+   "antes": "pasa-por-hueco",
+   "ahora": "cruza",
+   "se_dice": "ya-no-pasa-por-su-hueco",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 02 del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.08
+    },
+    "ahora": {
+     "mete_m": 0.08
+    }
+   },
+   "cuenta": "tubo x 3,360 a 3,440; hueco antes 3,280 a 3,520 (sobran 0,080); hueco ahora 3,480 a 3,720: quedan 0,080 de tubo en lo macizo"
+  },
+  {
+   "disciplina": "P",
+   "guid": "0f8z5qzyCCs07Z9zuLJ2z1",
+   "nombre": "Tubo 03 pierde su hueco",
+   "caso": 1,
+   "antes": "pasa-por-hueco",
+   "ahora": "cruza",
+   "se_dice": "ya-no-pasa-por-su-hueco",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 03 del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.065
+    },
+    "ahora": {
+     "mete_m": 0.11
+    }
+   },
+   "cuenta": "tubo x 3,945 a 4,055; hueco antes 3,880 a 4,120 (sobran 0,065); hueco ahora 4,080 a 4,320: quedan 0,110 de tubo en lo macizo"
+  },
+  {
+   "disciplina": "P",
+   "guid": "2jW0jJ0HiQNT2kyZ4jb0Mm",
+   "nombre": "Tubo 04 pierde su hueco",
+   "caso": 1,
+   "antes": "pasa-por-hueco",
+   "ahora": "cruza",
+   "se_dice": "ya-no-pasa-por-su-hueco",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 04 del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.07
+    },
+    "ahora": {
+     "mete_m": 0.1
+    }
+   },
+   "cuenta": "tubo x 4,550 a 4,650; hueco antes 4,480 a 4,720 (sobran 0,070); hueco ahora 4,680 a 4,920: quedan 0,100 de tubo en lo macizo"
+  },
+  {
+   "disciplina": "P",
+   "guid": "1n6$yKEoq2CCfMdbnQAI4U",
+   "nombre": "Tubo 05 pierde su hueco solo en parte",
+   "caso": 1,
+   "antes": "pasa-por-hueco",
+   "ahora": "cruza",
+   "se_dice": "ya-no-pasa-por-su-hueco",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 05 del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.06
+    },
+    "ahora": {
+     "mete_m": 0.08
+    }
+   },
+   "cuenta": "tubo x 5,240 a 5,360; hueco antes 5,120 a 5,480 (sobran 0,060); hueco ahora 5,320 a 5,680: quedan 0,080 de tubo en lo macizo"
+  },
+  {
+   "disciplina": "P",
+   "guid": "2IJw$TyPcUNzf6nzWolwER",
+   "nombre": "Tubo 06 pasa por un hueco grande antes y ahora",
+   "caso": 2,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 06 grande del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.1
+    },
+    "ahora": {
+     "holgura_m": 0.1
+    }
+   },
+   "cuenta": "tubo x 6,250 a 6,350; hueco antes 5,900 a 6,500, ahora 6,100 a 6,700; hasta el borde mas cercano, contando arriba y abajo, sobran 0,100 antes y 0,100 ahora"
+  },
+  {
+   "disciplina": "P",
+   "guid": "36y6jThSW7o_Fe0vex80uj",
+   "nombre": "Tubo 07 comparte un hueco grande antes y ahora",
+   "caso": 2,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 07 grande del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.125
+    },
+    "ahora": {
+     "holgura_m": 0.115
+    }
+   },
+   "cuenta": "tubo x 7,215 a 7,265; hueco antes 6,900 a 7,500, ahora 7,100 a 7,700; hasta el borde mas cercano, contando arriba y abajo, sobran 0,125 antes y 0,115 ahora"
+  },
+  {
+   "disciplina": "P",
+   "guid": "13JFlffp6_6lfqlb46nbvA",
+   "nombre": "Tubo 08 comparte un hueco grande antes y ahora",
+   "caso": 2,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 07 grande del pasillo",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.115
+    },
+    "ahora": {
+     "holgura_m": 0.125
+    }
+   },
+   "cuenta": "tubo x 7,335 a 7,385; hueco antes 6,900 a 7,500, ahora 7,100 a 7,700; hasta el borde mas cercano, contando arriba y abajo, sobran 0,115 antes y 0,125 ahora"
+  },
+  {
+   "disciplina": "P",
+   "guid": "2jwiFDMm4QlZF7Mx5adwlu",
+   "nombre": "Tubo 09 cruza el muro sin hueco antes y ahora",
+   "caso": 3,
+   "antes": "cruza",
+   "ahora": "cruza",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "numeros": {
+    "antes": {
+     "mete_m": 0.1
+    },
+    "ahora": {
+     "mete_m": 0.1
+    }
+   },
+   "cuenta": "tubo x 3,350 a 3,450 a z 1,200; muro x 2,000 a 10,000 y luego 2,200 a 10,200; ningun hueco le pilla: 0,100 dentro las dos veces"
+  },
+  {
+   "disciplina": "P",
+   "guid": "2x6XZqoyAlLm6tceWSO5Ch",
+   "nombre": "Tubo 10 cruza el muro sin hueco antes y ahora",
+   "caso": 3,
+   "antes": "cruza",
+   "ahora": "cruza",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "numeros": {
+    "antes": {
+     "mete_m": 0.08
+    },
+    "ahora": {
+     "mete_m": 0.08
+    }
+   },
+   "cuenta": "tubo x 4,960 a 5,040 a z 1,200; muro x 2,000 a 10,000 y luego 2,200 a 10,200; ningun hueco le pilla: 0,080 dentro las dos veces"
+  },
+  {
+   "disciplina": "P",
+   "guid": "0AL0$AL7k3R34q_GU_3yVV",
+   "nombre": "Tubo 11 cruzaba el muro y ahora tiene hueco",
+   "caso": 4,
+   "antes": "cruza",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "arreglado",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 08 del pasillo",
+   "numeros": {
+    "antes": {
+     "mete_m": 0.1
+    },
+    "ahora": {
+     "holgura_m": 0.07
+    }
+   },
+   "cuenta": "tubo x 8,450 a 8,550; hueco antes 8,180 a 8,420 (tubo entero en lo macizo, 0,100); hueco ahora 8,380 a 8,620 (sobran 0,070)"
+  },
+  {
+   "disciplina": "P",
+   "guid": "1CBgN5BgvLqVz_1e5jPoxg",
+   "nombre": "Tubo 12 cruzaba el muro y ahora tiene hueco",
+   "caso": 4,
+   "antes": "cruza",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "arreglado",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "hueco": "Hueco 09 del pasillo",
+   "numeros": {
+    "antes": {
+     "mete_m": 0.08
+    },
+    "ahora": {
+     "holgura_m": 0.08
+    }
+   },
+   "cuenta": "tubo x 9,060 a 9,140; hueco antes 8,780 a 9,020 (tubo entero en lo macizo, 0,080); hueco ahora 8,980 a 9,220 (sobran 0,080)"
+  },
+  {
+   "disciplina": "P",
+   "guid": "3nMrYbqH6W74plO_caSUq8",
+   "nombre": "Tubo 13 pasaba junto a la punta y ahora la cruza",
+   "caso": 5,
+   "antes": "libre",
+   "ahora": "cruza",
+   "se_dice": "ahora-lo-cruza",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.1
+    },
+    "ahora": {
+     "mete_m": 0.1
+    }
+   },
+   "cuenta": "tubo x 10,100 a 10,220; el muro acababa en 10,000 (a 0,100) y ahora en 10,200: 0,100 dentro"
+  },
+  {
+   "disciplina": "P",
+   "guid": "1gw5F_35Eo7DT9tUISEm28",
+   "nombre": "Tubo 14 vertical junto a la punta y ahora dentro",
+   "caso": 5,
+   "antes": "libre",
+   "ahora": "cruza",
+   "se_dice": "ahora-lo-cruza",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.1
+    },
+    "ahora": {
+     "mete_m": 0.08
+    }
+   },
+   "cuenta": "tubo x 10,100 a 10,180; el muro acababa en 10,000 (a 0,100) y ahora en 10,200: 0,080 dentro"
+  },
+  {
+   "disciplina": "P",
+   "guid": "0_dvTNwrFf8vFP8GEZi3zR",
+   "nombre": "Tubo 15 vertical tocaba la punta y se queda suelto",
+   "caso": 6,
+   "antes": "toca",
+   "ahora": "libre",
+   "se_dice": "se-ha-separado",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "separacion_m": 0.2,
+   "sigue_tocando": [],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.2
+    }
+   },
+   "cuenta": "el tubo acaba en x 2,000; el muro empezaba en 2,000 (0) y ahora en 2,200: 0,200"
+  },
+  {
+   "disciplina": "P",
+   "guid": "0dbsPrlbnmoS1rMdBA_pCU",
+   "nombre": "Tubo 16 vertical tocaba el muro que se borra",
+   "caso": 7,
+   "antes": "toca",
+   "ahora": "libre",
+   "se_dice": "ya-no-esta-lo-que-tenia",
+   "afectado": true,
+   "con": [
+    "Muro del trastero"
+   ],
+   "sigue_tocando": [],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.3
+    }
+   },
+   "cuenta": "tubo x desde 6,200 contra la cara del muro en 6,200 (0); el muro no esta en v2; lo mas cercano es la losa de abajo, 0,300"
+  },
+  {
+   "disciplina": "P",
+   "guid": "20GxxVVaoINwl92jAFM6mK",
+   "nombre": "Tubo 17 pasa por el hueco del muro que se vuelve a dibujar",
+   "caso": 8,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del baño"
+   ],
+   "hueco": "Hueco del muro del baño",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.07
+    },
+    "ahora": {
+     "holgura_m": 0.07
+    }
+   },
+   "cuenta": "hueco y 1,380 a 1,620, tubo y 1,450 a 1,550: sobran 0,070 antes y ahora; solo cambian los GlobalId del muro y del hueco"
+  },
+  {
+   "disciplina": "P",
+   "guid": "0S$Xxjo0SMWW3Z3Xj6EYxO",
+   "nombre": "Tubo 18 pegado a la cara del pasillo antes y ahora",
+   "caso": 12,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "tubo y desde 4,200 contra la cara y 4,200 (0); el muro se desliza por esa misma cara y sigue detras (tubo x 4,000 a 7,000, muro 2,200 a 10,200)"
+  },
+  {
+   "disciplina": "P",
+   "guid": "2n1K4iSj7WkXEzr2hF$xiX",
+   "nombre": "Tubo 19 pasa por el hueco del muro girado",
+   "caso": 13,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Muro girado 30 grados"
+   ],
+   "hueco": "Hueco del muro girado",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.07
+    },
+    "ahora": {
+     "holgura_m": 0.07
+    }
+   },
+   "cuenta": "tubo centrado en un hueco de 0,240: 0,120 - 0,050 = 0,070 antes y ahora; el muro no cambia"
+  },
+  {
+   "disciplina": "P",
+   "guid": "0h3euk0MXEAlDGi4FnvriQ",
+   "nombre": "Tubo 20 pasa por el hueco del muro sur",
+   "caso": 10,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Muro sur"
+   ],
+   "hueco": "Hueco del muro sur",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.07
+    },
+    "ahora": {
+     "holgura_m": 0.07
+    }
+   },
+   "cuenta": "tubo centrado en un hueco de 0,240: 0,120 - 0,050 = 0,070 antes y ahora; el muro no cambia"
+  },
+  {
+   "disciplina": "P",
+   "guid": "3Bp$7gA7S67ORXVdnL3XyL",
+   "nombre": "Tubo 21 lejos de todo",
+   "caso": 10,
+   "antes": "libre",
+   "ahora": "libre",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [],
+   "numeros": {
+    "antes": {
+     "distancia_m": 1.25
+    },
+    "ahora": {
+     "distancia_m": 1.25
+    }
+   },
+   "cuenta": "lo mas cercano es la losa de arriba: 2,800 - 1,550 = 1,250"
+  },
+  {
+   "disciplina": "P",
+   "guid": "3fNT413BHTSLA7RLxKtZvD",
+   "nombre": "Tubo 22 pasa por el hueco del muro del dormitorio",
+   "caso": 10,
+   "antes": "pasa-por-hueco",
+   "ahora": "pasa-por-hueco",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Muro del dormitorio"
+   ],
+   "hueco": "Hueco del muro del dormitorio",
+   "numeros": {
+    "antes": {
+     "holgura_m": 0.07
+    },
+    "ahora": {
+     "holgura_m": 0.07
+    }
+   },
+   "cuenta": "tubo centrado en un hueco de 0,240: 0,120 - 0,050 = 0,070 antes y ahora; el muro no cambia"
+  },
+  {
+   "disciplina": "P",
+   "guid": "3ISGnpLaTzON4UBzKze4Ci",
+   "nombre": "Tubo 23 lejos de todo en planta primera",
+   "caso": 10,
+   "antes": "libre",
+   "ahora": "libre",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.45
+    },
+    "ahora": {
+     "distancia_m": 0.45
+    }
+   },
+   "cuenta": "lo mas cercano es la losa de abajo: 3,450 - 3,000 = 0,450"
+  },
+  {
+   "disciplina": "S",
+   "guid": "3auh5IcK46Jn1D2T8GXirj",
+   "nombre": "Pilar 01 lejos (viga 01)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "0igcC$Kh3$b591j5yvfp6N",
+   "nombre": "Pilar 02 lejos (viga 01)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "3b43z$bDnPf1Y54nCsy0aG",
+   "nombre": "Pilar 03 lejos (viga 02)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "1Mxqyz7jkWWAP7UjLVZ8rx",
+   "nombre": "Pilar 04 lejos (viga 02)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "3vpBX2kjHl2cKK4QNuoCiy",
+   "nombre": "Pilar 05 lejos (viga 03)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "0Z_kdp1vIa9KpvqHWIc9Nv",
+   "nombre": "Pilar 06 lejos (viga 03)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "033s$SLD0_rJznYLaYa1kT",
+   "nombre": "Pilar 07 cerca del pasillo sin tocarlo (viga 05)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "3Rh35j1nmV$fpBoq$1CnfJ",
+   "nombre": "Pilar 08 cerca del pasillo sin tocarlo (viga 05)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "1DVlPKhuY5KiFdtnHCm8Q9",
+   "nombre": "Pilar 09 lejos (viga 06)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "1cZOXv4LS$VSAJSLxpjT4a",
+   "nombre": "Pilar 10 lejos (viga 06)",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta baja"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "pilar desde z 0,000 sobre la losa hasta z 0,000: 0 antes y ahora; la losa no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "03hB0mT52CVp9I6cfS$IyW",
+   "nombre": "Viga 01 apoya en un muro que no cambia",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Muro de la cocina"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "viga desde z 2,600 sobre muro hasta z 2,600: 0 antes y ahora; el muro no cambia"
+  },
+  {
+   "disciplina": "S",
+   "guid": "28oLq49SyP6qvXCozaThEs",
+   "nombre": "Viga 02 apoya en el muro que se borra",
+   "caso": 7,
+   "antes": "toca",
+   "ahora": "libre",
+   "se_dice": "ya-no-esta-lo-que-tenia",
+   "afectado": true,
+   "con": [
+    "Muro del trastero"
+   ],
+   "sigue_tocando": [],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 1.65
+    }
+   },
+   "cuenta": "viga desde z 2,600 sobre muro hasta z 2,600 (0); el muro no esta en v2; lo mas cercano es el Muro sur, y 1,900 - 0,250 = 1,650"
+  },
+  {
+   "disciplina": "S",
+   "guid": "3TVSu0V8Jy962r_KwZJCUh",
+   "nombre": "Viga 03 apoya en el muro que se vuelve a dibujar",
+   "caso": 8,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "igual",
+   "afectado": false,
+   "con": [
+    "Muro del baño"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "viga desde z 2,600, muro hasta z 2,600 antes y ahora (0 y 0); solo cambia el GlobalId del muro",
+   "nota": "donde se tocaban hay otro muro igual: no afectada"
+  },
+  {
+   "disciplina": "S",
+   "guid": "0Ou58R3my0gkGSaEOVlce5",
+   "nombre": "Viga 04 apoya en dos muros y uno se va",
+   "caso": 9,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "se-ha-separado",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "separacion_m": 0.1,
+   "sigue_tocando": [
+    "Muro del armario"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "viga x 1,850 a 2,100; sobre el pasillo (desde 2,000) pisaba 0,100; ahora el muro empieza en 2,200: separados 0,100; sobre el Muro del armario sigue a 0",
+   "nota": "pierde uno de sus dos apoyos: afectada. \"ahora\" dice toca y 0 por el Muro del armario; con el pasillo cuenta separacion_m"
+  },
+  {
+   "disciplina": "S",
+   "guid": "1RwbifV57vo8QCmlp$M$ES",
+   "nombre": "Viga 05 tocaba la punta del muro del pasillo",
+   "caso": 6,
+   "antes": "toca",
+   "ahora": "libre",
+   "se_dice": "se-ha-separado",
+   "afectado": true,
+   "con": [
+    "Muro del pasillo"
+   ],
+   "separacion_m": 0.2,
+   "sigue_tocando": [],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.2
+    }
+   },
+   "cuenta": "la viga acaba en x 2,000; el muro empezaba en 2,000 (0) y ahora en 2,200: 0,200",
+   "nota": "toca de lado, no apoya encima; se apoya en los pilares 07 y 08"
+  },
+  {
+   "disciplina": "S",
+   "guid": "2pCN3zo9NFfx1NusHHaSWQ",
+   "nombre": "Viga 06 sostiene la losa y no cambia",
+   "caso": 10,
+   "antes": "toca",
+   "ahora": "toca",
+   "se_dice": "nada",
+   "afectado": false,
+   "con": [
+    "Losa de planta primera"
+   ],
+   "numeros": {
+    "antes": {
+     "distancia_m": 0.0
+    },
+    "ahora": {
+     "distancia_m": 0.0
+    }
+   },
+   "cuenta": "viga hasta z 2,800 bajo losa desde z 2,800: 0 antes y ahora; la losa no cambia"
+  }
+ ],
+ "huecos_sin_usar_en_v2": [
+  {
+   "guid": "0gYi0NfbwV6VHaLDczsGzL",
+   "nombre": "Hueco 10 del pasillo sin tubo",
+   "muro": "Muro del pasillo",
+   "motivo": "nunca-tuvo-tubo"
+  },
+  {
+   "guid": "3YOHWVJkq_XfxEKgKLB4kG",
+   "nombre": "Hueco del muro norte sin tubo",
+   "muro": "Muro norte",
+   "motivo": "nunca-tuvo-tubo"
+  },
+  {
+   "guid": "2Ip3xoVKWmjjPgEMUvVM6Q",
+   "nombre": "Hueco 01 del pasillo",
+   "muro": "Muro del pasillo",
+   "motivo": "su-tubo-se-ha-quedado-fuera"
+  },
+  {
+   "guid": "3EoewXsyOHqMFSP_27bRTu",
+   "nombre": "Hueco 02 del pasillo",
+   "muro": "Muro del pasillo",
+   "motivo": "su-tubo-se-ha-quedado-fuera"
+  },
+  {
+   "guid": "3SoftICO0JjCSyfo2JWyCp",
+   "nombre": "Hueco 03 del pasillo",
+   "muro": "Muro del pasillo",
+   "motivo": "su-tubo-se-ha-quedado-fuera"
+  },
+  {
+   "guid": "3Rst7tG7yYVs1XLkyQnuMP",
+   "nombre": "Hueco 04 del pasillo",
+   "muro": "Muro del pasillo",
+   "motivo": "su-tubo-se-ha-quedado-fuera"
+  },
+  {
+   "guid": "34yeUkIYf5F2iTDKy$nVTj",
+   "nombre": "Hueco 05 del pasillo",
+   "muro": "Muro del pasillo",
+   "motivo": "su-tubo-se-ha-quedado-fuera"
+  }
+ ],
+ "v2_a_desplazado": {
+  "fichero": "NAVE-IVO-ZZ-XX-M3-A-0001-P03-desplazado.ifc",
+  "todo_se_mueve_igual": true,
+  "mueve_m": [
+   0.2,
+   0.0,
+   0.0
+  ],
+  "muros_y_losas": 12,
+  "huecos": 15,
+  "cambian_entre_si": 0,
+  "guids": "los mismos que en P02",
+  "nota": "El desplazamiento esta en la posicion del IfcSite. Los tubos y la estructura no llevan este desplazamiento."
+ },
+ "recuentos": {
+  "elementos": 39,
+  "por_disciplina": {
+   "P": 23,
+   "S": 16
+  },
+  "por_se_dice": {
+   "ahora-lo-cruza": 2,
+   "arreglado": 2,
+   "igual": 8,
+   "nada": 17,
+   "se-ha-separado": 3,
+   "ya-no-esta-lo-que-tenia": 2,
+   "ya-no-pasa-por-su-hueco": 5
+  },
+  "afectados": 14,
+  "no_afectados": 25,
+  "por_caso": {
+   "1": 5,
+   "2": 3,
+   "3": 2,
+   "4": 2,
+   "5": 2,
+   "6": 2,
+   "7": 2,
+   "8": 2,
+   "9": 1,
+   "10": 16,
+   "12": 1,
+   "13": 1
+  },
+  "huecos_en_v1": 15,
+  "huecos_en_v2": 15,
+  "huecos_sin_usar_en_v2": 7,
+  "huecos_sin_usar_en_v2_que_nunca_tuvieron_tubo": 2,
+  "muros_y_losas_en_v1": 13,
+  "muros_y_losas_en_v2": 12
+ }
+}

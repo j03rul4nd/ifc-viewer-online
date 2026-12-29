@@ -35,6 +35,9 @@ export type IdsFacet =
   | EntityFacet | AttributeFacet | PropertyFacet
   | ClassificationFacet | MaterialFacet | PartOfFacet
 
+/** What an exception can look at: any facet, and the name of the storey (IDS has no facet for it). */
+export type IdsExceptCondition = IdsFacet | { kind: 'storey'; name: IdsValue }
+
 export interface IdsRequirement { facet: IdsFacet; cardinality: IdsCardinality }
 
 export interface IdsSpecification {
@@ -55,6 +58,16 @@ export interface IdsSpecification {
   cardinality?: IdsCardinality
   applicability: IdsFacet[]
   requirements: IdsRequirement[]
+  /**
+   * Parts of the file we could not read, by element name. A specification with
+   * any is never reported as passed: nobody looked at what they ask for.
+   */
+  unread?: { applicability: string[]; requirements: string[] }
+  /**
+   * Ours, not of IDS (ids-except.ts): elements it is about and that are left
+   * out, those that meet every condition of one of the groups.
+   */
+  except?: IdsExceptCondition[][]
 }
 
 export interface IdsDocument {
@@ -107,6 +120,8 @@ export interface IdsElement {
   classifications?: Array<{ system?: string | null; value?: string | null; pathValues?: string[] }>
   /** Every material/layer/profile/constituent name (and category) reachable from the element or its type (P3-2). */
   materials?: string[]
+  /** Name of the storey that holds it. Only read when an exception asks for it. */
+  storey?: string | null
   /** Whole-part relationships the element participates in as the PART (P3-3). */
   partOf?: Array<{ relation: string; parentClass: string; parentPredefinedType?: string | null; parentExpressId: number }>
 }
@@ -129,7 +144,7 @@ export const IDS_REASON_CODES = [
 ] as const
 export type IdsReasonCode = (typeof IDS_REASON_CODES)[number]
 
-export interface IdsReason { code: IdsReasonCode; params?: Record<string, string | number> }
+export interface IdsReason { code: IdsReasonCode; params?: Record<string, string | number>; /** The value it has, when it is there and is not the one asked for. */ found?: string }
 
 // ── Worker protocol (v2: progress + cancellation) ─────────────────────────────
 
@@ -163,11 +178,16 @@ export interface IdsSpecResult {
   /** Passthrough of the spec's IDS identifier (EIR uses `eir:<severity>`). */
   identifier?: string
   status: 'pass' | 'fail' | 'na'
-  /** Why a spec was skipped (status na): the model schema is outside the spec's ifcVersions (P2-4). */
-  skippedReason?: 'ifcVersion'
+  /**
+   * Why a spec was skipped (status na): the model schema is outside the spec's
+   * ifcVersions (P2-4), or it asks for something in a way we cannot read.
+   */
+  skippedReason?: 'ifcVersion' | 'unread'
   applicableCount: number
   passedCount: number
   failedCount: number
+  /** Left out by an exception of the rule: neither passed nor failed. Absent when there are none. */
+  leftOut?: number
   /** The first 200. */
   failures: IdsFailure[]
   /** The rest, only when the run asked for the full list. For exports: see ids-failures.ts. */

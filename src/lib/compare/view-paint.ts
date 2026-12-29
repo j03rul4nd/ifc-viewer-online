@@ -14,7 +14,7 @@ import * as THREE from 'three'
 import * as FRAGS from '@thatopen/fragments'
 import type { ViewerAPI } from '../viewer'
 import type { RevisionOverlayPlan, RevisionPaintGroup } from './overlay'
-import { GROUP_COLOUR } from './revision-view'
+import { FAILS_COLOUR, GROUP_COLOUR } from './revision-view'
 
 interface FragModel {
   highlight(ids: number[] | undefined, m: FRAGS.MaterialDefinition): Promise<void>
@@ -29,13 +29,18 @@ interface FragModel {
 // keeps that colour (getNewHighFromPast). So every definition here names the
 // properties it sets, or the change colours never show (verification #1).
 const EXPLICIT = ['color', 'opacity', 'transparent', 'depthTest', 'renderedFaces']
+// `preserveOriginalMaterial: true` would add one material PER ELEMENT on every
+// repaint, up to 65 535 for a model: on a hospital, a few presses on the list and
+// nothing could be painted any more ("Memory overflow"). Complete and without
+// it, the same colour is one material for ever. All the properties are named, so
+// what is seen is the same.
 const mat = (hex: string, opacity: number): FRAGS.MaterialDefinition => ({
   color: new THREE.Color(hex),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity,
   transparent: opacity < 1,
   depthTest: true,
-  preserveOriginalMaterial: true,
+  preserveOriginalMaterial: false,
   _explicitProps: EXPLICIT,
 } as FRAGS.MaterialDefinition)
 
@@ -49,6 +54,7 @@ const SOLID: Record<RevisionPaintGroup, FRAGS.MaterialDefinition> = {
   movedFrom: mat(GROUP_COLOUR.moved, 0.3),
   reshaped: mat(GROUP_COLOUR.reshaped, 1),
   properties: mat(GROUP_COLOUR.properties, 1),
+  fails: mat(FAILS_COLOUR, 1),
 }
 /** Changes other than the selected one, when something is selected. */
 const SOFT: Record<RevisionPaintGroup, FRAGS.MaterialDefinition> = {
@@ -58,6 +64,7 @@ const SOFT: Record<RevisionPaintGroup, FRAGS.MaterialDefinition> = {
   movedFrom: mat(GROUP_COLOUR.moved, 0.2),
   reshaped: mat(GROUP_COLOUR.reshaped, 0.6),
   properties: mat(GROUP_COLOUR.properties, 0.6),
+  fails: mat(FAILS_COLOUR, 0.6),
 }
 
 /**
@@ -66,9 +73,11 @@ const SOFT: Record<RevisionPaintGroup, FRAGS.MaterialDefinition> = {
  * another one is still seen, and it stands out from the other changes.
  */
 const XRAY: Record<RevisionPaintGroup, FRAGS.MaterialDefinition> = Object.fromEntries(
-  (Object.entries(SOLID) as Array<[RevisionPaintGroup, FRAGS.MaterialDefinition]>).map(([g, m]) => [g, { ...m, opacity: 0.92, transparent: true, depthTest: false } as FRAGS.MaterialDefinition]),
+  (Object.entries(SOLID) as Array<[RevisionPaintGroup, FRAGS.MaterialDefinition]>).map(([g, m]) => [g, { ...m, opacity: 0.92, transparent: true, depthTest: false, /* Fragments does not look at depthTest when it says two are the same. */ preserveOriginalMaterial: true } as FRAGS.MaterialDefinition]),
 ) as Record<RevisionPaintGroup, FRAGS.MaterialDefinition>
 
+/** More than these are not drawn through what is in front. */
+const MANY = 24
 const model = (v: ViewerAPI, id: string): FragModel | null => (v.getFragmentsModel(id) as FragModel | null) ?? null
 const allIds = new WeakMap<object, Promise<number[]>>()
 function idsOf(m: FragModel): Promise<number[]> {
@@ -101,13 +110,15 @@ const render = (v: ViewerAPI): void => { void flush(v) }
 
 export interface PaintTarget {
   /**
-   * The change on screen, highlighted brighter than the rest. Up to one element
-   * per side (split view highlights it in A and in B); `group` paints a side
+   * The change on screen, highlighted brighter than the rest. One element per side,
+   * or several that read the same (split view highlights it in A and in B); `group` paints a side
    * that has no colour of its own in the plan (the A copy of a reshaped wall).
    */
   selected?: Array<{ modelId: string; expressId: number; group: RevisionPaintGroup }> | null
   /** 'changes' hides A except removed / moved-from; the others show A whole. */
   mode: 'changes' | 'curtain' | 'blink' | 'split'
+  /** Ids by model that are never seen unless they are the selected one (the air of a room). */
+  unseen?: Record<string, readonly number[]>
 }
 
 /**
@@ -122,29 +133,34 @@ export async function paintRevision(
     const m = model(v, id)
     if (!m) return
     try {
-      const all = await idsOf(m)
+      const mine = sels.filter((x) => x.modelId === id)
+      const selIds = new Set(mine.map((x) => x.expressId))
+      const no = new Set((target.unseen?.[id] ?? []).filter((x) => !selIds.has(x)))
+      const all = no.size ? (await idsOf(m)).filter((x) => !no.has(x)) : await idsOf(m)
+      if (no.size) await m.setVisible([...no], false)
       if (isA && target.mode === 'changes') {
-        const keep = new Set(plan.keepVisibleA[id] ?? [])
+        const keep = new Set((plan.keepVisibleA[id] ?? []).filter((x) => !no.has(x)))
         const hide = all.filter((x) => !keep.has(x))
         if (hide.length) await m.setVisible(hide, false)
         if (keep.size) await m.setVisible([...keep], true)
       } else if (isA && all.length) {
         await m.setVisible(all, true)
       }
+      if (!isA && target.unseen && selIds.size) await m.setVisible([...selIds], true)
       const groups = plan.paint[id] ?? {}
       // A highlight does not replace one already on an item: paint each item
       // once — clay only on what did not change — after clearing the last pass.
-      const mine = sels.filter((x) => x.modelId === id)
-      const selIds = new Set(mine.map((x) => x.expressId))
       const changed = new Set([...Object.values(groups).flat(), ...selIds])
       await m.resetHighlight()
       const base = changed.size ? all.filter((x) => !changed.has(x)) : all
       if (base.length) await m.highlight(base, CLAY)
       for (const [g, list] of Object.entries(groups) as Array<[RevisionPaintGroup, number[]]>) {
-        const others = list.filter((x) => !selIds.has(x))
+        const others = list.filter((x) => !selIds.has(x) && !no.has(x))
         if (others.length) await m.highlight(others, sels.length ? SOFT[g] : SOLID[g])
       }
-      for (const x of mine) await m.highlight([x.expressId], XRAY[x.group])
+      // Of many at once, each one with a material of its own would fill the memory: solid, and all in one.
+      if (mine.length > MANY) await m.highlight(mine.map((x) => x.expressId), SOLID[mine[0].group])
+      else for (const x of mine) await m.highlight([x.expressId], XRAY[x.group])
     } catch { /* model mid-unload */ }
   }
   await Promise.all([...idsA.map((id) => paintModel(id, true)), ...idsB.map((id) => paintModel(id, false))])

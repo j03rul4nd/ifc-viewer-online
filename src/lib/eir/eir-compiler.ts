@@ -132,6 +132,7 @@ export function ruleToSpec(rule: EirRule): IdsSpecification | null {
     cardinality: rule.optional && rule.type !== 'entityExists' ? 'optional' : 'required',
     applicability,
     requirements,
+    ...(rule.except?.length ? { except: rule.except } : {}),
   }
 }
 

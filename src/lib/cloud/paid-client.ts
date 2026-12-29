@@ -8,13 +8,15 @@
 // build, that string is the bearer token; the API accepts it only when it runs
 // with ENVIRONMENT=development and DEV_AUTH=true (wrangler dev + docker).
 
+import type { ApiHow, ApiPass, ApiPassed, ApiTell, ApiTogether, Hears } from './together-api'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 import type { Result } from '../result'
+import type { TrialInfo } from './account-client'
 
 export type PaidErrorCode =
   | 'network' | 'cloud_disabled' | 'unauthorized' | 'forbidden' | 'plan_required' | 'not_found'
   | 'invalid_payload' | 'service_disabled' | 'gate_blocked' | 'bad_transition' | 'no_seat' | 'last_owner'
-  | 'overage_confirmation' | 'already_requested' | 'consent_required' | 'not_allowed_for_role' | 'suspended' | 'own_version' | 'not_shared' | 'not_a_member' | 'org_unavailable' | 'quota_exceeded' | 'internal' | 'unsubscribed' | 'upgrade_required' | 'conflict' | 'gone' | 'password_required' | 'wrong_password' | 'file_too_large' | 'naming' | 'rate_limited' | 'confirmation_required' | 'unknown_app' | 'bad_redirect' | 'invalid_scope' | 'approval_required'
+  | 'overage_confirmation' | 'already_requested' | 'consent_required' | 'not_allowed_for_role' | 'suspended' | 'own_version' | 'not_shared' | 'not_a_member' | 'org_unavailable' | 'quota_exceeded' | 'internal' | 'unsubscribed' | 'upgrade_required' | 'conflict' | 'gone' | 'password_required' | 'wrong_password' | 'file_too_large' | 'storage_full' | 'conflict' | 'parts_missing' | 'expired' | 'join_failed' | 'not_validated' | 'too_large' | 'naming' | 'rate_limited' | 'confirmation_required' | 'unknown_app' | 'bad_redirect' | 'invalid_scope' | 'approval_required' | 'company_required' | 'trial_used' | 'already_paid' | 'no_organization'
 
 export interface PaidError { code: PaidErrorCode; message?: string; reasons?: string[]; /** On a 409 edit conflict: the row as it is now on the server. */ current?: Record<string, unknown> }
 export type PaidResult<T> = Result<T, PaidError>
@@ -49,17 +51,53 @@ export function paidDataSource(signedIn: boolean): PaidDataSource {
   return signedIn ? 'cloud' : 'sample'
 }
 
+/** The page of a client, without an account. */
+export async function readClientPage(token: string, password?: string): Promise<PaidResult<{ company: string; published_at: string; content: unknown }>> {
+  const base = paidApiBase()
+  if (!base) return { ok: false, error: { code: 'cloud_disabled' } }
+  try {
+    const res = await fetch(`${base}/client-page`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, ...(password ? { password } : {}) }), signal: AbortSignal.timeout(60_000) })
+    const body = await res.json().catch(() => null) as { error?: { code?: PaidErrorCode } } | null
+    return res.ok ? { ok: true, value: body as never } : { ok: false, error: { code: body?.error?.code ?? 'internal' } }
+  } catch { return { ok: false, error: { code: 'network' } } }
+}
+
+/** What an invitation is for, before having an account. */
+export async function openInvite(token: string): Promise<PaidResult<{ company: string; name: string; role: ApiRole; expired: boolean }>> {
+  const base = paidApiBase()
+  if (!base) return { ok: false, error: { code: 'cloud_disabled' } }
+  try {
+    const res = await fetch(`${base}/team/invite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), signal: AbortSignal.timeout(TIMEOUT_MS) })
+    const body = await res.json().catch(() => null) as { error?: { code?: PaidErrorCode } } | null
+    return res.ok ? { ok: true, value: body as never } : { ok: false, error: { code: body?.error?.code ?? 'internal' } }
+  } catch { return { ok: false, error: { code: 'network' } } }
+}
+
+/** What a trial link gives, before having an account. */
+export async function openTrial(token: string): Promise<PaidResult<{ days: number; every_days: number; expired: boolean }>> {
+  const base = paidApiBase()
+  if (!base) return { ok: false, error: { code: 'cloud_disabled' } }
+  try {
+    const res = await fetch(`${base}/trial/open`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), signal: AbortSignal.timeout(TIMEOUT_MS) })
+    const body = await res.json().catch(() => null) as { error?: { code?: PaidErrorCode } } | null
+    return res.ok ? { ok: true, value: body as never } : { ok: false, error: { code: body?.error?.code ?? 'internal' } }
+  } catch { return { ok: false, error: { code: 'network' } } }
+}
+/** The three answers of a trial; the last two only when they want to be quoted. */
+export interface TrialAnswers { used_for: string; missing: string; would_pay: 'yes' | 'not_yet' | 'no'; quote?: string; quote_by?: string }
+
 export async function getPaidToken(): Promise<string | null> {
   return devSession() ?? (await useCloudAccountStore.getState().getToken?.()) ?? null
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<PaidResult<T>> {
+async function request<T>(path: string, init?: RequestInit, within = TIMEOUT_MS): Promise<PaidResult<T>> {
   const base = paidApiBase()
   if (!base) return { ok: false, error: { code: 'cloud_disabled' } }
-  const token = await getPaidToken()
-  if (!token) return { ok: false, error: { code: 'unauthorized' } }
+  const token = await getPaidToken().catch(() => null)
+  // Whoever is signed in and gets no token has no connection: they are not somebody else.
+  if (!token) return { ok: false, error: { code: useCloudAccountStore.getState().status === 'signed-in' ? 'network' : 'unauthorized' } }
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), within)
   try {
     const res = await fetch(`${base}${path}`, {
       ...init,
@@ -79,7 +117,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<PaidResult<
 }
 
 /** Supplier side of Reception: no account, the supplier token is the credential. */
-async function supplierRequest<T>(token: string, path: string, body?: unknown, method: 'GET' | 'POST' = 'POST'): Promise<PaidResult<T>> {
+export async function supplierRequest<T>(token: string, path: string, body?: unknown, method: 'GET' | 'POST' = 'POST'): Promise<PaidResult<T>> {
   const base = paidApiBase()
   if (!base) return { ok: false, error: { code: 'cloud_disabled' } }
   try {
@@ -140,8 +178,8 @@ export async function deliverFile(token: string, requirementSlug: string, fileNa
   return { ok: true, value: { deliveryId: reg.value.delivery.id, replayed: reg.value.replayed, fileHash } }
 }
 
-export interface ApiSupplierProject { name: string; slug: string; min_score: number; project?: string; profile?: string; profile_version?: number; due_day?: number; due_hour?: number; client?: string; place?: string }
-export interface ApiSupplierDelivery { id: string; file_name: string; file_hash: string; project: string; score: number | null; verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; file_status?: ApiFileStatus; uploaded: boolean; received_at: string }
+export interface ApiSupplierProject { name: string; slug: string; min_score: number; ids_name?: string | null; naming?: boolean; note?: string; check?: string; project?: string; profile?: string; profile_version?: number; due_day?: number; due_hour?: number; client?: string; place?: string }
+export interface ApiSupplierDelivery extends ApiFaults { by_person?: boolean; id: string; file_name: string; file_hash: string; project: string; score: number | null; verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; file_status?: ApiFileStatus; uploaded: boolean; received_at: string }
 export interface ApiSupplierHome { supplier: { name: string }; receiver: string; max_file_mb: number; projects: ApiSupplierProject[]; deliveries: ApiSupplierDelivery[] }
 
 /** The supplier's own page: no account, only the token from their link. One retry on a network blip. */
@@ -169,24 +207,36 @@ const get = async <T>(path: string): Promise<PaidResult<T>> => {
   const r = await request<T>(path)
   return !r.ok && r.error.code === 'network' ? request<T>(path) : r
 }
-const send = <T>(method: string, path: string, body?: unknown) => request<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) })
+const send = <T>(method: string, path: string, body?: unknown, within?: number) => request<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }, within)
 
 // ── Shapes (snake_case as the API sends them) ────────────────────────────────
 
 export type ApiRole = 'owner' | 'admin' | 'editor' | 'reviewer' | 'viewer' | 'guest'
 export interface ApiMe { user_id: string; org_id: string | null; role: ApiRole; can: string[]; projects?: string[] | null }
-export interface ApiMember { user_id: string; role: ApiRole; since: string }
+/** `name`: what whoever invited them wrote, or what they changed it to. Null for who made the company. */
+export interface ApiMember { user_id: string; name?: string | null; role: ApiRole; since: string }
+export interface ApiInvite { id: string; name: string; role: ApiRole; created_at: string; expires_at: string; expired: boolean }
+export interface ApiTeam { company?: string; me?: string; /** This person may invite and take out. */ manage?: boolean; members: ApiMember[]; invites?: ApiInvite[]; seats: { paid: number; used: number } }
+/** A project several people of the company work on (../workspace/share). */
+export interface ApiShared { id: string; name: string; rev: number; with_files: boolean; mine: boolean; updated_by: string | null; by_me: boolean; updated_at: string }
+export interface ApiClientPage { id: string; name: string; token: string; password: boolean; /** Closed after too many wrong passwords. */ locked: boolean; content_hash: string; views: number; viewed_at: string | null; published_at: string }
+/** Name, SHA-256 and bytes of a part. */
+export interface ApiPart { n: string; h: string; s: number }
+export type ApiSharedNow = { rev: number; same: true } | { rev: number; same: false; name: string; with_files: boolean; /** Of the ones that every change touches, where to read them. */ parts: Array<ApiPart & { url?: string }>; updated_by: string | null; by_me: boolean; updated_at: string }
 export interface ApiIssue { number: number; title: string; status: 'open' | 'in_progress' | 'resolved' | 'closed'; priority: 'low' | 'normal' | 'high' | 'critical'; assignee_id: string | null; element_guids: string[]; due_at: string | null; rule_id: string | null; delivery_id: string | null; created_at: string; updated_at: string }
 export interface ApiVersion { id: string; container: string; revision: number; file_name: string; state: 'wip' | 'shared' | 'published' | 'archived'; suitability: string; score: number | null; failed_specs: number | null; uploaded_by: string | null; created_at: string; validated_at: string | null }
 export interface ApiStandard { min_score: number; require_review: boolean; auto_issues: boolean; requirement_set_id: string | null }
 export interface ApiAuditEvent { type: string; actor_id: string | null; from: string | null; to: string | null; details: Record<string, unknown>; at: string }
 /** The delivered file itself: still waiting, fine, cut short / unclosed, not an IFC, or not the file declared. */
 export type ApiFileStatus = 'pending' | 'ok' | 'damaged' | 'not_ifc' | 'mismatch'
-export interface ApiDelivery { file_status?: ApiFileStatus; auto?: { verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; at: string | null } | null; review?: { verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; by: string; at: string | null } | null; id: string; file_name: string; file_hash?: string; size_bytes?: number; supplier_id?: string; requirement_set_id?: string; decided_at?: string | null; decided_by?: string | null; supplier: string; requirement_set: string; score: number | null; required_score: number; failed_specs: number | null; verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; received_at: string; sealed_at: string | null }
+export interface ApiDelivery extends ApiFaults { uploaded?: boolean; /** It came by the project's link: the name is what they wrote, nobody checked it. */ by_link?: boolean; contact?: string | null; file_status?: ApiFileStatus; auto?: { verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; at: string | null } | null; review?: { verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; by: string; at: string | null } | null; id: string; file_name: string; file_hash?: string; size_bytes?: number; supplier_id?: string; requirement_set_id?: string; decided_at?: string | null; decided_by?: string | null; supplier: string; requirement_set: string; score: number | null; required_score: number; failed_specs: number | null; verdict: 'pending' | 'accepted' | 'rejected'; reason: string | null; received_at: string; sealed_at: string | null }
 export interface ApiSupplier { id: string; created_at?: string; revoked_at?: string | null; name: string; discipline: string | null; deliveries: number; decided: number; firstTimeRate: number; avgScore: number | null; trend: number[] }
 export interface ApiCredits { plan: string; balances: { cloud: number; ai: number; api: number }; monthly: { cloud: number; ai: number; api: number } }
 export interface ApiRequirementVersion { version: number; note: string; created_by: string; created_at: string }
-export interface ApiRequirementSet { id: string; name: string; slug: string; min_score: number; content?: string }
+/** `link`: the project's own link for handing files over (./inbox); null = none, or closed. */
+export interface ApiRequirementSet { id: string; name: string; slug: string; min_score: number; content?: string; deliveries?: number; link?: string | null; link_made_at?: string | null; ids_name?: string | null }
+/** What our check found, rule by rule, and the names of the requirements of the IDS that fail. */
+export interface ApiFaults { rules?: { rule_id: string; count: number; severity: 'error' | 'warning' | 'info' }[]; specs?: string[]; /** We could not check it: our fault, a person looks at it. */ not_checked?: boolean }
 export interface ApiMail { id: string; to: string; subject: string; kind: string; ref_type: string | null; ref_id: string | null; status: 'awaiting' | 'queued' | 'sent' | 'delivered' | 'bounced' | 'complained' | 'failed' | 'cancelled'; approved_by?: string | null; sent_at?: string | null; error?: string | null; created_by: string; created_at: string; cancelled_at: string | null }
 export type ApiMailKind = 'delivery_rejected' | 'delivery_accepted' | 'issue_digest' | 'clash_report' | 'other'
 export interface ApiContact { id: string; email: string; name: string | null; lang: string; consent_at: string | null; consent_source: string | null; unsubscribed_at: string | null; created_at: string }
@@ -235,7 +285,37 @@ export interface ApiMwAccount { paid_until: string | null; expired: boolean; sup
 
 export const paidApi = {
   me: () => get<ApiMe>('/team/me'),
-  members: () => get<{ members: ApiMember[]; seats: { paid: number; used: number } }>('/team/members'),
+  members: () => get<ApiTeam>('/team/members'),
+  invite: (name: string, role: ApiRole) => send<{ invite: ApiInvite; token: string }>('POST', '/team/invites', { name, role }),
+  inviteAgain: (id: string) => send<{ invite: ApiInvite; token: string }>('POST', `/team/invites/${encodeURIComponent(id)}/link`),
+  withdrawInvite: (id: string) => send<unknown>('DELETE', `/team/invites/${encodeURIComponent(id)}`),
+  removeMember: (userId: string) => send<unknown>('DELETE', `/team/members/${encodeURIComponent(userId)}`),
+  setMyName: (name: string) => send<{ name: string }>('PATCH', '/team/me', { name }),
+  startTrial: (token: string, company?: string) => send<{ org_id: string; ends_at: string }>('POST', '/trial/start', { token, ...(company ? { company } : {}) }),
+  answerTrial: (a: TrialAnswers) => send<{ trial: TrialInfo | null }>('POST', '/trial/answers', a),
+  joinTeam: (token: string, name?: string) => send<{ org_id: string; company: string; already: boolean }>('POST', '/team/join', { token, ...(name ? { name } : {}) }),
+
+  shared: () => get<{ company: string; projects: ApiShared[] }>('/shared'),
+  sharedNow: (id: string, have = 0) => get<ApiSharedNow>(`/shared/${encodeURIComponent(id)}?have=${have}`),
+  sendParts: (id: string, parts: readonly Omit<ApiPart, 'n'>[]) => send<{ parts: { h: string; url: string }[] }>('POST', `/shared/${encodeURIComponent(id)}/parts`, { send: parts.map(({ h, s }) => ({ h, s })) }),
+  sentParts: (id: string, hashes: readonly string[]) => send<{ there: string[] }>('POST', `/shared/${encodeURIComponent(id)}/parts`, { sent: hashes }),
+  readParts: (id: string, hashes: readonly string[]) => send<{ parts: { h: string; url: string }[] }>('POST', `/shared/${encodeURIComponent(id)}/parts`, { read: hashes }),
+  putShared: (id: string, v: { base: number; name: string; with_files?: boolean; parts: readonly ApiPart[] }) => send<{ rev: number }>('PUT', `/shared/${encodeURIComponent(id)}`, v),
+  unshare: (id: string) => send<unknown>('DELETE', `/shared/${encodeURIComponent(id)}`),
+  // Working at the same time (../workspace/{live,pass}).
+  liveTicket: () => send<{ ticket: string }>('POST', '/live/ticket', {}),
+  together: () => get<ApiTogether>('/together'),
+  tell: (items: readonly ApiTell[]) => send<{ told: number }>('POST', '/together/tell', { items }),
+  noticesDone: (ids: readonly string[], done: boolean) => send<{ done: number }>('POST', '/together/done', { ids, done }),
+  setTogether: (v: { project?: { id: string; hears: Hears }; quiet_until?: string | null; hidden?: boolean }) => send<{ settings: ApiHow }>('PUT', '/together/settings', v),
+  pass: (v: ApiPass) => send<{ passed: ApiPassed; send: { h: string; url: string }[] }>('POST', '/passed', v),
+  passSent: (id: string) => send<{ passed: ApiPassed | null; missing: string[] }>('POST', `/passed/${id}/sent`),
+  /** Its pictures, small in the line of who got it: it is not told that it was opened. */
+  passLook: (id: string) => send<{ files: Array<{ h: string; n: string; s: number; url: string }> }>('POST', `/passed/${id}/open?look=1`),
+  passOpen: (id: string) => send<{ files: Array<{ h: string; n: string; s: number; url: string }> }>('POST', `/passed/${id}/open`),
+  passBack: (id: string) => send<{ taken_back: true; opened: boolean; left: number }>('POST', `/passed/${id}/back`),
+  passEdit: (id: string, note: string) => send<{ passed: ApiPassed }>('PATCH', `/passed/${id}`, { note }),
+  passedWith: (user: string) => get<{ passed: ApiPassed[] }>(`/passed?with=${encodeURIComponent(user)}`),
   setRole: (userId: string, role: ApiRole) => send<{ member: ApiMember }>('PATCH', `/team/members/${encodeURIComponent(userId)}`, { role }),
 
   issues: (status?: ApiIssue['status']) => get<{ issues: ApiIssue[] }>(`/issues${status ? `?status=${status}` : ''}`),
@@ -300,8 +380,12 @@ export const paidApi = {
   publishRequirementVersion: (id: string, content: string, note: string) => send<{ version: number; created_at: string }>('POST', `/rulesets/${encodeURIComponent(id)}/versions`, { content, note }),
 
   requirementSets: () => get<{ requirement_sets: ApiRequirementSet[] }>('/reception/requirements'),
-  createRequirementSet: (name: string, min_score: number, content: string) => send<{ requirement_set: ApiRequirementSet }>('POST', '/reception/requirements', { name, min_score, content }),
-  updateRequirementSet: (id: string, patch: { name?: string; min_score?: number; content?: string }) => send<{ requirement_set: ApiRequirementSet }>('PATCH', `/reception/requirements/${id}`, patch),
+  createRequirementSet: (name: string, min_score: number, content: string, ids?: { name: string; xml: string }) => send<{ requirement_set: ApiRequirementSet }>('POST', '/reception/requirements', { name, min_score, content, ...(ids ? { ids } : {}) }),
+  /** The link of a project: a new one (the one before stops at once), or none. */
+  makeProjectLink: (id: string) => send<{ link: string }>('POST', `/reception/requirements/${id}/link`),
+  closeProjectLink: (id: string) => send<{ link: null }>('DELETE', `/reception/requirements/${id}/link`),
+  deliveryFile: (id: string) => get<{ url: string; file_name: string; file_hash: string; size_bytes: number }>(`/reception/deliveries/${id}/file`),
+  updateRequirementSet: (id: string, patch: { name?: string; min_score?: number; content?: string; ids?: { name: string; xml: string } | null }) => send<{ requirement_set: ApiRequirementSet }>('PATCH', `/reception/requirements/${id}`, patch),
   /** New token, the old one dead at once (Owner/Admin/Editor with reception.manage). */
   rotateSupplier: (id: string) => send<{ supplier: { id: string }; token: string }>('POST', `/reception/suppliers/${id}/rotate`),
   /** The token is dead for good; past deliveries stay on the register. */
@@ -338,6 +422,11 @@ export const paidApi = {
   deleteEndpoint: (id: string) => send<unknown>('DELETE', `/webhooks/endpoints/${id}`),
   createEndpoint: (url: string, events: string[]) => send<{ endpoint: ApiEndpoint; secret: string }>('POST', '/webhooks/endpoints', { url, events }),
 
+  clientPages: () => get<{ company: string; pages: ApiClientPage[] }>('/client-pages'),
+  /** With its pictures inside: a slow connection needs more than a question does. */
+  publishPage: (id: string, b: { name: string; content: unknown; hash: string; password?: string | null }) => send<{ page: ApiClientPage }>('PUT', `/client-pages/${id}`, b, 120_000),
+  newPageLink: (id: string) => send<{ page: ApiClientPage }>('POST', `/client-pages/${id}/link`),
+  withdrawPage: (id: string) => send<{ ok: true }>('DELETE', `/client-pages/${id}`),
   links: () => get<{ links: ApiClientLink[] }>('/links'),
   /** The token comes back once; the share URL is built from it. */
   createLink: (b: { label: string; project: string; version: string; expires_in_days: number | null; password?: string; allow_download?: boolean; show_report?: boolean }) => send<{ link: ApiClientLink; token: string }>('POST', '/links', b),

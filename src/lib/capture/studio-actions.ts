@@ -4,6 +4,7 @@
 // the store's `job` and is cancellable with an AbortSignal.
 
 import { useClipStudioStore } from '../../stores/clipStudioStore'
+import { drawable, isHeicName } from '../photos/heic'
 import { useModelStore } from '../../stores/modelStore'
 import { useValidationStore } from '../../stores/validationStore'
 import { useEditorStore } from '../../stores/editorStore'
@@ -49,8 +50,8 @@ export function canRenderShots(): boolean {
 
 export async function probeFile(file: File): Promise<{ source: MediaSource; media: SourceMedia }> {
   const id = makeId('src')
-  if (file.type.startsWith('image/')) {
-    const image = await createImageBitmap(file)
+  if (file.type.startsWith('image/') || isHeicName(file)) {
+    const image = await createImageBitmap(await drawable(file))
     return {
       source: { id, kind: 'image', label: file.name, durationSec: 3, width: image.width, height: image.height },
       media: { kind: 'image', image, width: image.width, height: image.height },

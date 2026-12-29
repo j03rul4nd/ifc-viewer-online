@@ -1,0 +1,122 @@
+// ─── The library of the company, with several people on it ───────────────────
+// Every change is sent at once, one request at a time for each set: two quick
+// changes of the same person are never taken for two people. When somebody saved
+// before, both are joined; only a rule that both changed is asked about.
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { getPaidToken, paidApi, type PaidError } from '../../../../lib/cloud/paid-client'
+import { joinSets, type Clash } from '../../../../lib/workspace/rules/team'
+import { loadLibrary, saveSet, type Synced } from './library-sync'
+import type { RuleSet } from './rules-lib'
+import { companyOf, keepUnsent, readUnsent } from './unsent'
+
+export interface Doubt { mine: RuleSet; theirs: RuleSet; base?: RuleSet; clashes: Clash[]; notDone: boolean }
+export type Told = { kind: 'saved' } | { kind: 'joined'; name: string } | { kind: 'error'; code: string }
+
+interface Kept { /** As the server has it. */ base: RuleSet; at: Synced }
+
+export function useTeamLibrary({ live, onOff, tell, onLoadError }: {
+  live: boolean; /** The server keeps no rules: here is what was written meanwhile. */ onOff: (early: RuleSet[]) => void; tell: (t: Told) => void; onLoadError: (e: PaidError) => void
+}): { sets: RuleSet[]; change: (f: (l: RuleSet[]) => RuleSet[]) => void; doubt: Doubt | null; /** The company's rules could not be read: what there is, nobody knows. */ failed: boolean; again: () => void; settle: (pick: ReadonlyMap<string, 'mine' | 'theirs'> | null) => void } {
+  const [sets, setSets] = useState<RuleSet[]>([]), now = useRef(sets), kept = useRef(new Map<string, Kept>()), busy = useRef(new Set<string>()), ready = useRef(false), [failed, setFailed] = useState(false), company = useRef('')
+  const [doubts, setDoubts] = useState<Doubt[]>([]), asking = useRef(new Set<string>())
+  const said = useRef({ onOff, tell, onLoadError }); said.current = { onOff, tell, onLoadError }
+  const show = useCallback((l: RuleSet[]): void => { now.current = l; setSets(l) }, [])
+  /** What the server does not have yet stays in this browser until it has it. */
+  const note = useCallback((): void => {
+    keepUnsent(company.current, now.current.flatMap((s) => { const k = kept.current.get(s.id); return k?.base === s ? [] : [{ set: s, ...(k ? { base: k.base, at: k.at } : {}) }] }))
+  }, [])
+  const swap = useCallback((s: RuleSet): void => show(now.current.map((x) => (x.id === s.id ? s : x))), [show])
+
+  const send = useCallback(async (id: string): Promise<void> => {
+    if (busy.current.has(id) || asking.current.has(id)) return
+    busy.current.add(id)
+    try {
+      // While one goes, others may come: the last one is what counts.
+      for (;;) {
+        const s = now.current.find((x) => x.id === id), k = kept.current.get(id)
+        if (!s || s === k?.base) return
+        const res = await saveSet(s, k?.at)
+        if (res.ok) { kept.current.set(id, { base: s, at: res.synced }); if (now.current.find((x) => x.id === id) === s) said.current.tell({ kind: 'saved' }); continue }
+        if (!('conflict' in res)) { said.current.tell({ kind: 'error', code: res.error.code }); return }
+        const mine = now.current.find((x) => x.id === id)
+        if (!mine) return
+        const j = joinSets(k?.base, mine, res.conflict)
+        kept.current.set(id, { base: res.conflict, at: res.synced })
+        if (j.clashes.length || j.notDone) { asking.current.add(id); setDoubts((l) => [...l, { mine, theirs: res.conflict, ...(k ? { base: k.base } : {}), clashes: j.clashes, notDone: !!j.notDone }]); return }
+        swap(j.set); said.current.tell({ kind: 'joined', name: j.set.name })
+      }
+    } finally { busy.current.delete(id); note() }
+  }, [swap, note])
+
+  /** Deleted in the server too. If it could not be, it comes back: it would have come back anyway, later and without a word. */
+  const drop = useCallback(async (s: RuleSet): Promise<void> => {
+    const k = kept.current.get(s.id)
+    if (!k) return
+    const res = await paidApi.deleteRuleset(k.at.serverId)
+    if (res.ok || res.error.code === 'not_found') { kept.current.delete(s.id); return }
+    if (!now.current.some((x) => x.id === s.id)) show([...now.current, s])
+    said.current.tell({ kind: 'error', code: res.error.code })
+  }, [show])
+
+  /** `null`: what the others have stays, and mine is dropped. */
+  const settle = useCallback((pick: ReadonlyMap<string, 'mine' | 'theirs'> | null): void => {
+    const d = doubts[0]
+    if (!d) return
+    const id = d.mine.id, mine = now.current.find((x) => x.id === id) ?? d.mine
+    asking.current.delete(id); setDoubts((l) => l.slice(1))
+    swap(pick ? joinSets(d.base, mine, d.theirs, pick).set : d.theirs)
+    void send(id)
+  }, [doubts, send, swap])
+
+  const change = useCallback((f: (l: RuleSet[]) => RuleSet[]): void => {
+    const before = now.current, next = f(before)
+    show(next); note()
+    if (!ready.current) return
+    for (const s of next) if (!before.includes(s)) void send(s.id)
+    for (const s of before) if (!next.some((x) => x.id === s.id)) void drop(s)
+  }, [send, show, drop, note])
+
+  const load = useCallback(async (first: boolean): Promise<void> => {
+    const res = await loadLibrary()
+    if (!res.ok) {
+      if (!first && ready.current) return
+      if (res.error.code === 'service_disabled' || res.error.code === 'cloud_disabled') { setFailed(false); keepUnsent(company.current, []); said.current.onOff(now.current) } else { setFailed(true); if (first) said.current.onLoadError(res.error) }
+      return
+    }
+    // What this person is changing is not replaced under their hands: it is joined when it is saved.
+    const mine = now.current, fresh = res.sets.map((s): RuleSet => {
+      const here = mine.find((x) => x.id === s.id), k = kept.current.get(s.id)
+      if (here && (busy.current.has(s.id) || asking.current.has(s.id) || (k && here !== k.base))) return here
+      if (here && k?.at.updatedAt === res.sync[s.id].updatedAt) return here
+      kept.current.set(s.id, { base: s, at: res.sync[s.id] })
+      return s
+    })
+    // Not in the server: just written here, or deleted by somebody while this person was changing it. Neither is lost.
+    const early = mine.filter((x) => !fresh.some((s) => s.id === x.id) && kept.current.get(x.id)?.base !== x)
+    for (const x of early) kept.current.delete(x.id)
+    ready.current = true; setFailed(false)
+    show([...fresh, ...early])
+    // And what was changed in one the server has, before the page was closed.
+    for (const s of [...early, ...fresh]) if (kept.current.get(s.id)?.base !== s) void send(s.id)
+  }, [send, show])
+
+  useEffect(() => {
+    if (!live) return
+    let on = true
+    void getPaidToken().catch(() => null).then((t) => {
+      if (!on) return
+      company.current = companyOf(t)
+      const left = readUnsent(company.current).filter((x) => !now.current.some((y) => y.id === x.set.id))
+      for (const x of left) if (x.base && x.at) kept.current.set(x.set.id, { base: x.base, at: x.at })
+      if (left.length) show([...now.current, ...left.map((x) => x.set)])
+      void load(true)
+    })
+    // Back on this page: what the others did meanwhile.
+    const back = (): void => { if (document.visibilityState === 'visible') void load(false) }
+    document.addEventListener('visibilitychange', back); addEventListener('online', back)
+    return () => { on = false; document.removeEventListener('visibilitychange', back); removeEventListener('online', back) }
+  }, [live, load, show])
+
+  return { sets, change, doubt: doubts[0] ?? null, failed, again: useCallback(() => void load(true), [load]), settle }
+}

@@ -25,6 +25,8 @@ const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"'
  * escapes every value (xmlEscape in lib/bcf), and other tools do the same.
  */
 function xmlUnescape(s: string): string {
+  // What is inside a CDATA is written as it is: nothing in it is decoded.
+  if (s.includes('<![CDATA[')) return s.split(/<!\[CDATA\[([\s\S]*?)\]\]>/).map((t, i) => (i % 2 ? t : xmlUnescape(t))).join('')
   return s.replace(/&(?:(amp|lt|gt|quot|apos)|#(\d+)|#x([\da-fA-F]+));/g, (ref, name, dec, hex) => {
     if (name) return ENTITIES[name]
     const code = dec ? parseInt(dec, 10) : parseInt(hex, 16)
@@ -183,6 +185,9 @@ export function parseViewpoint(vpXml: string, vpGuid: string, snapshotB64?: stri
 
 // ── Markup parser ─────────────────────────────────────────────────────────────
 
+/** What a topic holds that has fields of its own. */
+const NESTED = ['DocumentReferences', 'DocumentReference', 'BimSnippet', 'RelatedTopics', 'RelatedTopic', 'Comments', 'Viewpoints']
+
 function parseMarkup(markupXml: string, topicGuid: string): Omit<BcfTopic, 'viewpoints' | 'source'> {
   const topicBlock = tagText(markupXml, 'Topic')
     || tagText(markupXml, 'bim:Topic')
@@ -191,7 +196,9 @@ function parseMarkup(markupXml: string, topicGuid: string): Omit<BcfTopic, 'view
   const topicTag = openTag(markupXml, 'Topic') || openTag(markupXml, 'bim:Topic') || ''
   const guid     = attr(topicTag, 'Guid') || topicGuid
 
-  const text = (tag: string) => xmlUnescape(tagText(topicBlock, tag))
+  // A document that the topic names has a <Description> too: without one of its own, the topic took it.
+  const own = NESTED.reduce((s, tag) => s.replace(new RegExp(`<((?:\\w+:)?)${tag}(?:\\s[^>]*?)?(?:/>|>[\\s\\S]*?</\\1${tag}>)`, 'gi'), ''), topicBlock)
+  const text = (tag: string) => xmlUnescape(tagText(own, tag))
 
   const title    = text('Title')
   const desc     = text('Description')

@@ -5,6 +5,7 @@
 // window, and says so instead of pretending the work was saved.
 
 import type { SketchBrand } from './brand'
+import { drawable } from '../photos/heic'
 import { isSketchDoc } from './document'
 import type { ReferenceImage, SketchDoc } from './types'
 
@@ -161,7 +162,7 @@ const MAX_IMAGE_SIDE = 2048
 
 export async function readImageFile(file: File, id: string): Promise<ReferenceImage | null> {
   try {
-    const bitmap = await createImageBitmap(file)
+    const bitmap = await createImageBitmap(await drawable(file, MAX_IMAGE_SIDE))
     const k = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height))
     const width = Math.round(bitmap.width * k)
     const height = Math.round(bitmap.height * k)

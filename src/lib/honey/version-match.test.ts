@@ -90,4 +90,11 @@ describe('sampleGuids', () => {
     expect(sampleGuids(tree)).toEqual(['p', 's', 'b', 'x'])
     expect(sampleGuids(tree, 2)).toEqual(['p', 's'])
   })
+  it('takes the elements, and not what every discipline of a building shares', () => {
+    const of = (...e: string[]) => sampleGuids([{ globalId: 'project', children: [{ globalId: 'storey', containedElements: e.map((globalId) => ({ globalId })) }] }])
+    expect(of('w1', 'w2')).toEqual(['w1', 'w2'])
+    const arq = { id: 'a', fileName: 'PASI-M3-A-0001-P01.ifc', projectName: 'Casa del muro', guids: of(...ids('w', 9)) }
+    expect(matchPair(arq, { id: 's', fileName: 'PASI-M3-S-0001-P01.ifc', projectName: 'Casa del muro', guids: of(...ids('c', 6)) })).toBeNull()
+    expect(matchPair(arq, { id: 'b', fileName: 'PASI-M3-A-0001-P02.ifc', projectName: 'Casa del muro', guids: of(...ids('w', 9, 1)) })?.reason).toBe('projectName')
+  })
 })

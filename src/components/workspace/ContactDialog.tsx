@@ -8,6 +8,7 @@ import { useMemo, useState } from 'react'
 import type { TicketKind } from './sample-data'
 import { Dialog, Field, Primary, Quiet, inputClass } from './ui'
 import { useTx } from './i18n'
+import { useRoundOn } from './sections/round/on'
 
 export const KIND_LABEL: Record<TicketKind, string> = {
   question: 'A question', bug: 'Something is not working', billing: 'Billing or invoices', data_request: 'My data (privacy)',
@@ -43,7 +44,7 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
   refId?: string
   onClose: () => void
 }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   const [kind, setKind] = useState<TicketKind>(initialKind)
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
@@ -68,7 +69,7 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
       <div role="radiogroup" aria-label={tx("Topic")} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {(Object.keys(KIND_LABEL) as TicketKind[]).map((k) => (
           <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
-            className={`text-left rounded-[9px] border px-3 py-2.5 text-[12.5px] ${kind === k ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
+            className={`text-left min-h-[var(--tap,0px)] sm:min-h-0 rounded-[9px] border px-3 py-2.5 text-[12.5px] ${kind === k ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
             {tx(KIND_LABEL[k])}
           </button>
         ))}
@@ -77,7 +78,7 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
       <div className="mt-4 grid gap-3">
         <Field label={tx("Subject")}><input className={inputClass} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} /></Field>
         <Field label={tx("Details")} hint={kind === 'bug' ? tx("Steps to reproduce help most. Attach a screenshot if you have one.") : undefined}>
-          <textarea className={`${inputClass} !h-[120px] py-2 resize-y`} value={body} placeholder={PLACEHOLDER[kind]} onChange={(e) => setBody(e.target.value)} />
+          <textarea className={`${inputClass} !h-[120px] py-2 resize-y`} value={body} placeholder={round ? tx(PLACEHOLDER[kind]) : PLACEHOLDER[kind]} onChange={(e) => setBody(e.target.value)} />
         </Field>
         <div className="flex flex-wrap items-center gap-2">
           <Quiet>{tx("Attach files")}</Quiet>

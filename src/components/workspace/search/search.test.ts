@@ -17,9 +17,13 @@ describe('fuzzy matching', () => {
   it('ignores case and accents, prefers substrings and word starts', () => {
     expect(fold('Ampliación')).toBe('ampliacion')
     expect(fuzzyScore('ampliacion', 'Hospital Comarcal — Ampliación')).not.toBeNull()
-    expect(fuzzyScore('cjb', 'Cloud jobs')).not.toBeNull()
+    expect(fuzzyScore('cj', 'Cloud jobs')).not.toBeNull()
+    // Letters from anywhere find anything: a person looking for a wall got SharePoint.
+    expect(fuzzyScore('baño', 'Abrir desde SharePoint')).toBeNull()
+    expect(fuzzyScore('baño muro', 'Muro del baño')).not.toBeNull()
+    expect(fuzzyScore('muro del baño', 'El baño: muro sin placa')).toBeNull()
     expect(fuzzyScore('xyz', 'Cloud jobs')).toBeNull()
-    expect(fuzzyScore('jobs', 'Cloud jobs')!).toBeGreaterThan(fuzzyScore('cjb', 'Cloud jobs')!)
+    expect(fuzzyScore('jobs', 'Cloud jobs')!).toBeGreaterThan(fuzzyScore('cj', 'Cloud jobs')!)
     expect(fuzzyScore('cert', 'Certificates')!).toBeGreaterThan(fuzzyScore('cert', 'Concert hall')!)
   })
 })
@@ -41,6 +45,21 @@ describe('palette search', () => {
     expect(groups[0].items[0].key).toBe('project:hospital')
     expect(searchItems(items, 'cloud job')[0].items[0].label).toMatch(/cloud job/i)
     expect(searchItems(items, 'qqqqzz')).toEqual([])
+  })
+
+  it('finds a person, how much they have open, and the tasks they have', () => {
+    const l = buildItems(data, tx, { visible: all, people: [{ name: 'Marta Ruiz', open: 3 }, { name: 'Iván', open: 0 }], work: [{ n: 7, title: 'Order the glass', state: 'open', labels: [], assignees: ['Marta Ruiz', 'me'] }] })
+    const got = searchItems(l, 'marta').flatMap((g) => g.items)
+    expect(got.find((i) => i.kind === 'person')).toMatchObject({ label: 'Marta Ruiz', target: { type: 'path', path: 'work?who=Marta%20Ruiz&mine=0' } })
+    expect(got.some((i) => i.key === 'task:7')).toBe(true)
+    expect(l.filter((i) => i.label === 'Iván')[0].hint).toBeUndefined()
+  })
+
+  it('with the round on, the guides of how the pages were before are not offered', () => {
+    const guides = (round: boolean): string[] => buildItems(data, tx, { visible: all, round }).filter((i) => i.target.type === 'tour').map((i) => i.key)
+    expect(guides(false)).toContain('help:project')
+    expect(guides(true)).not.toContain('help:project')
+    expect(guides(true)).toContain('help:scenes')
   })
 
   it('leaves out what the role cannot open', () => {
@@ -92,6 +111,11 @@ describe('palette search', () => {
     expect(of('file')).toMatchObject([{ label: 'arq.ifc', hint: 'Library', target: { type: 'file' } }, { label: 'Drawings' }, { label: 'section.pdf', hint: 'Drawings', target: { type: 'path', path: 'files/f2' } }])
     expect(of('scene')).toMatchObject([{ target: { type: 'path', path: 'scenes/s1' } }])
     expect(of('page')).toMatchObject([{ target: { type: 'path', path: 'pages/view/handover' } }])
+  })
+
+  it('finds a place by its name in another language, with the round on and only then', () => {
+    const named = (round: boolean, q: string) => searchItems(buildItems(data, tx, { visible: all, round }), q).flatMap((g) => g.items.map((i) => i.key))
+    for (const [q, key] of [['reglas', 'section:rules'], ['Projekte', 'section:projects'], ['tâches', 'section:work'], ['チーム', 'section:team']]) { expect(named(true, q), q).toContain(key); expect(named(false, q), q).not.toContain(key) }
   })
 
   it('finds the user’s own issues and delivered files', () => {

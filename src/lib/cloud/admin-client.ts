@@ -267,3 +267,18 @@ export const listAdminAudit = (
   const q = qs.toString()
   return request<{ entries: AdminAuditEntry[]; next_cursor: string | null }>(token, `/admin/audit${q ? `?${q}` : ''}`)
 }
+
+// ── Free trials (src/routes/trials.ts of the Worker) ──────────────────────────
+
+export interface AdminTrial {
+  id: string; label: string; days: number; every_days: number; open_until: string; created_at: string
+  company: string | null; started_at: string | null; ends_at: string | null; pays: boolean
+  state: 'waiting' | 'expired' | 'running' | 'asked' | 'paused' | 'ended'
+  /** Newest first. A quote is only there when they gave it to be published. */
+  answers: { at: string; used_for: string; missing: string; would_pay: 'yes' | 'not_yet' | 'no'; quote: string | null; quote_by: string | null }[]
+}
+export const listTrials = (token: string) => request<{ trials: AdminTrial[] }>(token, '/admin/trials')
+/** The token is told once: it is the link (see trialUrl). */
+export const createTrial = (token: string, body: { label: string; days: number }) => request<{ trial: AdminTrial; token: string }>(token, '/admin/trials', jsonInit('POST', body))
+export const renewTrialLink = (token: string, id: string) => request<{ token: string; open_until: string }>(token, `/admin/trials/${encodeURIComponent(id)}/link`, { method: 'POST' })
+export const addTrialDays = (token: string, id: string, days: number) => request<{ trial: AdminTrial }>(token, `/admin/trials/${encodeURIComponent(id)}`, jsonInit('PATCH', { days }))

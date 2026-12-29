@@ -6,6 +6,7 @@
 // viewer; this only links to it. The public fake door (BatchFolderDoor) is
 // separate and unchanged.
 
+import TooHigh from '../projects/TooHigh'
 import { useEffect, useRef, useState } from 'react'
 import { Panel, Primary, Quiet, Banner, DataList, Dot, Field, Dialog, inputClass, scoreColor, fmtInt } from '../../ui'
 import { PRO_PROFILES, PASS_MARK, SAMPLE_FOLDER, SAMPLE_SKIPPED, MAX_FILES, MAX_TOTAL_MB, type BatchFile, type BatchStatus } from './pro-sample'
@@ -19,10 +20,13 @@ import CheckField from '../projects/CheckField'
 import { checkName, minOf } from '../projects/ProjectForm'
 import { useJ } from '../projects/strings'
 import { wsLocale } from '../../i18n'
-import { getRuleLabel } from '../../../../types'
-import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
+import { useRuleTitle } from '../round/plain-rule'
+import { useBrandPaper } from '../brand/useBrandPaper'
 import { BadZipError, dropped, folderItems, type FolderItem } from '../../../../lib/workspace/batch/intake'
 import type { ProjectCheck } from '../../../../lib/workspace/projects/model'
+import { useRoundOn } from '../round/on'
+import { useW } from '../../clean/strings'
+import { FunctionPicture } from '../../../covers/WhatItDoes'
 import type { CheckResult } from '../../../../lib/workspace/projects/check'
 
 interface Row { file: BatchFile; status: BatchStatus; item?: FolderItem; result?: CheckResult; where?: string }
@@ -46,8 +50,8 @@ function StatusCell({ s }: { s: BatchStatus }) {
   return <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap" style={{ color: s === 'fail' || s === 'unreadable' ? color : 'var(--text)' }}><Dot color={color} />{p(label)}</span>
 }
 
-export default function BatchFolder() {
-  const p = useP(), j = useJ()
+export default function BatchFolder({ own: real = false }: { /** Somebody with projects of their own: no made-up results next to them. */ own?: boolean } = {}) {
+  const p = useP(), j = useJ(), round = useRoundOn(), w = useW(), ruleTitle = useRuleTitle()
   const sampleBrand = useBrand()
   const [check, setCheck] = useState<ProjectCheck>({ kind: 'profile', id: 'quality' })
   const [min, setMin] = useState(String(PASS_MARK))
@@ -91,7 +95,7 @@ export default function BatchFolder() {
     const c = new AbortController()
     ctl.current?.abort(); ctl.current = c
     const { hashFile, checkFile } = await import('../../../../lib/workspace/projects/check')
-    const lowest = minOf(min)
+    const lowest = minOf(min) === null ? null : Math.min(100, minOf(min)!)
     let kept = 0
     for (const item of items) {
       if (c.signal.aborted) return
@@ -154,24 +158,28 @@ export default function BatchFolder() {
   const worst = (r: Row): string => {
     if (!r.result) return r.file.worstRule ? p(r.file.worstRule) : ''
     const rule = topRule(r.result.file)
-    return rule ? getRuleLabel(rule, wsLocale()) : r.result.file.ids?.failing[0]?.name ?? ''
+    return rule ? ruleTitle(rule) : r.result.file.ids?.failing[0]?.name ?? ''
   }
   const told = () => rows.filter((r) => r.status !== 'cancelled').map((r) => (r.item ? { ...r, file: { ...r.file, name: r.item.path, worstRule: worst(r) || undefined } } : r))
   const now = new Date().toISOString()
   const csv = () => example ? toCsv(told(), profile) : realCsv(told().map((r) => ({ path: r.file.name, sizeMb: r.file.sizeMb, status: r.status, worst: worst(r), file: r.result?.file ?? null })), profile)
   // The brand from Settings, or none: never the sample studio on a real report.
-  const own = loadCompanyBrand()
-  const brand = example ? sampleBrand : { studio: own?.name ?? '', logo: own?.logo ?? null }
+  const paper = useBrandPaper({ doc: 'check' })
+  const brand = example ? sampleBrand : paper.brand
   const stamp = `${profile.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}`
 
-  return (
-    <div data-pro="batch-folder">
+  const how = (
       <div className="flex flex-col sm:flex-row sm:items-end gap-3 mb-4">
         <div className="sm:w-[300px]"><CheckField label={p('Check against')} value={check} disabled={running || rows.length > 0} onChange={setCheck} /></div>
-        <Field label={j('Lowest score accepted')} className="sm:w-[170px]">
+        <Field help="min-score" label={j('Lowest score accepted')} hint={Number(min) > 100 ? <TooHigh value={min} /> : undefined} className="sm:w-[170px]">
           <input className={`${inputClass} tabular-nums`} inputMode="numeric" value={min} maxLength={3} disabled={running || rows.length > 0} onChange={(e) => setMin(e.target.value.replace(/\D/g, ''))} />
         </Field>
       </div>
+  )
+
+  return (
+    <div data-pro="batch-folder">
+      {!round && how}
 
       {error && <Banner tone="danger" title={error} />}
 
@@ -181,15 +189,17 @@ export default function BatchFolder() {
           onDrop={(e) => { e.preventDefault(); setOver(false); const data = e.dataTransfer; void begin(() => dropped(data)) }}
           className="rounded-[10px] border border-dashed px-5 py-12 text-center transition-colors"
           style={{ borderColor: over ? 'var(--accent)' : 'var(--border-strong, var(--border))', background: over ? 'color-mix(in srgb, var(--accent) 6%, transparent)' : undefined }}>
+          {round && <span className="block mx-auto mb-5 max-w-[320px]"><FunctionPicture id="jobs" small className="rounded-[10px] border border-[var(--border-subtle)]" /></span>}
           <p className="text-[14px] font-medium">{p('Drop a folder or a .zip of IFC files')}</p>
-          <p className="text-[13px] text-[var(--text-dim)] mt-1 max-w-[460px] mx-auto">{p('Every file is checked with the same profile and you get one table. Up to {{files}} files and {{gb}} GB in total.', { files: MAX_FILES, gb: MAX_TOTAL_MB / 1024 })}</p>
+          <p className="text-[13px] text-[var(--text-dim)] mt-1 max-w-[460px] mx-auto">{round ? w('Up to {{files}} files and {{gb}} GB. You get one table.', { files: MAX_FILES, gb: MAX_TOTAL_MB / 1024 }) : p('Every file is checked with the same profile and you get one table. Up to {{files}} files and {{gb}} GB in total.', { files: MAX_FILES, gb: MAX_TOTAL_MB / 1024 })}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Primary onClick={() => dir.current?.click()}>{p('Choose a folder')}</Primary>
             <Quiet onClick={() => input.current?.click()}>{p('Choose files')}</Quiet>
-            <Quiet onClick={startExample}>{p('Try the example folder')}</Quiet>
+            {!(round && real) && <Quiet onClick={startExample}>{p('Try the example folder')}</Quiet>}
           </div>
           <input ref={input} type="file" multiple accept=".ifc,.ifczip,.zip" className="hidden" aria-label={p('Choose files')} onChange={(e) => fromInput(e.target)} />
           <input ref={dir} type="file" multiple className="hidden" aria-label={p('Choose a folder')} {...{ webkitdirectory: '' }} onChange={(e) => fromInput(e.target)} />
+          {round && <details className="mt-6 text-left max-w-[500px] mx-auto"><summary className="min-h-[44px] sm:min-h-[32px] cursor-pointer text-[13px] text-center text-[var(--text-dim)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{p('Check against')}: {checkName(check, j)}</summary><div className="mt-3">{how}</div></details>}
         </div>
       ) : (
         <>
@@ -245,7 +255,7 @@ export default function BatchFolder() {
             primaryHeader={p('File')}
             primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.file.name}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{fmtInt(r.file.sizeMb)} MB{r.item && r.item.path !== r.item.name && ` · ${r.item.path}`}</p>{r.where && <p className="text-[12px] text-[var(--ok)]">{p('In {{where}}', { where: r.where })}</p>}</>}
             columns={[
-              { key: 'status', header: p('Status'), cell: (r) => <><StatusCell s={r.status} />{idsFailed(r) > 0 && <p className="text-[12px] text-[var(--text-faint)]">{j('IDS specifications not met: {{count}}', { count: idsFailed(r) })}</p>}</> },
+              { key: 'status', header: p('Status'), cell: (r) => <><StatusCell s={r.status} />{idsFailed(r) > 0 && <p className="text-[12px] text-[var(--text-faint)]">{j('Rules not met: {{count}}', { count: idsFailed(r) })}</p>}</> },
               { key: 'score', header: p('Score'), cell: (r) => (r.status === 'pass' || r.status === 'fail' ? <span className="font-semibold tabular-nums" style={{ color: scoreColor(r.file.score!) }}>{r.file.score}</span> : <span className="text-[var(--text-faint)]">—</span>) },
               { key: 'issues', header: p('Issues'), cell: (r) => (r.status === 'pass' || r.status === 'fail' ? <span className="tabular-nums">{fmtInt(r.file.issues!)}</span> : <span className="text-[var(--text-faint)]">—</span>) },
               { key: 'worst', header: p('Most frequent problem'), hideOnPhone: true, cell: (r) => <span className="text-[var(--text-dim)]">{r.status === 'unreadable' ? p('The file header or geometry is broken.') : ((r.status === 'pass' || r.status === 'fail') && worst(r)) || '—'}</span> },
@@ -264,11 +274,11 @@ export default function BatchFolder() {
       {look?.result && (
         <Dialog size="lg" title={look.file.name} onClose={() => setLook(null)}>
           <p className="text-[13px] text-[var(--text-dim)] tabular-nums"><span className="mr-3 text-[26px] font-semibold" style={{ color: scoreColor(look.result.file.score) }}>{look.result.file.score}</span>{j('Errors')} {fmtInt(look.result.file.errors)} · {j('Warnings')} {fmtInt(look.result.file.warnings)}</p>
-          {(look.result.file.ids?.failing.length ?? 0) > 0 && <><h3 className="mt-4 mb-1 text-[13px] font-medium">{j('IDS specifications not met: {{count}}', { count: idsFailed(look) })}</h3>
+          {(look.result.file.ids?.failing.length ?? 0) > 0 && <><h3 className="mt-4 mb-1 text-[13px] font-medium">{j('Rules not met: {{count}}', { count: idsFailed(look) })}</h3>
             <ul className="m-0 p-0 list-none text-[13px]">{look.result.file.ids!.failing.map((x, i) => <li key={i} className="flex justify-between gap-4 py-1.5 border-b border-[var(--border)]"><span className="min-w-0 [overflow-wrap:anywhere]">{x.name}</span><span className="tabular-nums text-[var(--danger)]">{fmtInt(x.failed)}</span></li>)}</ul></>}
           <h3 className="mt-4 mb-1 text-[13px] font-medium">{j('Issues by rule')}</h3>
           {look.result.file.total === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p>
-            : <ul className="m-0 p-0 list-none text-[13px]">{Object.entries(look.result.file.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([rule, n]) => <li key={rule} className="flex justify-between gap-4 py-1.5 border-b border-[var(--border)]"><span>{getRuleLabel(rule, wsLocale())}</span><span className="tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span></li>)}</ul>}
+            : <ul className="m-0 p-0 list-none text-[13px]">{Object.entries(look.result.file.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([rule, n]) => <li key={rule} className="flex justify-between gap-4 py-1.5 border-b border-[var(--border)]"><span>{ruleTitle(rule)}</span><span className="tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span></li>)}</ul>}
         </Dialog>
       )}
       {adding?.item && <AddToProject name={adding.file.name} open={adding.item.open} result={adding.result ?? null} check={check} min={minOf(min)} onClose={() => setAdding(null)}

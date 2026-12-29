@@ -20,7 +20,31 @@ function addCoiHeaders(r) {
   return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h })
 }
 
+// Files shared from another app into the installed one (site.webmanifest,
+// share_target) arrive as a POST. They are left in a cache for the page, that
+// reads them once (src/lib/addmedia/share-target.ts), and nothing leaves the
+// device. It is here because there is only one worker for the whole site: with
+// one for each thing, the last page that was opened took the place of the other.
+async function takeShared(request) {
+  try {
+    const form = await request.formData()
+    const cache = await caches.open('ifcv-share-target')
+    let i = 0
+    for (const value of form.getAll('files')) {
+      if (!(value instanceof File)) continue
+      await cache.put(`/__shared/${Date.now()}-${i++}`, new Response(value, {
+        headers: { 'content-type': value.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(value.name) },
+      }))
+    }
+  } catch (_) { /* nothing shared */ }
+  return Response.redirect('/?shared=1', 303)
+}
+
 self.addEventListener("fetch", (e) => {
+  if (e.request.method === "POST" && isSameOrigin(e.request.url) && new URL(e.request.url).pathname === "/share-target") {
+    e.respondWith(takeShared(e.request))
+    return
+  }
   if (e.request.cache === "only-if-cached" && e.request.mode !== "same-origin") return
   if (!isSameOrigin(e.request.url)) return
 

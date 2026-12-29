@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: 'Precio',
         h2: 'Un precio, todos tus proyectos',
         rows: [
-          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} con facturación anual)', '5 usuarios, enlaces ilimitados para subcontratas (no cuentan como usuarios), 150 comprobaciones al mes, historial del proyecto e informes compartidos'],
+          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} con facturación anual)', '5 usuarios, enlaces ilimitados para subcontratas (no cuentan como usuarios), comprobar en el navegador sin límite, historial del proyecto e informes compartidos'],
           'founder',
           ['Subcontratas', '0 €', 'Comprueban en el navegador sin cuenta. De eso se trata.'],
         ],
-        after: 'Hoy no se cobra nada: el acceso anticipado es gratuito mientras duran los pilotos. Precios sin IVA. Consulta todos los planes en [precios](pricing).',
+        after: 'Hoy no se cobra nada: el acceso anticipado es gratuito mientras duran los pilotos. Precios con IVA incluido. Consulta todos los planes en [precios](pricing).',
       },
       objections: {
         label: 'Objeciones',
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Pack de 5', '{{price.report.pack5}}', 'Cinco informes para usar en 12 meses'],
           ['Pro', '{{price.pro.monthly}} / mes ({{price.pro.perMonthYearly}} con facturación anual)', 'Si entregas cada semana: proyectos guardados, informes con tu marca y archivos grandes'],
         ],
-        after: 'Hoy no se cobra nada: el informe alojado está en acceso anticipado. Precios sin IVA. Consulta todos los planes en [precios](pricing).',
+        after: 'Hoy no se cobra nada: el informe alojado está en acceso anticipado. Precios con IVA incluido. Consulta todos los planes en [precios](pricing).',
       },
       objections: {
         label: 'Objeciones',

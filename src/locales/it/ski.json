@@ -11,10 +11,10 @@
   },
   "peaks": {
     "open": "Riconosci le cime in una foto",
-    "heic": "Le foto HEIC non sono ancora supportate. Esporta la foto in JPEG (Condividi → Salva come JPEG, oppure Fotocamera → Formati → Più compatibile) e riprova.",
-    "noGps": "Questa foto non ha una posizione GPS. Scattala con la localizzazione attiva, in JPEG.",
+    "cannotOpen": "Questa foto non si è potuta aprire. Forse è danneggiata: copiala di nuovo dal telefono.",
+    "noGps": "Questa foto non ha una posizione GPS. Scattala con la localizzazione attiva.",
     "noSky": "Nessuna linea del cielo chiara in questa foto.",
-    "pick": "Scegli una foto di montagna (JPEG con GPS)",
+    "pick": "Scegli una foto di montagna (con GPS)",
     "working": "Lettura dell'orizzonte…",
     "labels": "Nomi delle cime",
     "fit": "Corrispondenza",

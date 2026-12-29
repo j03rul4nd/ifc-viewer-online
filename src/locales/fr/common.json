@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Ce lien apporte des données d'autres serveurs",
+    "titleMine": "Cette scène apporte des données d’autres serveurs",
     "body": {
       "layers": "Pour afficher ses couches de données, des données seront demandées à ces serveurs :",
       "layersUrl": "Pour afficher ses couches de données, sa configuration sera lue sur ce serveur, puis sur les serveurs que cette configuration indique :",

@@ -10,7 +10,7 @@ import { checkSpec } from '../../../../lib/ids/ids-engine'
 import { writeIds } from '../../../../lib/ids/ids-writer'
 import type { IdsElement, IdsSpecification } from '../../../../lib/ids/ids-types'
 import type { EirRule, EirSeverity } from '../../../../lib/eir/eir-types'
-import { compileEirToIds } from '../../../../lib/eir/eir-compiler'
+import { specOf } from './whole-rule'
 import { getRuleRemediation } from '../../../../i18n/rule-remediation'
 import { buildRequirementsUrl, REQUIREMENTS_LINK_VERSION } from '../../../../lib/requirements/requirements-link'
 import { SAMPLE_ELEMENTS, previewRule, prettyClass } from './rules-lib'
@@ -179,13 +179,14 @@ export function compareRuleVersions(before: EirRule, after: EirRule, els: IdsEle
 // ── Give the library to subcontractors through the free requirements link ────
 
 /** The IDS a subcontractor checks: the property rules plus the relation rules for that phase. Spatial rules need geometry and stay in the workspace. */
-export function subcontractorIds(name: string, rules: EirRule[], phase: Phase): string {
-  const doc = compileEirToIds({ id: 'share', name, version: 1, rules })
-  const relations = ADVANCED_RULES.filter((a): a is { type: 'relation'; rule: RelationRule } => a.type === 'relation' && appliesAt(a.rule.phases, phase)).map((a) => relationSpec(a.rule))
+export function subcontractorIds(name: string, rules: EirRule[], phase: Phase, sample = true): string {
+  const doc = { title: name, specifications: rules.flatMap((r) => specOf(r) ?? []) }
+  // The relation rules are part of the sample: a person's own set carries only what is in it.
+  const relations = (sample ? ADVANCED_RULES : []).filter((a): a is { type: 'relation'; rule: RelationRule } => a.type === 'relation' && appliesAt(a.rule.phases, phase)).map((a) => relationSpec(a.rule))
   return writeIds({ ...doc, specifications: [...doc.specifications, ...relations] }, { title: `${name} · ${phase}` })
 }
 
-export async function subcontractorLink(appUrl: string, name: string, issuer: string, rules: EirRule[], phase: Phase) {
-  const x = subcontractorIds(name, rules, phase)
+export async function subcontractorLink(appUrl: string, name: string, issuer: string, rules: EirRule[], phase: Phase, sample = true) {
+  const x = subcontractorIds(name, rules, phase, sample)
   return buildRequirementsUrl(appUrl, { v: REQUIREMENTS_LINK_VERSION, t: `${name} · ${phase}`, i: issuer, x, xn: `${name}.ids` })
 }

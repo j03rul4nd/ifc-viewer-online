@@ -370,8 +370,8 @@ Accés anticipat: el cobrament encara no està actiu. El visor gratuït continua
 | Pla | Preu | Què afegeix |
 |---|---|---|
 | **Informe puntual** | 19 € | Un informe verificable, sense subscripció |
-| **Pro** | 29 €/mes (24 €/mes anual) | Una persona: detecció de col·lisions, fitxers grans processats al servidor, projectes al núvol, enllaços privats, certificats amb el teu logo |
-| **Projecte** | 149 €/mes (119 €/mes anual) per projecte, 5 places | Gestor d'incidències compartit, validació a cada pujada, estàndard d'empresa (EIR/IDS, nomenclatura), portal de lliuraments i registre d'auditoria |
+| **Pro** | 29 €/mes (24 €/mes anual) | Una persona: detecció de col·lisions, certificats amb el teu logo, fitxers grans processats al servidor (aviat), projectes al núvol (aviat), enllaços privats (aviat) |
+| **Projecte** | 149 €/mes (119 €/mes anual) per a tota la teva empresa, amb tots els teus projectes, 5 places | Col·lisions amb responsable i data, gestor d'incidències compartit (aviat), validació a cada pujada (aviat), estàndard d'empresa compartit per a EIR/IDS i nomenclatura (aviat), portal de lliuraments (aviat) i registre d'auditoria (aviat) |
 | **Organització** | des de 490 €/mes | Projectes de tota una cartera |
 | **API** | 99 €/mes + 0,05 € per comprovació | API de validació allotjada per a plataformes i CDE |
 | **Enterprise** | des de 12.000 €/any | SSO, DPA, SLA i desplegament aïllat / on-premise |

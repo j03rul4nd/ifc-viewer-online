@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 
 vi.mock('./events', () => ({ trackHoney: () => {} }))
 
-import { getQuota, listJobs, revokeJob, sendsLeft, jobResultKey, type JobQuota } from './jobs-client'
+import { getQuota, listJobs, revokeJob, sendJob, sendsLeft, jobResultKey, type JobQuota } from './jobs-client'
 
 const BASE = 'https://jobs.test'
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -11,7 +11,7 @@ const init = (f: ReturnType<typeof vi.fn>, i = 0) => (f.mock.calls[i] as unknown
 const url = (f: ReturnType<typeof vi.fn>, i = 0) => (f.mock.calls[i] as unknown[])[0]
 
 const quotaBody = {
-  plan: 'free', trial: { until: null, active: false, used: 0, limit: 3, days: 14 },
+  plan: 'free', company: null, trial: { until: null, active: false, used: 0, limit: 3, days: 14 },
   taste: { compare: { used: 0, limit: 1, remaining: 1 }, fix: { used: 1, limit: 1, remaining: 0 }, frag: { used: 0, limit: 1, remaining: 1 } },
   retentionDays: 7, maxIfcMb: 150, killed: { all: false, compare: false, fix: false, frag: false },
 }
@@ -29,6 +29,16 @@ describe('jobs-client account calls (T-412)', () => {
     const f = vi.fn()
     expect(await getQuota({ baseUrl: BASE, getToken: async () => null, fetchImpl: f as never })).toEqual({ ok: false, reason: 'sign_in', action: 'sign_in' })
     expect(f).not.toHaveBeenCalled()
+  })
+
+  it('a company: its count of the month, and a refusal that says when it starts again', async () => {
+    const r = await getQuota({ baseUrl: BASE, getToken: tok, fetchImpl: (async () => json({ ...quotaBody, plan: 'pro', company: { used: 12, limit: 150, resetsAt: 9 } })) as never })
+    expect(r.ok && r.value.company).toEqual({ used: 12, limit: 150, resetsAt: 9 })
+    const send = (body: unknown, status: number) => sendJob('large_frag', [{ role: 'ifc_in', name: 'a.ifc', type: 'a/b', data: new Blob(['x']) }], {}, { baseUrl: BASE, getToken: tok, fetchImpl: (async () => json(body, status)) as never })
+    const no = await send({ reason: 'month', used: 150, limit: 150, resetsAt: 9 }, 402)
+    expect(no).toEqual({ ok: false, reason: 'month', action: 'none', company: { used: 150, limit: 150, resetsAt: 9 } }); expect(jobResultKey(no)).toBe('result.month')
+    // Our own fault: never "buy a plan" to who already pays.
+    expect(await send({ reason: 'account' }, 503)).toMatchObject({ reason: 'account', action: 'retry' })
   })
 
   it('disabled when no base URL', async () => {

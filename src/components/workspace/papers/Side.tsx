@@ -1,0 +1,87 @@
+// What is known of the paper that is open, beside it: what it says and where it
+// says it, what it is on, which version counts, its labels and what is said of it.
+
+import { Suspense, useEffect, useState } from 'react'
+import { MapPin, Pencil, TriangleAlert } from 'lucide-react'
+import { fmtBytes } from '../../../lib/workspace/cde/model'
+import { olderSaid } from '../../../lib/evidence/spots'
+import type { Datum } from '../../../lib/workspace/papers/items'
+import type { Found } from '../../../lib/workspace/papers/note'
+import { sayLabel, sayMessage, sayPaper, type NoteSaid, type Tint } from '../../../lib/workspace/papers/order'
+import { nameOf, useTogether } from '../../../lib/workspace/live/together'
+import { loadPerson } from '../../../lib/workspace/projects/gate'
+import type { Project } from '../../../lib/workspace/projects/model'
+import type { Message } from '../../../lib/workspace/threads/model'
+import Places from '../attach/Places'
+import SameAsk from '../attach/SameAsk'
+import { folderOf } from '../attach/find'
+import { longDay, shortDay } from '../dates'
+import { wsLocale } from '../i18n'
+import { DayField, TextField } from '../kit/Fields'
+import { Pop } from '../Pop'
+import { Threads } from '../Threads'
+import { Fold, Primary, Quiet } from '../ui'
+import type { Acts } from './acts'
+import { sizeText } from './Face'
+import { LabelMark, LabelPick } from './Marks'
+import type { Model, Paper } from './model'
+import { useY } from './strings'
+import { money } from './words'
+import { paperThing } from '../../../lib/workspace/theirs/fields'
+import { isRoundOn } from '../../../lib/workspace/round/flag'
+import { page } from '../page'
+
+const OwnBlock = page(() => import('../theirs/OwnBlock'))
+const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]', link = `text-left text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] [overflow-wrap:anywhere] min-h-[44px] sm:min-h-[28px] ${ring}`
+const num = (s: string): number | null => { const t = s.trim().replace(/\s/g, ''), a = /[.,]\d{1,2}$/.exec(t), n = Number(a ? `${t.slice(0, a.index).replace(/[.,]/g, '')}.${t.slice(a.index + 1)}` : t.replace(/[.,](?=\d{3}(\D|$))/g, '')); return t && Number.isFinite(n) ? n : null }
+
+function Write({ x, onSay, onEnd }: { x: Paper; onSay: (set: Partial<NoteSaid>) => Promise<boolean>; onEnd: () => void }) {
+  const y = useY(), d = x.i.data, [supplier, setS] = useState(d.supplier?.v ?? ''), [number, setN] = useState(d.number?.v ?? ''), [day, setD] = useState(d.day?.v ?? ''), [total, setT] = useState(d.total ? new Intl.NumberFormat(wsLocale(), { useGrouping: false, minimumFractionDigits: 2 }).format(d.total.v) : ''), [cur, setC] = useState(d.money || 'EUR')
+  const keep = (): void => {
+    const t = total.trim() ? num(total) : null, set: Partial<NoteSaid> = {}
+    // Only what was changed is said: the rest goes on being what the paper says.
+    if (supplier.trim() !== (d.supplier?.v ?? '')) set.supplier = supplier.trim(); if (number.trim() !== (d.number?.v ?? '')) set.number = number.trim(); if (day !== (d.day?.v ?? '')) set.day = day
+    if (t !== (d.total?.v ?? null)) set.total = t; if (t !== null && cur !== d.money) set.money = cur
+    if (!Object.keys(set).length) { onEnd(); return } void onSay(set).then((ok) => { if (ok) onEnd() })
+  }
+  return (
+    <form className="space-y-3" data-testid="note-write" onSubmit={(e) => { e.preventDefault(); if (!total.trim() || num(total) !== null) keep() }}>
+      <TextField label={y('Supplier')} value={supplier} onChange={setS} autoFocus maxLength={120} /><TextField label={y('Number')} value={number} onChange={setN} maxLength={60} /><DayField label={y('Date')} value={day} onChange={setD} />
+      <div className="flex gap-2"><TextField label={y('Total, with its taxes')} value={total} onChange={setT} inputMode="decimal" check={(v) => (v.trim() && num(v) === null ? y('Write only the number, like 1250.50') : '')} /><TextField label={y('Currency')} value={cur} onChange={(v) => setC(v.toUpperCase().slice(0, 4))} className="w-[84px]" /></div>
+      <div className="flex gap-2"><Primary type="submit">{y('Keep it')}</Primary><Quiet onClick={onEnd}>{y('Cancel')}</Quiet></div>
+    </form>)
+}
+
+interface Props { project: Project; m: Model; x: Paper; acts: Acts; onFrom: (f: Found<unknown>) => void; onOpen: (id: string) => void; onAttach: () => void; onNewLabel: (ids: string[], name: string, tint: Tint) => void }
+export default function Side({ project, m, x, acts, onFrom, onOpen, onAttach, onNewLabel }: Props) {
+  const y = useY(), { p, i, k, at, newest } = x, d = i.data, [writing, setWriting] = useState(false), scan = k?.note?.is === 'scan', isNote = k?.note?.is === 'note', any = !!(d.supplier || d.number || d.day || d.total), me = loadPerson(), { on: together, people, me: mine } = useTogether(), older = olderSaid(p), before = older ? m.by.get(older) : undefined, talk = m.order.talk(p.id)
+  useEffect(() => setWriting(false), [p.id])
+  const say = (set: Partial<NoteSaid>): Promise<boolean> => acts.tell(sayPaper([p.id], set), y('What {{name}} says is changed.', { name: i.name }))
+  const row = (name: string, v: Datum<string | number> | undefined, text: string): React.ReactNode => (
+    <div className="flex items-baseline gap-2 py-[5px]"><dt className="w-[78px] shrink-0 text-[12px] text-[var(--text-dim)]">{name}</dt>
+      <dd className="m-0 min-w-0 flex-1 [overflow-wrap:anywhere]">{!v ? <span className="text-[var(--text-faint)]">{y('Not found')}</span> : v.from ? <button type="button" data-testid="where-from" onClick={() => onFrom(v.from!)} title={y('See where the paper says it')} className={`${link} !text-[var(--text)] inline-flex items-start gap-1.5`}><span>{text}</span><MapPin aria-hidden size={13} className="mt-[3px] shrink-0 text-[var(--accent-text)]" /></button> : text}
+        {v?.doubt && <span className="flex items-start gap-1 text-[12px] text-[var(--warn)]"><TriangleAlert aria-hidden size={13} className="mt-[2px] shrink-0" />{y('It can be read in two ways: look at it.')} <button type="button" onClick={() => void say(name === y('Date') ? { day: String(v.v) } : { total: Number(v.v), money: d.money })} className={`${link} !text-[12px]`}>{y('It is right')}</button></span>}
+        {v?.by === 'person' && <span className="block text-[12px] text-[var(--text-dim)]">{v.from ? y('Written by a person. The paper says: {{text}}', { text: typeof v.from.v === 'number' ? money(v.from.v, k?.note?.total?.money ?? '') : /^\d{4}-\d\d-\d\d$/.test(String(v.from.v)) ? shortDay(String(v.from.v)) : String(v.from.v) }) : y('Written by a person')}</span>}</dd></div>)
+  const head = (t: string): React.ReactNode => <h3 className="mb-1 text-[12px] font-medium text-[var(--text-dim)]">{t}</h3>
+  return (
+    <div className="space-y-5 p-4 text-[13px]" data-testid="paper-side">
+      <section>
+        <div className="flex items-center justify-between">{head(isNote ? y('Delivery note') : y('Its data'))}{(any || !scan) && !writing && <button type="button" onClick={() => setWriting(true)} aria-label={y('Write its data')} title={y('Write its data')} className={`grid h-[44px] w-[44px] sm:h-[28px] sm:w-[28px] place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><Pencil aria-hidden size={14} /></button>}</div>
+        {writing ? <Write x={x} onSay={say} onEnd={() => setWriting(false)} /> : any || isNote ? <dl className="m-0">{row(y('Supplier'), d.supplier, d.supplier?.v ?? '')}{row(y('Number'), d.number, d.number?.v ?? '')}{row(y('Date'), d.day, d.day ? longDay(d.day.v) : '')}{row(y('Total'), d.total, d.total ? money(d.total.v, d.money) : '')}</dl>
+          : scan ? <div><p>{y('This is a picture: write it.')}</p><p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{y('It has no letters inside, so nothing is proposed.')}</p><div className="mt-2"><Quiet onClick={() => setWriting(true)}>{y('Write its data')}</Quiet></div></div>
+            : <p className="text-[var(--text-dim)]">{k?.face.why ? y('It could not be opened, so nothing is read from it. You can write it.') : k ? y('It is not a delivery note, so nothing is read from it. You can write it.') : y('It is being read…')}</p>}
+      </section>
+      <section>{head(y('Labels'))}<div className="flex flex-wrap items-center gap-1.5">{m.order.labels.filter((l) => i.labels.includes(l.id)).map((l) => <LabelMark key={l.id} l={l} y={y} onOff={() => void acts.tell(sayLabel([p.id], l.id, false), y('{{name}} has not the label {{label}} any more.', { name: i.name, label: l.name }))} />)}
+        <Pop label={y('Labels')} width={280} button={({ toggle, ref, open }) => <button ref={ref} type="button" aria-expanded={open} onClick={toggle} className={link}>{y('Put a label')}</button>}>{() => <LabelPick labels={m.order.labels} on={new Set(i.labels)} onSay={(id, on) => void acts.tell(sayLabel([p.id], id, on), on ? y('{{name}} has a new label.', { name: i.name }) : y('{{name}} has one label less.', { name: i.name }))} onNew={(name, tint) => onNewLabel([p.id], name, tint)} />}</Pop></div></section>
+      {isRoundOn() && <Suspense fallback={null}><OwnBlock on="document" projectId={project.id} thing={paperThing(p.id)} name={i.name} people={together ? people.map((q) => nameOf(q.id, people)).filter(Boolean) : me ? [me] : []} /></Suspense>}
+      <section>{head(y('What it is attached to'))}{at.length ? <Places project={project} at={at} /> : <p className="text-[var(--text-dim)]">{y('Nothing yet.')}</p>}<button type="button" onClick={onAttach} className={link}>{y('Attach it to something')}</button></section>
+      <section>{head(y('Versions'))}
+        {newest ? <p><span className="font-medium">{y('This one is not the valid one.')}</span> <button type="button" onClick={() => onOpen(newest.id)} className={link}>{y('Open the newest: {{name}}', { name: m.by.get(newest.id)?.i.name ?? newest.name })}</button></p> : <p>{before ? y('This is the valid one.') : y('There is only this one.')}</p>}
+        {before && <p><button type="button" onClick={() => onOpen(before.p.id)} className={link}>{y('The one before: {{name}}', { name: before.i.name })}</button></p>}
+        <SameAsk projectId={project.id} every={m.papers} p={p} act={(w) => acts.act(w)} className="mt-1.5" /></section>
+      {(me || talk.length > 0) && <Fold open={talk.length > 0} testid="paper-talk" label={talk.length ? y('What is said of it: {{n}}', { n: talk.length }) : y('Say something about it')}>
+        <Threads messages={talk} me={me} people={together ? people.filter((q) => q.id !== mine).map((q) => nameOf(q.id, people)).filter(Boolean) : []} draftOf={`paper|${project.id}|${p.id}`} onChange={async (l: Message[]) => { const had = new Set(talk.map((t) => t.id)); let ok = true; for (const q of l) if (!had.has(q.id)) ok = (await import('../../../lib/evidence/rows').then((r) => r.tellRows(project.id, me, 'person', sayMessage(p.id, q)))) !== null && ok; return ok }} /></Fold>}
+      <section>{head(y('The file'))}<p className="[overflow-wrap:anywhere]">{[fmtBytes(p.bytes, wsLocale()), sizeText(y, k), folderOf(p.from)].filter(Boolean).join(' · ')}</p><p className="text-[var(--text-dim)]">{p.by.trim() ? y('Brought by {{name}} on {{day}}', { name: p.by.trim(), day: shortDay(p.addedAt) }) : y('Brought on {{day}}', { day: shortDay(p.addedAt) })}</p>{i.name !== p.name && <p className="text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="name-came">{y('It came as {{name}}', { name: p.name })}</p>}</section>
+    </div>
+  )
+}

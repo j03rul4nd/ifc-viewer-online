@@ -12,7 +12,9 @@
     "rate": "连续发送过多。请一分钟后再试。",
     "upload": "上传失败。请重试。",
     "network": "无法连接服务器。请重试。",
-    "failed": "无法发送此文件。"
+    "failed": "无法发送此文件。",
+    "month": "贵公司本月已转换 {{limit}} 个大文件。{{date}}重新计数。",
+    "account": "无法读取贵公司的方案。请一分钟后重试。"
   },
   "convertResult": {
     "signIn": "登录后即可转换此文件。",
@@ -33,7 +35,8 @@
   "quota": {
     "left": "剩余 {{left}} / {{limit}} 次发送",
     "none": "没有剩余发送次数",
-    "paused": "发送已暂停"
+    "paused": "发送已暂停",
+    "company": "贵公司：本月 {{used}} / {{limit}} 个大文件"
   },
   "list": {
     "title": "我的交付物",

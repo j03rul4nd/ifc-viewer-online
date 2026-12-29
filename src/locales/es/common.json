@@ -374,6 +374,7 @@
   },
   "externalData": {
     "title": "Este enlace trae datos de otros servidores",
+    "titleMine": "Esta escena trae datos de otros servidores",
     "body": {
       "layers": "Para mostrar sus capas de datos se pedirán datos a estos servidores:",
       "layersUrl": "Para mostrar sus capas de datos se leerá su configuración en este servidor, y después los servidores que esa configuración indique:",

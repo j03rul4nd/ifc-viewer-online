@@ -260,7 +260,7 @@ function ClientsTab({ mx, lang, contacts, depts, queue, replies, templates, upda
 function TemplatesTab(props: { mx: Mx; lang: string; templates: Template[]; setTemplates: (f: (t: Template[]) => Template[]) => void; depts: Department[]; project: ProjectSnapshot; onQueued: () => void }) {
   const { mx, lang, onQueued } = props
   const [mode, setMode] = useState<'gallery' | 'own'>('gallery')
-  const seg = (on: boolean) => `h-[30px] px-3 text-[12.5px] rounded-[6px] ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-faint)]'}`
+  const seg = (on: boolean) => `h-[30px] px-3 text-[12.5px] rounded-[6px] ${on ? 'bg-[var(--chosen,var(--surface-2))] text-[var(--text)]' : 'text-[var(--text-faint)]'}`
   return (
     <div>
       <div role="group" aria-label={mx('Templates')} className="inline-flex border border-[var(--border)] rounded-[8px] p-0.5 mb-3">
@@ -355,7 +355,7 @@ function HistoryTab({ mx, lang, contacts, queue, templates, replies, route }: { 
   return (
     <div className="grid gap-4 md:grid-cols-[220px_1fr]">
       <ul className="flex md:flex-col gap-1 overflow-x-auto">
-        {contacts.map((x) => <li key={x.id}><button onClick={() => setId(x.id)} className={`w-full text-left whitespace-nowrap px-3 py-2 rounded-[8px] text-[13px] ${x.id === c.id ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>{x.name}</button></li>)}
+        {contacts.map((x) => <li key={x.id}><button onClick={() => setId(x.id)} className={`w-full text-left whitespace-nowrap px-3 py-2 rounded-[8px] text-[13px] ${x.id === c.id ? 'bg-[var(--chosen,var(--surface-2))] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>{x.name}</button></li>)}
       </ul>
       <Panel className="p-4 min-w-0">
         <p className="text-[14px] font-medium">{c.name}</p>

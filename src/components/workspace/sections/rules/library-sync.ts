@@ -7,6 +7,7 @@
 // chooses. Who may save is the server's decision (standard.edit).
 
 import { paidApi, type PaidError } from '../../../../lib/cloud/paid-client'
+import { readRuleSets } from '../../../../lib/workspace/rules/store'
 import type { RuleSet } from './rules-lib'
 
 export interface Synced { serverId: string; updatedAt: string }
@@ -17,7 +18,7 @@ const pack = (set: RuleSet) => JSON.stringify({ studio: 1, set })
 export function unpack(content: string): RuleSet | null {
   try {
     const p = JSON.parse(content) as { studio?: number; set?: RuleSet }
-    return p.studio === 1 && p.set && Array.isArray(p.set.versions) ? p.set : null
+    return p.studio === 1 && p.set ? readRuleSets([p.set])[0] ?? null : null
   } catch { return null }
 }
 

@@ -1,0 +1,21 @@
+Rule files of other authors served here, and what we changed in them.
+None of these organisations has reviewed or approved this product.
+
+es-mei-basic.ids
+  "Control básico MEI", buildingSMART Spain, revision AF-0100 (2026-07-15).
+  https://github.com/buildingSMARTSpain/ids-mei-edificacion
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  CHANGED: specifications 3.4 and 3.5; see the note inside the file.
+
+uk-dfe-stage-3.ids, uk-dfe-stage-4.ids, uk-dfe-stage-5.ids
+  "Information Model Assurance", stages 3, 4 and 5, core only, Department for Education (UK), C01 (2026-06-15).
+  https://github.com/DFE-EducationEstates/InformationModelAssurance
+  CC BY 4.0. Not changed.
+
+iea-annex91-energy.ids
+  "Requirements for Building Performance Simulation", IEA EBC Annex 91, IDS group, version 1.0 (2025-12-17).
+  https://zenodo.org/records/17965944
+  CC BY 4.0. Not changed.
+
+The property sets of the Junta de Andalucía are written by us from its public document
+"Requerimientos BIM (EIR) tipo". Información obtenida del Portal de la Junta de Andalucía (CC BY 3.0).

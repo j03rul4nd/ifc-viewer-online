@@ -1,6 +1,7 @@
 // N2 · Team BCF issues (doc 25b F6, "Iteración UI Team"). Built dark on sample
 // data: create from the viewer or a report, assign, status, due date, saved
 // camera, free guests, BCF import/export. Nothing is saved or sent.
+import { useB } from '../issues/bcf-strings'
 import { useEffect, useMemo, useState } from 'react'
 import { Camera as CameraIcon, Eye, FileText, Workflow, Download, Upload, UserPlus, MessageSquare } from 'lucide-react'
 import type { SectionProps } from '../../registry'
@@ -290,7 +291,7 @@ function ExportDialog({ tt, shown, total, onClose }: { tt: TeamTx; shown: number
             <option value="all">{tt('All {{n}} issues', { n: total })}</option>
           </select>
         </Field>
-        <p className="text-[12.5px] text-[var(--text-dim)]">{tt('Includes cameras, comments, status and due dates. Opens in BIMcollab, Solibri, Revit and any BCF tool.')}</p>
+        <p className="text-[12.5px] text-[var(--text-dim)]">{tt('Includes cameras, comments, status and due dates, in BCF, the open format that BIM programs use to pass issues on.')}</p>
         {done && <p role="status" className="text-[12.5px] text-[var(--text-dim)]">{tt('Preview only: nothing is downloaded until the Project plan opens.')}</p>}
       </div>
     </Dialog>
@@ -298,13 +299,13 @@ function ExportDialog({ tt, shown, total, onClose }: { tt: TeamTx; shown: number
 }
 
 function ImportDialog({ tt, onClose }: { tt: TeamTx; onClose: () => void }) {
-  const [step, setStep] = useState<'pick' | 'review' | 'bad'>('pick')
+  const [step, setStep] = useState<'pick' | 'review' | 'bad'>('pick'), { b } = useB()
   return (
     <Dialog title={tt('Import BCF')} onClose={onClose}
       footer={<><Quiet onClick={onClose}>{tt('Cancel')}</Quiet>{step === 'review' && <Primary onClick={onClose}>{tt('Import {{n}} issues', { n: 9 })}</Primary>}</>}>
       {step === 'pick' && (
         <div className="flex flex-col gap-3">
-          <p className="text-[12.5px] text-[var(--text-dim)]">{tt('A .bcf or .bcfzip from BIMcollab, Solibri, Navisworks or another viewer. Versions 2.1 and 3.0.')}</p>
+          <p className="text-[12.5px] text-[var(--text-dim)]">{b('The issues of another program, in a .bcf or .bcfzip file. What is new comes in, and nothing that is here is lost.')}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             <Quiet onClick={() => setStep('review')}>{tt('Try with coordination_2026-11-10.bcfzip')}</Quiet>
             <Quiet onClick={() => setStep('bad')}>{tt('Try with a damaged file')}</Quiet>

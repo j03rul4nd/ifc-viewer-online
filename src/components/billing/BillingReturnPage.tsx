@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
-import { getCredits, getEntitlement, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
+import { getCredits, getEntitlement, getSubscription, planInUse, type SubscriptionSummary } from '../../lib/cloud/account-client'
 import {
   PORTAL_SNAPSHOT_KEY, describePortalReturn, isApiPlan, parseReturnParams,
   readPortalSnapshot, reportCreditsOf, waitForCredits, waitForPaidPlan, type PortalOutcome,
@@ -21,6 +21,7 @@ import BillingBuyPage from './BillingBuyPage'
 import { joinProWaitlist, PRO_WAITLIST_SOURCE } from '../../lib/cloud/pro-reserve'
 import { subscribeEmail } from '../../lib/subscribe'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
+import { isDoorOn } from '../../lib/pricing/door'
 import { trackCheckoutCompleted } from '../../lib/analytics'
 
 const CONTACT_EMAIL = 'hola@ifcvieweronline.eu'
@@ -197,7 +198,7 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
       const out = await waitForPaidPlan({ getToken, getEntitlement, cancelled: () => cancelled }, { org, accept, project: kind === 'project' })
       if (cancelled) return
       if (out.kind === 'active') {
-        setPlanCache({ plan: out.entitlement.plan, planStatus: out.entitlement.planStatus })
+        setPlanCache(planInUse(out.entitlement))
         if (!tracked.current) { tracked.current = true; trackCheckoutCompleted({ plan: out.entitlement.plan }) }
         setPhase('done')
         const token = await getToken()
@@ -241,6 +242,8 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
       <Actions>
         {kind === 'api' ? (
           <button type="button" className={primaryCls} onClick={() => onNavigate('/dashboard')}>{t('success.apiKey')}</button>
+        ) : kind === 'project' && isDoorOn() ? (
+          <button type="button" className={primaryCls} onClick={() => onNavigate('/workspace')}>{t('openProjects')}</button>
         ) : (
           <button type="button" className={primaryCls} onClick={onOpenViewer}>{t('openViewer')}</button>
         )}

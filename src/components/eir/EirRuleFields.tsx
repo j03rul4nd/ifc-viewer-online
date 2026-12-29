@@ -7,6 +7,10 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Icons from '../Icons'
 import type { EirRule, EirRuleType, EirSeverity, NumericOperator } from '../../lib/eir'
+import { isRoundOn } from '../../lib/workspace/round/flag'
+import { patternIs } from '../../lib/workspace/help/checks'
+import { entryOf, EXAMPLES } from '../../lib/workspace/help/entries'
+import { helpT } from '../../lib/workspace/help/strings'
 
 export const RULE_TYPES: EirRuleType[] = [
   'entityExists', 'requiredProperty', 'requiredPropertySet', 'propertyNotEmpty',
@@ -119,12 +123,21 @@ export function RuleFields({ rule, set }: { rule: EirRule; set: (patch: Partial<
           </label>
           {(rule.target ?? 'property') === 'property' && <PsetField rule={rule} set={set} />}
           <Field label={(rule.target ?? 'property') === 'attribute' ? t('fields.attribute') : t('fields.property')} list="eir-props" value={rule.property} onChange={(v) => set({ property: v })} placeholder="Reference" />
-          <Field label={t('fields.pattern')} wide value={rule.pattern} onChange={(v) => set({ pattern: v })} placeholder="^[A-Z]{2}-[0-9]+$" />
+          <Field label={t('fields.pattern')} wide value={rule.pattern} onChange={(v) => set({ pattern: v })} placeholder={isRoundOn() ? EXAMPLES.pattern : '^[A-Z]{2}-[0-9]+$'} />
+          <PatternWords pattern={rule.pattern} />
         </Row>
       )
     case 'classification':
       return <Row><Field label={t('fields.system')} value={rule.system ?? ''} onChange={(v) => set({ system: v || undefined })} placeholder="Uniclass (optional)" /><Field label={t('fields.classValue')} value={rule.value ?? ''} onChange={(v) => set({ value: v || undefined })} placeholder="(optional)" /></Row>
   }
+}
+
+/** With the round on, what a pattern is in plain words: "^…$" means nothing to who writes it, and other programs take it literally. */
+function PatternWords({ pattern }: { pattern: string }) {
+  const { i18n } = useTranslation(), h = (s: string, v?: Record<string, unknown>): string => helpT(i18n.language || 'en', s, v)
+  if (!isRoundOn()) return null
+  const broken = !!pattern.trim() && patternIs(pattern) === 'broken'
+  return <p className={`basis-full m-0 text-[11px] leading-snug [overflow-wrap:anywhere] ${broken ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{broken ? h('This form is not complete. One that works: {{good}}', { good: EXAMPLES.pattern }) : h(entryOf('pattern')!.value!.text)}</p>
 }
 
 /**

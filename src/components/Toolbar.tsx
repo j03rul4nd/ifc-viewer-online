@@ -94,6 +94,10 @@ interface ToolbarProps {
    * Check, View, Tools, Capture, Share, help, account and language are gone.
    */
   variant?: 'full' | 'compact'
+  /** False where the page has no place for the tree (an embed without it): its button would do nothing. */
+  hasTree?: boolean
+  /** The page around it already says which file this is (the workspace): our name and the file's are not said again. */
+  named?: boolean
   /** The compact bar's tools. */
   tools?: ReadonlyArray<'validate' | 'measure'>
 }
@@ -262,7 +266,7 @@ function scoreColor(score: number): string {
 export default function Toolbar({
   compact = false, canSuggest = false, fileName, elementCount, loadingState, canIsolate,
   viewerApiRef, onReset, onIsolate, onUpload, onOpenDemoGallery, onOpenAddData, onOpenSceneFile, onOpenExportModal, onOpenEmbed, onOpenScene, onOpenIds, onOpenCompare, onOpenHelp, onOpenSearch,
-  variant = 'full', tools = ['validate', 'measure'],
+  variant = 'full', tools = ['validate', 'measure'], hasTree = true, named = false,
 }: ToolbarProps) {
   const { t, i18n } = useTranslation('toolbar')
   const { t: tCommon } = useTranslation('common')
@@ -678,7 +682,7 @@ export default function Toolbar({
 
       {/* ── Identity + model context ───────────────────────────────────────── */}
       <div className="flex items-center gap-2 min-w-0 shrink overflow-hidden max-md:hidden">
-        <Icons.Logo size={18} className="shrink-0" />
+        {!named && <><Icons.Logo size={18} className="shrink-0" />
         {/* Name on phones without a model and on wide screens; with a model the
             phone shows the file name instead (status lives in the dot). Below
             2xl the open file wins over our own name: both do not fit, and they
@@ -701,13 +705,13 @@ export default function Toolbar({
               · {elementCount.toLocaleString()}
             </span>
           )}
-        </div>
+        </div></>}
         {/* Background loads: "Loading 3 models · 68%" — opens the Loading
             Center. Renders nothing while nothing is loading. */}
         <div className="hidden md:flex min-w-0"><LoadingIndicator variant="toolbar" /></div>
       </div>
 
-      <ZoneDivider className="hidden md:block" />
+      {!named && <ZoneDivider className="hidden md:block" />}
 
       {/* ── Bring data in: Open ▾ (split) · + Add data ─────────────────────────
           Open is the IFC door: one click to the IFC review. Its caret adds
@@ -807,6 +811,17 @@ export default function Toolbar({
         </ToolMenu>
       </div>
 
+      {/* ── Compare — what is on screen with another version ──────────────── */}
+      {sceneModels.length > 0 && (
+        <div className={`${compact ? 'tb-icons ' : ''}hidden md:flex items-center shrink-0 ml-0.5 lg:ml-1`}>
+          <button type="button" data-testid="toolbar-compare" onClick={onOpenCompare} title={t('menu.compareVersions')} aria-label={t('menu.compareVersions')} aria-haspopup="dialog"
+            className="inline-flex items-center justify-center gap-1.5 h-[28px] min-w-[28px] px-1.5 rounded-[5px] text-[12px] font-medium whitespace-nowrap text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] transition-colors duration-100">
+            <Icons.GitCompare size={14} />
+            <span className="hidden xl:inline">{t('menu.compareVersions')}</span>
+          </button>
+        </div>
+      )}
+
       {/* Flex spacer — pushes the workspace menus to the far end */}
       <div className="flex-1 min-w-[8px] hidden md:block" />
 
@@ -822,8 +837,8 @@ export default function Toolbar({
           dot={viewActive} disabled={!content.any} align="right"
         >
           <MenuLabel>{t('menu.navigate')}</MenuLabel>
-          <MenuItem icon={TreeSVG} label={t('tree')} active={treeVisible} disabled={content.models === 0}
-            onClick={() => { setTreeVisible(!treeVisible); setOpenMenu(null) }} />
+          {hasTree && <MenuItem icon={TreeSVG} label={t('tree')} active={treeVisible} disabled={content.models === 0}
+            onClick={() => { setTreeVisible(!treeVisible); setOpenMenu(null) }} />}
           {dualStatus.canSplit && (
             <MenuItem icon={SplitSVG} label={tViewer('dualScreen.menu')} active={dualStatus.active}
               onClick={() => {

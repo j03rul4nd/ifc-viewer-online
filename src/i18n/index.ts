@@ -6,10 +6,10 @@
  *  2. The configured i18n instance is guaranteed to be initialised.
  *
  * Usage:
- *   import { useTranslation, Trans }         from '@/i18n'
- *   import { useLocale }                     from '@/i18n'
- *   import { useToolbarT, useViewerT }       from '@/i18n'
- *   import { LOCALE_REGISTRY, LOCALE_MAP }   from '@/i18n'
+ *   import { useTranslation, Trans }         from '.'
+ *   import { useLocale }                     from '.'
+ *   import { useToolbarT, useViewerT }       from '.'
+ *   import { LOCALE_REGISTRY, LOCALE_MAP }   from '.'
  */
 
 // Side-effect: registers CustomTypeOptions declaration merge

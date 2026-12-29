@@ -10,6 +10,7 @@ import type { RevisionChange, RevisionDiff } from '../../lib/compare/revision-ty
 import type { ReviewState } from '../../lib/compare/revision-view'
 import { downloadBlob, stamp } from './ui'
 import { useRevisionStore } from './revisionStore'
+import { hasProjects } from '../../lib/workspace/together-url'
 import { useRevisionText } from './useRevisionText'
 import { trackRcExport } from '../../lib/analytics'
 import { jobsEnabled, sendJob, type JobResult } from '../../lib/honey/jobs-client'
@@ -109,7 +110,7 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
           className="h-8 px-2.5 rounded-md border border-[var(--border)] text-[11px] text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-50 inline-flex items-center gap-1"
         >
           {busy === k ? '…' : t(`rc.export.${k}`)}
-          {k !== 'bcf' && <span className="px-1 rounded text-[9px] font-semibold border border-[var(--accent)] text-[var(--accent-text)]">{t('rc.export.pro')}</span>}
+          {k !== 'bcf' && !hasProjects() && <span className="px-1 rounded text-[9px] font-semibold border border-[var(--accent)] text-[var(--accent-text)]">{t('rc.export.pro')}</span>}
         </button>
       ))}
       {jobsEnabled() && (

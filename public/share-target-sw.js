@@ -1,3 +1,5 @@
+// Not registered any more: coi-serviceworker.js does this too. It stays for the
+// installed apps that still have it, until they open once with the new version.
 // Share target only: receives files shared into the installed app and hands
 // them to the page (src/lib/addmedia/share-target.ts). No caching, no other
 // fetch handling — every other request goes to the network untouched.

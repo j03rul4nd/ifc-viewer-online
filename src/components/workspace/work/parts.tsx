@@ -3,6 +3,8 @@
 
 import { useState } from 'react'
 import { Check, Circle, CircleDot, Eye, GitPullRequestArrow, Plus, X } from 'lucide-react'
+import Sign from '../signs/Sign'
+import { useRoundOn } from '../sections/round/on'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { inputClass, Primary, Quiet } from '../ui'
 import { dayText } from '../dates'
@@ -14,7 +16,10 @@ import { personOf, updateFiles, type Work } from './useWork'
 export const stateText = (tx: Tx, s: WorkState): string =>
   s === 'open' ? tx('To do') : s === 'doing' ? tx('In progress') : s === 'review' ? tx('In review') : tx('Done')
 
-export function StateIcon({ item, size = 16 }: { item: Pick<WorkItem, 'state' | 'kind'>; size?: number }) {
+const TONE = { open: 'text-[var(--text-faint)]', doing: 'text-[var(--warn)]', review: 'text-[var(--info)]', done: 'text-[var(--ok)]' } as const
+export function StateIcon({ item, size = 16, whose }: { item: Pick<WorkItem, 'state' | 'kind'>; size?: number; /** signs/Sign: the same one, wherever its line goes. */ whose?: string }) {
+  // Each state its own form, besides its colour (docs/ICONS.md).
+  if (useRoundOn()) return <Sign state={item.state} whose={whose} size={size > 18 ? 20 : 16} className={TONE[item.state]} />
   if (item.state === 'done') return <Check aria-hidden size={size} className="shrink-0 text-[var(--ok)]" />
   if (item.kind === 'review') return <GitPullRequestArrow aria-hidden size={size} className="shrink-0 text-[var(--info)]" />
   if (item.state === 'review') return <Eye aria-hidden size={size} className="shrink-0 text-[var(--info)]" />
@@ -53,7 +58,7 @@ export function QuickAdd({ work, links = [], projectId, placeholder, onAdded, in
       <div className="flex gap-2">
         <input ref={inputRef} value={line} onChange={(e) => setLine(e.target.value)} aria-label={tx('New task')} placeholder={placeholder ?? tx('New task')} className={`${inputClass} flex-1 min-w-0`} data-testid="quick-add" />
         <button type="submit" disabled={!q.title} aria-label={tx('Add task')} title={tx('Add task')}
-          className="shrink-0 w-[38px] h-[38px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border-control)] text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Plus aria-hidden size={17} /></button>
+          className="shrink-0 w-[var(--tap,38px)] h-[var(--tap,38px)] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border-control)] text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Plus aria-hidden size={17} /></button>
       </div>
       <div className="mt-1.5 min-h-[18px] flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--text-dim)]" aria-live="polite">
         {said ? <>
@@ -142,7 +147,7 @@ export function ReviewBox({ item, work }: { item: WorkItem; work: Work }) {
       )}
       {isOpen(item) && item.author === work.me && (d === 'approved' || d === 'changes') && (
         <div className="px-3 pb-3 pt-1">
-          {d === 'approved' ? <Primary onClick={publish}>{tx('Publish')}</Primary> : <Quiet onClick={() => work.commit((x) => requestAgain(x, item.n, work.me))}>{tx('Ask them again')}</Quiet>}
+          {d === 'approved' ? <Primary onClick={publish}>{tx(item.links.some((l) => l.type === 'file') ? 'Publish' : 'Done')}</Primary> : <Quiet onClick={() => work.commit((x) => requestAgain(x, item.n, work.me))}>{tx('Ask them again')}</Quiet>}
         </div>
       )}
     </section>

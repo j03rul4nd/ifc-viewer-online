@@ -1,0 +1,34 @@
+// What a thing is about, written in its place. Two tabs, or two people with the
+// same copy, may write at once: the second one is asked, and no text goes away
+// without a word.
+
+import { useEffect, useRef, useState } from 'react'
+import { draft, keepDraft } from '../../../../lib/workspace/keep/draft'
+import { Quiet } from '../../ui'
+import { useG } from '../../together/strings'
+import { useA } from './strings'
+
+interface Half { text: string; /** What was there when it began to be written. */ base: string }
+/** A draft of before had only its text. */
+const halfOf = (k: string, now: string): Half | null => { const d = draft<Half | string>(k); return typeof d === 'string' ? { text: d, base: now } : d && typeof d.text === 'string' ? d : null }
+
+export default function Body({ id, text, label, line, className, onSave, hint, other: by }: { /** What is seen while it is empty. */ hint?: string; /** Who saved last, when it was not this person. */ other?: string; /** One line that is never empty: a title. */ line?: boolean; /** What the box is called on its page. */ label?: string; /** Of the thing: its draft is kept with it. */ id: string; text: string; className: string; onSave: (text: string) => Promise<boolean> }) {
+  const a = useA(), g = useG(), key = `${line ? 'title' : 'text'}:${id}`, tidy = (v: string): string => (line ? v.replace(/\s+/g, ' ').trim() : v.trim()), [half, setHalf] = useState<Half | null>(() => halfOf(key, text)), other = !!half && half.base.trim() !== text.trim() && half.text.trim() !== text.trim(), put = async (v: string): Promise<boolean> => (line && !tidy(v)) || onSave(tidy(v)), now = useRef({ half, other, put }); now.current = { half, other, put }
+  // The draft is one for all the tabs: one of them takes away only what it wrote itself.
+  const drop = (): void => { const mine = now.current.half?.text; setHalf(null); if (halfOf(key, text)?.text === mine) keepDraft(key, null) }
+  useEffect(() => { if (other && now.current.half) keepDraft(key, now.current.half) }, [other, key])
+  const save = async (v: string): Promise<void> => { if (tidy(v) === text.trim() || (await put(v))) drop() }
+  // Typed and never left: a reload took the box before it could be kept.
+  useEffect(() => { if (now.current.half && !now.current.other) void save(now.current.half.text) }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Closed with the cursor inside: the box goes away without being left. In two at once it stays as a draft, and asks when it opens again.
+  useEffect(() => () => { const n = now.current; if (n.half && n.other) keepDraft(key, n.half); else if (n.half) void n.put(n.half.text).then((ok) => { if (ok && halfOf(key, '')?.text === n.half!.text) keepDraft(key, null) }) }, [key])
+  const write = (v: string): void => { const h = { text: v, base: half?.base ?? text }; setHalf(h); keepDraft(key, h.text.trim() === h.base.trim() ? null : h) }
+  return <>
+    <textarea value={half?.text ?? text} onChange={(x) => write(x.target.value)} onBlur={() => { if (half && !other) void save(half.text) }} onKeyDown={(x) => { if (line && x.key === 'Enter') { x.preventDefault(); x.currentTarget.blur() } }} rows={line ? 1 : 2} maxLength={line ? 200 : 5000} aria-label={label ?? a('What it is about')} placeholder={line ? undefined : hint ?? a('What it is about')} className={className} />
+    {other && <div role="alert" data-testid="text-twice" className="mt-2 rounded-[8px] border border-[var(--warn)] px-3 py-2.5 text-[13px]">
+      <p>{by ? g('{{who}} changed this text while you were writing. Now it says:', { who: by }) : a('Somebody changed this text while you were writing. Now it says:')}</p>
+      <p className="mt-1 whitespace-pre-wrap text-[var(--text-dim)] [overflow-wrap:anywhere]">{text.trim() || a('Nothing')}</p>
+      <div className="mt-2 flex flex-wrap gap-2">{!line && <Quiet onClick={() => void save([text.trim(), half!.text.trim()].filter(Boolean).join('\n\n'))}>{a('Keep both')}</Quiet>}<Quiet onClick={() => void save(half!.text)}>{a('Keep mine')}</Quiet><Quiet onClick={drop}>{a('Keep the other')}</Quiet></div>
+    </div>}
+  </>
+}

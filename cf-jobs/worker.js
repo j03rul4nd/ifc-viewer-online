@@ -9,7 +9,11 @@
 // Guards (all env): DAILY_JOB_CAP, STORAGE_CAP_BYTES (checked before any upload
 // URL is issued), MAX_TRIALS_PER_DAY, MAX_ACTIVE_TRIALS -> 503 capacity. Each account has lifetime taste credits per kind; the
 // first taste opens a trial window (TRIAL_DAYS) capped at TRIAL_JOB_CAP jobs.
-// Without credits or trial: 402 { reason: 'upgrade' }. Paid plans: no limit.
+// Without credits or trial: 402 { reason: 'upgrade' }. Paid plans of a person: no limit.
+//
+// A company that pays: who it is and how many files a month its plan has is asked to
+// the account API, with the same session. All its people share the count. The guards
+// above are for what is free: they never stop a company, which has its own storage guard.
 
 import { presignR2 } from './presign.js'
 import { readyEmail, expiryEmail, lifecycleEmail, pickLang } from './emails.js'
@@ -63,6 +67,12 @@ export const deps = {
   now: () => Date.now(),
   verify: (token, env) => verifyClerkToken(token, env),
   sendMail: (env, to, subject, text, extra) => sendMail(env, to, subject, text, extra),
+  /** The company as the account API has it. Throws when it does not answer. */
+  entitlement: async (env, token) => {
+    const res = await fetch(`${env.ACCOUNT_API_URL.replace(/\/$/, '')}/entitlement`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(6000) })
+    if (!res.ok) throw new Error(`entitlement ${res.status}`)
+    return res.json()
+  },
 }
 
 // ---- helpers ----------------------------------------------------------------
@@ -146,7 +156,7 @@ function sameSecret(a, b) {
 
 // ---- kill-switch (KV read, 60 s memory cache) -------------------------------
 let flagCache = new Map()
-export function resetCaches() { flagCache = new Map(); jwksCache = { issuer: '', at: 0, keys: [] } }
+export function resetCaches() { flagCache = new Map(); companyCache = new Map(); jwksCache = { issuer: '', at: 0, keys: [] } }
 async function flag(env, key) {
   const hit = flagCache.get(key)
   const now = deps.now()
@@ -274,6 +284,46 @@ async function unsubscribeRoute(request, env, url) {
   return page('<p>Done. You will not get more emails from IFC Viewer Online.</p>', 200)
 }
 
+// ---- the company ------------------------------------------------------------
+let companyCache = new Map()
+const COMPANY_MS = 5 * 60_000
+const orgOf = (claims) => (typeof claims.o?.id === 'string' && claims.o.id) || (typeof claims.org_id === 'string' && claims.org_id) || null
+
+/**
+ * The company this person is working in, when its plan converts files: { id, limit }.
+ * null = none, or it does not pay. 'unknown' = the account API did not answer: a company
+ * that pays is never told to buy because of our own fault.
+ * Who works alone has no company in the session, and nothing is asked.
+ */
+export async function companyOf(env, claims, token) {
+  const org = orgOf(claims)
+  if (!org || !env.ACCOUNT_API_URL) return null
+  const key = `${claims.sub}|${org}`, hit = companyCache.get(key), now = deps.now()
+  if (hit && now - hit.at < COMPANY_MS) return hit.v
+  let v
+  try {
+    const e = await deps.entitlement(env, token), limit = Number(e?.org?.cloudMonth)
+    v = e?.org?.id === org && Number.isInteger(limit) && limit > 0 ? { id: org, limit } : null
+  } catch { return hit?.v ?? 'unknown' }
+  if (companyCache.size > 5000) companyCache = new Map()
+  companyCache.set(key, { v, at: now })
+  return v
+}
+const monthOf = (now) => new Date(now).toISOString().slice(0, 7)
+const nextMonth = (now) => { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) }
+
+/** One file of this month, atomically: two people at once cannot both take the last one. */
+async function chargeCompany(env, company) {
+  const month = monthOf(deps.now())
+  const r = await env.DB.prepare(`INSERT INTO company_months (org_id, month, used) VALUES (?, ?, 1)
+    ON CONFLICT (org_id, month) DO UPDATE SET used=used+1 WHERE used<?`).bind(company.id, month, company.limit).run()
+  return (r.meta?.changes ?? 0) === 1 ? { tier: 'pro', charge: `co:${month}:${company.id}` } : { error: 'month' }
+}
+async function companyUse(env, company) {
+  const r = await env.DB.prepare('SELECT used FROM company_months WHERE org_id=? AND month=?').bind(company.id, monthOf(deps.now())).first()
+  return { used: r?.used ?? 0, limit: company.limit, resetsAt: nextMonth(deps.now()) }
+}
+
 // ---- accounts / allowance ---------------------------------------------------
 async function account(env, userId) {
   await env.DB.prepare("INSERT OR IGNORE INTO accounts (user_id, plan, trial_jobs, created_at) VALUES (?, 'free', 0, ?)").bind(userId, deps.now()).run()
@@ -322,16 +372,19 @@ export async function chargeJob(env, userId, kind, jobId) {
   return { tier: trialActive(acc, now) ? 'trial' : 'free', charge: 'taste' }
 }
 
-async function quota(env, userId) {
+async function quota(env, userId, asked) {
   const now = deps.now()
+  const company = asked === 'unknown' ? null : asked
   const acc = await account(env, userId)
-  const plan = effectivePlan(env, acc, userId, now)
+  const plan = company ? 'pro' : effectivePlan(env, acc, userId, now)
   const rows = (await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM taste WHERE user_id=? GROUP BY kind').bind(userId).all()).results ?? []
   const used = Object.fromEntries(rows.map((r) => [r.kind, r.n]))
   const credits = num(env.TASTE_CREDITS, 1)
   const taste = (kind) => ({ used: used[kind] ?? 0, limit: credits, remaining: Math.max(credits - (used[kind] ?? 0), 0) })
   return {
     plan,
+    /** The files of the whole company this month, or null when working without one that pays. */
+    company: company ? await companyUse(env, company) : null,
     trial: { until: acc?.trial_until ?? null, active: plan === 'trial', used: acc?.trial_jobs ?? 0, limit: num(env.TRIAL_JOB_CAP, 3), days: num(env.TRIAL_DAYS, 14) },
     taste: { compare: taste('honey_compare'), fix: taste('honey_fix_report'), frag: taste('large_frag') },
     retentionDays: shareDays(env, plan),
@@ -371,7 +424,7 @@ const CAPACITY_MESSAGE = 'We are at capacity for free deliverables right now. Jo
 const capacity = (request) => json(request, { reason: 'capacity', message: CAPACITY_MESSAGE }, 503)
 
 // ---- user routes ------------------------------------------------------------
-async function createJob(request, env, claims) {
+async function createJob(request, env, claims, company) {
   let body
   try { body = await request.json() } catch { return json(request, { error: 'bad_json' }, 400) }
   const { kind, files, meta } = body ?? {}
@@ -383,21 +436,28 @@ async function createJob(request, env, claims) {
 
   const now = deps.now()
   const dayStart = now - (now % DAY)
-  const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM jobs WHERE created_at>=?').bind(dayStart).first()
-  if ((today?.n ?? 0) >= num(env.DAILY_JOB_CAP, 30)) return capacity(request)
+  if (company === 'unknown') return json(request, { reason: 'account' }, 503)
+  // The guards of what is free count what is free, and of a company only what is a company's.
+  const mine = company ? "charge LIKE 'co:%'" : "COALESCE(charge,'') NOT LIKE 'co:%'"
+  if (!company) {
+    const today = await env.DB.prepare(`SELECT COUNT(*) AS n FROM jobs WHERE created_at>=? AND ${mine}`).bind(dayStart).first()
+    if ((today?.n ?? 0) >= num(env.DAILY_JOB_CAP, 30)) return capacity(request)
+  }
   const total = files.reduce((s, f) => s + f.bytes, 0)
-  const stored = await env.DB.prepare("SELECT COALESCE(SUM(in_bytes+out_bytes),0) AS b FROM jobs WHERE status IN ('uploading','queued','running','done')").first()
-  if ((stored?.b ?? 0) + total > num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)) return capacity(request)
+  const stored = await env.DB.prepare("SELECT COALESCE(SUM(in_bytes+out_bytes),0) AS b FROM jobs WHERE status IN ('uploading','queued','running','done') AND " + mine).first()
+  if ((stored?.b ?? 0) + total > (company ? num(env.COMPANY_STORAGE_CAP_BYTES, 100 * 1024 * MB) : num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB))) return company ? json(request, { reason: 'account' }, 503) : capacity(request)
 
   // Before anything is charged: a file over this plan's limit costs no credit.
   const ifcIn = files.find((f) => f.role === 'ifc_in')
   if (ifcIn && ifcIn.bytes > FREE_IFC_IN) {
-    const plan = effectivePlan(env, await account(env, claims.sub), claims.sub, now)
+    const plan = company ? 'pro' : effectivePlan(env, await account(env, claims.sub), claims.sub, now)
     if (ifcIn.bytes > maxIfcIn(env, plan)) return PAID.includes(plan) ? json(request, { error: 'bad_size' }, 400) : json(request, { reason: 'upgrade' }, 402)
   }
 
   const id = randomId(12)
-  const paid = await chargeJob(env, claims.sub, kind, id)
+  // Only converting a heavy file counts for a company: what its browsers make and send does not.
+  const paid = !company ? await chargeJob(env, claims.sub, kind, id) : kind === 'large_frag' ? await chargeCompany(env, company) : { tier: 'pro', charge: 'co:' }
+  if (paid.error === 'month') return json(request, { reason: 'month', ...(await companyUse(env, company)) }, 402)
   if (paid.error === 'capacity') return capacity(request)
   if (paid.error) return json(request, { reason: 'upgrade' }, 402)
 
@@ -445,6 +505,7 @@ async function failJob(env, job, errorKind, { lapsed = false } = {}) {
   const done = await env.DB.batch(keep ? [close] : [
     env.DB.prepare(`DELETE FROM taste WHERE job_id=(SELECT id FROM jobs WHERE ${at} AND charge='taste')`).bind(...from),
     env.DB.prepare(`UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=(SELECT user_id FROM jobs WHERE ${at} AND charge='trial')`).bind(...from),
+    env.DB.prepare(`UPDATE company_months SET used=used-1 WHERE used>0 AND 'co:'||month||':'||org_id=(SELECT charge FROM jobs WHERE ${at})`).bind(...from),
     close,
   ])
   return changed(done.at(-1))
@@ -487,7 +548,7 @@ const publicJob = (j) => ({
   id: j.id, kind: j.kind, status: j.status, tier: j.tier, createdAt: j.created_at, expiresAt: j.expires_at,
   shareId: j.status === 'done' ? j.share_id : null, opens: j.opens, errorKind: j.error_kind,
   // Whether this job used up a free conversion or send (false once it is given back).
-  counted: j.status === 'failed' ? String(j.charge).endsWith(KEPT) : j.charge === 'taste' || j.charge === 'trial',
+  counted: j.status === 'failed' ? String(j.charge).endsWith(KEPT) : j.charge === 'taste' || j.charge === 'trial' || /^co:./.test(j.charge ?? ''),
   files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes })),
 })
 
@@ -763,13 +824,13 @@ export async function handle(request, env, ctx) {
   if (parts[0] !== 'v1') return new Response('Not found', { status: 404 })
   if (parts[1] === 'runner') return runnerRoute(request, env, parts.slice(2))
 
-  const claims = await deps.verify(bearer(request), env)
+  const token = bearer(request), claims = await deps.verify(token, env)
   if (!claims) return json(request, { error: 'unauthorized' }, 401)
   const route = parts.slice(1)
 
-  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims.sub))
+  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims.sub, await companyOf(env, claims, token)))
   if (route[0] === 'jobs') {
-    if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims)
+    if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims, await companyOf(env, claims, token))
     if (route.length === 1 && request.method === 'GET') {
       const rows = await env.DB.prepare('SELECT * FROM jobs WHERE user_id=? AND created_at>? ORDER BY created_at DESC LIMIT 50')
         .bind(claims.sub, deps.now() - num(env.PRO_SHARE_DAYS, 90) * DAY).all()

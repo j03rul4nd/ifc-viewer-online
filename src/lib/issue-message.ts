@@ -75,10 +75,10 @@ const PATTERNS: [key: string, re: RegExp][] = [
 ]
 
 /** The message in the language of `t` (the `validation` namespace). */
-export function issueMessage(message: string, t: TFunction<'validation'>): string {
+export function issueMessage(message: string, t: TFunction<'validation'>, /** The words of a company, only where the message names nothing of the file. */ own?: (key: string, said: string) => string): string {
   for (const [key, re] of PATTERNS) {
     const m = re.exec(message)
-    if (m) return t(`message.${key}`, { ...m.groups, defaultValue: message })
+    if (m) { const said = t(`message.${key}`, { ...m.groups, defaultValue: message }); return own && !m.groups ? own(message, said) : said }
   }
   return message
 }

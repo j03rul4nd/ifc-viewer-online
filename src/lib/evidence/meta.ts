@@ -232,7 +232,8 @@ function fromHeic(b: Uint8Array, out: RawPhoto): void {
 export function rawPhoto(b: Uint8Array): RawPhoto {
   const out: RawPhoto = { kind: b[0] === 0xff && b[1] === 0xd8 ? 'jpeg' : latin(b, 4, 4) === 'ftyp' ? 'heic' : null, exif: null, xmp: '', size: null, turn: null }
   attempt(() => { if (out.kind === 'jpeg') fromJpeg(b, out); else if (out.kind === 'heic') fromHeic(b, out) }, undefined)
-  if (!out.xmp) out.xmp = attempt(() => looseXmp(b), '')
+  // A JPEG read up to its picture has no more to say: looking through a megabyte of each of 500 photos takes seconds.
+  if (!out.xmp && !(out.kind === 'jpeg' && out.size)) out.xmp = attempt(() => looseXmp(b), '')
   return out
 }
 

@@ -74,6 +74,14 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
         The Service may load demo models and link to third-party resources we do not control. We are
         not responsible for third-party content or its accuracy.
       </P>
+      <P>
+        Where a browser does not open iPhone photos by itself, the Service uses libheif and libde265,
+        by Dirk Farin and struktur AG, under the GNU Lesser General Public License version 3:{' '}
+        <a href="/decoders/heif/NOTICE.txt" className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>
+          version, source code and licence
+        </a>
+        .
+      </P>
 
       <H2 n={4}>Acceptable use</H2>
       <P>

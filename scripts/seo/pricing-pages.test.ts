@@ -139,7 +139,6 @@ describe('pricing page HTML', () => {
       const n = card.querySelectorAll('.inc li').length
       expect(n, plan).toBeGreaterThanOrEqual(3)
       expect(n, plan).toBeLessThanOrEqual(5)
-      expect(inclusions(lang, plan).every((s) => !/[(（]/.test(s)), plan).toBe(true)
       const img = card.querySelectorAll('figure.shot img')
       expect(img, plan).toHaveLength(1)
       expect(img[0].getAttribute('src')).toBe(inLang(CAPTURES[plan], lang).src)

@@ -7,6 +7,7 @@ import type {
   IdsDocument, IdsSpecification, IdsFacet, IdsRequirement, IdsCardinality,
   IdsValue, IdsRestriction, EntityFacet,
 } from './ids-types'
+import { exceptOfComment } from './ids-except'
 import { translateXsdPattern } from './ids-value'
 
 export class IdsParseError extends Error {}
@@ -62,8 +63,9 @@ function parseValue(container: Element | null): IdsValue | undefined {
     if (base) r.base = base
     const enums = children(restriction, 'enumeration').map((e) => e.getAttribute('value') ?? '').filter(Boolean)
     if (enums.length) r.enumeration = enums
-    const pat = child(restriction, 'pattern')
-    if (pat) r.pattern = pat.getAttribute('value') ?? undefined
+    // Several patterns in one restriction are alternatives (XSD): any of them is enough.
+    const pats = children(restriction, 'pattern').map((e) => e.getAttribute('value') ?? '').filter(Boolean)
+    if (pats.length) r.pattern = pats.length === 1 ? pats[0] : pats.map((p) => `(${p})`).join('|')
     const numAttr = (name: string): number | undefined => {
       const e = child(restriction, name)
       if (!e) return undefined
@@ -101,11 +103,13 @@ function parseFacet(el: Element): IdsFacet | null {
     }
     case 'property': {
       const propertySet = parseValue(child(el, 'propertySet'))
-      const baseName = parseValue(child(el, 'baseName'))
+      // IDS 0.9x, still published by large clients, calls it <name>.
+      const baseName = parseValue(child(el, 'baseName') ?? child(el, 'name'))
       if (!propertySet || !baseName) return null
       const facet = { kind: 'property', propertySet, baseName } as const
       const value = parseValue(child(el, 'value'))
-      const dataType = el.getAttribute('dataType') ?? undefined
+      const old = el.getAttribute('datatype') ?? el.getAttribute('measure')
+      const dataType = el.getAttribute('dataType') ?? (old && /^ifc/i.test(old) ? old.toUpperCase() : undefined)
       return { ...facet, ...(value ? { value } : {}), ...(dataType ? { dataType } : {}) }
     }
     case 'classification': {
@@ -122,9 +126,17 @@ function parseFacet(el: Element): IdsFacet | null {
   }
 }
 
-function parseFacets(container: Element | null): IdsFacet[] {
+/** Children of <partOf> we know; research extensions add conditions there, and without them the rest means something else. */
+const known = (el: Element): boolean => el.localName !== 'partOf' || Array.from(el.children).every((c) => c.localName === 'entity')
+
+function parseFacets(container: Element | null, unread: Set<string>): IdsFacet[] {
   if (!container) return []
-  return Array.from(container.children).map(parseFacet).filter((f): f is IdsFacet => f !== null)
+  return Array.from(container.children).flatMap((el): IdsFacet[] => {
+    if (el.localName === 'annotation') return []
+    const f = known(el) ? parseFacet(el) : null
+    if (!f) unread.add(el.localName)
+    return f ? [f] : []
+  })
 }
 
 function cardinalityOf(el: Element): IdsCardinality {
@@ -137,17 +149,26 @@ function cardinalityOf(el: Element): IdsCardinality {
   return 'required'
 }
 
-function parseRequirements(container: Element | null): IdsRequirement[] {
+function parseRequirements(container: Element | null, unread: Set<string>): IdsRequirement[] {
   if (!container) return []
   const out: IdsRequirement[] = []
   for (const el of Array.from(container.children)) {
-    const facet = parseFacet(el)
+    if (el.localName === 'annotation') continue
+    const facet = known(el) ? parseFacet(el) : null
     if (facet) out.push({ facet, cardinality: cardinalityOf(el) })
+    else unread.add(el.localName)
   }
   return out
 }
 
 /** Parse a .ids XML string into a typed document. Throws IdsParseError on bad input. */
+/** The exceptions this program wrote next to a specification, if any. */
+function parseExcept(s: Element): IdsSpecification['except'] {
+  const all: NonNullable<IdsSpecification['except']> = []
+  for (const n of Array.from(s.childNodes)) if (n.nodeType === 8) all.push(...(exceptOfComment(n.textContent ?? '') ?? []))
+  return all
+}
+
 export function parseIds(xml: string): IdsDocument {
   if (typeof DOMParser === 'undefined') throw new IdsParseError('DOMParser unavailable')
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
@@ -163,7 +184,9 @@ export function parseIds(xml: string): IdsDocument {
   const specEls = specsContainer ? children(specsContainer, 'specification') : children(root, 'specification')
 
   const specifications: IdsSpecification[] = specEls.map((s) => {
-    const applicEl = child(s, 'applicability')
+    const applicEl = child(s, 'applicability'), about = new Set<string>(), asked = new Set<string>()
+    const applicability = parseFacets(applicEl, about), requirements = parseRequirements(child(s, 'requirements'), asked)
+    const except = parseExcept(s)
     return {
       name: s.getAttribute('name') ?? 'Specification',
       description: child(s, 'description')?.textContent?.trim() || s.getAttribute('description') || undefined,
@@ -172,8 +195,10 @@ export function parseIds(xml: string): IdsDocument {
       instructions: s.getAttribute('instructions') ?? undefined,
       // Spec-level cardinality from <applicability minOccurs maxOccurs> (P2-3).
       cardinality: applicEl ? cardinalityOf(applicEl) : 'required',
-      applicability: parseFacets(applicEl),
-      requirements: parseRequirements(child(s, 'requirements')),
+      applicability,
+      requirements,
+      ...(about.size || asked.size ? { unread: { applicability: [...about], requirements: [...asked] } } : {}),
+      ...(except?.length ? { except } : {}),
     }
   })
 

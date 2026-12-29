@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Aquest enllaç porta dades d'altres servidors",
+    "titleMine": "Aquesta escena porta dades d’altres servidors",
     "body": {
       "layers": "Per mostrar les seves capes de dades es demanaran dades a aquests servidors:",
       "layersUrl": "Per mostrar les seves capes de dades es llegirà la seva configuració en aquest servidor, i després els servidors que aquesta configuració indiqui:",

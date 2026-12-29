@@ -4,15 +4,19 @@
 // instead of living in two lists.
 
 import { assign, setStatus, unassign, type CdeFile, type CdeState } from '../cde/model'
-import { createWork, isOpen, setAssignees, setDue, setState, WORK_STATES, type WorkItem } from './model'
+import { saveText } from '../keep/keep'
+import { createWork, isOpen, JOB_DO, JOB_OF, setAssignees, setDue, setState, WORK_STATES, WROTE, type WorkItem } from './model'
 
 export const WORK_KEY = 'ifc:workspace-work:v1'
 export const WORK_EVENT = 'ifc:workspace-work'
+/** Tasks of others came with a shared project or a copy: the screens read again, and nothing is sent back for it. */
+export const WORK_CAME = 'ifc:workspace-work-came'
 
 type Kv = Pick<Storage, 'getItem' | 'setItem'>
 const kv = (s?: Kv): Kv | null => { if (s) return s; try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null } }
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
+const wroteOf = (v: unknown): Pick<WorkItem, 'wrote'> => { const l = v && typeof v === 'object' ? WROTE.flatMap((k) => { const at = (v as Record<string, unknown>)[k]; return typeof at === 'string' ? [[k, at] as const] : [] }) : []; return l.length ? { wrote: Object.fromEntries(l) } : {} }
 /** Accepts whatever storage holds; an item that cannot be shown is dropped. */
 export function cleanItem(v: unknown): WorkItem | null {
   if (!v || typeof v !== 'object') return null
@@ -28,6 +32,7 @@ export function cleanItem(v: unknown): WorkItem | null {
     events: Array.isArray(o.events) ? o.events.filter((e) => e && typeof e.at === 'string') : [],
     created: typeof o.created === 'string' ? o.created : '', updated: typeof o.updated === 'string' ? o.updated : '',
     ...(typeof o.due === 'string' && o.due ? { due: o.due } : {}), ...(typeof o.projectId === 'string' ? { projectId: o.projectId } : {}),
+    ...(o.ask === true ? { ask: true as const } : {}), ...(o.job && JOB_DO.includes(o.job.do) && JOB_OF.includes(o.job.of) ? { job: { do: o.job.do, of: o.job.of, ...(Number.isInteger(o.job.from) ? { from: o.job.from } : {}) } } : {}), ...wroteOf(o.wrote),
   }
 }
 
@@ -45,7 +50,7 @@ export function saveWork(items: WorkItem[], s?: Kv): boolean {
   try {
     const store = kv(s)
     if (!store) return false
-    store.setItem(WORK_KEY, JSON.stringify(items))
+    if (s) store.setItem(WORK_KEY, JSON.stringify(items)); else saveText(WORK_KEY, JSON.stringify(items))
     if (!s && typeof dispatchEvent === 'function') dispatchEvent(new Event(WORK_EVENT))
     return true
   } catch { return false }

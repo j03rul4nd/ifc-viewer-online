@@ -87,7 +87,7 @@ export interface PresentationLook {
   /** Per-model opacity for non-focus elements (model id → 0–1), overriding `baseOpacity`. */
   modelOpacities?: Record<string, number>
   /** Painted last, over everything above: explicit elements in explicit colours (e.g. unlit windows at night). */
-  overrides?: Array<{ modelId: string; ids: number[]; color: string }>
+  overrides?: Array<{ modelId: string; ids: number[]; color: string; /** A list beside the 3D says what this colour is: it keeps it in the shade. */ keyed?: boolean }>
 }
 
 /** Plane cut for a Cover Studio capture. */
@@ -441,8 +441,9 @@ export interface ViewerAPI {
    * Paint some elements and fade the rest, for going from one to the next.
    * Only the first call repaints the whole model; after that only what changes
    * does. null puts the category palette back. Resolves once it is drawn.
+   * `color`: when two groups have to be told apart (the two sides of a clash).
    */
-  setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[] }> | null): Promise<void>
+  setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[]; color?: string }> | null): Promise<void>
   /**
    * Paint by model and class: a colour for what `paint` answers one for, its own colours for
    * null. One system of a tunnel or of a building stands out and the others step back.
@@ -748,6 +749,8 @@ export interface ViewerAPI {
     position:  { x: number; y: number; z: number },
     direction: { x: number; y: number; z: number },
   ): void
+  /** Vertical angle of the camera, in degrees; null goes back to its own. */
+  setLens(fovDeg: number | null): void
   /**
    * Read the current camera state (position/target/direction + frustum).
    * Shared capture primitive for BCF viewpoints and Tour Mode (D-24).
@@ -1186,6 +1189,8 @@ async function paintPalette(model: FRAGS.FragmentsModel, typeMap: Map<number, st
  * Memory overflow!") after ~30 repaints, i.e. one style pack. A full material
  * is de-duplicated by value, so repainting the same colours adds nothing.
  */
+/** Mark of the colours that a list explains. They light themselves in part: in the shade, yellow was brown and blue black. */
+const KEYED = 'keyed-colour'
 function lookMaterial(color: THREE.ColorRepresentation, opacity = 1): FRAGS.MaterialDefinition {
   return {
     color: new THREE.Color(color),
@@ -1666,8 +1671,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // upright view widens towards what a square one would show. Walk mode keeps
   // its own optics; a full-page app on a phone is left as it was.
   let uprightBaseFov: number | null = null
+  /** The angle somebody asked for: the one of a photo, to stand next to it. */
+  let lensDeg: number | null = null
+  let indoor: THREE.HemisphereLight | null = null
   const fitUprightFrame = (): void => {
-    if (window.self === window.top || walkTuningApplied) return
+    if (window.self === window.top || walkTuningApplied || lensDeg !== null) return
     const cam = world.camera.threePersp
     const r = container.getBoundingClientRect()
     const aspect = r.width / Math.max(1, r.height)
@@ -2944,11 +2952,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   })
 
   // What setSpotlight() left painted, per model; null when something else owns the colours.
-  let spotlight: Map<string, Set<number>> | null = null
+  let spotlight: Map<string, Map<number, string>> | null = null
+  const spotMat = (color: string): FRAGS.MaterialDefinition => keyed(lookMaterial(color), color)
+  // Colours that a list beside the 3D explains: they must look the same in the shade.
+  const keyed = (m: FRAGS.MaterialDefinition, color: string): FRAGS.MaterialDefinition => (color === SPOT_COLOR ? m : { ...m, customId: KEYED })
   let spotQueue: Promise<void> = Promise.resolve()
   // theme-allow-color: 3D materials, the same in both themes
   const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
-  const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
+  const SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
 
   // ─── Photo look (T-408) ───────────────────────────────────────────────
   const photoLookAllowed = (): boolean => {
@@ -3025,7 +3036,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
       }
       for (const o of look.overrides ?? []) {
-        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, lookMaterial(o.color))
+        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, o.keyed ? { ...lookMaterial(o.color), customId: KEYED } : lookMaterial(o.color))
       }
     }
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
@@ -3047,7 +3058,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     fallback: (modelId, id) => {
       const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
       return overlay.materialFor(modelId, id)
-        ?? (lit ? (lit.has(id) ? SPOT_MAT : SPOT_REST_MAT) : null)
+        ?? (lit ? (lit.has(id) ? spotMat(lit.get(id)!) : SPOT_REST_MAT) : null)
         ?? (overlayActive ? null : twinMaterialFor(modelId, id))
     },
     settled: (modelId) => overlayQueue.get(modelId),
@@ -3948,6 +3959,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // filled too, or the poché would come and go as the camera moved.
   try {
     fragmentsManager.core.models.materials.list.onItemSet.add(({ value }) => {
+      if (value instanceof THREE.MeshLambertMaterial && value.userData.customId === KEYED) { value.emissive.copy(value.color).multiplyScalar(0.55); value.color.multiplyScalar(0.55) }
       if (appliedPoche) patchPocheMaterial(value, appliedPoche, presentationPoche === null)
     })
   } catch (err) {
@@ -5157,21 +5169,29 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     setSpotlight(groups) {
       // One at a time: two quick steps must not mix their colours.
       spotQueue = spotQueue.catch(() => undefined).then(async () => {
-        const want = groups && new Map([...modelObjects.keys()].map((id) => [id, new Set(groups.filter((g) => g.modelId === id).flatMap((g) => g.ids))]))
+        const want = groups && new Map([...modelObjects.keys()].map((id) => [id, new Map(groups.filter((g) => g.modelId === id).flatMap((g) => g.ids.map((x) => [x, g.color ?? SPOT_COLOR] as const)))]))
+        const byColor = (ids: Iterable<readonly [number, string]>): Array<{ color: string; ids: number[] }> => {
+          const m = new Map<string, number[]>()
+          for (const [x, color] of ids) { const l = m.get(color); if (l) l.push(x); else m.set(color, [x]) }
+          return [...m].map(([color, l]) => ({ color, ids: l }))
+        }
         const was = spotlight
-        if (!want || !was || overlayActive || was.size !== want.size || [...want.keys()].some((id) => !was.has(id))) {
+        if (!want || !was || overlayActive) {
           await paintLook(want && {
             base: 'ghost', baseColor: SPOT_REST, baseOpacity: SPOT_REST_OPACITY, focusTypes: [], focusColor: null, hideGrid: true,
-            overrides: [...want].map(([modelId, ids]) => ({ modelId, ids: [...ids], color: SPOT_COLOR })),
+            overrides: [...want].flatMap(([modelId, ids]) => byColor(ids).map((g) => ({ modelId, ...g, ...(g.color === SPOT_COLOR ? {} : { keyed: true }) }))),
           })
           spotlight = want
           return
         }
         for (const [id, model] of modelObjects) {
-          const before = was.get(id)!, after = want.get(id)!
-          const off = [...before].filter((x) => !after.has(x)), on = [...after].filter((x) => !before.has(x))
+          const before = was.get(id) ?? new Map<number, string>(), after = want.get(id)
+          if (!after) continue
+          // A model that has come since: it still has its own colours.
+          if (!was.has(id)) { await model.resetHighlight(undefined); await model.highlight([...(typeMapByModel.get(id)?.keys() ?? [])], SPOT_REST_MAT) }
+          const off = [...before.keys()].filter((x) => !after.has(x)), on = byColor([...after].filter(([x, color]) => before.get(x) !== color))
           if (off.length) await model.highlight(off, SPOT_REST_MAT)
-          if (on.length) await model.highlight(on, SPOT_MAT)
+          for (const g of on) await model.highlight(g.ids, spotMat(g.color))
         }
         spotlight = want
         await fragmentsManager.core.update(true)
@@ -5853,6 +5873,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const { x: px, y: py, z: pz } = position
       const { x: dx, y: dy, z: dz } = direction
       void world.camera.controls.setLookAt(px, py, pz, px + dx, py + dy, pz + dz, true)
+    },
+
+    setLens(fovDeg: number | null): void {
+      const cam = world.camera.threePersp
+      if (uprightBaseFov === null) uprightBaseFov = cam.fov
+      lensDeg = fovDeg === null ? null : Math.max(10, Math.min(120, fovDeg))
+      if (lensDeg === null) { cam.fov = uprightBaseFov; fitUprightFrame() } else cam.fov = lensDeg
+      // Next to a photo one is inside, where the lights of the scene do not reach: ceilings would be black.
+      if (lensDeg !== null && !indoor) { indoor = new THREE.HemisphereLight(0xFFFFFF, 0xE4E0D8, 1.9); world.scene.three.add(indoor) }
+      if (indoor) indoor.visible = lensDeg !== null
+      cam.updateProjectionMatrix()
     },
 
     getCameraViewpoint(): CameraViewpoint | null {

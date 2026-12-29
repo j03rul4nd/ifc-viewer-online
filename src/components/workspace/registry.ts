@@ -6,9 +6,12 @@
 
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, Globe, CircleCheck } from 'lucide-react'
+import { ProjectSign, RuleSign } from './signs/menu'
+import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, FolderSearch, Globe, CircleCheck, Wrench } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
+import { isRoundOn } from '../../lib/workspace/round/flag'
+import { page } from './page'
 import Overview from './sections/Overview'
 import Projects from './sections/Projects'
 import Jobs from './sections/Jobs'
@@ -38,7 +41,7 @@ import ClientPages from './sections/ClientPages'
 import WorkBoard from './sections/Work'
 
 export type SectionId = 'overview' | 'delivery' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
-  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files' | 'pages' | 'work'
+  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files' | 'pages' | 'work' | 'tools'
 
 /** Plans in rank order; 'team' is the internal id of the plan sold as Project (lib/pricing/catalog.ts). a section is open to its plan and every plan above. */
 export const PLAN_RANK = { pro: 1, team: 2 } as const
@@ -63,6 +66,14 @@ export interface SectionProps { data: WorkspaceData; actions: SectionActions }
 export const MAIN_NAV: readonly SectionId[] = ['overview', 'projects', 'files', 'scenes', 'work', 'pages', 'delivery']
 /** Phone tab bar: the first four, then "More". */
 export const PHONE_TABS: readonly SectionId[] = ['overview', 'projects', 'files', 'work']
+
+/** With La Ronda on, the menu is five places (docs/CLEAN_WORKSPACE.md). The rest is in
+ *  Tools, in the search and where it is needed (sections/round/SectionLinks). */
+export const ROUND_NAV: readonly SectionId[] = ['overview', 'projects', 'work', 'rules', 'team']
+/** They still show made-up data next to the person's own: with the round on they go last, and it is said. */
+export const SAMPLE_ONLY: ReadonlySet<SectionId> = new Set<SectionId>(['reception', 'automations', 'mail', 'middleware', 'api', 'ai', 'integrations'])
+/** Next to real work they lead to a preview or to another page of the menu: not in it until the server does what they say. Their address, and what was kept in them, are still there. */
+export const NOT_YET: ReadonlySet<SectionId> = new Set<SectionId>(['pages', 'delivery', 'data', 'workflows'])
 
 /** Sidebar headings, in order. 'home' has no heading. */
 export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'
@@ -129,11 +140,39 @@ export const SECTIONS: SectionDef[] = [
   { id: 'support', label: 'Help & support', short: 'Help', icon: LifeBuoy, requires: 'pro', secondary: true, group: 'account', Component: Support },
 ]
 
+/** Only with La Ronda on: everything that is not in the menu, by what it is for (./tools). Not one of SECTIONS, so with the round off there is no such page. */
+export const TOOLS: SectionDef = { id: 'tools', label: 'Tools', icon: Wrench, requires: 'pro', Component: page(() => import('./tools/ToolsPage')) }
+
+/** Every section the person may see, in the one place of the menu it has. Together they are all of them. */
+export function menuOf(visible: readonly SectionDef[], round: boolean): { main: SectionDef[]; tabs: SectionDef[]; others: SectionDef[]; account: SectionDef[] } {
+  const nav = round ? ROUND_NAV : MAIN_NAV, pick = (ids: readonly SectionId[]): SectionDef[] => ids.flatMap((id) => visible.filter((s) => s.id === id))
+  return {
+    main: pick(nav), tabs: pick(round ? ROUND_NAV : PHONE_TABS),
+    // What the sidebar folds away, what is built before what is still coming.
+    others: AREAS.flatMap((a) => visible.filter((s) => s.group !== 'account' && !nav.includes(s.id) && (s.area ?? 'home') === a.id)).sort((a, b) => Number(!!a.soon) - Number(!!b.soon)),
+    account: visible.filter((s) => s.group === 'account'),
+  }
+}
+/** The signs of the menu are the ones of the things (./signs). */
+const signed = (s: SectionDef): SectionDef => (s.id === 'projects' ? { ...s, icon: ProjectSign } : s.id === 'work' ? { ...s, icon: ListChecks } : s.id === 'rules' ? { ...s, icon: RuleSign } : s)
+/** The first screen is a list of what to do today, and the tasks are where all the work is. */
+export const forRound = (s: SectionDef): SectionDef => signed(s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'work' ? { ...s, label: 'Work' } : s.id === 'issues' || s.id === 'value' || s.id === 'rules' ? { ...s, soon: false } : s)
+
+/** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). The ones with made-up data neither, until the server answers them (`live`). */
+export const forOwn = (s: SectionDef, certificates: boolean, live = false): SectionDef[] => (!live && (SAMPLE_ONLY.has(s.id) || NOT_YET.has(s.id)) ? [] : s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
+
+/** What the search finds: also what is not in Tools yet, and it says that it is to come. */
+export const forSearch = (visible: readonly SectionDef[], all: readonly SectionDef[]): SectionDef[] => [...visible, TOOLS, ...all.filter((s) => !visible.some((v) => v.id === s.id)).map((s) => ({ ...forRound(s), soon: SAMPLE_ONLY.has(s.id) || NOT_YET.has(s.id) }))]
+
 export function canUse(plan: PaidPlan, s: SectionDef): boolean {
   return PLAN_RANK[plan] >= PLAN_RANK[s.requires]
 }
 
 export function sectionFromPath(pathname: string): SectionId {
   const seg = pathname.split('/workspace')[1]?.replace(/^\/+/, '').split('/')[0]
-  return SECTIONS.find((s) => s.id === seg)?.id ?? 'overview'
+  if (seg === TOOLS.id && isRoundOn()) return TOOLS.id
+  // The meeting is of the work, and a link is of nothing until it is opened (./links/LinkDoor).
+  if (seg === 'meeting' && isRoundOn()) return 'work'
+  // The review of a version has its own address (sections/round/review), inside the projects.
+  return SECTIONS.find((s) => s.id === seg)?.id ?? (seg === 'round' && isRoundOn() ? 'projects' : 'overview')
 }

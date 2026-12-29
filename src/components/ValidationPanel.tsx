@@ -2550,6 +2550,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     const snapshot = viewer?.takeSnapshot?.() ?? undefined
     const [topic]  = issuesToBcfTopics([issue], snapshot)
     if (!topic) return
+    // The picture is of this camera: with it the view can be gone back to, and BCF 3.0 asks for one.
+    const cam = viewer?.getCameraViewpoint?.(), [view] = topic.viewpoints
+    if (cam && view) topic.viewpoints = [{ ...view, cameraPosition: cam.position, cameraDirection: cam.direction, ...(cam.up ? { cameraUp: cam.up } : {}), fieldOfView: cam.fovDeg, aspectRatio: cam.aspect }]
     useBcfStore.getState().addTopics([topic])
     setActivePanel('bcf')
     toast(t('bcf.addedToBcf'), 'success')

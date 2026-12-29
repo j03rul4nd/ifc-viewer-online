@@ -6,6 +6,7 @@
 // th in that order. pro-i18n.test.ts checks every key the screens use is here
 // with nine translations and the same {{params}}.
 
+import { own } from '../../../../lib/workspace/theirs/words'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -238,7 +239,7 @@ function fill(text: string, vars?: Record<string, unknown>): string {
 export function proT(lang: string, text: string, vars?: Record<string, unknown>): string {
   const i = (PRO_LANGS as readonly string[]).indexOf(lang.slice(0, 2))
   const row = PRO_DICT[text]
-  return fill(i >= 0 && row ? row[i] : text, vars)
+  return fill(own(lang, text, i >= 0 && row ? row[i] : text), vars)
 }
 
 /** `const p = useP()` — follows the app language; English is the key itself. */

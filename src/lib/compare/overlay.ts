@@ -67,7 +67,8 @@ export function planCompareOverlay(
 // The overlay channel still does the ghosting; view-paint.ts lays the five
 // kind colours on top and view-arrows.ts draws the move arrows.
 
-export type RevisionPaintGroup = ColourGroupRef | 'movedFrom'
+/** `fails`: not a change, but what does not meet a rule. */
+export type RevisionPaintGroup = ColourGroupRef | 'movedFrom' | 'fails'
 type ColourGroupRef = 'added' | 'removed' | 'moved' | 'reshaped' | 'properties'
 
 export interface RevisionOverlayPlan {

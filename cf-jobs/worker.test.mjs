@@ -423,3 +423,79 @@ test('analytics and page links never carry the id that opens the files', async (
   assert.ok(!page.includes(`rr-${shareId}`))
   assert.equal((await call('GET', `/s/${tag}`)).status, 404)
 })
+
+// ---- a company that pays ----------------------------------------------------
+const frag = [{ role: 'ifc_in', name: 'Hospital.ifc', bytes: 60 * 1024 * 1024, type: 'application/octet-stream' }]
+/** People of org_a (plan with `limit` files a month) are user_a*; user_solo works alone. */
+function company(limit = 3) {
+  const asked = []
+  env.ACCOUNT_API_URL = 'https://api.test/'
+  deps.verify = async (t) => (t.startsWith('user_') ? { sub: t, email: `${t}@example.com`, ...(t.startsWith('user_a') ? { o: { id: 'org_a' } } : t.startsWith('user_b') ? { org_id: 'org_b' } : {}) } : null)
+  const was = deps.entitlement
+  deps.entitlement = async (_env, t) => { asked.push(t); return { org: t.startsWith('user_a') ? { id: 'org_a', plan: 'reception', cloudMonth: limit } : { id: 'org_b', plan: 'free', cloudMonth: 0 } } }
+  return { asked, was }
+}
+const used = async (user) => (await (await call('GET', '/v1/quota', { user })).json()).company
+
+test('the people of a company share its files of the month', async () => {
+  company(3)
+  for (const u of ['user_a1', 'user_a2', 'user_a1']) assert.equal((await create(u, 'large_frag', frag)).res.status, 201)
+  assert.deepEqual(await used('user_a2'), { used: 3, limit: 3, resetsAt: Date.UTC(2027, 0, 1) })
+  const { res, body } = await create('user_a3', 'large_frag', frag)
+  assert.equal(res.status, 402); assert.deepEqual(body, { reason: 'month', used: 3, limit: 3, resetsAt: Date.UTC(2027, 0, 1) })
+  // What the browser makes and sends does not count.
+  assert.equal((await create('user_a3')).res.status, 201)
+  now = Date.UTC(2027, 0, 1, 0, 1)
+  assert.equal((await create('user_a3', 'large_frag', frag)).res.status, 201)
+  assert.equal((await used('user_a1')).used, 1)
+})
+test('two at once never take the last one twice', async () => {
+  company(1)
+  const out = await Promise.all(['user_a1', 'user_a2', 'user_a3'].map((u) => create(u, 'large_frag', frag)))
+  assert.deepEqual(out.map((x) => x.res.status).sort(), [201, 402, 402])
+})
+test('a file that fails is given back once, to the month it was taken from', async () => {
+  company(3)
+  const { body } = await create('user_a1', 'large_frag', frag)
+  await create('user_a2', 'large_frag', frag)
+  now = Date.UTC(2027, 0, 1, 0, 1)
+  await create('user_a2', 'large_frag', frag)
+  // Nothing was uploaded: complete fails.
+  assert.equal((await call('POST', `/v1/jobs/${body.jobId}/complete`, { user: 'user_a1' })).status, 400)
+  assert.equal((await call('POST', `/v1/jobs/${body.jobId}/complete`, { user: 'user_a1' })).status, 409)
+  const rows = env.DB.raw.prepare('SELECT month, used FROM company_months ORDER BY month').all().map((r) => ({ ...r }))
+  assert.deepEqual(rows, [{ month: '2026-12', used: 1 }, { month: '2027-01', used: 1 }])
+  assert.equal((await (await call('GET', `/v1/jobs/${body.jobId}`, { user: 'user_a1' })).json()).counted, false)
+})
+test('the guards of what is free do not stop a company, nor a company uses them up', async () => {
+  company(50); env.DAILY_JOB_CAP = '2'
+  for (let i = 0; i < 4; i++) assert.equal((await create('user_a1', 'large_frag', frag)).res.status, 201)
+  assert.equal((await create('user_solo')).res.status, 201)
+  assert.equal((await create('user_solo2')).res.status, 201)
+  assert.equal((await create('user_solo3')).res.status, 503)
+  assert.equal((await create('user_a1', 'large_frag', frag)).res.status, 201)
+})
+test('who works alone is not asked about, and a company without a plan is like anybody', async () => {
+  const { asked } = company()
+  assert.equal((await create('user_solo')).res.status, 201); assert.deepEqual(asked, [])
+  assert.equal(await used('user_b1'), null)
+  assert.equal((await create('user_b1', 'large_frag', frag)).res.status, 201) // their free one
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM company_months').get().n, 0)
+})
+test('if the account API does not answer, nobody is told to buy; what was known lasts', async () => {
+  company(3)
+  const ok = deps.entitlement
+  deps.entitlement = async () => { throw new Error('down') }
+  const { res, body } = await create('user_a1', 'large_frag', frag)
+  assert.equal(res.status, 503); assert.deepEqual(body, { reason: 'account' })
+  deps.entitlement = ok
+  assert.equal((await create('user_a1', 'large_frag', frag)).res.status, 201)
+  now += 10 * 60_000; deps.entitlement = async () => { throw new Error('down') }
+  assert.equal((await create('user_a1', 'large_frag', frag)).res.status, 201)
+})
+test('an answer about another company is not believed', async () => {
+  company(3)
+  deps.entitlement = async () => ({ org: { id: 'org_other', cloudMonth: 999 } })
+  assert.equal(await used('user_a1'), null)
+})
+

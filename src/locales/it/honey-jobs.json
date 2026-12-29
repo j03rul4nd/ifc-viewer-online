@@ -12,7 +12,9 @@
     "rate": "Troppi invii di fila. Riprova tra un minuto.",
     "upload": "Caricamento non riuscito. Riprova.",
     "network": "Impossibile raggiungere il server. Riprova.",
-    "failed": "Impossibile inviare questo file."
+    "failed": "Impossibile inviare questo file.",
+    "month": "La tua azienda ha già convertito {{limit}} file pesanti questo mese. Il conteggio riparte il {{date}}.",
+    "account": "Non siamo riusciti a leggere il piano della tua azienda. Riprova tra un minuto."
   },
   "convertResult": {
     "signIn": "Accedi per convertire questo file.",
@@ -33,7 +35,8 @@
   "quota": {
     "left": "Ti restano {{left}} invii su {{limit}}",
     "none": "Nessun invio rimasto",
-    "paused": "L'invio è in pausa"
+    "paused": "L'invio è in pausa",
+    "company": "La tua azienda: {{used}} di {{limit}} file pesanti questo mese"
   },
   "list": {
     "title": "I miei deliverable",

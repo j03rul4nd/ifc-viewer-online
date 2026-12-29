@@ -4,16 +4,22 @@
 // the IFC viewer (embedded, the bytes handed over by postMessage — nothing is
 // uploaded), the browser's PDF reader, an image viewer or a sheet table.
 
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { RefreshCw, Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
 import { Dialog, Primary, Quiet } from '../ui'
+import { page } from '../page'
+import { useRoundOn } from './round/on'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { personOf } from '../work/roster'
 import { fmtBytes, type CdeFile, type FileType } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
 import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, geoCover, serviceCover, renderCover, type Cover, type IfcFactsCover } from '../../../lib/workspace/cde/preview'
+import LiveCover from '../../covers/Cover'
+import { coverFromOpen } from '../../../lib/covers/opened'
 import { createRenderQueue, renderPlan, type RenderQueue } from '../../../lib/workspace/cde/render-queue'
 import type { GeoFacts } from '../../../lib/workspace/cde/geo-files'
+
+const CompareFileButton = page(() => import('./round/ask/CompareWith').then((m) => ({ default: m.CompareFileButton })), true)
 
 export const TYPE_ICON: Record<FileType, LucideIcon> = {
   ifc: Box, sheet: Sheet, pdf: FileText, drawing: Ruler, image: Image, doc: FileText, archive: FileArchive,
@@ -44,7 +50,7 @@ export function geoSummary(tx: Tx, g: GeoFacts): string {
 function factLabel(tx: Tx, k: string): string {
   switch (k) {
     case 'Walls': return tx('Walls'); case 'Slabs': return tx('Slabs'); case 'Doors': return tx('Doors'); case 'Windows': return tx('Windows')
-    case 'Columns': return tx('Columns'); case 'Beams': return tx('Beams'); case 'Spaces': return tx('Spaces'); case 'Storeys': return tx('Storeys')
+    case 'Columns': return tx('Columns'); case 'Beams': return tx('Beams'); case 'Spaces': return tx('Spaces'); case 'Storeys': return tx('Levels in the file')
     case 'Stairs': return tx('Stairs'); case 'Roofs': return tx('Roofs'); case 'Pipes': return tx('Pipes'); case 'Ducts': return tx('Ducts')
     case 'Terminals': return tx('Terminals'); case 'Furniture': return tx('Furniture'); case 'Alignments': return tx('Alignments')
     case 'Roads': return tx('Roads'); case 'Bridges': return tx('Bridges'); default: return k
@@ -108,6 +114,9 @@ export function requestRender(store: CdeStore, f: CdeFile, facts: IfcFactsCover,
   })
 }
 
+/** A cover is being drawn, or waits for its turn. */
+export const drawing = (): boolean => jobs.size > 0
+
 /** True while a file's render is queued or running. */
 export function useRendering(id: string): boolean {
   return useSyncExternalStore((cb) => renderQueue().subscribe(cb), () => renderQueue().pending(id) || jobs.has(id), () => false)
@@ -115,9 +124,10 @@ export function useRendering(id: string): boolean {
 
 const factsOf = (c: Cover | null): IfcFactsCover | null => (c?.kind === 'facts' ? c : c?.kind === 'render' ? c.facts : null)
 
-export function useCover(store: CdeStore, f: CdeFile): Cover | null {
+export function useCover(store: CdeStore, f: CdeFile, /** Another one shows it. */ off = false): Cover | null {
   const [cover, setCover] = useState<Cover | null>(null)
   useEffect(() => {
+    if (off) return
     let live = true
     const set = (c: Cover) => { if (live) setCover(c) }
     let subs = coverListeners.get(f.id)
@@ -142,7 +152,7 @@ export function useCover(store: CdeStore, f: CdeFile): Cover | null {
     return () => { live = false; subs.delete(set) }
   // A rename that changes the type redraws it; anything else keeps the cover.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store, f.id, f.type])
+  }, [store, f.id, f.type, off])
   return cover
 }
 
@@ -233,7 +243,13 @@ export function CoverView({ cover, f, size, rendering }: { cover: Cover | null; 
   return <div className={frame}><I size={size === 'lg' ? 34 : 15} className="text-[var(--text-dim)]" aria-hidden /></div>
 }
 
-export function FileCover({ store, f, size }: { store: CdeStore; f: CdeFile; size: 'sm' | 'lg' }) {
+export function FileCover(p: { store: CdeStore; f: CdeFile; size: 'sm' | 'lg' }) {
+  const { store, f, size } = p
+  // With the round, a model is seen as in the rest of the workspace. What cannot be drawn so, as before.
+  if (useRoundOn() && openWith(f) === 'ifc') return <LiveCover of={{ kind: 'file', store, file: f }} size={size === 'lg' ? 'md' : 'sm'} lines={['IFC', fmtBytes(f.size, wsLocale())]} otherwise={<PlainCover {...p} />} />
+  return <PlainCover {...p} />
+}
+function PlainCover({ store, f, size }: { store: CdeStore; f: CdeFile; size: 'sm' | 'lg' }) {
   return <CoverView cover={useCover(store, f)} f={f} size={size} rendering={useRendering(f.id)} />
 }
 
@@ -286,8 +302,8 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
   const tx = useTx()
   const [page, setPage] = useState(1)
   const big = useBig(store, f, page)
-  const how = openWith(f)
-  const cover = useCover(store, f)
+  const how = openWith(f), own = useRoundOn() && how === 'ifc'
+  const cover = useCover(store, f, own)
   const rendering = useRendering(f.id)
   const facts = factsOf(cover)
   const a = f.assignment
@@ -302,9 +318,10 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
       </>}>
       <div className="space-y-3" data-testid="cde-quicklook">
         <p className="text-[12px] text-[var(--text-faint)] break-all">
-          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: personOf(f.addedBy).name, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
+          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: personOf(f.addedBy, f.added).name, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
         </p>
         {a && <p className="text-[12.5px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2">{tx('Assigned to {{name}}', { name: personOf(a.to).name })}{a.comment && <span className="block italic text-[var(--text-dim)]">“{a.comment}”</span>}</p>}
+        {own && big?.kind !== 'empty' && <div data-cover-card data-plays><LiveCover of={{ kind: 'file', store, file: f }} size="lg" turns otherwise={null} /></div>}
         <div className="min-h-[200px] grid place-items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] overflow-hidden">
           {!big ? <span className="text-[12.5px] text-[var(--text-faint)] animate-pulse">{tx('Preparing preview…')}</span>
             : big.kind === 'empty' ? <span className="text-[12.5px] text-[var(--text-faint)] p-6 text-center">{tx('This sample file has no contents on this device.')}</span>
@@ -347,10 +364,10 @@ function IfcFacts({ facts }: { facts: ReturnType<typeof ifcFacts> }) {
   const tx = useTx()
   return (
     <dl className="w-full grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[12.5px]">
-      <dt className="text-[var(--text-faint)]">{tx('Schema')}</dt><dd className="font-medium">{facts.schema ?? '—'}</dd>
+      <dt className="text-[var(--text-faint)]">{tx('IFC version')}</dt><dd className="font-medium">{facts.schema ?? '—'}</dd>
       {facts.project && <><dt className="text-[var(--text-faint)]">{tx('Project')}</dt><dd className="font-medium truncate">{facts.project}</dd></>}
       {facts.app && <><dt className="text-[var(--text-faint)]">{tx('Authoring app')}</dt><dd className="truncate">{facts.app}</dd></>}
-      <dt className="text-[var(--text-faint)]">{tx('Entities')}</dt><dd className="tabular-nums">{new Intl.NumberFormat(wsLocale()).format(facts.entities)}</dd>
+      <dt className="text-[var(--text-faint)]">{tx('Lines of data in the file')}</dt><dd className="tabular-nums">{new Intl.NumberFormat(wsLocale()).format(facts.entities)}</dd>
       {facts.counts.map(([k, n]) => <Fragment key={k}><dt className="text-[var(--text-faint)]">{factLabel(tx, k)}</dt><dd className="tabular-nums">{n}</dd></Fragment>)}
     </dl>
   )
@@ -395,13 +412,13 @@ function SheetTable({ rows, sheet, full }: { rows: string[][]; sheet?: string; f
 
 // ── Full viewers ─────────────────────────────────────────────────────────────
 
-export function FullViewer({ store, f, onClose }: { store: CdeStore; f: CdeFile; onClose: () => void }) {
+export function FullViewer({ store, f, profile, onClose }: { store: CdeStore; f: CdeFile; /** Rules of its project, so the score is the same one. */ profile?: string; onClose: () => void }) {
   const tx = useTx()
-  const how = openWith(f)
+  const how = openWith(f), round = useRoundOn()
   const [src, setSrc] = useState<string | null>(null)
   const [rows, setRows] = useState<{ rows: string[][]; sheet?: string } | null>(null)
   const [error, setError] = useState(false)
-  const frame = useRef<HTMLIFrameElement>(null)
+  const frame = useRef<HTMLIFrameElement>(null), photo = useRoundOn() && how === 'ifc'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -430,7 +447,9 @@ export function FullViewer({ store, f, onClose }: { store: CdeStore; f: CdeFile;
     if (how !== 'ifc') return
     let sent = false
     const onMsg = async (e: MessageEvent) => {
-      const d = e.data as { source?: string; type?: string } | null
+      const d = e.data as { source?: string; type?: string; requestId?: string } | null
+      // Too big to be opened for a cover alone: now that a person has it open, its picture is taken.
+      if (photo && e.source === frame.current?.contentWindow && e.origin === location.origin && d?.source === 'ifc-validator' && d.type === 'model-loaded') coverFromOpen(frame.current?.contentWindow, f)
       if (sent || e.source !== frame.current?.contentWindow || e.origin !== location.origin || d?.source !== 'ifc-validator' || d.type !== 'ready') return
       sent = true
       const blob = await store.getBlob(f.id)
@@ -440,18 +459,19 @@ export function FullViewer({ store, f, onClose }: { store: CdeStore; f: CdeFile;
     }
     addEventListener('message', onMsg)
     return () => removeEventListener('message', onMsg)
-  }, [how, store, f])
+  }, [how, store, f, photo])
 
   const base = import.meta.env.BASE_URL ?? '/'
   return (
-    <div role="dialog" aria-modal="true" aria-label={f.name} className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] text-[var(--text)]" data-testid="cde-viewer">
+    <div role="dialog" aria-modal="true" aria-label={f.name} className="fixed inset-0 !m-0 z-50 flex flex-col bg-[var(--bg)] text-[var(--text)]" data-testid="cde-viewer">
       <div className="flex items-center gap-3 h-[48px] px-4 border-b border-[var(--border)]">
         <span className="flex-1 truncate font-medium text-[14px]">{f.name}</span>
+        {round && how === 'ifc' && <Suspense fallback={null}><CompareFileButton f={f} /></Suspense>}
         <button onClick={onClose} aria-label={tx('Close')} className="w-10 h-10 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)]"><X size={16} aria-hidden /></button>
       </div>
       <div className="flex-1 min-h-0 grid place-items-center">
         {error ? <span className="text-[13px] text-[var(--text-faint)]">{tx('This file could not be opened.')}</span>
-          : how === 'ifc' ? <iframe ref={frame} title={f.name} src={`${base}?embed=1`} className="w-full h-full border-0" />
+          : how === 'ifc' ? <iframe ref={frame} title={f.name} src={`${base}?embed=1&tree=1&expect=1&lang=${encodeURIComponent(wsLocale())}${profile ? `&profile=${encodeURIComponent(profile)}` : ''}`} className="w-full h-full border-0" />
           : how === 'pdf' && src ? <iframe title={f.name} src={src} className="w-full h-full border-0" />
           : how === 'image' && src ? <img src={src} alt={f.name} className="max-w-full max-h-full object-contain" />
           : how === 'sheet' && rows ? <div className="w-full h-full"><SheetTable rows={rows.rows} sheet={rows.sheet} full /></div>

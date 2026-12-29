@@ -23,6 +23,8 @@ import { usePaidLive } from '../../../hooks/usePaidQuery'
 import ApiKeys from './ApiKeys'
 import { ConnectionDialog, OwnConnections, useOwnConnections } from './data/OwnConnections'
 import { useJ } from './projects/strings'
+import { useRoundOn } from './round/on'
+import { useW } from '../clean/strings'
 import { useTx, rich, wsLocale } from '../i18n'
 
 
@@ -147,7 +149,7 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
 
 export default function DataSources({ data, actions }: SectionProps) {
   const live = usePaidLive()
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn(), w = useW()
   const j = useJ()
   // With connections or projects of one's own there is no sample left on screen: those tabs are the server's.
   const own = useOwnConnections(), mine = own.length > 0 || !!data.own
@@ -163,14 +165,14 @@ export default function DataSources({ data, actions }: SectionProps) {
 
   return (
     <>
-      <Head title={tx("Data sources")} sub={tx("Sensors, APIs, databases and files your scenes read — set up once, reused everywhere.")}
-        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
+      <Head title={tx("Data sources")} sub={round ? w('Sensors, tables and programs that your models read.') : tx("Sensors, APIs, databases and files your scenes read — set up once, reused everywhere.")}
+        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : round && mine && !own.length ? undefined : <Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
       <Tabs label={tx("Data sources")} value={tab} onChange={setTab}
         tabs={tabs.map((t) => ({ ...t, count: t.id === 'connections' ? (mine ? own.length : SAMPLE_CONNECTIONS.length) : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
 
       {tab === 'connections' && own.length > 0 && <OwnConnections onOpen={setEditing} />}
       {tab === 'connections' && mine && !own.length && (
-        <Empty title={tx("No connections yet")} body={j('Connect a sensor, an API or a message broker that this browser can read. You test it before saving.')} action={<Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
+        <Empty title={tx("No connections yet")} body={round ? undefined : j('Connect a sensor, an API or a message broker that this browser can read. You test it before saving.')} action={<Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
       )}
       {tab === 'connections' && !mine && (
         <>

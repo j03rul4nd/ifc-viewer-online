@@ -11,7 +11,7 @@
 // already renders results + 3D highlighting + export (IdsPanel). An EIR profile
 // is therefore just another *source* of an IdsDocument.
 
-import type { IdsResult } from '../ids/ids-types'
+import type { IdsExceptCondition, IdsResult } from '../ids/ids-types'
 
 /**
  * Per-rule severity. `ignored` rules are NOT compiled into the IDS document,
@@ -50,6 +50,8 @@ export interface EirCondition {
   value: string
 }
 
+export interface RuleQuote { file: string; page?: number; text: string }
+
 interface EirRuleBase {
   /** Stable id (used by the editor for edit/delete/duplicate). */
   id: string
@@ -70,6 +72,18 @@ interface EirRuleBase {
   severity: EirSeverity
   /** Optional human label shown in the report instead of the generated one. */
   message?: string
+  /** Elements it is about and leaves out: those that meet all of one group (ids-except.ts). */
+  except?: IdsExceptCondition[][]
+  /** Words of the company to find it by. */
+  tags?: string[]
+  /** Why it is like this. */
+  note?: string
+  /** The sentence of the document it comes from. */
+  quote?: RuleQuote
+  /** It is enough that one model of the set has them: "some model must have the rooms". Without it, each model must meet the rule (../workspace/rules/many.ts). */
+  ofSet?: boolean
+  /** Who has to deliver it: a discipline, by its letter. */
+  giver?: string
 }
 
 /** At least one element of `entity` must exist in the model. */

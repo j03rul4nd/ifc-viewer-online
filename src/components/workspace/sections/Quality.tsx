@@ -8,7 +8,11 @@ import { SAMPLE_API_AUDIT, SAMPLE_STANDARD, SAMPLE_VERSIONS } from '../api-sampl
 import { useTx } from '../i18n'
 import { auditCsv } from './audit-csv'
 import RealGate from './quality/RealGate'
-import { useProjects } from '../../../lib/workspace/projects/store'
+import { showsSamples } from '../sample-data'
+import Nothing from './round/Nothing'
+import { useRoundOn } from './round/on'
+import { useR } from './round/strings'
+import { useOwnProjects } from '../../../lib/workspace/projects/store'
 
 const STATES: Record<ApiVersion['state'], [string, string]> = {
   wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--info)'],
@@ -23,13 +27,13 @@ const REASONS: Record<string, string> = {
 }
 
 /** T1 quality gate · T2 house standard · T5 ISO 19650 states · T8 audit log. */
-export default function Quality(_: SectionProps) {
-  const tx = useTx()
+export default function Quality({ data }: SectionProps) {
+  const tx = useTx(), round = useRoundOn(), r2 = useR()
   const versions = usePaidQuery(() => paidApi.versions(), SAMPLE_VERSIONS)
   const standard = usePaidQuery(() => paidApi.standard(), SAMPLE_STANDARD)
   const audit = usePaidQuery(() => paidApi.audit(), SAMPLE_API_AUDIT)
   const live = versions.source === 'live'
-  const own = useProjects()
+  const own = useOwnProjects()
   const [std, setStd] = useState(standard.data.standard)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   useEffect(() => setStd(standard.data.standard), [standard.data])
@@ -57,11 +61,12 @@ export default function Quality(_: SectionProps) {
   }
 
   // Not connected, but with deliveries of their own: judge those, never the sample.
-  if (!live && versions.source !== 'loading' && own.some((p) => !p.archived && p.deliveries.length > 0)) return <RealGate projects={own} />
+  const mine = own.some((p) => !p.archived && p.deliveries.length > 0)
+  if (!live && versions.source !== 'loading' && mine) return <RealGate projects={own} />
+  // Nothing of theirs to judge yet: with the round on, an empty page and not invented versions.
+  if (round && !live && !showsSamples(data)) return <><Head title={tx('Quality gate')} help="quality" /><Nothing title={r2('Nothing to check yet')} shows="quality" /></>
 
-  return (
-    <>
-      <Head title={tx('Quality gate')} sub={tx('Every upload is validated with your house standard. Nothing is published below the minimum score without a reviewer.')} />
+  const online = <>
       <SoonBanner section="quality" source={versions.source} error={versions.error} />
       {msg && <p role="status" className="text-[12.5px] mb-3" style={{ color: msg.tone === 'ok' ? 'var(--ok)' : 'var(--danger)' }}>{msg.text}</p>}
 
@@ -108,6 +113,11 @@ export default function Quality(_: SectionProps) {
           { key: 'who', header: tx('Who'), cell: (a) => <span className="text-[12.5px]">{a.actor_id ?? tx('System')}</span> },
           { key: 'at', header: tx('When'), cell: (a) => <span className="text-[12px] tabular-nums text-[var(--text-dim)]">{a.at.slice(0, 16).replace('T', ' ')}</span> },
         ]} />
-    </>
-  )
+  </>
+  // A company sees first its projects, as everybody; what the server keeps of what arrives by link is under them.
+  if (round && live && mine) return <RealGate projects={own} online={online} />
+  return <>
+      <Head title={tx('Quality gate')} help="quality" sub={tx('Every upload is validated with your house standard. Nothing is published below the minimum score without a reviewer.')} />
+    {online}
+  </>
 }

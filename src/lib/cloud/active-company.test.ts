@@ -21,5 +21,10 @@ describe('companyToOpen', () => {
   it('never moves someone who chose a company or pays for Pro', () => {
     expect(companyToOpen({ ...base, active: 'org_b' })).toBeNull()
     expect(companyToOpen({ ...base, personalPlan: 'pro' })).toBeNull()
+    expect(companyToOpen({ ...base, active: 'org_b', toWorkspace: true })).toBeNull()
+  })
+  it('who comes to the workspace opens their company, also with a Pro plan of their own', () => {
+    expect(companyToOpen({ ...base, personalPlan: 'pro', toWorkspace: true })).toBe('org_a')
+    expect(companyToOpen({ ...base, personalPlan: 'pro', toWorkspace: true, companies: [] })).toBeNull()
   })
 })

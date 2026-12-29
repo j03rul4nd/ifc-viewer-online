@@ -16,7 +16,7 @@
 import { create } from 'zustand'
 import { consentFromEventPage, isEmbeddedByOtherSite } from '../url-params'
 
-export type ExternalDataKind = 'layers' | 'layersUrl' | 'twin' | 'scene'
+export type ExternalDataKind = 'layers' | 'layersUrl' | 'twin' | 'scene' | 'mine'
 
 interface PendingRequest {
   kind: ExternalDataKind

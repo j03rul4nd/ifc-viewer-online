@@ -7,6 +7,9 @@
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { checkNaming, isoPreset, ISO_STATUS_CODES, type NamingRule } from '../../lib/requirements/iso-naming'
+import { isRoundOn } from '../../lib/workspace/round/flag'
+import { nameThatFits } from '../../lib/workspace/help/checks'
+import { helpT } from '../../lib/workspace/help/strings'
 
 export function useIsoPreset(): () => NamingRule {
   const { t } = useTranslation('ids')
@@ -23,6 +26,7 @@ export default function NamingRuleEditor({ rule, onChange }: { rule: NamingRule;
   const { t } = useTranslation('ids')
   const preset = useIsoPreset()
   const [sample, setSample] = useState('')
+  const { i18n } = useTranslation(), round = isRoundOn(), fits = `${nameThatFits(rule)}.ifc`
   const field = 'h-7 px-2 rounded-md bg-[var(--surface-2)] border border-[var(--border-control)] text-[11.5px] text-[var(--text)] outline-none focus:border-[var(--accent)]'
 
   const setField = (i: number, patch: Partial<NamingRule['f'][number]>): void => {
@@ -91,11 +95,11 @@ export default function NamingRuleEditor({ rule, onChange }: { rule: NamingRule;
       <label className="flex flex-col gap-1 text-[11px] text-[var(--text-dim)]">
         {t('requirements.naming.try')}
         <input className={`${field} font-mono`} value={sample} onChange={(e) => setSample(e.target.value)}
-          placeholder={`${rule.f.map((f) => f.v?.[0] ?? (f.d ? '0001' : 'XX')).join(rule.sep)}${rule.st ? `${rule.sep}${rule.st[0]}` : ''}${rule.rv ? `${rule.sep}P01` : ''}.ifc`} />
+          placeholder={round ? fits : `${rule.f.map((f) => f.v?.[0] ?? (f.d ? '0001' : 'XX')).join(rule.sep)}${rule.st ? `${rule.sep}${rule.st[0]}` : ''}${rule.rv ? `${rule.sep}P01` : ''}.ifc`} />
       </label>
       {result && (
         <p className={`m-0 -mt-1 text-[11px] ${result.ok ? 'text-emerald-400' : 'text-red-400'}`}>
-          {result.ok ? t('requirements.naming.tryOk') : t('requirements.naming.fail', { count: result.issues.length })}
+          {result.ok ? t('requirements.naming.tryOk') : t('requirements.naming.fail', { count: result.issues.length })}{!result.ok && round && ` ${helpT(i18n.language || 'en', 'For example: {{good}}', { good: fits })}`}
         </p>
       )}
     </div>

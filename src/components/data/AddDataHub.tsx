@@ -11,6 +11,7 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../Modal'
+import FromProject from '../workspace/papers/scene/slot'
 import * as Icons from '../Icons'
 import { useSceneContent } from '../../hooks/useSceneContent'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
@@ -151,6 +152,7 @@ export default function AddDataHub({ onClose, onPick, onOpenPanel, onOpenSamples
   return (
     <Modal open onClose={onClose} title={t('addData.title')} description={t('addData.description')} size="lg">
       <div data-testid="add-data-hub" className="p-4 flex flex-col gap-4">
+        <FromProject onClose={onClose} />
         {/* A whole project folder: IFCs, scans, GeoJSON, meshes, zips inside. */}
         <input
           ref={folderRef}

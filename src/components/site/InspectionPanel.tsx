@@ -18,6 +18,7 @@ import {
 import { deleteInspectionDraft, deleteTemplate, loadInspections, loadTemplates, saveInspection, saveTemplate } from '../../lib/site/inspection-store'
 import { buildInspectionPdf, type InspectionReportLabels } from '../../lib/site/site-records-pdf'
 import { deletePhoto, loadPhoto, loadSnags, saveSnag } from '../../lib/site/snag-store'
+import { acceptFor } from '../../lib/photos/heic'
 import { keepPhoto } from '../../lib/site/photo'
 import Thumb from './PhotoThumb'
 import { canvasTextRasterizer, pngDataUrlToJpeg } from '../../lib/site/pdf-text-raster'
@@ -367,7 +368,7 @@ function InspectionEditor({ ins, project, it, viewerApiRef, selectedGlobalId, bu
                 ))}
                 {!readOnly && (
                   <label className={`${btn} inline-flex items-center cursor-pointer`}>{it('addPhoto')}
-                    <input type="file" accept="image/*" capture="environment" multiple className="hidden"
+                    <input type="file" accept={acceptFor('gallery')} capture="environment" multiple className="hidden"
                       onChange={(e) => { void addPhotos(item.id, e.target.files); e.target.value = '' }} />
                   </label>
                 )}

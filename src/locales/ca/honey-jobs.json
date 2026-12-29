@@ -12,7 +12,9 @@
     "rate": "Massa enviaments seguits. Torna-ho a provar d'aquí a un minut.",
     "upload": "La pujada ha fallat. Torna-ho a provar.",
     "network": "No s'ha pogut connectar amb el servidor. Torna-ho a provar.",
-    "failed": "No s'ha pogut enviar aquest fitxer."
+    "failed": "No s'ha pogut enviar aquest fitxer.",
+    "month": "La teva empresa ja ha convertit {{limit}} fitxers pesats aquest mes. El compte torna a començar el {{date}}.",
+    "account": "No hem pogut llegir el pla de la teva empresa. Torna-ho a provar en un minut."
   },
   "convertResult": {
     "signIn": "Inicia la sessió per convertir aquest fitxer.",
@@ -33,7 +35,8 @@
   "quota": {
     "left": "Et queden {{left}} de {{limit}} enviaments",
     "none": "No et queden enviaments",
-    "paused": "L'enviament està en pausa"
+    "paused": "L'enviament està en pausa",
+    "company": "La teva empresa: {{used}} de {{limit}} fitxers pesats aquest mes"
   },
   "list": {
     "title": "Els meus lliurables",

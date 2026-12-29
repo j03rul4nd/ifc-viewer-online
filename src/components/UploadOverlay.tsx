@@ -30,6 +30,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import * as Icons from './Icons'
 import Bimo from './mascot/Bimo'
+import DoorSlot, { hasMine } from './open-mine/door'
 import { useIfcUploadFlow }       from '../hooks/useIfcUploadFlow'
 import { UPLOAD_ACCEPT }          from '../lib/loading/scan-entry'
 import type {
@@ -135,18 +136,22 @@ function IdleView({
   const { t } = useTranslation('common')
   const { t: tLanding } = useTranslation('landing')
   const { t: tToolbar } = useTranslation('toolbar')
+  // Who has projects sees their models first; everybody else, the window of always.
+  const [mine] = useState(hasMine)
   return (
     <motion.div key="idle" {...VIEW_MOTION} className="p-5 sm:p-8 min-h-0 overflow-y-auto">
       {/* Header */}
       <div className="flex justify-between items-start mb-4 sm:mb-6">
         <div>
           <h2 className="text-[17px] font-semibold tracking-tight">{t('upload.idle.title')}</h2>
-          <p className="text-[12.5px] text-[var(--text-dim)] mt-1">
+          {!mine && <p className="text-[12.5px] text-[var(--text-dim)] mt-1">
             {t('upload.idle.subtitle')}
-          </p>
+          </p>}
         </div>
         <CloseButton onClose={onClose} />
       </div>
+
+      {mine && <div className="mb-4"><DoorSlot onOpened={onClose} /></div>}
 
       {/* Drop zone — the drag handlers live on the backdrop, so a drop anywhere
           over the dialog counts; this only shows it. */}
@@ -156,7 +161,7 @@ function IdleView({
         tabIndex={0}
         onKeyDown={e => e.key === 'Enter' && openFilePicker()}
         aria-label={t('upload.idle.dropAriaLabel')}
-        className="relative py-8 sm:py-14 px-5 rounded-xl text-center cursor-pointer transition-all overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        className={`relative ${mine ? 'py-5' : 'py-8 sm:py-14'} px-5 rounded-xl text-center cursor-pointer transition-all overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`}
         style={{
           border:     `2px dashed ${isDragging ? 'var(--accent)' : 'var(--border-strong)'}`,
           background: isDragging ? 'color-mix(in srgb, var(--accent) 6%, transparent)' : 'var(--surface-2)',
@@ -166,7 +171,7 @@ function IdleView({
           <div className="absolute inset-0 shimmer pointer-events-none" />
         )}
         {/* Bimo waits for the file and cheers when one is dragged over. */}
-        <Bimo emotion={isDragging ? 'excited' : 'curious'} size={60} className="mx-auto mb-2.5" />
+        {!mine && <Bimo emotion={isDragging ? 'excited' : 'curious'} size={60} className="mx-auto mb-2.5" />}
         <p className="text-[14px] font-medium mb-1">
           {isDragging ? t('upload.idle.releaseToOpen') : t('upload.idle.dropHintMulti')}
         </p>

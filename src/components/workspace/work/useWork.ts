@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { localDay, type Person, type WorkItem } from '../../../lib/workspace/work/model'
-import { loadWork, pullFromFiles, pushToFiles, saveWork, WORK_EVENT } from '../../../lib/workspace/work/store'
+import { loadWork, pullFromFiles, pushToFiles, saveWork, WORK_CAME, WORK_EVENT } from '../../../lib/workspace/work/store'
 import { sampleWork } from '../../../lib/workspace/work/sample'
 import { localCdeStore } from '../../../lib/workspace/cde/store'
 import type { CdeState } from '../../../lib/workspace/cde/model'
@@ -23,7 +23,7 @@ export async function updateFiles(change: (cde: CdeState) => CdeState): Promise<
     if (!cde) return
     const next = change(cde)
     if (next === cde) return
-    await localCdeStore.save(next)
+    await localCdeStore.save(next, cde)
     dispatchEvent(new Event(FILES_EVENT))
   } catch { /* no file storage here: the task itself is saved */ }
 }
@@ -33,8 +33,8 @@ export interface Work {
   me: string
   people: Person[]
   today: string
-  /** Applies a change, saves it and, for a task about files, updates those files. */
-  commit: (change: (items: WorkItem[]) => WorkItem[]) => void
+  /** Applies a change, saves it and, for a task about files, updates those files. False: this browser has no room, and the list stays as it was. */
+  commit: (change: (items: WorkItem[]) => WorkItem[]) => boolean
 }
 
 /** `sample: false` for an account with nothing in it yet: its list starts empty. */
@@ -45,23 +45,27 @@ export function useWork({ sample = true }: { sample?: boolean } = {}): Work {
   useEffect(() => {
     const sync = () => setItems(read())
     sync()
-    addEventListener(WORK_EVENT, sync)
+    addEventListener(WORK_EVENT, sync); addEventListener(WORK_CAME, sync)
     addEventListener('storage', sync)
     let live = true
     // What was assigned in Files since the last visit joins the list.
     void localCdeStore.load().then((cde) => { if (live && cde) setItems((p) => { const next = pullFromFiles(p, cde); if (next !== p) saveWork(next); return next }) }).catch(() => { /* no files on this device */ })
-    return () => { live = false; removeEventListener(WORK_EVENT, sync); removeEventListener('storage', sync) }
+    return () => { live = false; removeEventListener(WORK_EVENT, sync); removeEventListener(WORK_CAME, sync); removeEventListener('storage', sync) }
   }, [read])
 
-  const commit = useCallback((change: (items: WorkItem[]) => WorkItem[]) => {
+  const commit = useCallback((change: (items: WorkItem[]) => WorkItem[]): boolean => {
     const prev = read()
     const next = change(prev)
-    if (next === prev) return
+    if (next === prev) return true
+    // What is not on the disk is not shown as if it were.
+    if (!saveWork(next)) { setItems(prev); return false }
     setItems(next)
-    saveWork(next)
     const before = new Map(prev.map((i) => [i.n, i]))
     const touched = next.filter((i) => before.get(i.n) !== i && i.kind === 'task' && i.links.some((l) => l.type === 'file'))
-    if (touched.length) void updateFiles((cde) => touched.reduce(pushToFiles, cde))
+    // One that is deleted is not of anybody in its files either: from there it would come back.
+    const left = new Set(next.map((i) => i.n)), out = prev.filter((i) => !left.has(i.n) && i.kind === 'task' && i.links.some((l) => l.type === 'file')).map((i) => ({ ...i, assignees: [] }))
+    if (touched.length || out.length) void updateFiles((cde) => [...out, ...touched].reduce(pushToFiles, cde))
+    return true
   }, [read])
 
   const issues = useIssues(), name = loadPerson()

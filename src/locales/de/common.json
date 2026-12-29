@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Dieser Link bringt Daten von anderen Servern",
+    "titleMine": "Diese Szene lädt Daten von anderen Servern",
     "body": {
       "layers": "Um seine Datenebenen anzuzeigen, werden Daten von diesen Servern abgerufen:",
       "layersUrl": "Um seine Datenebenen anzuzeigen, wird seine Konfiguration von diesem Server gelesen und danach von den Servern, die diese Konfiguration nennt:",

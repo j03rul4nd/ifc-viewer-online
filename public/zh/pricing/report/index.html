@@ -232,6 +232,8 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .step-price,.mini-price,.glance strong,.cmp3 td{font-variant-numeric:tabular-nums}
 .card .btn{margin-top:4px}
 .card .shot{margin-top:auto}
+/* Four cards side by side share their rows: prices, buttons and pictures stand in line. */
+@media (min-width:1080px){.card{display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:12px}.card>.btn{align-self:start}.card>.badge{grid-row:1}.card>h3{grid-row:2}.card>.price{grid-row:3}.card>.bill-note{grid-row:4}.card>.outcome{grid-row:5}.card>.inc{grid-row:6}.card>.btn{grid-row:7}.card>.more-link{grid-row:8}.card>.shot{grid-row:9;margin-top:0}}
 @media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
 .soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
 .fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}

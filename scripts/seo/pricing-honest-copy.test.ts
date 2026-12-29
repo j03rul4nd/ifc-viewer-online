@@ -1,4 +1,6 @@
 // D-437 (T-438/T-439): /pricing ×10 promises only what ships in January 2027.
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PRICING_LANGS, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from '../../src/lib/pricing/plans'
@@ -6,6 +8,10 @@ import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { STORY } from './pricing/pricing-story-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
+import { WORKSPACE_COPY } from './pricing/workspace-features-copy'
+import { SITEMAP_START as OFFERS_START, SITEMAP_END as OFFERS_END, updateSitemap } from './generate-offer-landings'
+import { inclusions } from './generate-pricing-pages'
+import { FOUNDER_COPY } from '../../src/lib/founder/founder-list'
 
 const COMING: Record<PricingLang, string> = {
   en: 'coming', es: 'próximamente', de: 'demnächst', fr: 'bientôt', pt: 'em breve',
@@ -46,6 +52,27 @@ describe.each(PRICING_LANGS)('pricing copy (%s)', (lang) => {
     expect(bad).toEqual([])
   })
 
+  it('never sells heavy files, the upload link, roles or client pages without the coming mark', () => {
+    const c = COPY[lang], d = DETAIL_COPY[lang].plans, w = WORKSPACE_COPY[lang].items, f = FOUNDER_COPY[lang].page
+    const later = [
+      c.pick.why.pro, c.rows.checks.pro!, c.rows.checks.project!, c.rows.link.project!, c.price.seats,
+      d.pro.description, d.pro.features[3].body, d.project.features[0].body, d.project.features[2].body, d.project.features[3].body,
+      d.project.compare[0].plan, d.project.compare[5].plan, w.roles[1], w.pages[1], w.certs[1],
+      f.pro.items[2], f.project.items[0], f.project.items[2],
+    ]
+    expect(later.filter((s) => !s.includes(COMING[lang]))).toEqual([])
+    const all150 = [...all, ...strings(f)].filter((s) => /150/.test(s) && !s.includes(COMING[lang]))
+    expect(all150).toEqual([])
+    expect([...all, ...strings(f), ...strings(w)].filter((s) => /500\s?(MB|Mo)/.test(s))).toEqual([])
+  })
+
+  it('the Project card starts with what works and keeps the mark on the requirements line', () => {
+    const inc = inclusions(lang, 'project')
+    expect(inc[0]).toBe(PAGE_COPY[lang].projClash)
+    expect(inc).toContain(COPY[lang].rows.ids.label)
+    expect(COPY[lang].rows.ids.label).toContain(COMING[lang])
+  })
+
   it('says the one-off report runs without our servers and keeps no original IFC', () => {
     const report = [COPY[lang].pick.why.report, COPY[lang].more.report, ...PAGE_COPY[lang].reportInc, ...strings(DETAIL_COPY[lang].plans.report)]
     expect(report.filter((s) => SERVER[lang].test(s))).toEqual([])
@@ -70,4 +97,30 @@ describe('guided pilot (D-437)', () => {
     for (const s of [c.pick.why.project, c.pick.why.organization, c.pick.why.api, c.more.api]) expect(s).toContain('Guided pilot, with a call')
     expect(c.cta.talk).toBe('Ask for a guided pilot')
   })
+})
+
+describe('what we decided about money is said the same way everywhere', () => {
+  const EXCLUDED = /Prices exclude VAT|Precios sin IVA|zzgl\. MwSt|Prix HT|IVA esclusa|Preços sem IVA|Preus sense IVA|税抜です|价格不含|ราคาไม่รวม/
+  const LIMIT = /15 (suppliers|proveedores|Lieferanten|fournisseurs|fornitori|fornecedores|proveïdors|家供应商|ซัพพลายเออร์)|協力会社15社/
+  it.each(PRICING_LANGS)('%s: tax included, 30 days to ask for the money, 90 days after cancelling', (lang) => {
+    const a = COPY[lang].faq.items.map((x) => x.a)
+    expect(a.some((x) => x.includes('30'))).toBe(true)
+    expect(a.some((x) => x.includes('90'))).toBe(true)
+  })
+  it('no page says the opposite', () => {
+    const dir = join(__dirname), bad: string[] = []
+    for (const d of ['offer-landings', 'solution-landings']) for (const f of readdirSync(join(dir, d))) {
+      const s = readFileSync(join(dir, d, f), 'utf8')
+      if (EXCLUDED.test(s) || LIMIT.test(s)) bad.push(`${d}/${f}`)
+    }
+    expect(bad).toEqual([])
+  })
+})
+
+it('the site map names each page once, also when a join left an empty block', () => {
+  const xml = `<urlset>\n${OFFERS_START}\n${OFFERS_END}\n  <!-- other:start -->\n  <!-- other:end -->\n${OFFERS_START}\n<url><loc>old</loc></url>\n${OFFERS_END}\n</urlset>\n`
+  const once = updateSitemap(xml), urls = once.match(/<loc>[^<]+/g) ?? []
+  expect(new Set(urls).size).toBe(urls.length)
+  expect(once).not.toContain('old')
+  expect(updateSitemap(once)).toBe(once)
 })

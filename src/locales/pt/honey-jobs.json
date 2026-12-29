@@ -12,7 +12,9 @@
     "rate": "Demasiados envios seguidos. Tente daqui a um minuto.",
     "upload": "O carregamento falhou. Tente de novo.",
     "network": "Não foi possível contactar o servidor. Tente de novo.",
-    "failed": "Não foi possível enviar este ficheiro."
+    "failed": "Não foi possível enviar este ficheiro.",
+    "month": "A sua empresa já converteu {{limit}} ficheiros pesados este mês. A contagem recomeça a {{date}}.",
+    "account": "Não conseguimos ler o plano da sua empresa. Tente de novo dentro de um minuto."
   },
   "convertResult": {
     "signIn": "Inicie sessão para converter este ficheiro.",
@@ -33,7 +35,8 @@
   "quota": {
     "left": "Restam {{left}} de {{limit}} envios",
     "none": "Sem envios restantes",
-    "paused": "O envio está em pausa"
+    "paused": "O envio está em pausa",
+    "company": "A sua empresa: {{used}} de {{limit}} ficheiros pesados este mês"
   },
   "list": {
     "title": "As minhas entregas",

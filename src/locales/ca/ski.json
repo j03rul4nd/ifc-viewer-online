@@ -11,10 +11,10 @@
   },
   "peaks": {
     "open": "Identificar cims en una foto",
-    "heic": "Les fotos HEIC encara no són compatibles. Exporta la foto com a JPEG (Comparteix → Desa com a JPEG, o Càmera → Formats → Més compatible) i torna-ho a provar.",
-    "noGps": "Aquesta foto no té posició GPS. Fes-la amb la ubicació activada, en JPEG.",
+    "cannotOpen": "Aquesta foto no s'ha pogut obrir. Pot estar malmesa: torna-la a copiar des del telèfon.",
+    "noGps": "Aquesta foto no té posició GPS. Fes-la amb la ubicació activada.",
     "noSky": "No s'ha trobat una línia de cel clara en aquesta foto.",
-    "pick": "Tria una foto de muntanya (JPEG amb GPS)",
+    "pick": "Tria una foto de muntanya (amb GPS)",
     "working": "Llegint l'horitzó…",
     "labels": "Noms dels cims",
     "fit": "Ajust",

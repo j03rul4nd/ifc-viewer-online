@@ -1,0 +1,216 @@
+/* Made by scripts/kit-scale.mjs: do not write in it. What the old sizes are drawn as with the round on. */
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[24px\]{height:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[26px\]{height:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[28px\]{height:28px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[28px\]{height:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[30px\]{height:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[31px\]{height:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[32px\]{height:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[34px\]{height:34px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[34px\]{height:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[36px\]{height:34px !important}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[36px\]{height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[36px\]{height:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[36px\]{height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[38px\]{height:34px !important}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[38px\]{height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[38px\]{height:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[38px\]{height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[40px\]{height:34px !important}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[40px\]{height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[40px\]{height:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[40px\]{height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[44px\]{height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[44px\]{height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[46px\]{height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[46px\]{height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!h-\[48px\]{height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).h-\[48px\]{height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[24px\]{min-height:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[28px\]{min-height:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[32px\]{min-height:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[34px\]{min-height:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[36px\]{min-height:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[36px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[38px\]{min-height:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[38px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[40px\]{min-height:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[40px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[42px\]{min-height:44px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[42px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).\!min-h-\[44px\]{min-height:44px !important}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[44px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[46px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-h-\[48px\]{min-height:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-w-\[32px\]:is(.min-h-\[32px\]){min-width:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-w-\[40px\]:is(.min-h-\[40px\]){min-width:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).min-w-\[40px\]:is(.min-h-\[40px\]){min-width:44px}}
+[data-kit] .rounded-\[2px\]{border-radius:2px}
+[data-kit] .rounded-\[3px\]{border-radius:3px}
+[data-kit] .rounded-\[4px\]{border-radius:6px}
+[data-kit] .rounded-\[5px\]{border-radius:6px}
+[data-kit] .rounded-\[6px\]{border-radius:6px}
+[data-kit] .rounded-\[7px\]{border-radius:6px}
+[data-kit] .rounded-\[8px\]{border-radius:8px}
+[data-kit] .rounded-\[9px\]{border-radius:8px}
+[data-kit] .rounded-\[10px\]{border-radius:8px}
+[data-kit] .\!rounded-\[12px\]{border-radius:12px !important}
+[data-kit] .rounded-\[12px\]{border-radius:12px}
+[data-kit] .\!rounded-\[13px\]{border-radius:12px !important}
+[data-kit] .rounded-\[14px\]{border-radius:12px}
+[data-kit] .rounded-\[22px\]{border-radius:12px}
+[data-kit] .rounded-b-\[6px\]{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+[data-kit] .rounded-t-\[2px\]{border-top-left-radius:2px;border-top-right-radius:2px}
+[data-kit] .rounded-t-\[6px\]{border-top-left-radius:6px;border-top-right-radius:6px}
+[data-kit] .rounded-t-\[12px\]{border-top-left-radius:12px;border-top-right-radius:12px}
+[data-kit] .rounded-t-\[16px\]{border-top-left-radius:12px;border-top-right-radius:12px}
+[data-kit] .rounded-tr-\[10px\]{border-top-right-radius:8px}
+[data-kit] .text-\[10px\]{font-size:12px}
+[data-kit] .text-\[11px\]{font-size:12px}
+[data-kit] .text-\[11\.5px\]{font-size:12px}
+[data-kit] .\!text-\[12px\]{font-size:12px !important}
+[data-kit] .text-\[12px\]{font-size:12px}
+[data-kit] .\!text-\[12\.5px\]{font-size:13px !important}
+[data-kit] .text-\[12\.5px\]{font-size:13px}
+[data-kit] .\!text-\[13px\]{font-size:13px !important}
+[data-kit] .text-\[13px\]{font-size:13px}
+[data-kit] .\!text-\[13\.5px\]{font-size:13px !important}
+[data-kit] .text-\[13\.5px\]{font-size:13px}
+[data-kit] .\!text-\[14px\]{font-size:15px !important}
+[data-kit] :where(button, select, summary).\!text-\[14px\]{font-size:13px !important}
+[data-kit] .text-\[14px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[14px\]{font-size:13px}
+[data-kit] .text-\[14\.5px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[14\.5px\]{font-size:13px}
+[data-kit] .\!text-\[15px\]{font-size:15px !important}
+[data-kit] :where(button, select, summary).\!text-\[15px\]{font-size:13px !important}
+[data-kit] .text-\[15px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[15px\]{font-size:13px}
+[data-kit] .text-\[15\.5px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[15\.5px\]{font-size:13px}
+[data-kit] .\!text-\[16px\]{font-size:15px !important}
+[data-kit] :where(button, select, summary).\!text-\[16px\]{font-size:13px !important}
+[data-kit] .text-\[16px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[16px\]{font-size:13px}
+[data-kit] .text-\[16\.5px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[16\.5px\]{font-size:13px}
+[data-kit] .text-\[17px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[17px\]{font-size:13px}
+[data-kit] .text-\[18px\]{font-size:15px}
+[data-kit] :where(button, select, summary).text-\[18px\]{font-size:13px}
+[data-kit] .text-\[19px\]{font-size:20px}
+[data-kit] .\!text-\[20px\]{font-size:20px !important}
+[data-kit] .text-\[20px\]{font-size:20px}
+[data-kit] .text-\[21px\]{font-size:20px}
+[data-kit] .text-\[22px\]{font-size:20px}
+[data-kit] .text-\[24px\]{font-size:20px}
+[data-kit] .text-\[26px\]{font-size:20px}
+[data-kit] .text-\[28px\]{font-size:20px}
+[data-kit] .text-\[30px\]{font-size:20px}
+[data-kit] .text-\[32px\]{font-size:20px}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[24px\]:is(.h-\[24px\]){width:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[26px\]:is(.h-\[26px\]){width:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[30px\]:is(.h-\[30px\]){width:28px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[32px\]:is(.h-\[32px\]){width:34px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[36px\]:is(.h-\[36px\],.\!h-\[36px\]){width:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[36px\]:is(.h-\[36px\],.\!h-\[36px\]){width:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[38px\]:is(.h-\[38px\],.\!h-\[38px\]){width:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[38px\]:is(.h-\[38px\],.\!h-\[38px\]){width:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[40px\]:is(.h-\[40px\],.\!h-\[40px\]){width:34px}}
+@media not all and (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[40px\]:is(.h-\[40px\],.\!h-\[40px\]){width:44px}}
+@media (min-width: 640px){[data-kit] :where(button, a, select, summary, input, [role="button"]).w-\[48px\]:is(.h-\[48px\],.\!h-\[48px\]){width:44px}}
+@media (min-width: 640px){
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[24px\]{height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!h-\[28px\]{height:28px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[28px\]{height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!h-\[30px\]{height:28px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[30px\]{height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!h-\[32px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[32px\]{height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!h-\[34px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[34px\]{height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!h-\[36px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[36px\]{height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!h-\[38px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[38px\]{height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[40px\]{height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:h-\[44px\]{height:44px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[24px\]{min-height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[26px\]{min-height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[28px\]{min-height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[30px\]{min-height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[32px\]{min-height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:\!min-h-\[34px\]{min-height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[34px\]{min-height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[36px\]{min-height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[40px\]{min-height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[42px\]{min-height:44px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-h-\[44px\]{min-height:44px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-w-\[30px\]:is(.sm\:min-h-\[30px\]){min-width:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-w-\[32px\]:is(.sm\:min-h-\[32px\]){min-width:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:min-w-\[40px\]:is(.sm\:min-h-\[40px\]){min-width:34px}
+[data-kit] .sm\:rounded-\[4px\]{border-radius:6px}
+[data-kit] .sm\:rounded-\[10px\]{border-radius:8px}
+[data-kit] .sm\:rounded-\[12px\]{border-radius:12px}
+[data-kit] .sm\:rounded-\[13px\]{border-radius:12px}
+[data-kit] .sm\:rounded-\[14px\]{border-radius:12px}
+[data-kit] .sm\:text-\[13px\]{font-size:13px}
+[data-kit] .sm\:\!text-\[14px\]{font-size:15px !important}
+[data-kit] :where(button, select, summary).sm\:\!text-\[14px\]{font-size:13px !important}
+[data-kit] .sm\:text-\[16px\]{font-size:15px}
+[data-kit] :where(button, select, summary).sm\:text-\[16px\]{font-size:13px}
+[data-kit] .sm\:text-\[17px\]{font-size:15px}
+[data-kit] :where(button, select, summary).sm\:text-\[17px\]{font-size:13px}
+[data-kit] .sm\:text-\[18px\]{font-size:15px}
+[data-kit] :where(button, select, summary).sm\:text-\[18px\]{font-size:13px}
+[data-kit] .sm\:text-\[19px\]{font-size:20px}
+[data-kit] .sm\:text-\[20px\]{font-size:20px}
+[data-kit] .sm\:text-\[21px\]{font-size:20px}
+[data-kit] .sm\:text-\[22px\]{font-size:20px}
+[data-kit] .sm\:text-\[23px\]{font-size:20px}
+[data-kit] .sm\:text-\[24px\]{font-size:20px}
+[data-kit] .sm\:text-\[25px\]{font-size:20px}
+[data-kit] .sm\:text-\[26px\]{font-size:20px}
+[data-kit] .sm\:text-\[28px\]{font-size:20px}
+[data-kit] .sm\:text-\[32px\]{font-size:20px}
+[data-kit] .sm\:text-\[34px\]{font-size:20px}
+[data-kit] .sm\:text-\[36px\]{font-size:20px}
+[data-kit] .sm\:text-\[46px\]{font-size:20px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[24px\]:is(.sm\:h-\[24px\]){width:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[30px\]:is(.sm\:h-\[30px\],.sm\:\!h-\[30px\]){width:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[32px\]:is(.sm\:h-\[32px\],.sm\:\!h-\[32px\]){width:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[36px\]:is(.sm\:\!h-\[36px\],.sm\:h-\[36px\]){width:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[38px\]:is(.sm\:\!h-\[38px\],.sm\:h-\[38px\]){width:34px}
+}
+@media (min-width: 768px){
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:h-\[28px\]{height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:\!h-\[34px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:h-\[34px\]{height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:\!h-\[36px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:\!h-\[38px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:min-h-\[28px\]{min-height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:min-h-\[30px\]{min-height:28px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:min-h-\[32px\]{min-height:34px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).md\:min-h-\[36px\]{min-height:34px}
+[data-kit] .md\:rounded-\[12px\]{border-radius:12px}
+[data-kit] .md\:text-\[13px\]{font-size:13px}
+[data-kit] .md\:\!text-\[13\.5px\]{font-size:13px !important}
+}
+@media (min-width: 1024px){
+[data-kit] :where(button, a, select, summary, input, [role="button"]).lg\:min-h-\[32px\]{min-height:34px}
+[data-kit] .lg\:rounded-\[10px\]{border-radius:8px}
+[data-kit] .lg\:rounded-\[12px\]{border-radius:12px}
+}
+@media not all and (min-width: 640px){
+[data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:\!h-\[34px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:\!h-\[36px\]{height:34px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:\!h-\[44px\]{height:44px !important}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:h-\[44px\]{height:44px}
+[data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:min-h-\[44px\]{min-height:44px}
+[data-kit] .max-sm\:rounded-\[8px\]{border-radius:8px}
+[data-kit] .max-sm\:rounded-t-\[12px\]{border-top-left-radius:12px;border-top-right-radius:12px}
+[data-kit] .max-sm\:rounded-t-\[16px\]{border-top-left-radius:12px;border-top-right-radius:12px}
+[data-kit] .max-sm\:text-\[12px\]{font-size:12px}
+[data-kit] .max-sm\:text-\[15px\]{font-size:15px}
+[data-kit] :where(button, select, summary).max-sm\:text-\[15px\]{font-size:13px}
+}

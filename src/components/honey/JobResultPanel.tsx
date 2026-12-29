@@ -20,6 +20,9 @@ export function resultTextKey(result: JobResult, kind: JobKind): string {
   return kind === 'large_frag' && CONVERT_KEYS.includes(name) ? `convertResult.${name}` : key
 }
 
+/** The month is counted in UTC: said in UTC too, or in America it would start a day early. */
+const monthDay = (at: number, lang: string): string => new Date(at).toLocaleDateString(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+
 const btn = 'h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center'
 
 export function JobResultPanel({ result, kind, onRetry, onClose }: {
@@ -40,7 +43,7 @@ export function JobResultPanel({ result, kind, onRetry, onClose }: {
       role={result.ok ? 'status' : 'alert'}
       className="mt-2 flex flex-col gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] text-[var(--text)]">
       <div className="flex items-start gap-2">
-        <p className="flex-1 min-w-0">{result.ok ? t('result.sent') : (kind !== 'large_frag' && result.reason === 'capacity' && result.message) || t(resultTextKey(result, kind) as 'result.sent')}</p>
+        <p className="flex-1 min-w-0">{result.ok ? t('result.sent') : (kind !== 'large_frag' && result.reason === 'capacity' && result.message) || t(resultTextKey(result, kind) as 'result.sent', !result.ok && result.company ? { limit: result.company.limit, date: monthDay(result.company.resetsAt, i18n.language) } : undefined)}</p>
         <button type="button" onClick={onClose} aria-label={t('panel.close')} title={t('panel.close')} className="text-[var(--text-faint)] hover:text-[var(--text)]">✕</button>
       </div>
       {result.ok && result.shareUrl && (
@@ -84,8 +87,8 @@ export function SendQuota({ kind, refreshKey = 0 }: { kind: JobKind; refreshKey?
   }, [status, getToken, refreshKey])
   if (!q) return null
   const killed = q.killed.all || (kind === 'honey_compare' ? q.killed.compare : kind === 'large_frag' ? q.killed.frag : q.killed.fix)
-  const s = sendsLeft(q, kind)
-  if (!killed && !s) return null
-  const text = killed ? t('quota.paused') : s!.left === 0 ? t('quota.none') : t('quota.left', { left: s!.left, limit: s!.limit })
+  const s = sendsLeft(q, kind), c = kind === 'large_frag' ? q.company : null
+  if (!killed && !s && !c) return null
+  const text = killed ? t('quota.paused') : c ? t('quota.company', { used: c.used, limit: c.limit }) : s!.left === 0 ? t('quota.none') : t('quota.left', { left: s!.left, limit: s!.limit })
   return <span data-testid="honey-quota" className="text-[10.5px] text-[var(--text-faint)] tabular-nums whitespace-nowrap">{text}</span>
 }

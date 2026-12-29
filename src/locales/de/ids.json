@@ -116,6 +116,8 @@
   },
   "truncation": "Erste 200 werden angezeigt — {{count}} weiteres fehlerhaftes Element; für die vollständige Liste exportieren.",
   "truncation_other": "Erste 200 werden angezeigt — {{count}} weitere fehlerhafte Elemente; für die vollständige Liste exportieren.",
+  "leftOut": "{{count}} Element durch eine Ausnahme ausgenommen",
+  "leftOut_other": "{{count}} Elemente durch eine Ausnahme ausgenommen",
   "truncationLimit": "Erste 200 werden angezeigt. {{total}} Elemente sind fehlerhaft; der Export führt {{listed}} auf.",
   "diff": {
     "scoreUp": "Bewertung {{prev}} → {{curr}} (+{{delta}})",

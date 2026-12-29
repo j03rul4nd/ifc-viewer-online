@@ -24,6 +24,12 @@ FREE_SHARE_DAYS   = "7"
 PRO_SHARE_DAYS    = "90"
 # Largest IFC a paid plan may send for conversion (free: 150). Raise to 500 only AFTER the
 # home runner is redeployed with MAX_IFC_BYTES=524288000 (hp-server/joel-ifc-worker/compose.yaml).
+# Where the plan of a company is asked (GET /entitlement, with the same session). Empty = nobody has a company here.
+# Order when turning it on: 1) schema.sql on the real D1 (it adds company_months; a job that fails
+# writes there, so the table goes BEFORE this code), 2) deploy, 3) this address.
+ACCOUNT_API_URL   = ""
+# Guard for what companies keep, apart from the free one above.
+COMPANY_STORAGE_CAP_BYTES = "107374182400"
 PRO_IFC_MAX_MB    = "150"
 # Public origin of this Worker (links in cron mails). Set after the first deploy.
 JOBS_URL          = "https://ifc-viewer-jobs.joelbenitezdonari.workers.dev"

@@ -11,7 +11,13 @@ export type WorkState = 'open' | 'doing' | 'review' | 'done'
 export const WORK_STATES: readonly WorkState[] = ['open', 'doing', 'review', 'done']
 export type WorkKind = 'task' | 'review'
 export type WorkPriority = 'low' | 'normal' | 'high'
-export type LinkType = 'file' | 'scene' | 'view' | 'project' | 'page'
+export type LinkType = 'file' | 'scene' | 'view' | 'project' | 'page' | /** A set of rules (../rules/store). */ 'rules' | /** The solutions of a discipline side by side: `id` is any version of one, `parent` its project. */ 'options'
+/** What has to be done with a set of rules, an IDS, an EIR or the problems of a BCF. */
+export type JobDo = 'write' | 'fix' | 'review' | 'withdraw' | 'send'
+export type JobOf = 'rules' | 'ids' | 'eir' | 'bcf'
+export interface Job { do: JobDo; of: JobOf; /** Version of the set in force when it was chosen: a later one is what the task waited for. */ from?: number }
+export const JOB_DO: readonly JobDo[] = ['write', 'fix', 'review', 'withdraw', 'send']
+export const JOB_OF: readonly JobOf[] = ['rules', 'ids', 'eir', 'bcf']
 
 export interface WorkLink {
   type: LinkType
@@ -32,6 +38,8 @@ export interface WorkEvent {
   /** A member id, a state or a date, depending on `what`. */
   to?: string
   body?: string
+  /** Of a comment in a conversation (../threads/model). */
+  id?: string; re?: string; does?: 'resolve' | 'reopen' | 'edit' | 'withdraw'
 }
 
 export interface WorkItem {
@@ -48,11 +56,18 @@ export interface WorkItem {
   due?: string
   projectId?: string
   links: WorkLink[]
+  /** A question: it waits for an answer and not for a job. Said when it is made, and never changed. */
+  ask?: true
+  job?: Job
   author: string
   created: string
   updated: string
   events: WorkEvent[]
+  /** When somebody last wrote what has no line in the history: two copies are joined by it. Absent in the ones that nobody changed since 27 December 2026. */
+  wrote?: Partial<Record<Wrote, string>>
 }
+export type Wrote = 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'
+export const WROTE: readonly Wrote[] = ['title', 'body', 'priority', 'labels', 'checklist', 'projectId', 'links', 'job']
 
 export interface Person { id: string; name: string; initials: string; title?: string; guest?: boolean }
 
@@ -73,7 +88,7 @@ export function createWork(items: WorkItem[], w: NewWork, now = stamp()): [WorkI
     state: w.state ?? (kind === 'review' ? 'review' : 'open'), priority: w.priority ?? 'normal',
     assignees, reviewers, labels: [...new Set((w.labels ?? []).map(cleanLabel).filter(Boolean))],
     checklist: w.checklist ?? [], links: w.links ?? [], author: w.author, created: now, updated: now,
-    ...(w.due ? { due: w.due } : {}), ...(w.projectId ? { projectId: w.projectId } : {}),
+    ...(w.due ? { due: w.due } : {}), ...(w.projectId ? { projectId: w.projectId } : {}), ...(w.ask ? { ask: true as const } : {}), ...(w.job ? { job: w.job } : {}),
     events: [
       { at: now, who: w.author, what: 'created' },
       ...assignees.map((to): WorkEvent => ({ at: now, who: w.author, what: 'assigned', to })),
@@ -85,16 +100,18 @@ export function createWork(items: WorkItem[], w: NewWork, now = stamp()): [WorkI
 
 export const cleanLabel = (s: string) => s.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-').slice(0, 24)
 
-const edit = (items: WorkItem[], n: number, now: string, f: (i: WorkItem) => WorkItem) =>
-  items.map((i) => { if (i.n !== n) return i; const next = f(i); return next === i ? i : { ...next, updated: now } })
+/** Never before what is written already: the clock of a colleague may be ahead, and what is changed after theirs has to say so. */
+export const after = (at: string, last: string | undefined): string => (last && at <= last ? new Date(Date.parse(last) + 1).toISOString() : at)
+const edit = (items: WorkItem[], n: number, given: string, f: (i: WorkItem, now: string) => WorkItem) =>
+  items.map((i) => { if (i.n !== n) return i; const now = after(given, i.updated), next = f(i, now); return next === i ? i : { ...next, updated: now } })
 
 export function setState(items: WorkItem[], n: number, state: WorkState, who: string, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => (i.state === state ? i : { ...i, state, events: [...i.events, { at: now, who, what: 'state', to: state }] }))
+  return edit(items, n, now, (i, now) => (i.state === state ? i : { ...i, state, events: [...i.events, { at: now, who, what: 'state', to: state }] }))
 }
 
 /** Sets exactly these assignees, noting who came and who went. */
 export function setAssignees(items: WorkItem[], n: number, ids: string[], who: string, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => {
+  return edit(items, n, now, (i, now) => {
     const next = [...new Set(ids)]
     const added = next.filter((x) => !i.assignees.includes(x)), gone = i.assignees.filter((x) => !next.includes(x))
     if (!added.length && !gone.length) return i
@@ -105,7 +122,7 @@ export function setAssignees(items: WorkItem[], n: number, ids: string[], who: s
 
 /** Asks these people to review. Someone who already voted keeps their vote. */
 export function setReviewers(items: WorkItem[], n: number, ids: string[], who: string, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => {
+  return edit(items, n, now, (i, now) => {
     const next = [...new Set(ids)].map((id) => i.reviewers.find((r) => r.who === id) ?? { who: id, state: 'pending' as Vote })
     const added = next.filter((r) => !i.reviewers.some((o) => o.who === r.who))
     if (!added.length && next.length === i.reviewers.length) return i
@@ -113,12 +130,15 @@ export function setReviewers(items: WorkItem[], n: number, ids: string[], who: s
   })
 }
 
-export function patchWork(items: WorkItem[], n: number, p: Partial<Pick<WorkItem, 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links'>>, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => ({ ...i, ...p, ...(p.labels ? { labels: [...new Set(p.labels.map(cleanLabel).filter(Boolean))] } : {}) }))
+export function patchWork(items: WorkItem[], n: number, p: Partial<Pick<WorkItem, 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'>>, now = stamp()): WorkItem[] {
+  return edit(items, n, now, (i, now) => {
+    const next = { ...i, ...p, ...(p.labels ? { labels: [...new Set(p.labels.map(cleanLabel).filter(Boolean))] } : {}) }, changed = WROTE.filter((k) => k in p && JSON.stringify(next[k] ?? null) !== JSON.stringify(i[k] ?? null))
+    return changed.length ? { ...next, wrote: { ...i.wrote, ...Object.fromEntries(changed.map((k) => [k, now])) } } : i
+  })
 }
 
 export function setDue(items: WorkItem[], n: number, due: string | undefined, who: string, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => {
+  return edit(items, n, now, (i, now) => {
     if ((i.due ?? '') === (due ?? '')) return i
     const next = { ...i, events: [...i.events, { at: now, who, what: 'due' as const, to: due ?? '' }] }
     if (due) next.due = due; else delete next.due
@@ -128,12 +148,12 @@ export function setDue(items: WorkItem[], n: number, due: string | undefined, wh
 
 export function comment(items: WorkItem[], n: number, body: string, who: string, now = stamp()): WorkItem[] {
   const text = body.trim()
-  return text ? edit(items, n, now, (i) => ({ ...i, events: [...i.events, { at: now, who, what: 'comment', body: text }] })) : items
+  return text ? edit(items, n, now, (i, now) => ({ ...i, events: [...i.events, { at: now, who, what: 'comment', body: text }] })) : items
 }
 
 /** A reviewer's verdict. "Changes" sends the item back to whoever is doing it. */
 export function vote(items: WorkItem[], n: number, who: string, state: 'approved' | 'changes', body = '', now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => {
+  return edit(items, n, now, (i, now) => {
     const had = i.reviewers.some((r) => r.who === who)
     const reviewers = had ? i.reviewers.map((r) => (r.who === who ? { who, state, at: now } : r)) : [...i.reviewers, { who, state, at: now }]
     return { ...i, reviewers, state: state === 'changes' ? 'doing' : i.state === 'done' ? i.state : 'review',
@@ -143,7 +163,7 @@ export function vote(items: WorkItem[], n: number, who: string, state: 'approved
 
 /** Back to review after changes: earlier "changes" votes are asked again, approvals stay. */
 export function requestAgain(items: WorkItem[], n: number, who: string, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => ({
+  return edit(items, n, now, (i, now) => ({
     ...i, state: 'review', reviewers: i.reviewers.map((r) => (r.state === 'changes' ? { who: r.who, state: 'pending' } : r)),
     events: [...i.events, ...i.reviewers.filter((r) => r.state === 'changes').map((r): WorkEvent => ({ at: now, who, what: 'requested', to: r.who }))],
   }))
@@ -158,7 +178,7 @@ export function decision(i: Pick<WorkItem, 'reviewers'>): Decision {
 
 /** Closes an approved review. The caller publishes the linked file. No-op until everyone approved. */
 export function publishWork(items: WorkItem[], n: number, who: string, now = stamp()): WorkItem[] {
-  return edit(items, n, now, (i) => (decision(i) !== 'approved' || i.state === 'done' ? i
+  return edit(items, n, now, (i, now) => (decision(i) !== 'approved' || i.state === 'done' ? i
     : { ...i, state: 'done', events: [...i.events, { at: now, who, what: 'published' }, { at: now, who, what: 'state', to: 'done' }] }))
 }
 
@@ -244,7 +264,7 @@ export interface Quick { title: string; assignees: string[]; labels: string[]; d
 
 const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 
-function dateWords(locale: string, now: Date): Map<string, string> {
+export function dateWords(locale: string, now: Date): Map<string, string> {
   const out = new Map<string, string>()
   for (const loc of new Set([locale, 'en'])) {
     try {
@@ -277,11 +297,12 @@ function explicitDate(tok: string, now: Date): string | undefined {
 /** Words that only lead in to a date at the end of a line, in the ten languages. */
 const LEAD_IN = new Set(['on', 'by', 'until', 'before', 'due', 'el', 'del', 'para', 'hasta', 'antes', 'le', 'du', 'pour', 'avant', 'jusqu\'au', 'am', 'bis', 'zum', 'vor', 'il', 'entro', 'prima', 'no', 'na', 'ate', 'fins', 'abans'])
 
+const OF = new Set(['of', 'del', 'de', 'du', 'vom', 'von', 'di', 'do', 'da'])
 export function parseQuick(line: string, people: Person[], locale = 'en', now = new Date()): Quick {
   const out: Quick = { title: '', assignees: [], labels: [], priority: 'normal' }
   const words = dateWords(locale, now)
   const keep: string[] = []
-  let byWord = false
+  let byWord = false, said = ''
   const toks = line.trim().split(/\s+/).filter(Boolean)
   toks.forEach((tok, i) => {
     if (/^@.{2,}/.test(tok)) {
@@ -295,11 +316,13 @@ export function parseQuick(line: string, people: Person[], locale = 'en', now = 
     const date = explicitDate(tok, now)
     if (date) { out.due = date; byWord = rest; return }
     const w = rest ? words.get(fold(tok)) : undefined
-    if (w && keep.length) { out.due = w; byWord = true; return }
+    if (w && keep.length) { out.due = w; byWord = true; said = tok; return }
     keep.push(tok)
   })
   // "before the meeting on friday": the date takes its little word with it.
-  if (byWord && keep.length > 1 && LEAD_IN.has(fold(keep[keep.length - 1]))) keep.pop()
+  // "The minutes of monday's meeting", "la reunión del lunes": there the day is part of the name, and it stays in it.
+  const lead = byWord && keep.length > 1 ? fold(keep[keep.length - 1]) : ''
+  if (said && OF.has(lead)) keep.push(said); else if (LEAD_IN.has(lead)) keep.pop()
   out.title = keep.join(' ')
   return out
 }

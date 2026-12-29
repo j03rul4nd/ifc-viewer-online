@@ -45,7 +45,7 @@ export interface PlanQuotas {
   cloudCreditsMonth: number | null
   /** AI credits a month — our own unit, never provider tokens (doc 18 §0.4). */
   aiCreditsMonth: number | null
-  /** Supplier slots on Reception (null = unlimited on the top tier). */
+  /** Supplier slots on Reception: null, without a limit (decided 25 Dec 2026). */
   suppliers?: number | null
 }
 

@@ -38,6 +38,15 @@ CREATE TABLE IF NOT EXISTS accounts (
   created_at INTEGER
 );
 
+-- Files a company has converted each calendar month (UTC), all its people together.
+-- What a job used is written in jobs.charge as 'co:<month>:<org>', to give it back if it fails.
+CREATE TABLE IF NOT EXISTS company_months (
+  org_id TEXT NOT NULL,
+  month TEXT NOT NULL,         -- 2026-12
+  used INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (org_id, month)
+);
+
 -- Lifetime taste credits: one row per consumed credit (limit TASTE_CREDITS per kind).
 CREATE TABLE IF NOT EXISTS taste (
   user_id TEXT NOT NULL,

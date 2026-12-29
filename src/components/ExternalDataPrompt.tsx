@@ -27,7 +27,7 @@ export function ExternalDataPrompt() {
     <Modal
       open={request !== null}
       onClose={() => respond(false)}
-      title={combined ? t('externalData.combinedTitle') : t('externalData.title')}
+      title={combined ? t('externalData.combinedTitle') : t(request?.kind === 'mine' ? 'externalData.titleMine' : 'externalData.title')}
       size="sm"
       footer={(
         <>
@@ -57,7 +57,7 @@ export function ExternalDataPrompt() {
               <p className="pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('externalData.combinedData')}</p>
             </>
           )}
-          {!combined && <p>{t(`externalData.body.${request.kind}`)}</p>}
+          {!combined && <p>{t(`externalData.body.${request.kind === 'mine' ? 'scene' : request.kind}`)}</p>}
           <ul className="flex flex-col gap-0.5 font-mono text-[11.5px] text-[var(--text)]">
             {request.hosts.map((h) => <li key={h} className="truncate" title={h}>{h}</li>)}
           </ul>

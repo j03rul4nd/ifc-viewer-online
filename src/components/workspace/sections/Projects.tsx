@@ -2,31 +2,61 @@
 // deliveries, jobs, certificates and settings. A project has its own URL,
 // /workspace/projects/<id>, so a coordinator can send a colleague straight to it.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAccess } from '../roles'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { page } from '../page'
 import type { SampleProject } from '../sample-data'
 import type { SectionProps } from '../registry'
 import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, Field, Toggle,
   SettingGroup, SettingRow, scoreColor, fmtInt, inputClass, notifyNav, Banner,
 } from '../ui'
-import { featureName } from './Overview'
+import { featureName, inDemo } from './Overview'
 import { useTx } from '../i18n'
 import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
+import { isRoundOn } from '../../../lib/workspace/round/flag'
 import MonthSummary from './pro/MonthSummary'
 import { useP } from './pro/pro-i18n'
+import More from '../clean/More'
+import { useBackupDialog } from '../clean/backup'
+import { useW } from '../clean/strings'
+import { MenuItem } from '../Pop'
 import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProjects'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 import { shortDay } from '../dates'
+import { Skeleton } from '../ui'
+import { useRoundOn } from './round/on'
+import { roundFromPath } from './round/view'
+import { isDaysView, isDoneView, isSitePath } from './site/path'
+import { isPhotoMapPath } from './site/photo-map/path'
+import { isDayPath } from './day/path'
+import { optionsFromPath } from './round/options/path'
+import { compareFromPath } from './round/history/place'
+import { useExampleRun } from './round/example-run'
+
+const RoundPage = page(() => import('./round/RoundPage'))
+const SitePage = page(() => import('./site/SitePage')), DonePage = page(() => import('./site/DonePage')), BuildPage = page(() => import('./build/BuildPage'), true)
+const PhotoMapPage = page(() => import('./site/photo-map/PhotoMapPage'))
+const DayPage = page(() => import('./day/DayPage'))
+const OptionsPage = page(() => import('./round/options/OptionsPage'))
+const WayBack = page(() => import('../meeting/WayBack'), true)
+const ComparePage = page(() => import('./round/history/ComparePage'))
+const FirstTime = page(() => import('./round/FirstTime'))
+const NewVersion = page(() => import('./round/NewVersion'))
+const FromCompany = page(() => import('./company/FromCompany'))
+const TheirProject = page(() => import('../together/Missing').then((m) => ({ default: m.TheirProject })))
 
 
 const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026']
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/projects`
 
+/** What decides which page is drawn: photos and what is built share the address, and only its end tells them apart. */
+export const pageAsked = (): string => `${location.pathname}${isDoneView() ? '|built' : isDaysView() ? '|days' : ''}`
 function projectFromPath(): string | null {
   if (typeof location === 'undefined') return null
-  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || null
+  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || ((roundFromPath(location.pathname) ?? compareFromPath(location.pathname))?.projectId ?? null)
 }
 
 function Delta({ project }: { project: SampleProject }) {
@@ -87,7 +117,7 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
 
   return (
     <>
-      <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx("← Projects")}</button>
+      <button onClick={onBack} className="text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[34px]">{tx("← Projects")}</button>
       <Head title={project.name} sub={tx('{{client}} · {{discipline}} · checked against {{profile}}', { client: project.client, discipline: project.discipline, profile: tx(PROFILES[0]) })}
         action={<><Quiet onClick={actions.newJob}>{tx("Run a job")}</Quiet><Primary onClick={onNew}>{tx("Add delivery")}</Primary></>} />
       <Banner tone="info" title={j('This is a sample project. Create your own to add deliveries.')} action={<Quiet onClick={onNew}>{tx("New project")}</Quiet>} />
@@ -96,7 +126,7 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
         {[[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.issues)], [tx('Deliveries'), project.versions.length]].map(([k, v]) => (
           <Panel key={String(k)} className="p-3 sm:p-4">
             <p className="text-[12px] text-[var(--text-dim)]">{k}</p>
-            <p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p>
+            <p className="mt-1 text-[20px] sm:text-[20px] font-semibold tabular-nums">{v}</p>
           </Panel>
         ))}
       </div>
@@ -190,21 +220,28 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
 type Sort = 'recent' | 'score_asc' | 'name'
 
 export default function Projects(props: SectionProps) {
+  const adds = useAccess().can('version.upload')
   const tx = useTx()
   const { data } = props
   const [open, setOpenState] = useState<string | null>(projectFromPath)
   const [newOpen, setNewOpen] = useState(false)
+  // /workspace/projects/<id>/round/<delivery>
+  const rounds = useRoundOn()
+  const [round, setRound] = useState(() => (typeof location === 'undefined' ? null : roundFromPath(location.pathname)))
+  // /workspace/round/<id>/compare?from=&to=
+  const [comparing, setComparing] = useState(() => (typeof location === 'undefined' ? null : compareFromPath(location.pathname)))
   // Kept here: restoring into an empty browser swaps the samples for the list, and its bar with them.
   const [restored, setRestored] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
+  const [, look] = useState('')
   const setOpen = useCallback((id: string | null) => {
-    setOpenState(id)
+    setOpenState(id); setRound(null); setComparing(null)
     const url = id ? `${BASE}/${id}` : BASE
     if (typeof history !== 'undefined' && location.pathname !== url) { history.pushState(null, '', url); notifyNav() }
   }, [])
   useEffect(() => {
-    const onPop = () => setOpenState(projectFromPath())
+    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)); setComparing(compareFromPath(location.pathname)); look(pageAsked()) }
     addEventListener('popstate', onPop)
     return () => removeEventListener('popstate', onPop)
   }, [])
@@ -215,26 +252,54 @@ export default function Projects(props: SectionProps) {
     return [...f].sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'score_asc' ? last(a).score - last(b).score : last(b).date.localeCompare(last(a).date))
   }, [data.projects, q, sort])
 
-  const j = useJ()
-  const real = useProjects()
+  const j = useJ(), w = useW(), copies = useBackupDialog({ note: restored, onNote: setRestored }, true)
+  const real = useProjects(), making = useExampleRun().state === 'working'
   const dialog = newOpen && <NewProject onClose={() => setNewOpen(false)} onCreated={(id) => { setNewOpen(false); setOpen(id) }} />
 
   // The user's own projects first; the sample ones only until there is one.
   const mine = real.find((p) => p.id === open)
-  if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
+  const back = rounds && mine ? <Suspense fallback={null}><WayBack key={mine.id} project={mine.id} /></Suspense> : null
+  if (rounds && round) return <>{back}<Suspense fallback={<Skeleton rows={4} />}><RoundPage key={round.deliveryId} project={mine} deliveryId={round.deliveryId} /></Suspense></>
+  if (rounds && comparing) return <Suspense fallback={<Skeleton rows={4} />}><ComparePage project={mine} /></Suspense>
+  const start = (label: string) => (rounds ? <><Quiet onClick={() => setNewOpen(true)}>{label}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => setNewOpen(true)}>{label}</Primary>)
+  if (rounds && real.length > 0 && isPhotoMapPath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}><PhotoMapPage projects={real} /></Suspense>
+  // The first day, and while the example is being made. Samples are only for the guided demo.
+  if (rounds && !open && (making || !real.length) && !inDemo()) return (
+    <>
+      <Head title={tx("Projects")} help="projects" action={making ? undefined : <More>{(close) => <>{adds && <MenuItem onClick={() => { close(); setNewOpen(true) }}>{tx("New project")}</MenuItem>}<MenuItem onClick={() => { close(); copies.ask() }}>{w('Backup copies')}</MenuItem></>}</More>} />
+      <Suspense fallback={<Skeleton rows={3} />}><FromCompany />{adds && <FirstTime short />}</Suspense>
+      {!making && copies.dialog}
+      {dialog}
+    </>
+  )
+  if (rounds && mine && optionsFromPath(location.pathname)) return <>{back}<Suspense fallback={<Skeleton rows={5} />}><OptionsPage key={`${mine.id}|options`} project={mine} /></Suspense></>
+  if (rounds && mine && isDayPath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}><DayPage key={`${mine.id}|day`} project={mine} /></Suspense>
+  if (mine && isSitePath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}>{isDaysView() ? <BuildPage key={`${mine.id}|days`} project={mine} /> : isDoneView() ? <DonePage key={`${mine.id}|built`} project={mine} /> : <SitePage key={mine.id} project={mine} />}</Suspense>
+  if (mine) return <>{back}<RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} /></>
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>
+  // A link that somebody sent, or of a project deleted: it is said, and not "there are no projects".
+  if (rounds && open && !inDemo()) return (
+    <div data-testid="project-gone">
+      <Suspense fallback={null}><TheirProject id={open}>
+      <Head title={w('This project is not in this browser')} />
+      <p className="-mt-2 mb-5 max-w-[560px] text-[15px] leading-relaxed text-[var(--text-dim)]">{w('What you make stays in the browser where you made it. Open the link there, or ask who sent it to share the project.')}</p>
+      <Primary onClick={() => setOpen(null)}>{w('See the projects that are here')}</Primary>
+      <FromCompany />
+      </TheirProject></Suspense>
+    </div>
+  )
   if (real.length > 0) return <><RealList projects={real} note={restored} onNote={setRestored} onOpen={setOpen} onNew={() => setNewOpen(true)} />{dialog}</>
   return (
     <>
       <Head title={tx("Projects")} sub={tx("Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.")}
-        action={data.projects.length > 0 ? <Primary onClick={() => setNewOpen(true)}>{tx("New project")}</Primary> : undefined} />
+        action={data.projects.length > 0 ? start(tx("New project")) : undefined} />
       {data.projects.length === 0 ? (
-        <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={<Primary onClick={() => setNewOpen(true)}>{tx("Create a project")}</Primary>} />
+        <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={start(tx("Create a project"))} />
       ) : (
         <>
           <Banner tone="info" title={j('Sample projects')}>{j('Create your own and these go away. Yours stay on this device: models are checked in your browser and not uploaded.')}</Banner>
-          <MonthSummary />
+          {!isRoundOn() && <MonthSummary />}
           <div className="flex flex-col sm:flex-row gap-2 mb-3">
             <input data-tour="project-search" type="search" aria-label={tx("Search projects")} placeholder={tx("Search by project or client")} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label={tx("Sort projects")} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>

@@ -1,16 +1,20 @@
 import GainPanel from '../GainPanel'
 import UsageThisPeriod from '../UsageThisPeriod'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { CREDIT_PACKS, PLANS } from '../../../lib/pricing/catalog'
 import { fmtEur } from '../../../lib/pricing/checkout'
 import type { LedgerKind } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, fmtInt } from '../ui'
+import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, Skeleton, fmtInt } from '../ui'
 import CreditBar from '../CreditBar'
 import CancelFlow from '../CancelFlow'
+import { page } from '../page'
 import { useTx } from '../i18n'
 import PlanComparison from '../PlanComparison'
 import { longDay, shortDay } from '../dates'
+import NoPlan from './BillingNone'
+
+const BillingLive = page(() => import('./BillingLive'), true)
 
 
 // Money in and out is not good or bad news, so only expired credits get colour.
@@ -18,7 +22,11 @@ const KIND_COLOR: Record<LedgerKind, string> = { usage: 'var(--text-dim)', purch
 /** The pack most buyers should pick: best value without a year's worth of credits. */
 const SUGGESTED_PACK = 'pack_19'
 
-export default function Billing({ data, actions }: SectionProps) {
+export default function Billing(props: SectionProps) {
+  return props.data.server ? <Suspense fallback={<Skeleton rows={3} />}><BillingLive actions={props.actions} /></Suspense> : props.data.local ? <NoPlan actions={props.actions} /> : <Account {...props} />
+}
+
+function Account({ data, actions }: SectionProps) {
   const tx = useTx()
   const [cancelOpen, setCancelOpen] = useState(false)
   const a = data.account

@@ -133,7 +133,7 @@ export function NewProjectDialog({ rx, codes, onCreate, onClose }: { rx: Rx; cod
   return (
     <Dialog title={rx('New project')} onClose={onClose} size="lg"
       footer={<><Quiet onClick={onClose}>{rx('Cancel')}</Quiet><Primary onClick={() => { setShow(true); if (!Object.values(errors).some(Boolean)) onCreate(d) }}>{rx('Create project')}</Primary></>}>
-      <p className="text-[12.5px] text-[var(--text-dim)] -mt-1 mb-4">{rx('One project, up to 15 suppliers. You invite them next.')}</p>
+      <p className="text-[12.5px] text-[var(--text-dim)] -mt-1 mb-4">{rx('As many suppliers as you need. You invite them next.')}</p>
       <Form d={d} set={set} rx={rx} errors={errors} show={show} />
     </Dialog>
   )

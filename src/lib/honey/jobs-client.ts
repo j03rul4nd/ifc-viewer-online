@@ -18,6 +18,8 @@ export type JobFailReason =
   | 'paused'          // kill switch (503 paused)
   | 'capacity'        // budget guard (503 capacity)
   | 'upgrade'         // free taste used up (402)
+  | 'month'           // the company has used its files of the month (402 month)
+  | 'account'         // its plan could not be read (503 account)
   | 'rate'            // 429
   | 'upload_failed'   // PUT to R2 failed
   | 'upload_mismatch' // complete saw a size mismatch
@@ -27,11 +29,11 @@ export type JobAction = 'waitlist' | 'sign_in' | 'retry' | 'none'
 
 export type JobResult =
   | { ok: true; jobId: string; shareId: string | null; shareUrl: string | null; expiresAt: number | null; status: string }
-  | { ok: false; reason: JobFailReason; action: JobAction; message?: string }
+  | { ok: false; reason: JobFailReason; action: JobAction; message?: string; /** With 'month'. */ company?: CompanyQuota }
 
 const ACTION: Record<JobFailReason, JobAction> = {
   disabled: 'none', sign_in: 'sign_in', paused: 'waitlist', capacity: 'waitlist', upgrade: 'waitlist',
-  rate: 'retry', upload_failed: 'retry', upload_mismatch: 'retry', bad_request: 'none', network: 'retry',
+  month: 'none', account: 'retry', rate: 'retry', upload_failed: 'retry', upload_mismatch: 'retry', bad_request: 'none', network: 'retry',
 }
 const fail = (reason: JobFailReason, message?: string): JobResult => ({ ok: false, reason, action: ACTION[reason], ...(message ? { message } : {}) })
 
@@ -51,6 +53,8 @@ function mapError(status: number, body: Record<string, unknown>): JobResult {
   if (status === 401) return fail('sign_in')
   if (status === 503 && reason === 'paused') return fail('paused')
   if (status === 503 && reason === 'capacity') return fail('capacity', message)
+  if (status === 503 && reason === 'account') return fail('account')
+  if (status === 402 && reason === 'month') return { ok: false, reason: 'month', action: 'none', company: companyQuota(body) ?? undefined }
   if (status === 402 || reason === 'upgrade') return fail('upgrade')
   if (status === 429) return fail('rate')
   if (body.error === 'upload_mismatch') return fail('upload_mismatch')
@@ -119,8 +123,11 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
 // ---- account calls (quota, my deliverables, revoke) ------------------------
 
 export interface TasteQuota { used: number; limit: number; remaining: number }
+/** Heavy files of the whole company this month. */
+export interface CompanyQuota { used: number; limit: number; resetsAt: number }
 export interface JobQuota {
   plan: string
+  company: CompanyQuota | null
   trial: { until: number | null; active: boolean; used: number; limit: number; days: number }
   taste: { compare: TasteQuota; fix: TasteQuota; frag: TasteQuota }
   retentionDays: number | null
@@ -164,12 +171,15 @@ const nn = (v: unknown): number | null => (typeof v === 'number' && Number.isFin
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
 const taste = (v: unknown): TasteQuota => { const o = obj(v); return { used: n(o.used), limit: n(o.limit), remaining: n(o.remaining) } }
 
+function companyQuota(v: unknown): CompanyQuota | null { const o = obj(v); return n(o.limit) > 0 ? { used: n(o.used), limit: n(o.limit), resetsAt: n(o.resetsAt) } : null }
+
 export async function getQuota(opts: CallOptions): Promise<ApiResult<JobQuota>> {
   const r = await authed('/v1/quota', 'GET', opts)
   if (!r.ok) return r
   const b = r.value, tr = obj(b.trial), ta = obj(b.taste), k = obj(b.killed)
   return { ok: true, value: {
     plan: typeof b.plan === 'string' ? b.plan : 'free',
+    company: companyQuota(b.company),
     trial: { until: nn(tr.until), active: tr.active === true, used: n(tr.used), limit: n(tr.limit), days: n(tr.days) },
     taste: { compare: taste(ta.compare), fix: taste(ta.fix), frag: taste(ta.frag) },
     retentionDays: nn(b.retentionDays),
@@ -230,6 +240,8 @@ export function jobResultKey(r: JobResult): string {
     case 'paused': return 'result.paused'
     case 'capacity': return 'result.capacity'
     case 'upgrade': return 'result.upgrade'
+    case 'month': return 'result.month'
+    case 'account': return 'result.account'
     case 'rate': return 'result.rate'
     case 'upload_failed': case 'upload_mismatch': return 'result.upload'
     case 'network': return 'result.network'
@@ -245,6 +257,8 @@ export function jobResultText(r: JobResult): string {
     case 'paused': return 'Sending is paused for now. Join the waitlist and we will email you.'
     case 'capacity': return r.message ?? 'We are at capacity right now. Join the waitlist.'
     case 'upgrade': return 'Your free send is used. Join the waitlist for more.'
+    case 'month': return 'Your company has used its heavy files of this month.'
+    case 'account': return 'We could not read your plan. Try again in a minute.'
     case 'rate': return 'Too many sends in a row. Try again in a minute.'
     case 'upload_failed': case 'upload_mismatch': return 'Upload failed. Try again.'
     case 'network': return 'Could not reach the server. Try again.'

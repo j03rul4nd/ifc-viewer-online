@@ -57,7 +57,7 @@ export const useDocumentStore = create<DocumentStore>()((set, get) => ({
 export function documentKind(name: string): 'pdf' | 'image' | 'sheet' | 'text' | 'cad' | 'other' {
   const ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase()
   if (ext === 'pdf') return 'pdf'
-  if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) return 'image'
+  if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'heic', 'heif'].includes(ext)) return 'image'
   if (['xls', 'xlsx', 'ods', 'csv'].includes(ext)) return 'sheet'
   if (['txt', 'md', 'json', 'xml', 'yaml', 'yml', 'ini', 'cfg', 'html', 'htm'].includes(ext)) return 'text'
   if (['dwg', 'dxf', 'rvt', 'rfa', 'nwd', 'nwc', 'skp', '3dm', 'pln'].includes(ext)) return 'cad'

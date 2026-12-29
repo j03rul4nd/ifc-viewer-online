@@ -12,7 +12,7 @@ export type Side = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right'
 
 const Tool = ({ label, active, disabled, onClick, icon, btnRef, expanded }: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; icon: React.ReactNode; btnRef?: React.RefObject<HTMLButtonElement>; expanded?: boolean }) => (
   <button ref={btnRef} type="button" onClick={onClick} disabled={disabled} aria-pressed={expanded === undefined ? !!active : undefined} aria-expanded={expanded}
-    className={`max-sm:flex-1 min-w-0 h-[52px] sm:h-[40px] px-1 sm:px-3 flex max-sm:flex-col items-center justify-center gap-1 sm:gap-2 rounded-[9px] text-[12px] sm:text-[13px] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${active || expanded ? 'bg-[var(--surface-2)] text-[var(--text)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`}>
+    className={`max-sm:flex-1 min-w-0 h-[52px] sm:h-[40px] px-1 sm:px-3 flex max-sm:flex-col items-center justify-center gap-1 sm:gap-2 rounded-[9px] text-[12px] sm:text-[13px] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${active || expanded ? 'bg-[var(--chosen,var(--surface-2))] text-[var(--text)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`}>
     <span className={active ? 'text-[var(--accent-text)]' : ''}>{icon}</span><span className="max-w-full truncate">{label}</span>
   </button>
 )
@@ -59,7 +59,7 @@ export function Dock(p: DockProps) {
   const cut = p.cut
   return (
     <div role="toolbar" aria-label={tx('Viewer tools')} data-testid="studio-dock"
-      className="max-sm:order-2 max-sm:w-full max-sm:border-t max-sm:px-1 sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:bottom-4 sm:rounded-[13px] sm:border sm:p-1 sm:shadow-lg flex items-center gap-0.5 border-[var(--border)] bg-[var(--surface)] z-10">
+      className="max-sm:order-2 max-sm:w-full max-sm:border-t max-sm:px-1 sm:absolute sm:inset-x-0 sm:mx-auto sm:w-fit sm:bottom-4 sm:rounded-[13px] sm:border sm:p-1 sm:shadow-lg flex items-center gap-0.5 border-[var(--border)] bg-[var(--surface)] z-10">
       <Tool label={tx('Fit')} icon={<Maximize aria-hidden size={17} />} disabled={!p.ready} onClick={p.onFit} />
       <Pop label={tx('Look from')} side="above" align="center" width={250} button={({ toggle, ref, open }) => <Tool label={tx('Look from')} icon={<Box aria-hidden size={17} />} disabled={!p.ready} onClick={toggle} btnRef={ref} expanded={open} />}>
         {() => <div className="p-3 grid grid-cols-3 gap-1.5">{sides.map((s) => (

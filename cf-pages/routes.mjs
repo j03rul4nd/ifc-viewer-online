@@ -15,6 +15,7 @@ export const APP_PAGES = [
   '/unsubscribe', // newsletter, `#t=` token
   '/billing/return', '/billing/buy', // Stripe comes back here
   '/deliver', // supplier upload, `#t=` token
+  '/client-page', // the page of a client, `#t=` token
   '/connect', // SDK sign-in
   '/call',
 ]

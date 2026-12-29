@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addComment, addView, byUrgency, checkAgainst, fromRule, fromTopic, inTab, matches, mergeIssues, mergeTopic, newIssue, openFor, patchIssue, priorityFromBcf, readIssue, statusFromBcf, toTopic, type Issue } from './model'
+import { addComment, addView, byUrgency, checkAgainst, checksOf, fromRule, fromTopic, inTab, matches, mergeIssues, mergeTopic, newIssue, openFor, patchIssue, priorityFromBcf, readIssue, statusFromBcf, toTopic, type Issue } from './model'
 import { diffIssues, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { exportBcfZip } from '../../bcf'
 
@@ -38,6 +38,10 @@ describe('made from a failing rule', () => {
     expect(i.origin?.keys).toHaveLength(1)
     expect(openFor([i], 'p1', 'R1')).toBe(i)
     expect(openFor([{ ...i, status: 'closed' }], 'p1', 'R1')).toBeUndefined()
+    // One of plumbing is not the one of architecture, though the rule is the same.
+    const two = proj(del('v1'), del('s1', { stream: 'P' })), [a, p] = two.deliveries
+    expect(openFor([i], 'p1', 'R1', { p: two, d: a })).toBe(i)
+    expect(openFor([i], 'p1', 'R1', { p: two, d: p })).toBeUndefined()
   })
   it('the next delivery says what is left', () => {
     expect(checkAgainst(i, p0, stored)).toBeNull()
@@ -88,6 +92,17 @@ describe('BCF', () => {
       expect(topics[0].viewpoints[0].snapshotBase64).toContain('base64,AAAA')
     }
   })
+  it('what was answered by message is a comment of the file, once, and nobody signs words that nobody wrote', async () => {
+    const said = [{ id: 'k1', at: '2026-12-23T18:00:00Z', by: 'Luis', what: 'done' as const, label: 'v1', deliveryId: 'd', note: 'Stitched with staples' }]
+    const i = { ...patchIssue(make(), { status: 'closed' }, 'Marta', '2026-12-24T09:00:00Z'), said }, t = toTopic(i)
+    expect(t.comments.map((c) => [c.author, c.text])).toEqual([['Luis', 'Stitched with staples']]); expect(t.status).toBe('Closed'); expect(toTopic(i).comments).toEqual(t.comments)
+    // A button pressed, with nothing written, is told by the app.
+    const pressed = toTopic({ ...i, said: [{ ...said[0], note: undefined }, { ...said[0], id: 'k2', what: 'not-mine' as const, note: 'It is of Ivo' }] } as Issue).comments; expect(pressed.map((c) => [c.author, c.text])).toEqual([['IFC Viewer Online', 'Luis: Done'], ['Luis', 'It is of Ivo'], ['IFC Viewer Online', 'Luis: Not mine']]); expect(new Set(pressed.map((c) => c.guid)).size).toBe(3)
+    for (const c of t.comments) expect(c.guid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/)
+    const { cameBack } = await import('../bcf/back'); expect(cameBack(i, t, undefined, undefined).comments).toEqual([])
+    // The files of before had "Closed" as if Marta had said it: it does not come in as hers.
+    const { neverSaid } = await import('./told'), [old] = neverSaid(i); expect(cameBack(i, { ...t, comments: [...t.comments, { guid: old, date: i.updated, author: 'Marta', text: 'Closed' }] }, undefined, undefined).comments).toEqual([])
+  })
   it('the same topic again joins, and only replaces fields when asked', () => {
     const i = make({ status: 'resolved' }), t = { ...toTopic(i), status: 'Open', comments: [{ guid: 'c1', date: '2026-01-04', author: 'Pau', text: 'No' }] }
     expect(mergeTopic(i, toTopic(i), 'me', true)).toBe(i)
@@ -124,4 +139,14 @@ describe('words of the screens', () => {
     for (const f of ['IssuesHome.tsx', ...readdirSync(`${dir}/issues`).filter((x) => x.endsWith('.tsx')).map((x) => `issues/${x}`)])
       for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btt\('([^']+)'/g)) for (const [l, d] of Object.entries(TEAM_LOCALES)) expect(m[1] in d, `${f} ${l}: ${m[1]}`).toBe(true)
   })
+})
+
+it('an issue of the structure is only checked in the structure, whatever came last', () => {
+  const S = { stream: 'S' }, was = [st('a')], p = proj(del('s1', { ...S, at: '2026-01-01', byRule: { R1: 1 } }), del('s2', { ...S, at: '2026-01-02', byRule: { R1: 1 } }), del('i1', { at: '2026-01-03', byRule: { R1: 1 } }))
+  const i = make({ projectId: 'p1', elements: [{ g: 'a' }], origin: { deliveryId: 's1', label: 's1', rule: 'R1', checkKey: p.deliveries[0].checkKey } })
+  // The interiors came last and "a" is not in them: it still fails in the structure.
+  const stored = { s2: was, i1: [st('z')] }
+  expect(checksOf([i], [p], stored).get(i.guid)).toMatchObject({ state: 'still', label: 's2', left: 1 })
+  // What has not been read says nothing, and never "fixed".
+  expect(checksOf([i], [p], { i1: [st('z')] }).size).toBe(0)
 })

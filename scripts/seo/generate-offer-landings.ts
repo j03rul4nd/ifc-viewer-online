@@ -617,8 +617,11 @@ ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${page
 
 export function updateSitemap(xml: string): string {
   const x = xml.replace(/\r\n/g, '\n')
-  const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
-  const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
+  // Every block of ours goes, not only the first: joining two branches once left an empty one in front of the full one.
+  let out = x
+  for (let a = out.indexOf(SITEMAP_START), b = out.indexOf(SITEMAP_END, a); a >= 0 && b > a; a = out.indexOf(SITEMAP_START), b = out.indexOf(SITEMAP_END, a)) {
+    out = out.slice(0, a).replace(/[ \t]*$/, '') + out.slice(b + SITEMAP_END.length).replace(/^\n/, '')
+  }
   const block = `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`
   const core = out.indexOf('  <!-- core-landings:start')
   return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)

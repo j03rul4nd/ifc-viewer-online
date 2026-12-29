@@ -174,6 +174,12 @@ A twin binding and each of its rules may carry `names` next to `name`: the same 
 - **Where it doesn't:** the twin editor shows and edits `name`, and the alert log keeps `name`, so exports stay stable.
 - Values that are not strings, and keys that are not language codes, are dropped when the scene loads.
 
+## A way of seeing a model of a project — `show`
+
+Optional, and only in the scenes that a project keeps (`docs/OPEN_MINE.md`): its
+models, what is hidden, camera, cuts and map. A shared link or a file does not
+carry it, and a reader that does not know it ignores it.
+
 ## What a scene does not (yet) carry
 
 - **Point clouds and meshes.** `?scan=` exists as a URL parameter but is not part of

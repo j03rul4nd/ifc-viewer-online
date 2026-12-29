@@ -5,11 +5,16 @@
 // company library (versions, authors, comments) until a backend exists.
 
 import type { EirProfile, EirRule, EirSeverity } from '../../../../lib/eir/eir-types'
-import { ruleToSpec, compileEirToIds } from '../../../../lib/eir/eir-compiler'
 import { idsToEir } from '../../../../lib/eir/eir-import'
+import { specOf, wholeRule } from './whole-rule'
+import { listedFailures } from '../../../../lib/ids/ids-failures'
+import { acrossVersions } from '../../../../lib/ids/ids-other-version'
 import { checkSpec } from '../../../../lib/ids/ids-engine'
+import type { Message } from '../../../../lib/workspace/threads/model'
+import { isLeftOut } from '../../../../lib/ids/ids-except'
 import { evalFacet } from '../../../../lib/ids/ids-engine-facets'
 import { writeIds } from '../../../../lib/ids/ids-writer'
+import { openIds, type IdsWrong } from '../../../../lib/ids/ids-open'
 import { parseIds } from '../../../../lib/ids/ids-parser'
 import type { IdsElement, IdsSpecification } from '../../../../lib/ids/ids-types'
 
@@ -84,7 +89,7 @@ export function ruleOfKind(kind: RuleKind, base: Pick<EirRule, 'id' | 'entity' |
     case 'propertyNotEmpty': return { ...b, type: 'propertyNotEmpty', pset: 'Pset_WallCommon', property: 'FireRating' }
     case 'allowedValues': return { ...b, type: 'allowedValues', pset: 'Pset_WallCommon', property: 'FireRating', values: ['EI30', 'EI60', 'EI90'] }
     case 'numeric': return { ...b, type: 'numeric', pset: 'Pset_WindowCommon', property: 'ThermalTransmittance', operator: '<=', value: 2 }
-    case 'regex': return { ...b, type: 'regex', target: 'attribute', property: 'Name', pattern: '^[A-Z]{3}-' }
+    case 'regex': return { ...b, type: 'regex', target: 'attribute', property: 'Name', pattern: '[A-Z]{3}-.+' }
     case 'classification': return { ...b, type: 'classification', system: 'GuBIMClass' }
     case 'requiredPropertySet': return { ...b, type: 'requiredPropertySet', pset: 'Pset_WallCommon' }
   }
@@ -111,18 +116,22 @@ export interface Preview {
   applicable: IdsElement[]
   passed: IdsElement[]
   failed: Array<{ element: IdsElement; reasons: string[] }>
+  /** It is about them, and an exception of the rule leaves them out. */
+  leftOut: IdsElement[]
 }
 
 /** Run one rule against the elements with the real engine. */
 export function previewRule(rule: EirRule, elements: IdsElement[] = SAMPLE_ELEMENTS): Preview {
-  const spec = ruleToSpec(rule)
-  if (!spec) return { ok: false, applicable: [], passed: [], failed: [] }
-  const res = checkSpec(spec, elements)
-  const failedIds = new Map(res.failures.filter((f) => f.expressId >= 0).map((f) => [f.expressId, f.reasons.map((r) => r.code)]))
-  const applicable = elements.filter((e) => appliesTo(spec, e))
+  const own = specOf(rule), spec = own && acrossVersions(own)
+  if (!spec) return { ok: false, applicable: [], passed: [], failed: [], leftOut: [] }
+  // All of them: the first 200 alone would count the rest as passed.
+  const res = checkSpec(spec, elements, { moreLimit: elements.length })
+  const failedIds = new Map([...listedFailures(res)].filter((f) => f.expressId >= 0).map((f) => [f.expressId, f.reasons.map((r) => r.code)]))
+  const applicable: IdsElement[] = [], leftOut: IdsElement[] = []
+  for (const e of elements) if (appliesTo(spec, e)) (isLeftOut(e, spec.except) ? leftOut : applicable).push(e)
   return {
     ok: true,
-    applicable,
+    applicable, leftOut,
     passed: applicable.filter((e) => !failedIds.has(e.expressId)),
     failed: applicable.filter((e) => failedIds.has(e.expressId)).map((e) => ({ element: e, reasons: failedIds.get(e.expressId)! })),
   }
@@ -130,7 +139,7 @@ export function previewRule(rule: EirRule, elements: IdsElement[] = SAMPLE_ELEME
 
 /** The IDS 1.0 XML for one rule, as the editor shows it. */
 export function ruleIdsXml(rule: EirRule, title = 'Rule'): string {
-  const spec = ruleToSpec(rule)
+  const spec = specOf(rule)
   return spec ? writeIds({ title, specifications: [spec] }, { title }) : ''
 }
 
@@ -181,7 +190,7 @@ export function coverage(rules: EirRule[], elements: IdsElement[] = SAMPLE_ELEME
   }
   const touched = new Set<number>()
   const cells = rules.map((r) => {
-    const spec = ruleToSpec(r)
+    const spec = specOf(r)
     const row = order.map(() => 0)
     if (!spec) return row
     for (const e of elements) if (appliesTo(spec, e)) { row[order.indexOf(e.ifcClass)]++; touched.add(e.expressId) }
@@ -209,8 +218,8 @@ const R = (id: string, r: Record<string, unknown>): EirRule => ({ id, ...r }) as
 
 export const TEMPLATES: Template[] = [
   { id: 'iso19650', standard: 'ISO 19650', discipline: 'All', profile: { id: 'tpl-iso19650', name: 'ISO 19650 · delivery basics', version: 1, rules: [
-    R('iso-1', { type: 'regex', entity: 'IfcWall', target: 'attribute', property: 'Name', pattern: '^[A-Z]{3}-', severity: 'warning', optional: true }),
-    R('iso-2', { type: 'regex', entity: 'IfcDoor', target: 'attribute', property: 'Name', pattern: '^[A-Z]{3}-', severity: 'warning', optional: true }),
+    R('iso-1', { type: 'regex', entity: 'IfcWall', target: 'attribute', property: 'Name', pattern: '[A-Z]{3}-.+', severity: 'warning', optional: true }),
+    R('iso-2', { type: 'regex', entity: 'IfcDoor', target: 'attribute', property: 'Name', pattern: '[A-Z]{3}-.+', severity: 'warning', optional: true }),
     R('iso-3', { type: 'propertyNotEmpty', entity: 'IfcSpace', pset: 'Pset_SpaceCommon', property: 'Reference', severity: 'error', optional: true }),
   ] } },
   { id: 'cte', standard: 'CTE DB-SI · GuBIMClass', discipline: 'Architecture', profile: { id: 'tpl-cte', name: 'CTE DB-SI fire + GuBIMClass', version: 1, rules: [
@@ -234,7 +243,7 @@ export const TEMPLATES: Template[] = [
   ] } },
   { id: 'mep', standard: 'House standard', discipline: 'MEP', profile: { id: 'tpl-mep', name: 'MEP · pipes', version: 1, rules: [
     R('mep-1', { type: 'numeric', entity: 'IfcPipeSegment', pset: 'Pset_PipeSegmentTypeCommon', property: 'NominalDiameter', operator: '>', value: 0, severity: 'error', optional: true }),
-    R('mep-2', { type: 'regex', entity: 'IfcPipeSegment', target: 'attribute', property: 'Name', pattern: '^TUB-', severity: 'warning', optional: true }),
+    R('mep-2', { type: 'regex', entity: 'IfcPipeSegment', target: 'attribute', property: 'Name', pattern: 'TUB-.+', severity: 'warning', optional: true }),
   ] } },
 ]
 
@@ -249,7 +258,18 @@ export function templateScore(t: Template, elements: IdsElement[] = SAMPLE_ELEME
 export type SetStatus = 'draft' | 'review' | 'approved'
 export interface RuleSetVersion { version: number; author: string; date: string; status: SetStatus; note: string; rules: EirRule[]; /** Who approved it, when that was written down. */ approvedBy?: string }
 export interface RuleComment { author: string; date: string; version: number; text: string }
-export interface RuleSet { id: string; name: string; discipline: string; versions: RuleSetVersion[]; comments: RuleComment[] }
+export interface RuleSet {
+  id: string; name: string; discipline: string; versions: RuleSetVersion[]
+  /** Written before there were threads: still read, no longer added to. */
+  comments: RuleComment[]
+  /** What people say about the set or about one of its rules (lib/workspace/threads). */
+  talk?: Message[]
+  tags?: string[]
+  /** The set and version this one was copied from. */
+  from?: { set: string; name: string; version: number; /** The version it was copied from, once it has looked at a later one. */ start?: number }
+  /** Taken out of use: projects that have it keep it, and it is not offered to new ones. */
+  withdrawn?: { by: string; at: string }
+}
 
 const cte = TEMPLATES[1].profile.rules
 export const SAMPLE_LIBRARY: RuleSet[] = [
@@ -319,16 +339,34 @@ export const newSet = (name: string, discipline: string, author: string, date: s
 
 // ── IDS 1.0 in and out ───────────────────────────────────────────────────────
 
-export function exportSetIds(s: RuleSet, v: RuleSetVersion): string {
-  const profile: EirProfile = { id: s.id, name: s.name, version: v.version, rules: v.rules }
-  return writeIds(compileEirToIds(profile), { title: s.name, version: String(v.version), date: v.date })
+/** `alone`: to check one model by itself. What it is enough that one of the set has is not missing in the others; the whole set is asked in rules/models. */
+export function exportSetIds(s: RuleSet, v: RuleSetVersion, alone = false): string {
+  return writeIds({ title: `${s.name} (v${v.version})`, specifications: v.rules.flatMap((r) => { const x = specOf(r); return !x ? [] : alone && r.ofSet && x.cardinality !== 'prohibited' ? { ...x, cardinality: 'optional' as const } : x }) }, { title: s.name, version: String(v.version), date: v.date })
 }
 
+/** A file of somebody else, that may not be one. Throws what is wrong with it. */
+export const importIdsFile = async (f: Blob, author: string, date: string): Promise<ReturnType<typeof importIds>> => { const r = openIds(new Uint8Array(await f.arrayBuffer())); if (!r.ok) throw new IdsFileError(r); return importIds(r.xml, author, date) }
+export class IdsFileError extends Error { constructor(readonly wrong: IdsWrong) { super(wrong.why) } }
 export function importIds(xml: string, author: string, date: string): { set: RuleSet; warnings: string[] } {
-  const doc = parseIds(xml)
-  const { profile, warnings } = idsToEir(doc)
+  const doc = parseIds(xml), warnings = [...(doc.warnings ?? []), ...doc.specifications.filter((s) => s.unread).map((s) => s.name)]
+  const rules = doc.specifications.map((s) => ruleOfSpec(s))
   return {
-    set: { id: newId(), name: profile.name, discipline: 'Imported', versions: [{ version: 1, author, date, status: 'draft', note: 'Imported from IDS 1.0.', rules: profile.rules }], comments: [] },
+    set: { id: newId(), name: doc.title || 'IDS', discipline: 'Imported', versions: [{ version: 1, author, date, status: 'draft', note: 'Imported from IDS 1.0.', rules }], comments: [] },
     warnings,
   }
+}
+
+const same = (a: IdsSpecification, b: IdsSpecification | null): boolean => !!b && (a.cardinality ?? 'required') === b.cardinality
+  && JSON.stringify([a.applicability, a.requirements]) === JSON.stringify([b.applicability, b.requirements])
+
+/**
+ * A specification of a file as a rule of the library: one of ours, that the
+ * editor can change, when it says exactly the same; otherwise whole, as it came.
+ */
+export function ruleOfSpec(s: IdsSpecification, severity: EirSeverity = 'error'): EirRule {
+  if (s.requirements.length <= 1 && !s.unread) {
+    const { profile, warnings } = idsToEir({ specifications: [s] }), r = profile.rules[0]
+    if (!warnings.length && profile.rules.length === 1 && r && same(s, specOf({ ...r, severity }))) return { ...r, id: newId(), severity, message: s.name, ...(s.except?.length ? { except: s.except } : {}) }
+  }
+  return wholeRule(newId(), s, severity)
 }
