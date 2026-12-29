@@ -151,7 +151,7 @@ export default function AllWork() {
         <div className={open ? 'mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6' : 'mt-4'}><div className="min-w-0">
           {keys ? <Several picked={picked} of={list.length} all={all} onAll={(on) => setKeys(new Set(on ? list.map((e) => e.key) : []))} onEnd={() => { setKeys(null); go({ view: null }) }} />
             : all.issues.length > 0 && <Suspense fallback={null}><Settled list={inScope} all={all} onOpen={show} /></Suspense>}
-          {list.length === 0 && !whole && any ? <Nothing all={all} filter={filter} clear={() => go({ filter: { ...NO_FILTER, state: all.entries.some((e) => isOpen(e) && !isBare(e)) ? 'open' : 'all' }, whose: true })} />
+          {list.length === 0 && !whole && any ? <Nothing all={all} filter={filter} narrow={!!these || !!isOf} clear={() => go({ filter: { ...NO_FILTER, state: all.entries.some((e) => isOpen(e) && !isBare(e)) ? 'open' : 'all' }, whose: true })} />
             : view === 'board' ? <Suspense fallback={<Skeleton rows={6} />}><Board list={list} all={all} openKey={open?.key ?? null} onOpen={show} oneProject={!!filter.project || all.projects.length < 2} seed={seed} /></Suspense>
             : view === 'calendar' ? <Suspense fallback={<Skeleton rows={6} />}><Time key={whole ? 'whole' : ''} whole={whole} list={list} all={all} openKey={open?.key ?? null} onOpen={show} toList={(f) => { setKeys(null); go({ tab: 'work', view: 'list', open: null, filter: { ...NO_FILTER, ...f, mine: false }, whose: true }, true) }} onSeed={(s) => { setSpot(s); setTimeout(() => quick.current?.focus(), 0) }} /></Suspense>
             : <List list={list} all={all} openKey={open?.key ?? null} onOpen={show} oneProject={!!filter.project || all.projects.length < 2} choice={choice} by={keys ? undefined : groups} />}
@@ -232,11 +232,13 @@ function Filters({ all, filter, set, find, clear, fields, by, setBy }: { fields:
   </>
 }
 
-function Nothing({ all, filter, clear }: { all: All; filter: Filter; clear: () => void }) {
-  const a = useA(), only = filter.mine && !filter.project && !filter.who && !filter.kind && !filter.late && !filter.find && !filter.label && !filter.own && !filter.stand && filter.state === 'open', bare = filter.kind === 'delivery' ? all.entries.filter((e: Entry) => isBare(e)).length : 0, real = all.entries.filter((e: Entry) => !isBare(e)), done = filter.state === 'open' && !filter.find && !filter.label && !filter.stand && !bare && real.length > 0 && !real.some(isOpen)
+function Nothing({ all, filter, narrow, clear }: { all: All; filter: Filter; /** Something outside the filter leaves things out too. */ narrow: boolean; clear: () => void }) {
+  const a = useA(), only = filter.mine && !filter.project && !filter.who && !filter.kind && !filter.late && !filter.find && !filter.label && !filter.own && !filter.stand && filter.state === 'open', bare = filter.kind === 'delivery' ? all.entries.filter((e: Entry) => isBare(e)).length : 0
+  // Empty because it is all done is good news, and it says so: with this same filter, how many are finished.
+  const done = filter.state === 'open' && !filter.late && !filter.stand && !bare && !narrow ? filterEntries(all.entries, { ...filter, state: 'done' }, all.today, all.name).length : 0
   return (
     <div className="py-6 text-[15px]">
-      <p>{done ? a('Everything is finished: {{n}}.', { n: real.length }) : only ? a('Nothing is waiting for you.') : bare ? a('No delivery is waiting. Versions with nothing written: {{n}}.', { n: bare }) : a('Nothing here with this filter.')}</p>
+      <p>{done > 0 ? a('Everything is finished: {{n}}.', { n: done }) : only ? a('Nothing is waiting for you.') : bare ? a('No delivery is waiting. Versions with nothing written: {{n}}.', { n: bare }) : a('Nothing here with this filter.')}</p>
       <div className="mt-3"><Quiet onClick={clear}>{a('See everything')}</Quiet></div>
     </div>
   )

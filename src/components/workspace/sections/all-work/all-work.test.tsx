@@ -77,6 +77,11 @@ describe('the list', () => {
     await see('Stairs|Mine'); expect(page()).not.toContain('Of another')
     await press(/Everybody’s/); await see('Of another'); expect(location.search).toContain('mine=0')
   })
+  it('empty because it is all done says so, also with a filter on, and empty for another reason does not', async () => {
+    seed({ title: 'Doors', labels: ['fire'] }, { title: 'Stairs', labels: ['steel'] }); saveWork(loadWork()!.map((i) => (i.title === 'Doors' ? { ...i, state: 'done' as const } : i)))
+    history.replaceState(null, '', '/workspace/work?mine=0&label=fire'); await show(createElement(AllWork)); await see('Everything is finished: 1')
+    act(() => root!.unmount()); document.body.innerHTML = ''; history.replaceState(null, '', '/workspace/work?mine=0&label=glass'); await show(createElement(AllWork)); await see('Nothing here with this filter')
+  })
   it('writing one for me, or finishing the last, does not change whose list it is', async () => {
     seed({ title: 'Of another', assignees: ['Iván'] }); await show(createElement(AllWork)); await see('Of another')
     await act(async () => { saveWork([...loadWork()!, ...createWork(loadWork()!, { title: 'Mine', author: 'm1', assignees: ['m1'] }, '2026-06-01T11:00:00.000Z')[0].filter((i) => i.title === 'Mine')]) }); await see('Mine'); expect(page()).toContain('Of another')
