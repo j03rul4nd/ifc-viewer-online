@@ -15,3 +15,7 @@ it('nobody is said du or tu in what the program writes', () => {
   expect(rows.filter((r) => DU.test(r.de)).map((r) => `${r.f}: ${r.de}`)).toEqual([])
   expect(rows.filter((r) => TU.test(r.fr) || /(?:^|[.:;] )envoie /iu.test(r.fr)).map((r) => `${r.f}: ${r.fr}`)).toEqual([])
 })
+it('nor in the older texts', () => {
+  const de = Object.values(JSON.parse(readFileSync('src/locales/de/workspace.json', 'utf8')) as Record<string, unknown>).filter((x): x is string => typeof x === 'string'); expect(de.length).toBeGreaterThan(500)
+  expect(de.filter((x) => DU.test(x))).toEqual([])
+})
