@@ -213,7 +213,7 @@ const EN: FalsePositivesText = {
   why2: 'Each of these turns one design decision of the exporter into hundreds of identical messages. The cases below are the ones we found on real Civil 3D, Revit and Tekla exports, and how the validator handles them now.',
   siteH: '1. Elements contained directly in IfcSite',
   site1: 'IfcSite is a valid spatial container in every IFC version. A drainage model typically looks like this:',
-  site2: 'In IFC 4.3, and in any model without an IfcBuilding (drainage, roads, landscape), these elements are not flagged. In IFC2x3 and IFC4 building models, only building-only classes lying loose on the site get a warning: walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings and furniture. Pipes, railings, foundations and external works on the site are fine and are not reported.',
+  site2: 'In IFC 4.3, and in any model without an IfcBuilding (drainage, roads, landscape), these elements are not flagged. In IFC2x3 and IFC4 building models, only building-only classes lying loose on the site get an info note, because a garden wall may well belong there: walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings and furniture. Pipes, railings, foundations and external works on the site are fine and are not reported.',
   facilityH: '2. IFC 4.3 facilities as spatial structure',
   facility1: 'IFC 4.3 adds IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility and the generic IfcFacility, each with its parts (IfcRoadPart, IfcBridgePart and so on). The validator treats them as spatial structure, just like a building and its storeys:',
   facility2: 'The hierarchy rule checks that facilities sit under a site or the project, and that parts sit under their facility. If a model has, for example, an IfcRoad and some elements are still loose on the site, you get an info hint that names the facility, so you know where they probably belong. It is a hint, not an error.',
@@ -237,7 +237,7 @@ const EN: FalsePositivesText = {
     headers: ['Case', 'Typical false positive', 'What our validator reports'],
     rows: [
       ['Elements in IfcSite (IFC 4.3 or no building)', 'Error on every element', 'Nothing'],
-      ['Building-only classes in IfcSite (IFC2x3/IFC4 building)', 'Error', 'Warning'],
+      ['Building-only classes in IfcSite (IFC2x3/IFC4 building)', 'Error', 'Info note'],
       ['IfcRoad / IfcBridge / IfcRailway and parts', 'Unknown container', 'Spatial structure; info hint naming the facility'],
       ['IFC4X3_ADD2, IFC2X3_TC1', 'Unknown schema', 'Normalised schema'],
       ['No IfcBuilding (IFC 4.3 / infra)', 'Error', 'Nothing'],
