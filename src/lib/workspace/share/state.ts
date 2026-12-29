@@ -16,6 +16,8 @@ export interface Shared {
   /** What was here then, in one hash: another one is work that has not been sent. */
   mine: string
   ids: Ids
+  /** Since when each task and issue is in the project (./home), as it was in that one. */
+  homes?: Record<string, string>
   at: string
   by: string | null
   byMe: boolean

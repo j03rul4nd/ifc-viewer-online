@@ -36,8 +36,19 @@ describe('the texts of an issue', () => {
   })
   it('the other tab saves its text and takes away only its own draft', async () => {
     const { keepDraft } = await import('../../../../lib/workspace/keep/draft')
-    await draw(); await type(box(/^Description$/), 'Mine'); keepDraft(`text:${now().guid}`, null); kept.issue = { ...now(), description: 'Theirs' }; await draw(); await shut(); expect(now().description).toBe('Theirs')
+    await draw(); await type(box(/^Description$/), 'Mine'); keepDraft(`text:i-${now().guid}`, null); kept.issue = { ...now(), description: 'Theirs' }; await draw(); await shut(); expect(now().description).toBe('Theirs')
     await draw(); expect(box(/^Description$/).value).toBe('Mine'); expect(document.querySelector('[data-testid=text-twice]')).toBeTruthy()
+  })
+  it('two windows that save in the same instant: the second text is not written over the first, and the title that goes away is in the history', async () => {
+    await draw(); await type(box(/^Description$/), 'Mine'); kept.issue = { ...now(), description: 'Theirs' }; await act(async () => { box(/^Description$/).focus(); box(/^Description$/).blur() }); await wait(); expect(now().description).toBe('Theirs')
+    await draw(); expect(document.querySelector('[data-testid=text-twice]')!.textContent).toContain('Theirs'); expect(box(/^Description$/).value).toBe('Mine')
+    await type(box(/^Title$/), 'Wall of mine'); kept.issue = { ...now(), title: 'Wall of the kitchen' }; await act(async () => { box(/^Title$/).focus(); box(/^Title$/).blur() }); await wait()
+    expect(now().title).toBe('Wall of mine'); expect(now().events.some((e) => e.what === 'title' && e.was === 'Wall of the kitchen')).toBe(true)
+  })
+  it('what was half written in the page of before is still there', async () => {
+    const { keepDraft } = await import('../../../../lib/workspace/keep/draft'); keepDraft(`text:issue:${now().guid}`, { text: 'Half of before', base: 'First' }); keepDraft(`note:${now().guid}`, 'And a comment')
+    // Written and never left, it is kept as it opens.
+    await draw(); await wait(); expect(now().description).toBe('Half of before'); expect(box(/^Write a comment$/).value).toBe('And a comment')
   })
   it('a title that another tab changed is not put back by closing', async () => {
     await draw(); kept.issue = { ...now(), title: 'Wall of the kitchen' }; await draw(); await act(async () => { [...document.querySelectorAll('button')].filter((b) => /Close/.test(b.textContent ?? '')).pop()!.click() }); await wait()

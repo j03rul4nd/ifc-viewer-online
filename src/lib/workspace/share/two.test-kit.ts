@@ -13,7 +13,7 @@ const wait = globalThis.setImmediate
 export interface Computer {
   name: string; storage: MemoryStorage; idb: ReturnType<typeof makeIdb>; events: EventTarget; channels: Map<string, Set<Channel>>
   /** Its clock less the one of the server. */ skew: number
-  online: boolean; /** The room is open. */ room: boolean; heard: Set<(m: unknown, lead: boolean) => void>
+  online: boolean; /** One that is slower than the others: how much its net takes. */ lag?: [number, number]; /** The room is open. */ room: boolean; heard: Set<(m: unknown, lead: boolean) => void>
   m: Program
 }
 const here = new AsyncLocalStorage<Computer>()
@@ -90,11 +90,11 @@ interface Kept { said: Record<string, { h: string; s: number; may: string[] }>; 
 export const server = { projects: new Map<string, Kept>(), store: new Map<string, Blob>(), saves: 0, conflicts: 0, /** Milliseconds of each half of a call: the least and the most. */ lag: [15, 180] as [number, number], down: false, /** What each person may do. */ may: new Map<string, 'all' | 'say' | 'look'>(), /** Who has been taken out of the company. */ out: new Set<string>() }
 const may = (): 'all' | 'say' | 'look' => server.may.get(me().name) ?? 'all'
 class Away extends Error {}
-async function net(): Promise<void> { const c = me(), [a, b] = server.lag; if (!c.online) throw new Away('no network'); await sleep(a + random() * (b - a)); if (!c.online) throw new Away('no network') }
+async function net(): Promise<void> { const c = me(), [a, b] = c.lag ?? server.lag; if (!c.online) throw new Away('no network'); await sleep(a + random() * (b - a)); if (!c.online) throw new Away('no network') }
 const ok = <T,>(value: T) => ({ ok: true as const, value }), no = (code: string) => ({ ok: false as const, error: { code, message: '' } })
 const call = async <T,>(f: () => ReturnType<typeof ok<T>> | ReturnType<typeof no>): Promise<ReturnType<typeof ok<T>> | ReturnType<typeof no>> => { try { await net(); if (server.down) { await net(); return no('internal') } if (server.out.has(me().name)) { await net(); return no('not_a_member') } const r = f(); await net(); return r } catch (e) { if (e instanceof Away) return no('network'); throw e } }
 const computers: Computer[] = []
-const say = (m: unknown): void => { for (const c of computers) here.run(c, () => { later(() => { if (c.online && c.room) for (const f of c.heard) f(m, true) }, server.lag[0] + random() * (server.lag[1] - server.lag[0])) }) }
+const say = (m: unknown): void => { for (const c of computers) here.run(c, () => { later(() => { if (c.online && c.room) for (const f of c.heard) f(m, true) }, (c.lag ?? server.lag)[0] + random() * ((c.lag ?? server.lag)[1] - (c.lag ?? server.lag)[0])) }) }
 export const paidApi = {
   shared: () => call(() => ok({ company: 'org', may: may(), projects: [...server.projects].map(([id, p]) => ({ id, name: p.name, rev: p.rev, with_files: p.files, mine: false, updated_by: p.by, by_me: p.by === me().name, updated_at: p.at })) })),
   sharedNow: (id: string, have = 0) => call(() => { const p = server.projects.get(id); return !p ? no('not_found') : have === p.rev ? ok({ rev: have, same: true, may: may() }) : ok({ rev: p.rev, same: false, may: may(), said: Object.entries(p.said).map(([name, x]) => ({ ...x, user: `user_${name}`, name, by_me: name === me().name, url: `get:${x.h}` })), name: p.name, with_files: p.files, parts: p.parts.map((x) => ({ ...x, url: `get:${x.h}` })), updated_by: p.by, by_me: p.by === me().name, updated_at: p.at }) }),

@@ -433,6 +433,10 @@ This browser does not let us read what is kept here, so nothing was restored. Cl
 Issue closed: {{label}}|Incidencia cerrada: {{label}}|Incidència tancada: {{label}}|Problème clos : {{label}}|Issue geschlossen: {{label}}|Problema chiuso: {{label}}|Ocorrência fechada: {{label}}|課題を完了：{{label}}|问题已关闭：{{label}}|ปิดประเด็นแล้ว: {{label}}
 Answer in: {{label}}|Respuesta en: {{label}}|Resposta a: {{label}}|Réponse sur : {{label}}|Antwort zu: {{label}}|Risposta su: {{label}}|Resposta em: {{label}}|回答：{{label}}|回复：{{label}}|คำตอบใน: {{label}}
 Version deleted|Versión borrada|Versió esborrada|Version supprimée|Version gelöscht|Versione eliminata|Versão apagada|版を削除|版本已删除|ลบเวอร์ชันแล้ว
+Task brought back|Tarea recuperada|Tasca recuperada|Tâche restaurée|Aufgabe wiederhergestellt|Attività recuperata|Tarefa recuperada|作業を元に戻しました|任务已恢复|นำงานกลับมาแล้ว
+Issue brought back|Incidencia recuperada|Incidència recuperada|Problème restauré|Issue wiederhergestellt|Problema recuperato|Ocorrência recuperada|課題を元に戻しました|问题已恢复|นำประเด็นกลับมาแล้ว
+Task brought back: {{label}}|Tarea recuperada: {{label}}|Tasca recuperada: {{label}}|Tâche restaurée : {{label}}|Aufgabe wiederhergestellt: {{label}}|Attività recuperata: {{label}}|Tarefa recuperada: {{label}}|作業を元に戻しました：{{label}}|任务已恢复：{{label}}|นำงานกลับมาแล้ว: {{label}}
+Issue brought back: {{label}}|Incidencia recuperada: {{label}}|Incidència recuperada: {{label}}|Problème restauré : {{label}}|Issue wiederhergestellt: {{label}}|Problema recuperato: {{label}}|Ocorrência recuperada: {{label}}|課題を元に戻しました：{{label}}|问题已恢复：{{label}}|นำประเด็นกลับมาแล้ว: {{label}}
 Task deleted|Tarea eliminada|Tasca eliminada|Tâche supprimée|Aufgabe gelöscht|Attività eliminata|Tarefa eliminada|作業を削除|任务已删除|ลบงานแล้ว
 Issue deleted|Incidencia borrada|Incidència esborrada|Problème supprimé|Issue gelöscht|Problema eliminato|Ocorrência apagada|課題を削除|问题已删除|ลบประเด็นแล้ว
 Version deleted: {{label}}|Versión borrada: {{label}}|Versió esborrada: {{label}}|Version supprimée : {{label}}|Version gelöscht: {{label}}|Versione eliminata: {{label}}|Versão apagada: {{label}}|版を削除：{{label}}|版本已删除：{{label}}|ลบเวอร์ชันแล้ว: {{label}}

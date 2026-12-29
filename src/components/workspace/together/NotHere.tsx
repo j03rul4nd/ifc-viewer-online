@@ -7,6 +7,7 @@ import type { Project } from '../../../lib/workspace/projects/model'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { bringNow, useSharing } from '../../../lib/workspace/share/live'
 import type { ApiShared } from '../../../lib/cloud/paid-client'
+import type { ApiNotice } from '../../../lib/cloud/together-api'
 import { useTogether } from '../../../lib/workspace/live/together'
 import { wsLocale } from '../i18n'
 import { and } from '../../../lib/workspace/round-send/strings'
@@ -21,6 +22,19 @@ export const said = (l: readonly string[]): string => and([...l.slice(0, SHOWN),
 export function useNotHere(): ApiShared[] {
   const live = usePaidLive(), { list } = useSharing(), here = new Set(useProjects().map((p) => p.id))
   return live ? (list ?? []).filter((p) => !here.has(p.id)) : []
+}
+/** What somebody gave to this person in a project that is not here: how many things, and in which projects. */
+export function toBring(waits: readonly ApiNotice[], away: ReadonlySet<string>): { n: number; projects: string[] } {
+  const l = waits.filter((x) => x.kind === 'given' && !!x.thing && away.has(x.project)); return { n: new Set(l.map((x) => `${x.thing!.kind}|${x.thing!.id ?? ''}|${x.project}`)).size, projects: [...new Set(l.map((x) => x.project))] }
+}
+/**
+ * Beside "Mine": what is not in that figure and is of this person. It is brought with a press and not by itself: a
+ * project comes with its files, and nobody knows what they weigh until they are asked for.
+ */
+export function ToBring() {
+  const g = useG(), away = useNotHere(), { waits } = useTogether(), { busy, bad, bring } = useBring(), { n, projects } = toBring(waits, new Set(away.map((p) => p.id)))
+  if (!n) return null
+  return <><button type="button" data-testid="to-bring" disabled={busy} title={said(away.filter((p) => projects.includes(p.id)).map((p) => p.name))} onClick={() => void bring(projects.map((p) => () => bringNow(p)))} className={`${small} !text-[var(--accent-text)] font-medium`}>{busy ? `${g('Bringing it')}…` : g('{{n}} to bring', { n: fmtInt(n) })}</button>{bad && <span role="alert" className="text-[13px] text-[var(--danger)]">{g('It could not be brought. Try again.')}</span>}</>
 }
 export default function NotHere({ project = '', className = '' }: { /** Only one is being looked at: the others are not missed. */ project?: string; className?: string }) {
   const g = useG(), away = useNotHere(), { how } = useSharing(), { busy, bad, bring } = useBring()

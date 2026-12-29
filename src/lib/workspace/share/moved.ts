@@ -9,20 +9,21 @@ import { changeIssues } from '../issues/store'
 import { loadPerson } from '../projects/gate'
 import { loadProjects } from '../projects/store'
 import { bringBack, dropGone, readGone, type Gone } from '../work/bin'
-import { after, type WorkItem } from '../work/model'
+import type { WorkItem } from '../work/model'
 import { loadWork, saveWork } from '../work/store'
+import { after, homeAt, homeBy, homeOf, putIn } from './home'
 import { inCompany } from './number'
 import type { Gone as Out, Moved } from './parts'
 
 const ME = 'm1', KEY = 'ifc:workspace-moved:v1', MOST = 200, RECENT = 3 * 864e5
 /** Pure: of what is not in that project any more, what is here in another one. */
 export function movedOut(project: string, g: Pick<Out, 'i' | 't'>, issues: readonly Issue[], work: readonly WorkItem[], by: string, now = new Date().toISOString(), theirs: (id: string) => boolean = inCompany, known: readonly MovedLine[] = movedLines()): Moved[] {
-  const i = new Set(g.i), t = new Set(g.t), one = (k: string, to: string | undefined, at: string): Moved => {
-    // Somebody else moved it, and where it is now came here before: it is still them who did it.
-    const x = known.find((y) => y.key === k.replace('|', '-') && y.what === 'out' && y.by && y.project === project && y.to === to)
-    return { k, by: x?.by ?? by, at: x?.at ?? (at || now), ...(to && theirs(to) ? { to } : {}) }
+  const i = new Set(g.i), t = new Set(g.t), one = (k: string, x: Issue | WorkItem): Moved => {
+    // Somebody else moved it, and where it is now came here before: it is still them who did it. The thing says it itself; before 28 December it did not.
+    const to = x.projectId, who = homeBy(x), line = who ? undefined : known.find((y) => y.key === k.replace('|', '-') && y.what === 'out' && y.by && y.project === project && y.to === to)
+    return { k, by: who && who !== ME ? who : line?.by ?? by, at: homeAt(x) || line?.at || now, ...(to && theirs(to) ? { to } : {}) }
   }
-  return [...issues.flatMap((x) => (i.has(x.guid) && x.projectId !== project ? [one(`i|${x.guid}`, x.projectId, now)] : [])), ...work.flatMap((x) => (t.has(x.created) && x.projectId !== project ? [one(`t|${x.created}`, x.projectId, x.wrote?.projectId ?? now)] : []))]
+  return [...issues.flatMap((x) => (i.has(x.guid) && x.projectId !== project ? [one(`i|${x.guid}`, x)] : [])), ...work.flatMap((x) => (t.has(x.created) && x.projectId !== project ? [one(`t|${x.created}`, x)] : []))]
 }
 
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
@@ -54,14 +55,18 @@ export const notMoved = (key: string): void => { if (movedLines().some((x) => x.
 
 /** Before it is taken out of here, to who has something in it. The rest keep it to know what somebody has out of the projects. */
 export function sayMoved(project: string, name: string, m: readonly Moved[], issues: readonly Issue[], work: readonly WorkItem[]): void {
-  const me = loadPerson(), since = new Date(Date.now() - RECENT).toISOString()
-  say(m.flatMap((x) => {
+  const me = loadPerson(), since = new Date(Date.now() - RECENT).toISOString(), l = m.flatMap((x): MovedLine[] => {
     const id = x.k.slice(2), i = x.k[0] === 'i' ? issues.find((y) => y.guid === id) : undefined, w = x.k[0] === 't' ? work.find((y) => y.created === id) : undefined, one = i ?? w
     // Where it went can have come here first: it is told all the same, but not again in a new computer.
     if (!one || (one.projectId !== project && (one.projectId !== x.to || x.at < since)) || same(x.by, me)) return []
     return [{ key: x.k.replace('|', '-'), what: 'out' as const, title: one.title, by: x.by, project, name, at: x.at, ...(x.to ? { to: x.to } : {}), ...(isMine(i, w, me) ? { mine: true as const } : {}) }]
-  }))
+  })
+  for (const x of l) if (x.to) tellWent(x)
+  say(l)
 }
+/** It went to another project, from wherever it was heard first: the thing may be open here (./taken). */
+let tellWent: (x: MovedLine) => void = () => undefined
+export const onWent = (f: (x: MovedLine) => void): void => { tellWent = f }
 /** Of what this person took out: the thing itself says that nobody else has it. */
 export const sayMine = (project: string, name: string, m: readonly Moved[], issues: readonly Issue[], work: readonly WorkItem[]): void => say(m.flatMap((x) => { const id = x.k.slice(2), one = x.k[0] === 'i' ? issues.find((y) => y.guid === id) : work.find((y) => y.created === id); return one && same(x.by, loadPerson()) ? [{ key: x.k.replace('|', '-'), what: 'out' as const, title: one.title, by: '', project, name, at: x.at, ...(x.to ? { to: x.to } : {}) }] : [] }))
 
@@ -69,13 +74,19 @@ export const sayMine = (project: string, name: string, m: readonly Moved[], issu
 export async function putBackHere(project: string, name: string, keys: readonly string[], by: string, then: { issues: readonly Issue[]; work: readonly WorkItem[] } | null): Promise<void> {
   if (!keys.length) return
   const k = new Set(keys), i = new Set(then?.issues.flatMap((x) => (k.has(`i|${x.guid}`) && x.projectId !== project ? [x.guid] : []))), w = new Set(then?.work.flatMap((x) => (k.has(`t|${x.created}`) && x.projectId !== project ? [x.created] : []))), now = new Date().toISOString(), found: MovedLine[] = [], me = loadPerson()
-  /** From another one that the company has too, it was moved and not put back. */
-  const line = (key: string, title: string, was: string | undefined, mine: boolean): MovedLine => ({ key, title, by, at: now, ...(mine ? { mine: true as const } : {}), ...(was && inCompany(was) ? { what: 'out', project: was, name: loadProjects().find((p) => p.id === was)?.name ?? '', to: project } : { what: 'back', project, name, mine: true as const }) })
-  if (i.size) await changeIssues((all) => ({ issues: all.map((x) => { if (!i.has(x.guid)) return x; found.push(line(`i-${x.guid}`, x.title, then?.issues.find((y) => y.guid === x.guid)?.projectId, isMine(x, undefined, me))); return x.projectId === project ? x : { ...x, projectId: project, updated: after(now, x.updated) } }) }))
-  if (w.size) saveWork((loadWork() ?? []).map((x) => { if (!w.has(x.created)) return x; found.push(line(`t-${x.created}`, x.title, then?.work.find((y) => y.created === x.created)?.projectId, isMine(undefined, x, me))); return x.projectId === project ? x : { ...x, projectId: project, updated: after(now, x.updated), wrote: { ...x.wrote, projectId: after(now, x.wrote?.projectId) } } }))
+  /** From another one that the company has too, it was moved and not put back. Who did it is said by the thing, and before it did, by who saved it. */
+  const line = (key: string, x: Issue | WorkItem, was: string | undefined, mine: boolean): void => {
+    const who = homeBy(x), one = !who ? by : who === ME || same(who, me) ? '' : who, at = homeAt(x) || now; if (!one) return
+    const l: MovedLine = { key, title: x.title, by: one, at, ...(mine ? { mine: true as const } : {}), ...(was && inCompany(was) ? { what: 'out', project: was, name: loadProjects().find((p) => p.id === was)?.name ?? '', to: project } : { what: 'back', project, name, mine: true as const }) }
+    found.push(l); if (l.what === 'out') tellWent(l)
+  }
+  // One that says since when it is where it is has its place already (./home). Of the ones of before, the project that has it is the one that counts.
+  const here = <T extends Issue | WorkItem>(x: T): T => (x.projectId === project || homeAt(x) ? x : { ...putIn(x, project, homeOf(x, now, by)), updated: after(now, x.updated) })
+  if (i.size) await changeIssues((all) => ({ issues: all.map((x) => { if (!i.has(x.guid)) return x; const y = here(x); if (y.projectId === project) line(`i-${x.guid}`, y, then?.issues.find((z) => z.guid === x.guid)?.projectId, isMine(x, undefined, me)); return y }) }))
+  if (w.size) { const l = loadWork() ?? [], next = l.map((x) => { if (!w.has(x.created)) return x; const y = here(x); if (y.projectId === project) line(`t-${x.created}`, y, then?.work.find((z) => z.created === x.created)?.projectId, isMine(undefined, x, me)); return y }); if (next.some((x, n) => x !== l[n])) saveWork(next) }
   const had = new Set(keys.map((x) => x.replace('|', '-')).filter((x) => movedLines().some((y) => y.key === x)))
   if (had.size) { /* Where it was moved to: it has arrived, and that is still told. */ for (const x of had) if (!movedLines().some((y) => y.key === x && y.to === project)) notMoved(x); await dropGone(((await readGone()) ?? []).filter((g) => g.moved && had.has(goneKey(g))).map((g) => g.id)) }
-  if (by) say(found)
+  if (found.length) say(found)
 }
 export const goneKey = (g: Gone): string => (g.issue ? `i-${g.issue.guid}` : g.task ? `t-${g.task.created}` : '')
 /** What is kept here of one that somebody took out. */

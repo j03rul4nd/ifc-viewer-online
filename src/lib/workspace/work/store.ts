@@ -5,6 +5,7 @@
 
 import { assign, setStatus, unassign, type CdeFile, type CdeState } from '../cde/model'
 import { saveText } from '../keep/keep'
+import { readHome } from '../share/home'
 import { createWork, isOpen, JOB_DO, JOB_OF, setAssignees, setDue, setState, WORK_STATES, WROTE, type WorkItem } from './model'
 
 export const WORK_KEY = 'ifc:workspace-work:v1'
@@ -32,7 +33,7 @@ export function cleanItem(v: unknown): WorkItem | null {
     events: Array.isArray(o.events) ? o.events.filter((e) => e && typeof e.at === 'string') : [],
     created: typeof o.created === 'string' ? o.created : '', updated: typeof o.updated === 'string' ? o.updated : '',
     ...(typeof o.due === 'string' && o.due ? { due: o.due } : {}), ...(typeof o.projectId === 'string' ? { projectId: o.projectId } : {}),
-    ...(o.ask === true ? { ask: true as const } : {}), ...(o.job && JOB_DO.includes(o.job.do) && JOB_OF.includes(o.job.of) ? { job: { do: o.job.do, of: o.job.of, ...(Number.isInteger(o.job.from) ? { from: o.job.from } : {}) } } : {}), ...wroteOf(o.wrote),
+    ...(o.ask === true ? { ask: true as const } : {}), ...(o.job && JOB_DO.includes(o.job.do) && JOB_OF.includes(o.job.of) ? { job: { do: o.job.do, of: o.job.of, ...(Number.isInteger(o.job.from) ? { from: o.job.from } : {}) } } : {}), ...wroteOf(o.wrote), ...readHome(o.home),
   }
 }
 

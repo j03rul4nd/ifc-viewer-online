@@ -26,6 +26,8 @@ export function keepDraft(key: string | undefined, v: unknown): void {
   if (!key) return
   try { if (v === null || (typeof v === 'string' && !v.trim())) localStorage.removeItem(PRE + key); else localStorage.setItem(PRE + key, JSON.stringify({ at: new Date().toISOString(), v })) } catch { /* no room: it is only on the screen, as before */ }
 }
+/** What was half written in a box that has another name now. */
+export function moveDraft(from: string, to: string): void { const d = draft(from); if (d === null) return; if (draft(to) === null) keepDraft(to, d); keepDraft(from, null) }
 /** The boxes with something half written whose key begins like this: what comes after it. */
 export function draftsOf(pre: string): string[] {
   try { sweep(); return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '').filter((k) => k.startsWith(PRE + pre)).map((k) => k.slice((PRE + pre).length)) } catch { return [] }

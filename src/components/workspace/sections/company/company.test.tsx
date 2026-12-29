@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { DICT, companyT } from './strings'
 import { ago } from './ago'
 import { isJoin } from './JoinPage'
+import { lastOf } from './ShareLine'
 import { joinUrl } from './People'
 
 const DIR = 'src/components/workspace/sections/company/'
@@ -39,4 +40,8 @@ describe('the company', () => {
     expect([u.pathname + u.search, u.hash]).toEqual(['/workspace/join', '#t=inv_1'])
     expect([isJoin('/workspace/join'), isJoin('/es/workspace/join/'), isJoin('/workspace/projects/join')]).toEqual([true, true, false])
   })
+})
+it('the last change is of whoever made it, also when the list of the company is of some minutes ago', () => {
+  const p = { id: 'p', name: 'Casa', rev: 7, with_files: false, mine: true, updated_by: 'Dolors', by_me: false, updated_at: '2026-12-28T09:00:00.000Z' }, s = { rev: 9, at: '2026-12-28T09:05:00.000Z', by: 'Nil', byMe: false }
+  expect(lastOf(p, s)).toMatchObject({ updated_by: 'Nil', updated_at: s.at }); expect(lastOf(p, { ...s, by: null, byMe: true })).toMatchObject({ by_me: true }); expect(lastOf(p, { ...s, rev: 6 })).toBe(p); expect(lastOf(p, undefined)).toBe(p); expect(lastOf(undefined, s)).toBeUndefined()
 })

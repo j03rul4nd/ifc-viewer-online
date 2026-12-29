@@ -6,6 +6,7 @@ import { dropRows, putRows, rowsOf } from '../bcf/store'
 import { issueBack, issueDeleted } from '../projects/gate'
 import { loadProjects } from '../projects/store'
 import type { Issue } from './model'
+import { backAgain } from '../share/home'
 import { changeIssues, getPictures } from './store'
 import { dropGone, putGone } from '../work/bin'
 
@@ -19,9 +20,9 @@ export async function removeIssue(i: Issue, me: string): Promise<(() => Promise<
   if (was) await putGone([{ id, at: new Date().toISOString(), by: me, title: was.title, projectId: was.projectId ?? '', project: project ?? '', issue: was, pictures, ...(bcf?.rows.size ? { bcf: { rows: [...bcf.rows.values()], wholes: bcf.wholes } } : {}) }])
   await dropRows([i.guid])
   return async () => {
-    if (!(await changeIssues((l) => ({ issues: !was || l.some((x) => x.guid === i.guid) ? l : [...l, was], pictures })))) return false
+    if (!(await changeIssues((l) => ({ issues: !was || l.some((x) => x.guid === i.guid) ? l : [...l, backAgain(was, me)], pictures })))) return false
     if (bcf?.rows.size) await putRows([...bcf.rows.values()], bcf.wholes)
-    issueBack(i); await dropGone([id])
+    issueBack(i, project, me); await dropGone([id])
     return true
   }
 }

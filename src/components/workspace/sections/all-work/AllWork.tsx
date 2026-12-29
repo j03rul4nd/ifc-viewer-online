@@ -34,7 +34,7 @@ import Quick, { type QuickHandle, type Seed } from './Quick'
 import Several from './Several'
 import { useOfModels } from './of-models'
 import { MissingThing } from '../../together/Missing'
-import NotHere from '../../together/NotHere'
+import NotHere, { ToBring } from '../../together/NotHere'
 import { useA } from './strings'
 import OwnFilter, { useGroups, useListFields, useOwnSaid, wordsIn } from '../../theirs/OwnFilter'
 import type { Field as OwnField } from '../../../../lib/workspace/theirs/fields'
@@ -134,13 +134,14 @@ export default function AllWork() {
       {!keys && <div className="mb-4"><Quick key={spot ? `${spot.projectId}${spot.day}` : ''} ref={quick} all={all} seed={seed} onMore={() => setMaking(true)} onPlaced={() => setSpot(null)} />
         {left && (left.text || left.line !== draft<string>('line')) && <p className="mt-2 flex items-center gap-1 text-[13px]" data-testid="half"><button type="button" onClick={() => setMaking(true)} className={`min-w-0 min-h-[44px] sm:min-h-[28px] inline-flex items-center gap-1.5 text-left text-[var(--accent-text)] hover:underline underline-offset-2 ${ring}`}><PencilLine aria-hidden size={14} className="shrink-0" /><span className="truncate">{a('Go on with “{{name}}”', { name: left.line.trim() || left.text.trim().slice(0, 60) })}</span></button><button type="button" onClick={() => { endHalf(); setDropped((n) => n + 1) }} aria-label={a('Throw away what was half written')} title={a('Throw away what was half written')} className={`shrink-0 grid place-items-center w-[44px] h-[44px] sm:w-[28px] sm:h-[28px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X aria-hidden size={14} /></button></p>}</div>}
       <MissingThing asked={at.open} found={!!open} className="mb-4" />
-      {!any && <NotHere className="mb-4" />}
+      {!any && <><ToBring /><NotHere className="mb-4" /></>}
       {!keys && <NameTip all={all} />}
       {!any && !(view === 'board' && lanes.some((x) => x.name)) ? <><Empty title={a('Nothing to do yet')} body={a('Write it in the line above, as you would say it: what, for when and who.')} picture={full ? undefined : <WhatItDoes id="work" />} action={<><Primary onClick={() => quick.current?.focus()}>{a('Write the first one')}</Primary><Quiet onClick={() => setDoing('bring')}>{a('Bring issues from another program (BCF)')}</Quiet></>} />{full && <ExampleHere place="work" />}</> : <>
         <div className="flex flex-wrap items-center gap-2" data-testid="work-bar">
           <Track role="group" aria-label={a('Whose')}>
             {([[true, a('Mine'), mineN], [false, a('Everybody’s'), total]] as const).map(([m, label, n]) => <button key={label} type="button" aria-pressed={filter.mine === m} onClick={() => set({ mine: m, ...(m ? { who: '' } : {}) }, true)} data-on={filter.mine === m} className={part(filter.mine === m)}>{label} <span className="hidden sm:inline text-[var(--text-dim)] font-normal"><Count n={n} /></span></button>)}
           </Track>
+          <ToBring />
           {all.projects.length > 1 && <span className="hidden md:block"><Three all={all} filter={filter} set={set} bare /></span>}
           {about}
           <Filters all={all} filter={filter} set={set} find={find} fields={fields} by={at.by ?? ''} setBy={(x) => go({ by: x, view: 'list' })} clear={() => go({ filter: { ...NO_FILTER, mine: filter.mine }, whose: true })} />

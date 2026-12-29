@@ -90,6 +90,12 @@ describe('the role changes while they work', () => {
     expect((await issue(inma, G))!.due).toBeNull(); expect(held(guille)).toEqual(['Loose rail'])
     server.may.set('Guille', 'all'); await pass(40_000); on(guille, (m) => m.live.againNow()); await settle(); expect((await issue(inma, G))!.due).toBe('2027-01-08'); expect(how(guille)).toBe('fine'); expect(on(guille, (m) => m.live.sharingNow().mine[P]?.held)).toBeUndefined(); await still()
   })
+  it('lowered while they had no connection: each thing they noted meanwhile is named, and so it has its mark', async () => {
+    server.may.set('Guille', 'all'); await pass(40_000); on(guille, (m) => m.live.againNow()); const G = await raise(guille, 'Loose tile'); await settle(); expect(await issue(inma, G)).toBeDefined()
+    connect(guille, false); await during(on(guille, (m) => m.issues.changeIssue(G, (i) => m.issue.addComment(m.issue.patchIssue(i, { status: 'resolved' }, 'Guille'), 'Done this morning', 'Guille')))); on(guille, (m) => m.work.saveWork(m.model.createWork(m.work.loadWork() ?? [], { title: 'Call the plumber', author: 'm1', projectId: P }, new Date().toISOString())[0])); await raise(guille, 'Water again'); await settle()
+    server.may.set('Guille', 'look'); connect(guille, true); await pass(40_000); await settle()
+    expect((await issue(inma, G))!.status).toBe('open'); expect(held(guille)).toEqual(expect.arrayContaining(['Call the plumber', 'Loose tile', 'Water again'])); server.may.set('Guille', 'say'); await pass(40_000)
+  })
   it('whoever only looks: nothing goes, and what they wrote is named', async () => {
     const G = await raise(eva, 'Broken glass'); await settle(); expect(await issue(inma, G)).toBeUndefined(); expect(how(eva)).toBe('looks'); expect(held(eva)).toEqual(['Broken glass']); await still()
   })

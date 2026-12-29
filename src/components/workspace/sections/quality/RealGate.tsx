@@ -45,6 +45,8 @@ const EVENT: Record<GateEventType, string> = {
   version_deleted: 'Version deleted',
   issue_deleted: 'Issue deleted',
   task_deleted: 'Task deleted',
+  issue_back: 'Issue brought back',
+  task_back: 'Task brought back',
 }
 const when = (iso: string): string => new Date(iso).toLocaleString(wsLocale(), { dateStyle: 'short', timeStyle: 'short' })
 

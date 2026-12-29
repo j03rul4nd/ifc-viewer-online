@@ -8,6 +8,7 @@ import type { Round } from '../round/types'
 import type { BcfTopic, BcfViewpoint } from '../../../types'
 import type { Said } from '../decide/types'
 import type { Lost } from '../round-affected/types'
+import { homeOf, placedLast, readHome, sameHome, type Home } from '../share/home'
 import { issueValues, type Agreed, type Kept } from '../share/twice'
 import { renamed, streamsOf } from '../round-clash/pairs'
 import { isOption, lineOf, officialOf } from '../projects/lines'
@@ -78,6 +79,8 @@ export interface Issue {
   auto?: string
   /** When somebody last wrote each of these: the history has no line for them, and two copies are joined by it. */
   wrote?: { title?: string; description?: string; labels?: string }
+  /** Since when it is in its project, and who put it there (../share/home). Absent in the ones that nobody moved since 28 December 2026. */
+  home?: Home
   type?: string
   labels?: string[]
   /** The words of the file for its status and its priority, when they are not ours. They count while ours is still the one they were taken for. */
@@ -132,7 +135,7 @@ export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISO
   const events: Event[] = []
   if (p.title !== undefined) next.title = clean(p.title, 200) || i.title
   if (p.description !== undefined) next.description = text(p.description, 5000)
-  if (p.projectId !== undefined) { if (p.projectId) next.projectId = p.projectId; else delete next.projectId }
+  if (p.projectId !== undefined) { if (p.projectId) next.projectId = p.projectId; else delete next.projectId; if ((next.projectId ?? '') !== (i.projectId ?? '')) next.home = homeOf(i, at, by) }
   if (p.status && p.status !== i.status) { next.status = p.status; events.push({ at, by, what: 'status', to: p.status, ...(via ? { via } : {}) }) }
   if (p.priority && p.priority !== i.priority) { next.priority = p.priority; events.push({ at, by, what: 'priority', to: p.priority }) }
   if (p.assignee !== undefined && clean(p.assignee, 120) !== i.assignee) { next.assignee = clean(p.assignee, 120); events.push({ at, by, what: 'assignee', to: next.assignee }) }
@@ -423,9 +426,9 @@ export function readIssue(v: unknown): Issue | null {
   const i = v as Issue
   if (!i || typeof i !== 'object' || ![i.guid, i.title, i.created, i.updated].every(str) || !i.guid || !Number.isInteger(i.n)) return null
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
-  const { clash, said, site, lost: gone, ...rest } = i, lost = Array.isArray(gone) ? gone.filter((x) => str(x?.pair) && ['hole', 'touch', 'same'].includes(x.had)) : [], answers = readSaid(said)
+  const { clash, said, site, lost: gone, home, ...rest } = i, lost = Array.isArray(gone) ? gone.filter((x) => str(x?.pair) && ['hole', 'touch', 'same'].includes(x.had)) : [], answers = readSaid(said)
   return {
-    ...rest, ...(answers ? { said: answers } : {}), ...(site && str(site.proof) ? { site } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...readHome(home), ...(answers ? { said: answers } : {}), ...(site && str(site.proof) ? { site } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)).map(({ changed: x, stays: y, ...c }) => ({ ...c, ...(x && [x.at, x.by, x.text].every(str) ? { changed: x } : {}), ...(y && [y.of, y.at, y.by].every(str) ? { stays: y } : {}) })), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }
@@ -478,11 +481,12 @@ function joinIssue(mine: Issue, theirs: Issue, agreed?: Agreed): Issue {
   const [last, other] = later(theirs, mine) ? [theirs, mine] : [mine, theirs]
   const both = <T,>(a: readonly T[], b: readonly T[], key: (x: T) => string): T[] => { const have = new Set(a.map(key)), more = b.filter((x) => !have.has(key(x))); return more.length ? [...a, ...more] : [...a] }
   const inTime = <T extends { at: string }>(l: T[]): T[] => l.sort((x, y) => x.at.localeCompare(y.at)), said = joinSaid(mine.said, theirs.said)
-  return {
+  const at = placedLast(mine, theirs), out: Issue = {
     ...known(mine, theirs, { ...last, ...fieldsOf(last, other) }, agreed), n: mine.n, ...(said.length ? { said } : {}),
     comments: inTime(both(last.comments, other.comments, (c) => c.guid)), events: inTime(both(last.events, other.events, (e) => `${e.at}|${e.by}|${e.what}|${e.to ?? ''}`)),
     viewpoints: both(last.viewpoints, other.viewpoints, (v) => v.guid), elements: both(last.elements, other.elements, (e) => e.g),
   }
+  return at ? sameHome(out, at) : out
 }
 
 /** As it was just before that moment: who had it and how it was. Null when it did not exist yet. */

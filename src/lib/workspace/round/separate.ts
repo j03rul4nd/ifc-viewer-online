@@ -19,7 +19,9 @@ import { renamed } from '../round-clash/pairs'
 import { asideId, dropClashRuns, loadClashRun, moveClashRun } from '../round-clash/store'
 import { moveDecisions } from '../decide/log'
 import { isOption, lineOf, lineParts, newOption, officialOf, optionsOf, relabel, tradeOf, type Line } from '../projects/lines'
-import { moveEvents } from '../projects/gate'
+import { loadPerson, moveEvents } from '../projects/gate'
+import { homeOf as since } from '../share/home'
+import { inCompany } from '../share/number'
 import { createProject, inStream, latestIn, MAX_DELIVERIES, previous, sameFile, streamOf, type Delivery, type Project, type Split } from '../projects/model'
 import { changeProjects, getFindings, keptFile, loadProjects } from '../projects/store'
 import { isRealName, readFacts } from './facts'
@@ -205,7 +207,7 @@ async function settleIssues(s: Split): Promise<boolean> {
     // Not `updated`: nothing was said about the issue, and in a copy the last word is still a person's.
     // A clash is of two models, called by their discipline: with the old name it would be looked for in the other model, and given up as removed.
     const from = o && s.was[o.deliveryId]?.stream, old = s.trade !== undefined && o && ids.has(o.deliveryId) ? (s.options?.some(([x]) => x === from) ? officialOf(from!) : from ?? '') : null, clash = i.clash && old !== null && at ? called(i.clash, ...(isBack(s) ? [s.trade!, old] : [old, s.trade!]) as [string, string]) : i.clash
-    return to === i.projectId && label === o?.label && clash === i.clash ? i : { ...i, projectId: to, ...(o ? { origin: { ...o, label: label! } } : {}), ...(clash ? { clash } : {}) }
+    return to === i.projectId && label === o?.label && clash === i.clash ? i : { ...i, projectId: to, ...(to !== i.projectId && (inCompany(i.projectId) || inCompany(to)) ? { home: since(i, new Date().toISOString(), loadPerson()) } : {}), ...(o ? { origin: { ...o, label: label! } } : {}), ...(clash ? { clash } : {}) }
   }
   if (!(await allIssues()).some((i) => place(i) !== i)) return true
   return changeIssues((l) => ({ issues: l.map(place) }))

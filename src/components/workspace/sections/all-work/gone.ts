@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from 'react'
 import { traces } from '../../../../lib/workspace/bcf/undo'
-import { BIN_EVENT, readGone, type Gone } from '../../../../lib/workspace/work/bin'
+import { storedIssues } from '../../../../lib/workspace/issues/store'
+import { BIN_EVENT, onlyGone, readGone, type Gone } from '../../../../lib/workspace/work/bin'
+import { loadWork } from '../../../../lib/workspace/work/store'
 
 /** What is there now; null while it is read, or when it cannot be. */
 export function useGone(): Gone[] | null {
   const [l, setL] = useState<Gone[] | null>(null)
   useEffect(() => {
     let on = true
-    const read = (): void => { void readGone().then((x) => { if (on) setL(x) }) }
+    const read = (): void => { void Promise.all([readGone(), storedIssues()]).then(([x, i]) => { if (on) setL(x && onlyGone(x, i ?? [], loadWork() ?? [])) }) }
     read(); addEventListener(BIN_EVENT, read)
     return () => { on = false; removeEventListener(BIN_EVENT, read) }
   }, [])

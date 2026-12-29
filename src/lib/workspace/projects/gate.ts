@@ -5,7 +5,7 @@
 // so the two can never disagree. All on this device.
 
 import { useSyncExternalStore } from 'react'
-import { tagOf } from '../share/number'
+import { inCompany, tagOf } from '../share/number'
 import { DEFAULT_RULES, VALIDATION_PROFILES } from '../../../types'
 import { defaultPolicy, evaluateGate, type GateCheck, type GateEvidence, type GateOutcome, type GatePolicy, type GateResult, type GateWaiver } from '../../quality-gate/gate'
 import { hasStoredPolicy, loadPolicy, loadWaivers, savePolicy, setWaiver } from '../../quality-gate/policy-store'
@@ -59,8 +59,8 @@ export function judge(p: Project, d: Delivery, policy: GatePolicy = housePolicy(
 
 // ── Log ───────────────────────────────────────────────────────────────────────
 
-/** The last two: a version and an issue that somebody deleted. Of them only this line is left. */
-export type GateEventType = 'published' | 'withdrawn' | 'exception' | 'exception_removed' | 'rules' | 'version_deleted' | 'issue_deleted' | 'task_deleted'
+/** The last ones: a version, an issue or a task that somebody deleted, and brought back. */
+export type GateEventType = 'published' | 'withdrawn' | 'exception' | 'exception_removed' | 'rules' | 'version_deleted' | 'issue_deleted' | 'task_deleted' | 'issue_back' | 'task_back'
 
 export interface GateEvent {
   at: string
@@ -79,7 +79,7 @@ export interface GateEvent {
 
 const KEY = 'ifc:workspace-gate-log:v1'
 export const MAX_EVENTS = 2000
-const TYPES: readonly string[] = ['published', 'withdrawn', 'exception', 'exception_removed', 'rules', 'version_deleted', 'issue_deleted', 'task_deleted']
+const TYPES: readonly string[] = ['published', 'withdrawn', 'exception', 'exception_removed', 'rules', 'version_deleted', 'issue_deleted', 'task_deleted', 'issue_back', 'task_back']
 
 let cache: { raw: string | null; list: GateEvent[] } | null = null
 const subs = new Set<() => void>()
@@ -112,9 +112,9 @@ export const versionDeleted = (p: Project, d: Delivery, by = loadPerson()): bool
 export const issueDeleted = (i: { n: number; title: string; projectId?: string }, project: string | undefined, by = loadPerson()): boolean => append({ type: 'issue_deleted', by, ...(i.projectId ? { projectId: i.projectId } : {}), ...(project ? { project } : {}), label: `${tagOf(i)}${i.title}` })
 export const taskDeleted = (i: { n: number; title: string; projectId?: string }, project: string | undefined, by = loadPerson()): boolean => append({ type: 'task_deleted', by, ...(i.projectId ? { projectId: i.projectId } : {}), ...(project ? { project } : {}), label: i.title })
 
-/** It came back at once: the last line that says it was deleted would not be true any more. */
-export const issueBack = (i: { n: number; title: string; projectId?: string }): void => unsay('issue_deleted', `${tagOf(i)}${i.title}`, i.projectId)
-export const taskBack = (i: { title: string; projectId?: string }): void => unsay('task_deleted', i.title, i.projectId)
+/** It came back: the last line that says it was deleted would not be true any more. In a project of the company others have read it already, and it is said that it came back. */
+export function issueBack(i: { n: number; title: string; projectId?: string }, project?: string, by = loadPerson()): void { const label = `${tagOf(i)}${i.title}`; if (inCompany(i.projectId)) append({ type: 'issue_back', by, projectId: i.projectId, ...(project ? { project } : {}), label }); else unsay('issue_deleted', label, i.projectId) }
+export function taskBack(i: { title: string; projectId?: string }, project?: string, by = loadPerson()): void { if (inCompany(i.projectId)) append({ type: 'task_back', by, projectId: i.projectId, ...(project ? { project } : {}), label: i.title }); else unsay('task_deleted', i.title, i.projectId) }
 function unsay(type: GateEventType, label: string, projectId: string | undefined): void {
   const l = loadLog(), k = l.findIndex((e) => e.type === type && e.label === label && e.projectId === (projectId || undefined))
   if (k < 0) return
@@ -126,7 +126,7 @@ function unsay(type: GateEventType, label: string, projectId: string | undefined
 
 /** What a copy brings: the lines of both, each one once. False = it could not be saved. */
 export function joinEvents(v: unknown): boolean {
-  const theirs = (Array.isArray(v) ? (v as GateEvent[]) : []).filter((e) => !!e && typeof e.at === 'string' && typeof e.by === 'string' && TYPES.includes(e.type)), key = (e: GateEvent): string => [e.at, e.type, e.projectId ?? '', e.deliveryId ?? '', e.by].join('|')
+  const theirs = (Array.isArray(v) ? (v as GateEvent[]) : []).filter((e) => !!e && typeof e.at === 'string' && typeof e.by === 'string' && TYPES.includes(e.type)), key = (e: GateEvent): string => [e.at, e.type, e.projectId ?? '', e.deliveryId ?? '', e.by, /* Several deleted at once are of the same instant. */ /^(issue|task)_/.test(e.type) ? e.label : ''].join('|')
   const had = new Set(loadLog().map(key)), fresh = theirs.filter((e) => !had.has(key(e)))
   if (!fresh.length) return true
   const list = [...loadLog(), ...fresh].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_EVENTS), raw = JSON.stringify({ v: 1, events: list })

@@ -38,6 +38,15 @@ it('deleted here, it is not new: it comes in only if somebody says so, whole and
   const yes = await comes(F.FILE21, [B.askKey(F.T1, B.GONE)]); expect([yes.fresh, yes.back]).toEqual([0, 1]); expect(await one()).toMatchObject({ n: was.n, assignee: 'Iván' }); expect(await one()).not.toHaveProperty('projectId'); expect(await G.readGone()).toEqual([]); expect(await out()).toContain('<Stage>Design</Stage>')
   expect(await yes.undo()).toBe(true); expect(await I.allIssues()).toEqual([]); expect(await G.readGone()).toMatchObject([{ by: 'Marta', title: was.title }])
 })
+it('in a project that the company has it is there again since now, and its history says who brought it back', async () => {
+  const S = await import('../projects/store'), L = await import('../projects/gate'), C = await import('../projects/model')
+  expect(S.changeProjects((l) => C.createProject(l, { name: 'Tower', client: '', check: { kind: 'profile', id: 'quality' }, minScore: 60 })[0])).toBe(true); const [{ id }] = S.loadProjects(); localStorage.setItem('ifc:workspace-company:v1', JSON.stringify({ shared: { projects: [{ id }] } }))
+  try {
+    await comes(F.FILE21); await I.changeIssue(F.T1, (i) => M.patchIssue(i, { projectId: id }, 'Marta')); const was = await one(); await R.removeIssue(was, 'Marta')
+    await comes(F.FILE21, [B.askKey(F.T1, B.GONE)]); const now = await one(); expect(now.projectId).toBe(id); expect(now.home!.by).toBe('Gael'); expect(now.home!.at > was.home!.at).toBe(true)
+    expect(L.loadLog().filter((e) => e.type === 'issue_back')).toMatchObject([{ by: 'Gael', projectId: id, project: 'Tower' }])
+  } finally { S.changeProjects(() => []); localStorage.clear() }
+})
 it('with another number when somebody took the one it had', async () => {
   await comes(F.FILE21); const was = await one(); await R.removeIssue(was, 'Marta'); await I.changeIssues((l) => ({ issues: [...l, M.newIssue({ title: 'Other' }, was.n, 'yo')!] }))
   await comes(F.FILE21, [B.askKey(F.T1, B.GONE)]); const l = await I.allIssues(); expect(new Set(l.map((i) => i.n)).size).toBe(2); expect((await one()).n).toBeGreaterThan(was.n)

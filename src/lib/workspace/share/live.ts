@@ -13,6 +13,7 @@ import { loadProjects, onProjects } from '../projects/store'
 import { allShared, type Shared } from './state'
 import { openAgain, type Over } from './over'
 import { settleOver, settleTwice, share, stopSharing, sync, type Ended } from './sync'
+import { inOrder, letGo } from './places'
 import { isOpen, onHeard } from '../live/socket'
 import { answered as heardBack, awayNow, isAway, netGone } from '../live/reach'
 import { goneOut, outNow } from '../live/out'
@@ -69,17 +70,21 @@ async function ask(): Promise<ApiShared[] | null> {
 async function turn(look: boolean): Promise<void> {
   const list = await ask(); if (!list) return
   const here = new Set(loadProjects().map((p) => p.id)), there = new Map(list.map((p) => [p.id, p]))
-  for (const id of new Set([...there.keys(), ...Object.keys(state.mine)])) {
+  // First where things go, and then where they were: nothing is in no project, not even for a moment.
+  for (const id of await inOrder([...new Set([...there.keys(), ...Object.keys(state.mine)])])) {
     const s = state.mine[id], p = there.get(id), waits = state.how[id]?.now
     // One that is only in the company is brought when somebody asks for it.
     if (!here.has(id) && !s) continue
     if (look || !p || !s || p.rev !== s.rev || (waits !== undefined && waits !== 'fine' && waits !== 'looks')) await one(id, (told) => sync(id, state.company, told), false)
   }
+  if (look) await leaveOld()
 }
+/** Two projects that changed things with each other: what each one lent is let go. */
+async function leaveOld(): Promise<void> { for (const id of await letGo()) if (state.mine[id]) await one(id, (told) => sync(id, state.company, told, 'own'), false) }
 const again = (look: boolean): void => { void inTurn(() => turn(look)).catch(() => undefined) }
 
 /** What was written here, and nothing else: with the room open, what the others do is heard. */
-const own = (): void => { if (!isOpen()) { again(true); return } void inTurn(async () => { for (const s of Object.values(state.mine)) await one(s.id, (told) => sync(s.id, state.company, told, 'own'), false); if (Object.values(state.how).some((h) => h.now === 'no-net' || h.now === 'failed')) await ask() }).catch(() => undefined) }
+const own = (): void => { if (!isOpen()) { again(true); return } void inTurn(async () => { for (const id of await inOrder(Object.keys(state.mine))) if (state.mine[id]) await one(id, (told) => sync(id, state.company, told, 'own'), false); await leaveOld(); if (Object.values(state.how).some((h) => h.now === 'no-net' || h.now === 'failed')) await ask() }).catch(() => undefined) }
 
 export function startSharing(): () => void {
   if (on++ === 0) {

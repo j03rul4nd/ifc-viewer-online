@@ -20,10 +20,18 @@ export interface Change {
   step?: string
   /** The text that goes away is of this person, who wrote at the same time (../issues/model, Patch). */
   over?: string
+  /** The title or the text that was there when this one began to be written: with another one there now, that another window has just saved, this one is not written, and whoever writes is asked. */
+  base?: string; late?: () => void
   /** What was written in the fields of the company, by field. `null` empties one. */
   own?: OwnSaid
   /** What makes it a task that can be given, and who takes it (./given). */
   given?: Partial<Omit<GivenSaid, 'before'>>
+}
+const flat = (s: string): string => s.replace(/\s+/g, ' ').trim()
+/** Without the words that would take away others that nobody here has seen. */
+function seen(c: Change, title: string, text: string): Change {
+  const now = c.title !== undefined ? title : text, next = c.title ?? c.text; if (c.base === undefined || next === undefined || flat(now) === flat(c.base) || flat(now) === flat(next)) return c
+  const { title: _, text: __, over: ___, ...rest } = c; c.late?.(); return rest
 }
 export interface Hands {
   /** The name of this person. */
@@ -105,7 +113,7 @@ export async function write(list: ReadonlyArray<readonly [Entry, Change]>, h: Ha
   }
   if (issues.size) {
     const was = new Map<string, Issue>(), left = new Map<string, Issue>()
-    const ok = await changeIssues((l) => ({ issues: l.map((i) => { const c = issues.get(i.guid); if (!c) return i; const at = after(now, i.updated), p = patchIssue(i, issuePatch(i, c, h.me), h.me, at), next = c.labels ? { ...p, labels: sameLabels(i.labels, c.labels), updated: at, wrote: { ...p.wrote, labels: at } } : p; if (next !== i) { was.set(i.guid, i); left.set(i.guid, next) } return next }) }))
+    const ok = await changeIssues((l) => ({ issues: l.map((i) => { const said = issues.get(i.guid); if (!said) return i; const c = seen(said, i.title, i.description), at = after(now, i.updated), p = patchIssue(i, issuePatch(i, c, h.me), h.me, at), next = c.labels ? { ...p, labels: sameLabels(i.labels, c.labels), updated: at, wrote: { ...p.wrote, labels: at } } : p; if (next !== i) { was.set(i.guid, i); left.set(i.guid, next) } return next }) }))
     if (!ok) return null
     undos.push(() => changeIssues((l) => ({ issues: l.map((i) => {
       const w = was.get(i.guid); if (!w) return i
@@ -116,7 +124,7 @@ export async function write(list: ReadonlyArray<readonly [Entry, Change]>, h: Ha
   if (tasks.size) {
     const was = new Map<string, WorkItem>(), left = new Map<string, WorkItem>(), of = (l: readonly WorkItem[], f: (k: string, n: number) => void): void => { for (const [n, k] of workKeys(l)) f(k, n) }
     const before = h.work(); of(before, (k, n) => { if (tasks.has(k)) was.set(k, before.find((x) => x.n === n)!) })
-    const ok = h.commit((l) => { let out = l; of(l, (k, n) => { const c = tasks.get(k); if (c) { out = workChange(out, n, c); left.set(k, out.find((x) => x.n === n)!) } }); return out })
+    const ok = h.commit((l) => { let out = l; of(l, (k, n) => { const said = tasks.get(k), w = l.find((x) => x.n === n), c = said && w && seen(said, w.title, w.body); if (c) { out = workChange(out, n, c); left.set(k, out.find((x) => x.n === n)!) } }); return out })
     // All or nothing: what was written before it goes back.
     if (!ok) { await undo(); return null }
     undos.push(async () => h.commit((l) => {

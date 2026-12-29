@@ -1,7 +1,7 @@
 // One issue: what it is, who has it, the views and elements it is about, what
 // the newest delivery says, and the conversation.
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { tagOf } from '../../../../lib/workspace/share/number'
 import What from '../../what/What'
 import { aboutCheck } from '../../../../lib/workspace/what/about'
@@ -31,6 +31,7 @@ import { once } from '../../../../lib/workspace/share/lost'
 import { LookOnly, Only, useMay } from '../../together/may'
 import { OnlyYours } from '../../together/OutLine'
 import Body from '../all-work/Body'
+import { moveDraft } from '../../../../lib/workspace/keep/draft'
 import { everybody } from '../all-work/names'
 import { picturesToSee } from '../../../../lib/workspace/issues/given'
 import { issueDeleted } from '../../../../lib/workspace/projects/gate'
@@ -62,7 +63,9 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   const [asked] = useState(!me)
   // Only what is being typed here, and null while nobody types: what another tab, or a copy, writes meanwhile is seen, and closing does not put the old one back.
   const [title, setTitle] = useState<string | null>(null), [description, setDescription] = useState<string | null>(null), [assignee, setAssignee] = useState<string | null>(null)
-  const [text, setText] = useState('')
+  const [text, setText] = useState(''), before = useRef<string | null>(null)
+  // What was half written before 28 December had a box of its own here: it is the one of the list now.
+  useState(() => moveDraft(`text:issue:${i.guid}`, `text:i-${i.guid}`))
   const [pictures, setPictures] = useState<Record<string, string>>({})
   const [sure, setSure] = useState(false), [failed, setFailed] = useState(false)
   const kept = i.viewpoints.map((v) => v.guid).join()
@@ -70,10 +73,12 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
 
   const { change: may } = useMay(i.projectId), shared = useSharing().mine[i.projectId ?? ''], other = shared && !shared.byMe ? shared.by?.trim().split(/\s+/)[0] : undefined
   const save = (f: (x: Issue) => Issue): Promise<boolean> => changeIssue(i.guid, f).then((ok) => { setFailed(!ok); return ok })
-  const patch = (p: Patch): void => void save((x) => patchIssue(x, p, me))
+  /** A title that another window has just put does not go away without a line in the history. */
+  const over = (x: Issue, p: Patch): Patch => (p.title !== undefined && before.current !== null && ![before.current, p.title].includes(x.title) ? { ...p, over: ' ' } : p)
+  const patch = (p: Patch): void => void save((x) => patchIssue(x, over(x, p), me))
   // Typed text is saved on leaving the field, and again on closing: a dialog can close with the cursor inside.
   const typed = (): Patch => ({ ...(title !== null && title !== i.title ? { title } : {}), ...(description !== null && description !== i.description ? { description } : {}), ...(assignee !== null && assignee !== i.assignee ? { assignee } : {}) })
-  const left = (p: Patch, clear: () => void): void => { void save((x) => patchIssue(x, p, me)).then((ok) => { if (ok) clear() }) }
+  const left = (p: Patch, clear: () => void): void => { void save((x) => patchIssue(x, over(x, p), me)).then((ok) => { if (ok) clear() }) }
   const close = (): void => { const t = typed(); if (Object.keys(t).length) patch(t); onClose() }
   const say = (): void => { if (text.trim()) void save((x) => addComment(x, text, me)).then((ok) => { if (ok) setText('') }) }
   const remove = (): void => {
@@ -108,7 +113,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
     </Field>
   )
   const priority = <PrioritySelect value={i.priority} onChange={(p) => patch({ priority: p })} tt={tt} hint={wordOf(i, 'priority') && said('in the file: {{word}}', { word: wordOf(i, 'priority') })} />
-  const name = <Field label={tt('Title')}><input className={inputClass} value={title ?? i.title} maxLength={200} onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title !== null) left({ title }, () => setTitle(null)) }} /></Field>
+  const name = <Field label={tt('Title')}><input className={inputClass} value={title ?? i.title} maxLength={200} onChange={(e) => { if (title === null) before.current = i.title; setTitle(e.target.value) }} onBlur={() => { if (title !== null) left({ title }, () => setTitle(null)) }} /></Field>
   const place = projects.length > 0 && (
     <Field label={j('Project')} hint={!can3d && (project ? j('No file of this project is kept on this device, so it cannot open in 3D.') : j('Choose its project to open it in 3D.'))}>
       <select className={inputClass} value={i.projectId ?? ''} onChange={(e) => patch({ projectId: e.target.value })}>
@@ -165,7 +170,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           through the walls: the drawn one goes first, and that one under it, or in its place when it cannot be drawn. */}
       {project && !i.site && (!i.viewpoints.length || fromCrossing) && <div data-cover-card data-plays className="empty:hidden"><Cover of={{ kind: 'issue', project, issue: i }} className="sm:!aspect-[2/1]" otherwise={fromCrossing ? savedViews : null} below={fromCrossing ? () => <div className="mt-2"><Fold label={j('Saved views')} testid="issue-views">{savedViews}</Fold></div> : undefined} /></div>}
       {!(project && !i.site && fromCrossing) && savedViews}
-      <Only may={may}><div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`issue:${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} other={other} thing={`i|${i.guid}`} onSave={(t, over) => save((x) => patchIssue(x, { description: t, ...(over ? { over } : {}) }, me))} /></div></Only>
+      <Only may={may}><div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{tt('Description')}</p><Body key={i.guid} id={`i-${i.guid}`} label={tt('Description')} text={i.description} className={`${inputClass} !h-auto py-2 min-h-[58px] max-h-[240px] [field-sizing:content]`} other={other} thing={`i|${i.guid}`} onSave={async (t, over, base) => { let late = false; const ok = await save((x) => { late = base !== undefined && ![base.trim(), t].includes(x.description.trim()); return late ? x : patchIssue(x, { description: t, ...(over ? { over } : {}) }, me) }); return ok && !late }} /></div></Only>
       {origin}
       {files}
       <Suspense fallback={null}><Notes issue={i} me={me} onSay={(t) => save((x) => addComment(x, t, me))} /></Suspense>

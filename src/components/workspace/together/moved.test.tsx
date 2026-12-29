@@ -39,3 +39,13 @@ it('its address says it too, whoever has it out knows that only they see it, and
   await act(async () => line({ by: '', mine: undefined })); for (const p of ['', 'mine']) { await show(createElement(OnlyHere, { thing: `t|${at}`, project: p })); expect(box.textContent).toBe('Only you see it: you took it out of Casa.') }
   await show(createElement(OnlyHere, { thing: `t|${at}`, project: 'casa' })); expect(box.textContent).toBe('')
 })
+
+it('one that is in another project of the company only opens; three by one person are one line, that opens and goes with one press', async () => {
+  const some = (l: object[]): void => { localStorage.setItem('ifc:workspace-moved:v1', JSON.stringify(l.map((o, n) => ({ key: `t-${n}`, what: 'out', title: `Thing ${n}`, by: 'Berta Ruiz', project: 'muro', name: 'Muro', at: `2026-12-28T08:00:0${n}.123Z`, mine: true, to: 'casa', ...o })))); dispatchEvent(new StorageEvent('storage', { key: 'ifc:workspace-moved:v1' })) }
+  const lines = (): string[] => [...box.querySelectorAll('[data-notice=moved]')].map((x) => x.textContent!), words = (x: Element): string[] => [...x.querySelectorAll('button')].map((b) => b.textContent!)
+  some([{}, {}]); await show(createElement(Bell)); expect(lines()).toHaveLength(2); for (const x of box.querySelectorAll('[data-notice=moved]')) expect(words(x)).toEqual(['Open'])
+  await act(async () => some([{}, {}, {}, { by: 'Quim' }, { to: undefined }])); expect(lines()).toHaveLength(3); expect(lines()[0]).toMatch(/Berta moved 3 things to Casa\./); expect(lines()[2]).toMatch(/took “Thing 4” out/)
+  await press('See them'); expect(box.querySelector('[data-many]')!.textContent).toMatch(/Thing 0.*Thing 1.*Thing 2/)
+  await act(async () => some([{}, { to: 'otra' }, {}])); expect(lines()[0]).toMatch(/moved 3 things to other projects/)
+  await press('Take it out of the list'); expect(lines()).toEqual([])
+})

@@ -1,14 +1,14 @@
 // The list, by when: what is late, today, this week. Everything of a row can be
 // changed without opening it.
 
-import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { memo, useEffect, useRef, useState, type RefObject } from 'react'
 import { byWhen, issueIn, isLate, ME, workIn, type Entry, type When } from '../../../../lib/workspace/work/work-all'
 import { useCame } from '../../../../lib/workspace/share/came'
 import { dueText as dayText } from '../../dates'
 import { fmtInt, Quiet } from '../../ui'
 import { RowHere, RowWaits, Waits } from '../../together/Here'
 import { RowFar } from '../../together/ShareAsk'
-import { useWaiting } from '../../together/Away'
+import { useNotOut } from '../../together/Away'
 import { Avatars } from '../../work/People'
 import type { All } from './data'
 import { calm, fold, useArrived, useGlide } from './glide'
@@ -52,7 +52,7 @@ function rest(box: HTMLElement | null): void {
 
 export type Groups = (l: readonly Entry[]) => Array<{ when: string; name: string; list: Entry[] }>
 export default function List({ list, all, openKey, onOpen, oneProject, choice, by }: { /** In groups of this, and not by day. */ by?: Groups; list: readonly Entry[]; all: All; openKey: string | null; onOpen: (key: string) => void; oneProject: boolean; /** Several are being chosen: a tap on a row chooses it. */ choice?: { keys: ReadonlySet<string>; pick: (key: string, range: boolean) => void } }) {
-  const a = useA(), [more, setMore] = useState<Record<string, number>>({}), box = useRef<HTMLDivElement>(null), { shown, ghosts } = useLeaving(list, all, box), l0 = useWaiting(), waits = useMemo(() => new Set(l0.map((x) => x.thing)), [l0])
+  const a = useA(), [more, setMore] = useState<Record<string, number>>({}), box = useRef<HTMLDivElement>(null), { shown, ghosts } = useLeaving(list, all, box), waits = useNotOut()
   useGlide(box, shown)
   return (
     <Waits.Provider value={waits}><div ref={box} className="relative space-y-6" data-testid="work-list">

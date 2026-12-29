@@ -2,7 +2,7 @@
 // the same on every page. What is of the company stays on the screen; this says
 // why it does not move, since when, and what waits here to go.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAway } from '../../../lib/workspace/live/reach'
 import { talkIn } from '../../../lib/workspace/live/talk'
 import { useTogether } from '../../../lib/workspace/live/together'
@@ -32,6 +32,9 @@ export function useWaiting(): readonly Waiting[] {
   }, [on, mine])
   return l
 }
+/** On the rows: what waits for the net, and what was noted here by somebody who may not change that project any more. */
+export function useNotOut(): ReadonlySet<string> { const waits = useWaiting(), { mine } = useSharing(); return useMemo(() => notOut(waits, mine), [waits, mine]) }
+export const notOut = (waits: readonly Waiting[], mine: Sharing['mine']): ReadonlySet<string> => new Set([...waits.map((x) => x.thing), ...Object.values(mine).flatMap((s) => (s.held ?? []).map((x) => x.thing))])
 const ISSUE = /^[tip]\|/
 export default function Away() {
   const g = useG(), away = useAway(), { on } = useTogether(), { mine } = useSharing(), waits = useWaiting()

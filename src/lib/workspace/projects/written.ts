@@ -9,6 +9,7 @@ import { workAside, type Aside } from './unkept'
 import { rowsIn, rowsOut } from '../../evidence/rows'
 import { saveText } from '../keep/keep'
 import { NO_PROJECT } from '../work/extra'
+import { placedLast, sameHome } from '../share/home'
 import { workValues, type Agreed, type Kept } from '../share/twice'
 import { WROTE, type WorkEvent, type WorkItem, type Wrote } from '../work/model'
 import { cleanItem, WORK_CAME } from '../work/store'
@@ -63,7 +64,8 @@ function joinWork(mine: WorkItem, theirs: WorkItem, agreed?: Agreed, me = ''): W
   if (said.get('labels') === 'both') out.labels = [...new Set([...mine.labels, ...theirs.labels])].sort()
   if (said.get('list') === 'both') { const had = new Set(out.checklist.map((c) => c.text)); out.checklist = [...out.checklist, ...[...mine.checklist, ...theirs.checklist].filter((c) => !had.has(c.text) && had.add(c.text))] }
   const ticked = new Set([...last.checklist, ...other.checklist].filter((c) => c.done).map((c) => c.text)), links = new Set(last.links.map((l) => `${l.type}|${l.id}`))
-  return { ...out, reviewers: [...votes.values()], checklist: one('list') ? out.checklist : out.checklist.map((c) => (!c.done && ticked.has(c.text) ? { ...c, done: true } : c)), links: one('links') ? out.links : [...last.links, ...other.links.filter((l) => !links.has(`${l.type}|${l.id}`))] }
+  const at = placedLast(mine, theirs), it = at ? sameHome(out, at) : out
+  return { ...it, reviewers: [...votes.values()], checklist: one('list') ? out.checklist : out.checklist.map((c) => (!c.done && ticked.has(c.text) ? { ...c, done: true } : c)), links: one('links') ? out.links : [...last.links, ...other.links.filter((l) => !links.has(`${l.type}|${l.id}`))] }
 }
 
 /** Tasks go by number, and two computers both have a #1: one made elsewhere takes the next free number. */

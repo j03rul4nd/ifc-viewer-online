@@ -9,7 +9,7 @@ import { lineParts, nameOn, official, officialOf, type End, type Undone } from '
 import { previous, type Project } from './model'
 import { endedAsked } from '../work/silent'
 
-export type ActivityKind = 'delivery' | 'published' | 'withdrawn' | 'issue' | 'issue-resolved' | 'task' | 'task-done' | /** A question, and how it ended: nobody who was asked did a task by keeping quiet. */ 'asked' | 'asked-answered' | 'asked-silent' | 'asked-part' | 'approved' | 'changes' | 'issue-closed' | 'issue-back' | 'task-back' | 'reply' | 'version-deleted' | 'issue-deleted' | 'task-deleted' | 'heap' | 'documents' | 'built' | 'photos' | 'scan' | 'option-chosen' | 'option-kept' | /** What was decided about it was taken back. */ 'option-again' | /** It was decided in another copy, and what was decided later stands. */ 'option-replaced' | /** It is called something else: `label` is its name now, and `option.name` the one it had. */ 'option-named'
+export type ActivityKind = 'delivery' | 'published' | 'withdrawn' | 'issue' | 'issue-resolved' | 'task' | 'task-done' | /** A question, and how it ended: nobody who was asked did a task by keeping quiet. */ 'asked' | 'asked-answered' | 'asked-silent' | 'asked-part' | 'approved' | 'changes' | 'issue-closed' | 'issue-back' | 'task-back' | 'reply' | 'version-deleted' | 'issue-deleted' | 'task-deleted' | /** Deleted, and there again. */ 'issue-returned' | 'task-returned' | 'heap' | 'documents' | 'built' | 'photos' | 'scan' | 'option-chosen' | 'option-kept' | /** What was decided about it was taken back. */ 'option-again' | /** It was decided in another copy, and what was decided later stands. */ 'option-replaced' | /** It is called something else: `label` is its name now, and `option.name` the one it had. */ 'option-named'
 export interface Activity {
   kind: ActivityKind
   at: string
@@ -30,6 +30,7 @@ export interface Activity {
   to: string
 }
 
+const WENT: Partial<Record<GateEvent['type'], ActivityKind>> = { version_deleted: 'version-deleted', issue_deleted: 'issue-deleted', task_deleted: 'task-deleted', issue_back: 'issue-returned', task_back: 'task-returned' }
 /** A delivery opens or closes many issues in one go: that is one line, not forty. */
 const SAME_MS = 60_000
 
@@ -69,7 +70,7 @@ export function recentActivity(src: { projects: readonly Project[]; log: readonl
   for (const e of src.log) if ((e.type === 'published' || e.type === 'withdrawn') && e.projectId && name.has(e.projectId)) {
     out.push({ ...one, kind: e.type, at: e.at, by: e.by, project: name.get(e.projectId), label: e.label ?? '', to: `projects/${e.projectId}` })
   }
-  for (const e of src.log) if ((e.type === 'version_deleted' || e.type === 'issue_deleted' || e.type === 'task_deleted') && e.projectId && name.has(e.projectId)) out.push({ ...one, kind: e.type === 'version_deleted' ? 'version-deleted' : e.type === 'task_deleted' ? 'task-deleted' : 'issue-deleted', at: e.at, by: e.by, project: name.get(e.projectId), label: e.label ?? '', to: `projects/${e.projectId}` })
+  for (const e of src.log) if (WENT[e.type] && e.projectId && name.has(e.projectId)) out.push({ ...one, kind: WENT[e.type]!, at: e.at, by: e.by, project: name.get(e.projectId), label: e.label ?? '', to: `projects/${e.projectId}` })
   for (const i of src.issues) for (const s of i.said ?? []) out.push({ ...one, kind: 'reply', at: s.kept ?? s.at, by: s.by, project: i.projectId && name.get(i.projectId), label: i.title, n: i.n, to: `issues/${i.guid}` })
   for (const i of src.issues) {
     const tell = (kind: ActivityKind, e: { at: string; by: string }): void => { out.push({ ...one, kind, at: e.at, by: e.by, project: i.projectId && name.get(i.projectId), label: i.title, n: i.n, to: `issues/${i.guid}` }) }

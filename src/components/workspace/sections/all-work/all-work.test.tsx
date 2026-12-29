@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createWork, type WorkItem } from '../../../../lib/workspace/work/model'
-import { loadWork, saveWork, WORK_CAME } from '../../../../lib/workspace/work/store'
+import { WORK_KEY, loadWork, saveWork, WORK_CAME } from '../../../../lib/workspace/work/store'
 import { lastTaken, lookKey } from '../../../../lib/workspace/round-send/copied'
 import { changeProjects } from '../../../../lib/workspace/projects/store'
 import { noExtras, sayHandover, sayWork } from '../../../../lib/workspace/work/extra'
@@ -101,6 +101,23 @@ describe('the list', () => {
     await act(async () => { box().focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box(), 'Doors of the first floor'); box().dispatchEvent(new Event('input', { bubbles: true })) })
     await act(async () => { saveWork(loadWork()!.map((i) => ({ ...i, title: 'Fire doors' }))) }); await until(() => !!document.querySelector('[data-testid=text-twice]')); expect(box().value).toBe('Doors of the first floor'); expect(document.querySelector('[data-testid=text-twice]')!.textContent).toContain('Fire doors')
     await press(/^Keep mine$/); await until(() => loadWork()![0].title === 'Doors of the first floor')
+  })
+  it('two windows that save the title or the text in the same instant: the second one is asked, and nothing is lost', async () => {
+    seed({ title: 'Doors', assignees: ['m1'] }); history.replaceState(null, '', '/workspace/work?open=t-2026-06-01T10:00:00.001Z'); await show(createElement(AllWork)); await until(() => !!document.querySelector('[data-testid=work-sheet] textarea'))
+    for (const [label, field, theirs, mine] of [['Title', 'title', 'Fire doors', 'Doors of the first floor'], ['What it is about', 'body', 'From the other window', 'From this one']] as const) {
+      const box = (): HTMLTextAreaElement => document.querySelector<HTMLTextAreaElement>(`[data-testid=work-sheet] textarea[aria-label="${label}"]`)!
+      await act(async () => { box().focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(box(), mine); box().dispatchEvent(new Event('input', { bubbles: true })) })
+      // Saved by the other window just now: this one has not heard of it yet.
+      localStorage.setItem(WORK_KEY, JSON.stringify(loadWork()!.map((i) => ({ ...i, [field]: theirs }))))
+      await act(async () => { box().blur(); await new Promise((r) => setTimeout(r, 60)) }); expect(loadWork()![0][field]).toBe(theirs)
+      await act(async () => { dispatchEvent(new Event('storage')) }); await until(() => !!document.querySelector('[data-testid=text-twice]')); expect(box().value).toBe(mine); expect(document.querySelector('[data-testid=text-twice]')!.textContent).toContain(theirs)
+      await press(/^Keep mine$/); await until(() => loadWork()![0][field] === mine); expect(JSON.stringify(loadWork()![0].events)).toContain(theirs)
+    }
+  })
+  it('what one person wrote in two windows is not said to be of two people', async () => {
+    localStorage.setItem('ifc:workspace-person', 'Nil Roca'); seed({ title: 'Doors', assignees: ['m1'] }); saveWork(loadWork()!.map((i) => ({ ...i, events: [...i.events, { at: '2026-06-01T11:00:00.000Z', who: 'm1', what: 'title' as const, was: 'Gates', of: 'Nil Roca' }] })))
+    history.replaceState(null, '', '/workspace/work?open=t-2026-06-01T10:00:00.001Z'); await show(createElement(AllWork)); await until(() => !!document.querySelector('[data-testid=work-sheet] textarea')); await press(/^What has happened$/)
+    await until(() => /Gates/.test(document.querySelector('[data-testid=work-sheet]')!.textContent!)); expect(document.querySelector('[data-testid=work-sheet]')!.textContent).toMatch(/changed the title. Before: “Gates”/); expect(document.querySelector('[data-testid=work-sheet]')!.textContent).not.toMatch(/at the same time/)
   })
   it('a small task does not say what it lacks to be given, until somebody asks', async () => {
     seed({ title: 'Buy tape', assignees: ['m1'] }); history.replaceState(null, '', '/workspace/work?open=t-2026-06-01T10:00:00.001Z'); await show(createElement(AllWork)); await until(() => !!document.querySelector('[data-testid=work-sheet] textarea'))

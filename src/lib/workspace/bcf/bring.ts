@@ -4,6 +4,7 @@
 import type { BcfTopic } from '../../../types'
 import { fromTopic, type Element, type Issue } from '../issues/model'
 import { issueBack } from '../projects/gate'
+import { backAgain } from '../share/home'
 import { loadProjects } from '../projects/store'
 import { dropGone, readGone, type Gone } from '../work/bin'
 import { changeIssues, getPictures, storedIssues } from '../issues/store'
@@ -70,7 +71,7 @@ export async function bring(c: Came, p: Plan, chosen: ReadonlySet<string>, by: s
     const taken = new Set(l.map((i) => i.n)), revived = again.flatMap((r) => {
       if (here.has(r.issue.guid)) return []
       // With its number, if nobody has it. Of a project that is gone, without one: in it nobody would see it.
-      const { projectId: of, ...rest } = r.issue, old: Issue = { ...rest, n: taken.has(r.issue.n) ? next() : r.issue.n, ...(of && projects.has(of) ? { projectId: of } : {}) }, j = joinBack(old, r.topic, r.back, mine(old.guid), by, c.name, at), x = j === old ? { ...old, updated: at, events: [...old.events, { at, by, what: 'imported' as const, to: c.name }] } : j
+      const { projectId: of, ...rest } = r.issue, old: Issue = { ...rest, n: taken.has(r.issue.n) ? next() : r.issue.n, ...(of && projects.has(of) ? { projectId: of } : {}) }, j = joinBack(old, r.topic, r.back, mine(old.guid), by, c.name, at), x = backAgain(j === old ? { ...old, updated: at, events: [...old.events, { at, by, what: 'imported' as const, to: c.name }] } : j, by)
       now.set(x.guid, x); return [x]
     })
     // The picture of a view that is here is the one of here, unless the other was chosen.
@@ -80,7 +81,7 @@ export async function bring(c: Came, p: Plan, chosen: ReadonlySet<string>, by: s
   const kept = await putRows(rows, [...(c.whole ? [c.whole] : []), ...again.flatMap((r) => r.gone.bcf?.wholes ?? [])]), revived = again.filter((r) => now.has(r.issue.guid)), fresh = now.size - was.size - revived.length
   // Where all was left as it was here, that was written down, and it is not news.
   const changed = p.returned.filter((r) => was.has(r.issue.guid) && (isNews(r.back) || mine(r.issue.guid).size)).length
-  for (const r of revived) issueBack(r.issue)
+  for (const r of revived) issueBack(r.issue, loadProjects().find((x) => x.id === r.issue.projectId)?.name, by)
   if (revived.length) await dropGone(revived.map((r) => r.gone.id))
   const trace: Trace = { id: `b-${crypto.randomUUID()}`, at, by, file: c.name, fresh, back: revived.length, changed, was: [...was.values()], now: [...now.values()], pictures: Object.fromEntries([...other].flatMap((g) => (seen[g] ? [[g, seen[g]]] : []))), wrote: rows.map((r) => r.guid), rows: rows.flatMap((r) => p.rows.get(r.guid) ?? []), wholes: [...p.wholes], knew: Object.fromEntries(rows.flatMap((r) => (now.has(r.guid) ? [] : [[r.guid, knownOf(r)]]))), gone: revived.map((r) => r.gone), papers: [], until: at }
   return { ok: true, fresh, back: revived.length, changed, trace, bare: !kept || c.kept.length < new Set(c.topics.map((t) => t.guid)).size, undo: async () => (await undoImport(trace)).ok }

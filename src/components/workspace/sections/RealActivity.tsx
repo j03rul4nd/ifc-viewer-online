@@ -34,6 +34,8 @@ function words(j: Jt, o: Ot, r: Rt, a: Activity): string {
     case 'version-deleted': return j('Version deleted: {{label}}', v)
     case 'issue-deleted': return j('Issue deleted: {{label}}', v)
     case 'task-deleted': return j('Task deleted: {{label}}', v)
+    case 'issue-returned': return j('Issue brought back: {{label}}', v)
+    case 'task-returned': return j('Task brought back: {{label}}', v)
     case 'option-chosen': case 'option-kept': case 'option-again': case 'option-replaced': case 'option-named': { const option = [r('Option {{letter}}', { letter: a.option!.tag }), a.option!.name && `«${a.option!.name}»`].filter(Boolean).join(' '); return a.kind === 'option-named' ? (a.label ? o('{{name}} is called {{now}} now', { name: option, now: `«${a.label}»` }) : o('{{name}} has no name now', { name: option })) : a.kind === 'option-replaced' ? o('{{option}}: what was decided in another copy was replaced', { option }) : a.kind === 'option-again' ? o('{{option}} is studied again: what was decided was undone', { option }) : a.kind === 'option-kept' ? o('{{option}} was put away', { option }) : a.label ? o('{{option}} was chosen: it is {{label}}', { option, label: a.label }) : o('{{option}} was chosen', { option }) }
     // Already in words, with what was said and of which day.
     case 'built': return a.label

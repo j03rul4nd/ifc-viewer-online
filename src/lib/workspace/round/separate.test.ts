@@ -258,6 +258,13 @@ describe('the house and the hospital', () => {
     expect([back[0], back[2].assignee, back[2].origin?.label, back[5].title]).toEqual([closed, 'Pau', 'v4', 'New there'])
   })
 
+  it('in a project that the company has, an issue that goes says since when and by whom', async () => {
+    const { id, ids } = await mixed(), [, , v3] = now(id).deliveries, goes = await issueOf(id, v3, 'Doors', 1), stays = m.newIssue({ title: 'Call them', projectId: id }, 2, 'Ana')!
+    await m.changeIssues(() => ({ issues: [goes, stays] })); storage.setItem('ifc:workspace-company:v1', JSON.stringify({ shared: { projects: [{ id }] } }))
+    const r = await moved(await m.separate(id, ids[2])), after = await m.allIssues()
+    expect(after.map((i) => i.projectId)).toEqual([r.projectId, id]); expect(after[0].home).toEqual({ at: expect.stringMatching(/^20\d\d-/), by: expect.any(String) }); expect(after[1].home).toBeUndefined()
+  })
+
   it('the file of the version before is not here any more: it is said, never "no changes" nor "fixed"', async () => {
     const { id, ids } = await mixed(true)
     const v2 = now(id).deliveries[1]

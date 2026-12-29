@@ -5,6 +5,7 @@
 
 import { removeIssue } from '../issues/remove'
 import { taskBack, taskDeleted } from '../projects/gate'
+import { backAgain } from '../share/home'
 import { dropGone, putGone, withTasks } from './bin'
 import { deliveryIn, issueIn, workKeys, type Entry } from './work-all'
 import type { WorkItem } from './model'
@@ -30,8 +31,8 @@ export async function erase(list: readonly Entry[], h: Hands): Promise<Undo | nu
     await putGone(out.map((i) => ({ id: idOf(i), at: new Date().toISOString(), by: h.me, title: i.title, projectId: i.projectId ?? '', project: project.get(i.projectId ?? '') ?? '', task: i })))
     for (const i of out) taskDeleted(i, project.get(i.projectId ?? '') || undefined, h.me)
     undos.push(async () => {
-      const ok = h.commit((l) => withTasks(l, out))
-      if (ok) { out.forEach(taskBack); await dropGone(out.map(idOf)) }
+      const ok = h.commit((l) => withTasks(l, out.map((i) => backAgain(i, 'm1'))))
+      if (ok) { out.forEach((i) => taskBack(i, project.get(i.projectId ?? ''), h.me)); await dropGone(out.map(idOf)) }
       return ok
     })
   }

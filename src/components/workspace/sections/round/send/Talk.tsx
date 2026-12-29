@@ -18,7 +18,7 @@ import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { openWorkspace } from '../../MyChecklist'
 import { messagePath } from './message-path'
 import { saidText, whatText } from './said'
-import { draft, keepDraft } from '../../../../../lib/workspace/keep/draft'
+import { draft, keepDraft, moveDraft } from '../../../../../lib/workspace/keep/draft'
 import { keepWritten, writtenOf } from './written'
 import { useS } from './strings'
 import { page } from '../../../page'
@@ -110,7 +110,7 @@ export function SaidLine({ issue: i, now }: { issue: Issue; now?: string }) {
 
 /** The rest of the conversation, and a place for a comment of one's own, that goes nowhere. */
 export function Notes({ issue: i, me, onSay }: { issue: Issue; me: string; onSay: (text: string) => Promise<boolean> }) {
-  const { s } = useS(), key = `note:${i.guid}`, [text, setHere] = useState(() => draft<string>(key) ?? ''), setText = (t: string): void => { setHere(t); keepDraft(key, t) }, now = isOpen(i) ? saidNow(i) : null, last = now && isTheirs(i, now) ? now.id : null
+  const { s } = useS(), /* The one of its conversation in the list: what is half written is there wherever it is opened. */ key = `i-${i.guid}:`, [text, setHere] = useState(() => { moveDraft(`note:${i.guid}`, key); return draft<string>(key) ?? '' }), setText = (t: string): void => { setHere(t); keepDraft(key, t) }, now = isOpen(i) ? saidNow(i) : null, last = now && isTheirs(i, now) ? now.id : null
   const lines: Array<{ key: string; at: string; by: string; text: string; label?: string; of?: Comment }> = [
     ...spoken(i.comments).filter((c: Comment) => !last || c.re !== last).map((c) => ({ key: c.guid, at: c.at, by: c.by, text: c.text, ...(c.changed || c.editedBy ? { of: c } : {}) })),
     // What they said before is part of it too: without it, an old reply answers nobody.

@@ -7,6 +7,9 @@
 //
 // Pure: `(items, …) → items`. The screen and the future server store share it.
 
+import { after, homeOf, type Home } from '../share/home'
+export { after }
+
 export type WorkState = 'open' | 'doing' | 'review' | 'done'
 export const WORK_STATES: readonly WorkState[] = ['open', 'doing', 'review', 'done']
 export type WorkKind = 'task' | 'review'
@@ -67,6 +70,8 @@ export interface WorkItem {
   events: WorkEvent[]
   /** When somebody last wrote what has no line in the history: two copies are joined by it. Absent in the ones that nobody changed since 27 December 2026. */
   wrote?: Partial<Record<Wrote, string>>
+  /** Since when it is in its project, and who put it there (../share/home). Absent in the ones that nobody moved since 28 December 2026. */
+  home?: Home
 }
 export type Wrote = 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'
 /** Who goes on writing the same text does not leave a line each time that they stop. */
@@ -104,8 +109,6 @@ export function createWork(items: WorkItem[], w: NewWork, now = stamp()): [WorkI
 
 export const cleanLabel = (s: string) => s.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-').slice(0, 24)
 
-/** Never before what is written already: the clock of a colleague may be ahead, and what is changed after theirs has to say so. */
-export const after = (at: string, last: string | undefined): string => (last && at <= last ? new Date(Date.parse(last) + 1).toISOString() : at)
 const edit = (items: WorkItem[], n: number, given: string, f: (i: WorkItem, now: string) => WorkItem) =>
   items.map((i) => { if (i.n !== n) return i; const now = after(given, i.updated), next = f(i, now); return next === i ? i : { ...next, updated: now } })
 
@@ -136,12 +139,12 @@ export function setReviewers(items: WorkItem[], n: number, ids: string[], who: s
 
 export function patchWork(items: WorkItem[], n: number, p: Partial<Pick<WorkItem, 'title' | 'body' | 'priority' | 'labels' | 'checklist' | 'projectId' | 'links' | 'job'>>, now = stamp(), who = 'm1', over = ''): WorkItem[] {
   return edit(items, n, now, (i, now) => {
-    const next = { ...i, ...p, ...(p.labels ? { labels: [...new Set(p.labels.map(cleanLabel).filter(Boolean))] } : {}) }, changed = WROTE.filter((k) => k in p && JSON.stringify(next[k] ?? null) !== JSON.stringify(i[k] ?? null))
+    const next = { ...i, ...p, ...(p.labels ? { labels: [...new Set(p.labels.map(cleanLabel).filter(Boolean))] } : {}) }, changed = WROTE.filter((k) => k in p && JSON.stringify(next[k] ?? null) !== JSON.stringify(i[k] ?? null)), moved = changed.includes('projectId') ? homeOf(i, now, who) : null
     const events = (['title', 'body'] as const).flatMap((k): WorkEvent[] => {
       const what = k === 'body' ? 'text' as const : k, last = i.events.filter((e) => e.what === what).pop()
       return !changed.includes(k) || (!over && last && last.who === who && Date.parse(now) - Date.parse(last.at) <= SAME_TEXT_MS) ? [] : [{ at: now, who, what, ...(i[k] ? { was: i[k] } : {}), ...(over.trim() && i[k] ? { of: over } : {}) }]
     })
-    return changed.length ? { ...next, ...(events.length ? { events: [...i.events, ...events] } : {}), wrote: { ...i.wrote, ...Object.fromEntries(changed.map((k) => [k, now])) } } : i
+    return changed.length ? { ...next, ...(events.length ? { events: [...i.events, ...events] } : {}), wrote: { ...i.wrote, ...Object.fromEntries(changed.map((k) => [k, now])), ...(moved ? { projectId: moved.at } : {}) }, ...(moved ? { home: moved } : {}) } : i
   })
 }
 

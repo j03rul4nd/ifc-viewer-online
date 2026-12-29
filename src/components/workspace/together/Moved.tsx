@@ -64,24 +64,55 @@ function Reading({ id, onClose }: { id: string; onClose: () => void }) {
 
 /** What waits in the bell. */
 export const useMovedMine = (): MovedLine[] => useMovedLines().filter((x) => x.mine && !x.read && x.by)
-export function MovedRows({ l, name, onClose }: { l: readonly MovedLine[]; name: (project: string) => string; onClose: () => void }) {
-  const g = useG(); if (!l.length) return null
-  return <ul className="divide-y divide-[var(--border)] border-b border-[var(--border)]">{l.map((x) => {
-    const v = { who: firstName(x.by) || g('Somebody'), what: x.title }, there = x.what === 'back' ? x.project : x.to
-    return (
-      <li key={`${x.key}${x.at}`} data-notice="moved" className="flex gap-3 px-4 py-3 text-[13px]"><Face name={x.by} size={32} />
-        <div className="min-w-0 flex-1">
-          <p className="leading-snug [overflow-wrap:anywhere]">{x.what === 'back' ? g('{{who}} put “{{what}}” back in {{project}}.', { ...v, project: x.name }) : x.to ? g('{{who}} moved “{{what}}” to {{project}}.', { ...v, project: name(x.to) || '?' }) : g('{{who}} took “{{what}}” out of the project.', v)}</p>
-          {x.what === 'out' && !x.to && <p className="mt-0.5 text-[var(--text-dim)]">{g('Only {{who}} has it now. What it said is still here.', { who: v.who })}</p>}
-          <p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{[x.name, ago(x.at, wsLocale())].filter(Boolean).join(' · ')}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {there ? <Quiet onClick={() => { readMoved(x); onClose(); openThing({ kind: x.key[0] === 'i' ? 'issue' : 'task', project: there, id: x.key[0] === 'i' ? x.key.slice(2) : x.key }) }}>{g('Open')}</Quiet>
-              : <><Quiet onClick={() => { readGoneOne(x.key); onClose() }}>{g('Read it')}</Quiet><Quiet onClick={() => void goneOne(x.key).then(async (y) => { if (y && await backInProject(y)) { onClose(); openThing(linkOf(y)) } else readGoneOne(x.key) })}>{g('Put it back in the project')}</Quiet></>}
-            <button type="button" className={small} onClick={() => readMoved(x)}>{g('Understood')}</button>
-          </div>
+/** Several things that one person moved to other projects of the company are read at once: nothing is asked of whoever reads it. */
+const FEW = 3
+export function movedGroups(l: readonly MovedLine[]): MovedLine[][] {
+  const is = (x: MovedLine): boolean => x.what === 'out' && !!x.to, name = (x: MovedLine): string => x.by.trim().toLowerCase(), n = new Map<string, number>(), out: MovedLine[][] = [], at = new Map<string, MovedLine[]>()
+  for (const x of l) if (is(x)) n.set(name(x), (n.get(name(x)) ?? 0) + 1)
+  for (const x of l) {
+    if (!is(x) || n.get(name(x))! < FEW) { out.push([x]); continue }
+    const had = at.get(name(x)); if (had) { had.push(x); continue }
+    const g = [x]; at.set(name(x), g); out.push(g)
+  }
+  return out
+}
+interface Rows { name: (project: string) => string; onClose: () => void }
+export function MovedRows({ l, name, onClose }: { l: readonly MovedLine[] } & Rows) {
+  if (!l.length) return null
+  return <ul className="divide-y divide-[var(--border)] border-b border-[var(--border)]">{movedGroups(l).map((x) => (x.length > 1 ? <Several key={`many-${x[0].by}`} l={x} name={name} onClose={onClose} /> : <One key={`${x[0].key}${x[0].at}`} x={x[0]} name={name} onClose={onClose} />))}</ul>
+}
+const openOne = (x: MovedLine, onClose: () => void): void => { const project = x.what === 'back' ? x.project : x.to ?? ''; readMoved(x); onClose(); openThing({ kind: x.key[0] === 'i' ? 'issue' : 'task', project, id: x.key[0] === 'i' ? x.key.slice(2) : x.key }) }
+function Several({ l, name, onClose }: { l: readonly MovedLine[] } & Rows) {
+  const g = useG(), [open, setOpen] = useState(false), who = firstName(l[0].by) || g('Somebody'), to = new Set(l.map((x) => x.to)), last = l.reduce((m, x) => (x.at > m ? x.at : m), '')
+  return (
+    <li data-notice="moved" data-many={l.length} className="flex gap-3 px-4 py-3 text-[13px]"><Face name={l[0].by} size={32} />
+      <div className="min-w-0 flex-1">
+        <p className="leading-snug [overflow-wrap:anywhere]">{to.size === 1 ? g('{{who}} moved {{n}} things to {{project}}.', { who, n: l.length, project: name(l[0].to!) || '?' }) : g('{{who}} moved {{n}} things to other projects.', { who, n: l.length })}</p>
+        <p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{ago(last, wsLocale())}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Quiet aria-expanded={open} onClick={() => setOpen(!open)}>{open ? g('Close') : g('See them')}</Quiet>
+          <button type="button" className={small} onClick={() => { for (const x of l) readMoved(x) }}>{g('Take it out of the list')}</button>
         </div>
-      </li>)
-  })}</ul>
+        {open && <ul className="mt-2 border-t border-[var(--border)]">{l.map((x) => (
+          <li key={`${x.key}${x.at}`} className="flex items-center gap-3 py-1.5"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{x.title}{to.size > 1 && <span className="block text-[12px] text-[var(--text-dim)]">{name(x.to!) || '?'}</span>}</span><button type="button" className={small} onClick={() => openOne(x, onClose)}>{g('Open')}</button></li>))}</ul>}
+      </div>
+    </li>)
+}
+function One({ x, name, onClose }: { x: MovedLine } & Rows) {
+  const g = useG(), v = { who: firstName(x.by) || g('Somebody'), what: x.title }, only = x.what === 'out' && !!x.to
+  return (
+    <li data-notice="moved" className="flex gap-3 px-4 py-3 text-[13px]"><Face name={x.by} size={32} />
+      <div className="min-w-0 flex-1">
+        <p className="leading-snug [overflow-wrap:anywhere]">{x.what === 'back' ? g('{{who}} put “{{what}}” back in {{project}}.', { ...v, project: x.name }) : x.to ? g('{{who}} moved “{{what}}” to {{project}}.', { ...v, project: name(x.to) || '?' }) : g('{{who}} took “{{what}}” out of the project.', v)}</p>
+        {x.what === 'out' && !x.to && <p className="mt-0.5 text-[var(--text-dim)]">{g('Only {{who}} has it now. What it said is still here.', { who: v.who })}</p>}
+        <p className="mt-0.5 text-[12px] text-[var(--text-dim)]">{[x.name, ago(x.at, wsLocale())].filter(Boolean).join(' · ')}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {x.what === 'back' || x.to ? <Quiet onClick={() => openOne(x, onClose)}>{g('Open')}</Quiet>
+            : <><Quiet onClick={() => { readGoneOne(x.key); onClose() }}>{g('Read it')}</Quiet><Quiet onClick={() => void goneOne(x.key).then(async (y) => { if (y && await backInProject(y)) { onClose(); openThing(linkOf(y)) } else readGoneOne(x.key) })}>{g('Put it back in the project')}</Quiet></>}
+          {!only && <button type="button" className={small} onClick={() => readMoved(x)}>{g('Understood')}</button>}
+        </div>
+      </div>
+    </li>)
 }
 /** An address of one of them, instead of "it is not here". */
 export function MovedAt({ asked, otherwise }: { asked: string; otherwise: React.ReactNode }) {

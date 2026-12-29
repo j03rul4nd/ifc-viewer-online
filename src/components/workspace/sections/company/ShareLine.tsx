@@ -13,14 +13,18 @@ import { Dialog, Primary, Quiet } from '../../ui'
 import { ago } from './ago'
 import { LookOnly } from '../../together/may'
 import { useOffered } from './ShareFirst'
+import type { ApiShared } from '../../../../lib/cloud/paid-client'
+import type { Shared } from '../../../../lib/workspace/share/state'
 import { useC } from './strings'
 
 const tall = '!h-[44px] sm:!h-[36px]'
 
+/** The list of the company is asked for now and then, and each project is read as soon as somebody saves it: who was the last one is said by the newest of the two. */
+export const lastOf = (p: ApiShared | undefined, s: Pick<Shared, 'rev' | 'at' | 'by' | 'byMe'> | undefined): ApiShared | undefined => (p && s && s.rev >= p.rev ? { ...p, rev: s.rev, updated_at: s.at, updated_by: s.by, by_me: s.byMe } : p)
 export default function ShareLine({ project, brief }: { project: Project; /** What is not shared, and never was, says nothing: it is in "More". */ brief?: boolean }) {
   const live = usePaidLive(), { t, lang } = useC(), { list, mine, how } = useSharing(), away = useAway(), offered = useOffered(project), [ask, setAsk] = useState<'share' | 'stop' | null>(null), [wrong, setWrong] = useState('')
   if (!live || project.example || (list === null && !mine[project.id])) return null
-  const s = mine[project.id], p = list?.find((x) => x.id === project.id), h = how[project.id], working = h?.now === 'working'
+  const s = mine[project.id], p = lastOf(list?.find((x) => x.id === project.id), s), h = how[project.id], working = h?.now === 'working'
   const said = (x: How | undefined): string => {
     switch (x?.now) {
       case 'working': return x.pct ? t('Saving… {{pct}} %', { pct: x.pct }) : up()
