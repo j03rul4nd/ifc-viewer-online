@@ -32,3 +32,10 @@ it('what was left half written is there when the paper is opened again, and goes
   await show(paper({})); await put(0, 'Azulejos Turia'); await again(); await show(paper({ total: { v: 5, by: 'person' }, money: 'EUR' })); expect(box.querySelector('input')!.value).toBe('Azulejos Turia')
   await send(); expect(onSay.mock.calls).toEqual([[{ supplier: 'Azulejos Turia' }]]); await again(); await show(paper({})); expect(box.querySelector('input')!.value).toBe('')
 })
+it('an amount without taxes goes by itself, is not lost half written, and a note half written before it existed opens too', async () => {
+  localStorage.clear(); await show(paper({ net: { v: 1358, by: 'paper' }, money: 'EUR' })); const boxes = (): HTMLInputElement[] => [...box.querySelectorAll('input')].filter((e) => e.getAttribute('inputmode') === 'decimal')
+  await put([...box.querySelectorAll('input')].indexOf(boxes()[1]), '1400'); await again(); await show(paper({ net: { v: 1358, by: 'paper' }, money: 'EUR' })); expect(boxes()[1].value).toBe('1400')
+  await send(); expect(onSay.mock.calls).toEqual([[{ net: 1400 }]])
+  const w = { supplier: '', number: '', day: '', total: '', cur: 'EUR' }; const { keepDraft } = await import('../../../lib/workspace/keep/draft'); keepDraft('note|p|x', { was: w, now: { ...w, number: '7' } })
+  onSay.mockClear(); await again(); await show(paper({ net: { v: 1358, by: 'paper' }, money: 'EUR' })); expect(boxes()[1].value).toMatch(/1358/); await send(); expect(onSay.mock.calls).toEqual([[{ number: '7' }]])
+})

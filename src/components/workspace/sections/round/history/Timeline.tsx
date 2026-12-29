@@ -12,6 +12,7 @@ import { useTx, wsLocale } from '../../../i18n'
 import { useLog } from '../../../../../lib/workspace/decide/log'
 import { publishedIn, useGateLog } from '../../../../../lib/workspace/projects/gate'
 import { lineParts } from '../../../../../lib/workspace/projects/lines'
+import { NOT_WRITTEN } from '../../../../../lib/workspace/round-send/rule-words'
 import { inStream, previous, problemsIn, type Delivery, type Project } from '../../../../../lib/workspace/projects/model'
 import { getRound } from '../../../../../lib/workspace/round/store'
 import { openWorkspace } from '../../MyChecklist'
@@ -90,7 +91,7 @@ export default function Timeline({ project: p, marks, onLook }: { project: Proje
       {option && b && <p className="mb-1 text-[13px] [overflow-wrap:anywhere]">{before ? `${r('compared with {{before}}', { before: before.label })}: ` : ''}{broughtText(said, b, before?.label ?? '', d.label)}</p>}
       <p className="text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]"><What of={{ kind: 'version', project: p, delivery: d }}>{d.fileName}</What></p>
       {d.note && <p className="mt-1 text-[13px] [overflow-wrap:anywhere]">{d.note}</p>}
-      <p className="mt-1 text-[13px] text-[var(--text-dim)]">{many(h('{{n}} problem in all/{{n}} problems in all'), problemsIn(d), lang)}{' · '}{versions.length > 1 && !option ? <button type="button" onClick={() => setChart(true)} className={`min-h-[44px] sm:min-h-0 underline decoration-[var(--border-strong)] underline-offset-[3px] hover:text-[var(--text)] rounded-[6px] ${ring}`}>{h('Score {{n}}', { n: d.score })}</button> : h('Score {{n}}', { n: d.score })}</p>
+      <p className="mt-1 text-[13px] text-[var(--text-dim)]">{many(h('{{n}} problem in all/{{n}} problems in all'), problemsIn(d), lang)}{Object.entries(d.byRule ?? {}).some(([k, n]) => n > 0 && (NOT_WRITTEN.has(k) || k === 'RULE_DUPLICATE_NAME')) && ` (${h('also missing information and repeated names')})`}{' · '}{versions.length > 1 && !option ? <button type="button" onClick={() => setChart(true)} className={`min-h-[44px] sm:min-h-0 underline decoration-[var(--border-strong)] underline-offset-[3px] hover:text-[var(--text)] rounded-[6px] ${ring}`}>{h('Score {{n}}', { n: d.score })}</button> : h('Score {{n}}', { n: d.score })}</p>
       <div className="mt-2 flex flex-wrap gap-2 [&_button]:min-h-[44px] sm:[&_button]:min-h-[32px]">
         <RoundAction project={p} d={d} compare={null}>
           <CompareVersion project={p} d={d} />

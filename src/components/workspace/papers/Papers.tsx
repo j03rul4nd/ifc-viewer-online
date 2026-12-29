@@ -7,7 +7,7 @@ import { LayoutGrid, List, MoreHorizontal, Paperclip, Pin, Star } from 'lucide-r
 import { putBack, unsay } from '../../../lib/evidence/store'
 import type { Spot } from '../../../lib/evidence/spots'
 import type { Proof } from '../../../lib/evidence/types'
-import { groupsOf, EMPTY, isEmpty, keysOf, pass, SORTS, sorted, wrote, type Filter, type Sort, type Way } from '../../../lib/workspace/papers/items'
+import { groupsOf, EMPTY, isEmpty, keysOf, SORTS, sorted, wrote, type Filter, type Sort, type Way } from '../../../lib/workspace/papers/items'
 import { named, newRow, nextTint, PINS, sayLabel, sayPaper, sayStar, type FolderSaid, type Tint } from '../../../lib/workspace/papers/order'
 import { useIssues } from '../../../lib/workspace/issues/store'
 import { loadPerson } from '../../../lib/workspace/projects/gate'
@@ -34,6 +34,7 @@ import { useActs } from './acts'
 import { useBox } from './box'
 import Card, { type CardActs } from './Card'
 import { LabelPick, LookPick } from './Marks'
+import { useLooked } from './looked'
 import { useModel, type Paper } from './model'
 import Rail, { DRAG, type Place as Shelf } from './Rail'
 import Search from './Search'
@@ -51,24 +52,26 @@ const SEEN = 'ifc-ws-papers-seen'
 interface Liked { row: boolean; way: Way; sort: Sort }
 const liked = (): Liked => { const d: Liked = { row: false, way: 'hand', sort: 'came' }; try { return { ...d, ...JSON.parse(localStorage.getItem(SEEN) ?? '{}') as Partial<Liked> } } catch { return d } }
 const docInUrl = (): string | null => new URLSearchParams(location.search).get('doc')
-const urlFor = (id: string | null): string => { const q = new URLSearchParams(location.search); if (id) q.set('doc', id); else q.delete('doc'); return `${location.pathname}?${q}${location.hash}` }
+const findInUrl = (): string => new URLSearchParams(location.search).get('find') ?? ''
+const urlFor = (id: string | null): string => { const q = new URLSearchParams(location.search); q.delete('find'); if (id) q.set('doc', id); else q.delete('doc'); return `${location.pathname}?${q}${location.hash}` }
 
 export default function Papers({ project }: { project: Project }) {
   const y = useY(), f = useF(), m = useModel(project), acts = useActs(project.id), me = loadPerson(), issues = useIssues(), going = useBringing(project.id, null), input = useRef<HTMLInputElement>(null), host = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null)
-  const [like, setLike] = useState(liked), [at, setAt] = useState<Shelf>(null), [wanted, setFilter] = useState<Filter>(EMPTY), filter = useDeferredValue(wanted), [n, setN] = useState(STEP), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [choosing, setChoosing] = useState(false), [open, setOpen] = useState<string | null>(docInUrl), [over, setOver] = useState(false)
+  const [like, setLike] = useState(liked), [at, setAt] = useState<Shelf>(null), [wanted, setFilter] = useState<Filter>(() => ({ ...EMPTY, text: docInUrl() ? '' : findInUrl() })), filter = useDeferredValue(wanted), [n, setN] = useState(STEP), [ticked, setTicked] = useState<ReadonlySet<string>>(new Set()), [choosing, setChoosing] = useState(false), [open, setOpen] = useState<string | null>(docInUrl), [over, setOver] = useState(false)
   const [placing, setPlacing] = useState<readonly Proof[] | null>(null), [gone, setGone] = useState<readonly Paper[] | null>(null), [bin, setBin] = useState(false), [ordering, setOrdering] = useState<readonly Paper[] | null>(null), last = useRef<string | null>(null), pushed = useRef(false), [asked] = useState(docInUrl)
   const prefer = (x: Partial<Liked>): void => setLike((l) => { const v = { ...l, ...x }; try { localStorage.setItem(SEEN, JSON.stringify(v)) } catch { /* only for this time */ } return v })
   useEffect(() => () => forget(project.id, null), [project.id])
-  useEffect(() => { const back = (): void => { setOpen(docInUrl()); pushed.current = false }; addEventListener('popstate', back); return () => removeEventListener('popstate', back) }, [])
+  useEffect(() => { const back = (): void => { setOpen(docInUrl()); pushed.current = false; if (!docInUrl() && findInUrl()) { setFilter({ ...EMPTY, text: findInUrl() }); setAt(null) } }; addEventListener('popstate', back); return () => removeEventListener('popstate', back) }, [])
   useEffect(() => { setN(STEP) }, [filter, at, like])
 
   const names = useMemo(() => new Map(m?.order.labels.map((l) => [l.id, l.name])), [m?.order.labels])
+  const look = useLooked(m, filter, me, names)
   const shown = useMemo(() => {
     if (!m) return []
     // An older version is under the newest one, unless it is what is looked for.
-    const looking = !isEmpty(filter), l = m.list.filter((x) => (looking || !x.i.old || x.p.id === asked) && (at === null || (at === 'star' ? x.i.star : keysOf(x.i, at.way).includes(at.v))) && pass(x.i, filter, me, names))
+    const looking = !isEmpty(filter), l = m.list.filter((x) => (looking || !x.i.old || x.p.id === asked) && (at === null || (at === 'star' ? x.i.star : keysOf(x.i, at.way).includes(at.v))) && look.has(x))
     return sorted(l.map((x) => x.i), like.sort).map((i) => m.by.get(i.id)!)
-  }, [m, filter, at, like.sort, me, names, asked])
+  }, [m, filter, at, like.sort, look, asked])
   const pinned = useMemo(() => (isEmpty(filter) && at === null ? shown.filter((x) => x.i.pin).sort((a, b) => (a.i.pin < b.i.pin ? 1 : -1)) : []), [shown, filter, at]), rest = pinned.length ? shown.filter((x) => !x.i.pin) : shown
   // By themselves, the folders are seen in the page too, each one with its papers under its name.
   const groups = useMemo(() => (like.way !== 'hand' && at === null && isEmpty(filter) && m ? groupsOf(rest.map((x) => x.i), like.way, m.order) : null), [like.way, at, filter, rest, m])
@@ -138,7 +141,7 @@ export default function Papers({ project }: { project: Project }) {
   const names2 = new Map<string, number>(); for (const x of m.list) names2.set(x.i.name.toLowerCase(), (names2.get(x.i.name.toLowerCase()) ?? 0) + 1)
   /** Two papers with one name are told apart by when each one came, and by whom. */
   const twin = (x: Paper): string | undefined => { if ((names2.get(x.i.name.toLowerCase()) ?? 0) < 2) return undefined; const at = new Date(x.p.addedAt); return [`${shortDay(x.p.addedAt)}, ${at.toLocaleTimeString(wsLocale(), { hour: '2-digit', minute: '2-digit' })}`, x.p.by, fmtBytes(x.p.bytes, wsLocale())].filter(Boolean).join(' · ') }
-  const cards = (l: readonly Paper[]): React.ReactNode => <ul data-testid="papers-list" className={`m-0 list-none p-0 ${like.row ? 'space-y-0.5' : 'grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-2.5'}`}>{l.map((x) => <Card key={x.p.id} x={x} twin={twin(x)} labels={m.order.labels} ticked={ticked.has(x.p.id)} some={some} acts={card} row={like.row} asked={x.p.id === asked} menu={menu} />)}</ul>
+  const cards = (l: readonly Paper[]): React.ReactNode => <ul data-testid="papers-list" className={`m-0 list-none p-0 ${like.row ? 'space-y-0.5' : 'grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-2.5'}`}>{l.map((x) => <Card key={x.p.id} x={x} twin={twin(x)} where={look.where(x)} labels={m.order.labels} ticked={ticked.has(x.p.id)} some={some} acts={card} row={like.row} asked={x.p.id === asked} menu={menu} />)}</ul>
   const looked = open ? m.by.get(open) : undefined, got = going && !going.busy ? going.got : null, wrong = got ? wrongText(f, got) : [], ids = chosen.map((x) => x.p.id), rail = <Rail list={m.list.filter((x) => !x.i.old).map((x) => x.i)} order={m.order} way={like.way} at={at} onWay={(way) => { prefer({ way }); setAt(null) }} onAt={setAt} onNew={(name) => void acts.tell([{ id: newRow('paperfolder'), kind: 'paperfolder', set: { name, tint: nextTint(m.order.folders) } }], y('The folder {{name}} is made.', { name }))} onFolder={folder} onMove={move} />
   const notice = <Notice acts={acts} />
   let left = n
@@ -151,7 +154,7 @@ export default function Papers({ project }: { project: Project }) {
       {!m.list.length && !going ? <Empty title={f('No documents yet')} body={f('Contracts, delivery notes, lists, certificates: any file. Drop it here and attach it to what it explains.')} action={<><Primary onClick={() => input.current?.click()}><Paperclip aria-hidden size={14} />{f('Add files')}</Primary><Quiet onClick={() => setBin(true)}>{f('Deleted files')}</Quiet></>} /> : <>
         <div className="mb-3 flex flex-wrap items-start gap-2 max-[359px]:gap-1">
           <Primary className={TAP} onClick={() => input.current?.click()}><Paperclip aria-hidden size={14} className="max-[359px]:hidden" />{f('Add files')}</Primary>
-          <Search list={m.list.map((x) => x.i)} order={m.order} f={wanted} onF={setFilter} shown={shown.length} of={m.list.length} onKeep={(name) => void acts.tell([{ id: newRow('paperfilter'), kind: 'paperfilter', set: { name, filter: wrote(filter) } }], y('The filter {{name}} is kept.', { name }))} onDrop={(id, name) => void acts.tell([{ id, kind: 'paperfilter', set: { gone: true } }], y('The filter {{name}} is forgotten.', { name }))} />
+          <Search list={m.list.map((x) => x.i)} order={m.order} f={wanted} onF={setFilter} shown={shown.length} notes={look.notes} onKeep={(name) => void acts.tell([{ id: newRow('paperfilter'), kind: 'paperfilter', set: { name, filter: wrote(filter) } }], y('The filter {{name}} is kept.', { name }))} onDrop={(id, name) => void acts.tell([{ id, kind: 'paperfilter', set: { gone: true } }], y('The filter {{name}} is forgotten.', { name }))} />
           <Track aria-label={y('How they are seen')} role="group">{([[false, LayoutGrid, y('With their faces')], [true, List, y('In a list')]] as const).map(([row, I, name]) => <button key={String(row)} type="button" data-on={like.row === row} aria-pressed={like.row === row} aria-label={name} title={name} onClick={() => prefer({ row })} className={part(like.row === row)}><I aria-hidden size={16} /></button>)}</Track>
           <Pop label={y('More of the papers')} width={260} align="end" button={({ toggle, ref: b, open: on }) => <button ref={b} type="button" aria-label={y('More of the papers')} aria-expanded={on} onClick={toggle} className={`grid h-[44px] w-[44px] sm:h-[34px] sm:w-[34px] place-items-center rounded-[8px] bg-[var(--soft)] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><MoreHorizontal aria-hidden size={16} /></button>}>{(done) => <div className="py-1">
             <p className="px-3 pt-1 text-[12px] text-[var(--text-dim)]">{y('Which go first')}</p>{SORTS.map((s) => <MenuItem key={s} checked={like.sort === s} onClick={() => { done(); prefer({ sort: s }) }}>{sortName(y, s)}</MenuItem>)}
@@ -174,16 +177,16 @@ export default function Papers({ project }: { project: Project }) {
               {chosen.length > 0 && <><Pop label={y('Labels')} width={280} button={({ toggle, ref: b, open: on }) => <Press ref={b} open={on} onClick={toggle}>{y('Labels')}</Press>}>{() => <LabelPick labels={m.order.labels} on={new Set(m.order.labels.filter((l) => chosen.every((x) => x.i.labels.includes(l.id))).map((l) => l.id))} some={new Set(m.order.labels.filter((l) => chosen.some((x) => x.i.labels.includes(l.id))).map((l) => l.id))} onSay={(id, on) => label(ids, id, on)} onNew={(name, tint) => newLabel(ids, name, tint)} />}</Pop>
                 <select aria-label={y('Move them to a folder')} className={`${inputClass} !w-auto max-w-[170px]`} value="-" onChange={(e) => { if (e.target.value === '+') { const id = newRow('paperfolder'), name = y('New folder'); void acts.tell([{ id, kind: 'paperfolder', set: { name, tint: nextTint(m.order.folders) } }, ...sayPaper(ids, { folder: id })], y('{{n}} papers are now in {{folder}}.', { n: fmtInt(ids.length), folder: name })); prefer({ way: 'hand' }) } else move(ids, e.target.value) }}><option value="-" disabled>{y('Move to…')}</option>{m.order.folders.map((q) => <option key={q.id} value={q.id}>{q.name}</option>)}<option value="">{y('Without a folder')}</option><option value="+">{y('A new folder')}</option></select>
                 <PassButton text list={chosen.map((x) => ({ of: { kind: 'document', project: project.id, id: x.p.id }, name: x.i.name }))} />
-                <Quiet className={TAP} onClick={() => setPlacing(chosen.map((x) => x.p))}>{y('Attach')}</Quiet><Quiet className={TAP} onClick={() => setOrdering(chosen)}>{y('Names')}</Quiet><Quiet className={TAP} onClick={() => void savePapers(chosen).then((r) => { if (r.gone) acts.wrong(y('{{n}} are not in this browser and were not downloaded.', { n: fmtInt(r.gone) })) })}>{f('Download')}</Quiet><Quiet className={TAP} onClick={() => setGone(chosen)}>{y('Delete')}</Quiet></>}
+                <Quiet className={TAP} onClick={() => setPlacing(chosen.map((x) => x.p))}>{y('Attach')}</Quiet><Quiet className={TAP} onClick={() => setOrdering(chosen)}>{y('Names')}</Quiet><Quiet className={TAP} onClick={() => void savePapers(chosen, project.name, y).then((r) => { if (r.gone) acts.wrong(y('{{n}} are not in this browser and were not downloaded.', { n: fmtInt(r.gone) })) })}>{f('Download')}</Quiet><Quiet className={TAP} onClick={() => setGone(chosen)}>{y('Delete')}</Quiet></>}
               <Quiet className={TAP} onClick={() => { setTicked(new Set()); setChoosing(false) }}>{y('Done')}</Quiet></div>}
-            {!shown.length ? <p className="text-[13px] text-[var(--text-dim)]" data-testid="papers-none">{isEmpty(filter) ? y('There is nothing here yet.') : y('No paper is like that. Take a filter off.')}</p> : <>
+            {!shown.length ? <p className="text-[13px] text-[var(--text-dim)]" data-testid="papers-none">{isEmpty(filter) ? y('There is nothing here yet.') : look.why ? y('None of the papers that say it is like that.') : y('No paper is like that. Take a filter off.')}</p> : <>
               {pinned.length > 0 && <section className="mb-5"><h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium"><Pin aria-hidden size={14} />{y('Pinned for all')}</h3>{cards(pinned)}</section>}
               {groups ? groups.map((g) => { if (left <= 0) return null; const l = rest.filter((x) => keysOf(x.i, like.way).includes(g.v)), some1 = l.slice(0, left); left -= some1.length; return <section key={g.v || 'none'} className="mb-6" data-testid="papers-group"><h3 className="mb-1.5 flex items-baseline gap-2 text-[13px] font-medium">{groupName(y, like.way, g)}<span className="text-[12px] font-normal text-[var(--text-dim)] tabular-nums">{fmtInt(l.length)}</span></h3>{cards(some1)}</section> }) : cards(rest.slice(0, n))}
               {rest.length > n && <Quiet className={`mt-3 ${TAP}`} onClick={() => setN(n + STEP)}>{f('Show more ({{n}})', { n: fmtInt(rest.length - n) })}</Quiet>}</>}
           </div>
         </div>
       </>}
-      {looked && <Suspense fallback={null}><Reader project={project} m={m} x={looked} acts={acts} list={flat.some((q) => q.p.id === looked.p.id) ? flat : [looked, ...flat]} onOpen={openIt} onClose={close} onName={rename} onAttach={(p) => setPlacing([p])} onNewLabel={newLabel}
+      {looked && <Suspense fallback={null}><Reader project={project} m={m} x={looked} find={(looked.p.id === docInUrl() && findInUrl()) || look.term(looked)} acts={acts} list={flat.some((q) => q.p.id === looked.p.id) ? flat : [looked, ...flat]} onOpen={openIt} onClose={close} onName={rename} onAttach={(p) => setPlacing([p])} onNewLabel={newLabel}
         tools={(x) => <><button type="button" aria-pressed={x.i.star} aria-label={x.i.star ? y('Take off my star') : y('Put my star')} title={x.i.star ? y('Take off my star') : y('Put my star')} onClick={() => card.star(x.p.id, !x.i.star)} className={`max-sm:hidden ${icon} sm:!h-[34px] sm:!w-[34px]`}><Star aria-hidden size={16} fill={x.i.star ? 'currentColor' : 'none'} /></button><CopyLink of={{ kind: 'document', project: project.id, id: x.p.id }} name={x.i.name} />
           <Pop label={x.i.name} width={270} align="end" button={({ toggle, ref: b, open: on }) => <button ref={b} type="button" aria-label={y('More of {{name}}', { name: x.i.name })} aria-expanded={on} onClick={toggle} className={`${icon} sm:!h-[34px] sm:!w-[34px]`}><MoreHorizontal aria-hidden size={17} /></button>}>{(done) => <div className="py-1">{items(x, done, true)}</div>}</Pop></>}>{notice}</Reader></Suspense>}
       {placing && <Suspense fallback={null}><Attach of={placing} project={project} onClose={() => setPlacing(null)} onPlace={(spots, text) => place(placing, spots, text).then((ok) => { if (ok) { setPlacing(null); setTicked(new Set()); setChoosing(false) } })} /></Suspense>}

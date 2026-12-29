@@ -19,7 +19,7 @@ import { useRoundOn } from '../sections/round/on'
 import { bestScore, fold } from './fuzzy'
 import { newerFile } from '../../../lib/workspace/projects/newer'
 import { useG } from '../together/strings'
-import { buildItems, hasMenu, kindLabel, searchItems, type ResultGroup, type SearchItem } from './items'
+import { buildItems, hasMenu, KIND_ORDER, kindLabel, searchItems, type ResultGroup, type SearchItem } from './items'
 import { runItem, entryTarget, type Runner } from './run'
 import { useH } from '../hours/strings'
 import { EntryIcon, StarButton, entryLabel } from './QuickAccess'
@@ -34,6 +34,7 @@ import type { CdeState } from '../../../lib/workspace/cde/model'
 import { loadPages } from '../../../lib/client-pages/config'
 import { projectIdFromPath, type QuickState } from './useQuickAccess'
 import { page } from '../page'
+import type { PapersSay } from './papers-say'
 import type { Found, Piece } from './pieces'
 import { useBuilding } from './useBuilding'
 import { Avatar } from '../work/People'
@@ -52,7 +53,9 @@ const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(n
 const ASK = 'action:ask'
 const isAsk = (i: SearchItem | undefined): boolean => !!i?.key.startsWith(ASK)
 /** Said whole, in two lines: a number cut in half says another one. */
-const whole = (i: SearchItem): boolean => i.kind === 'building' || i.kind === 'act' || i.kind === 'talk' || /^(asked|about):/.test(i.key) || isAsk(i)
+/** Of a paper, and not of a photo: where it says it is read whole. */
+const PAPER = /tab=documents/
+const whole = (i: SearchItem): boolean => i.kind === 'building' || i.kind === 'act' || i.kind === 'talk' || (i.kind === 'document' && PAPER.test(i.target.type === 'path' ? i.target.path : '')) || /^(asked|about):/.test(i.key) || isAsk(i)
 
 /** The kinds of the search that are things of the workspace. */
 const SIGN = { building: 'project', task: 'task', issue: 'issue', document: 'document', scene: 'scene', person: 'person', version: 'version', help: 'help' } as const
@@ -119,7 +122,21 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
   const [papers, setPapers] = useState<SearchItem[]>([]), writes = asked.length > 1 && !!projects?.length
   useEffect(() => { if (!round || !isSiteOn() || !writes) return; let live = true; void import('./papers').then((m) => m.paperItems(projects, issues ?? [], i18n.language || 'en')).then((l) => { if (live) setPapers(l) }).catch(() => undefined); return () => { live = false } }, [writes, projects, issues, round, i18n.language])
 
-  // The versions, and what was written in the conversations and in the papers.
+  // What they say inside, looked for as their page does. It is read again as more of them are.
+  const [say, setSay] = useState<PapersSay | null>(null)
+  useEffect(() => {
+    if (!round || !isSiteOn() || !writes) return
+    let live = true, off = (): void => undefined, busy = false, again = false
+    void import('./papers-say').then((m) => {
+      const read = async (): Promise<void> => { if (busy) { again = true; return } busy = true; try { const s = await m.papersSay(projects, issues ?? [], lang); if (live) setSay(s) } finally { busy = false; if (again && live) { again = false; void read().catch(() => undefined) } } }
+      if (!live) return
+      off = m.onTexts(() => void read().catch(() => undefined)); void read().catch(() => undefined)
+    }).catch(() => undefined)
+    return () => { live = false; off() }
+  }, [writes, projects, issues, round, lang])
+  const ofPapers = useMemo(() => (say && asked.length > 1 && !of ? say.find(asked) : null), [say, asked, of])
+
+  // The versions, and what was written in the conversations.
   const [inside, setInside] = useState<{ versions: SearchItem[]; saying: (q: string) => SearchItem[] } | null>(null)
   useEffect(() => { if (!round || !writes) return; let live = true; void import('./inside').then(async (m) => { const x = await m.insideOf(projects, issues ?? [], kept.work); if (live) setInside({ versions: x.versions, saying: (q) => m.saying(x.written, q) }) }).catch(() => undefined); return () => { live = false } }, [writes, projects, issues, round, kept])
 
@@ -130,11 +147,12 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
     if (query.trim()) {
       // While the new ones are looked for, the ones of the letters before stay only if they still fit.
       const mine: SearchItem[] = round && asked.length >= 3 && asked.startsWith(pieces.q) && pieces.q ? pieces.l.filter((x) => bestScore(asked, x.label, [x.hint]) !== null).map(({ label, hint, also: _, ...piece }) => ({ key: `piece:${piece.delivery.id}|${piece.el.g}`, kind: 'piece', label, hint, target: { type: 'piece', piece } })) : []
-      const found = searchItems([...items, ...papers, ...(inside?.versions ?? []), ...mine], said?.q === asked && said.rest ? said.rest : query, 6, round), told = built.asks || ofWork ? [] : help?.answer(query) ?? []
+      const found = searchItems([...items, ...(ofPapers?.items.length ? papers.filter((x) => !PAPER.test(x.target.type === 'path' ? x.target.path : '')) : papers), ...(inside?.versions ?? []), ...mine], said?.q === asked && said.rest ? said.rest : query, 6, round), told = built.asks || ofWork ? [] : help?.answer(query) ?? []
+      if (ofPapers?.items.length) { const at = found.findIndex((g) => g.kind === 'document'), its: ResultGroup = { kind: 'document', items: [...ofPapers.items, ...(at < 0 ? [] : found[at].items)] }; if (at >= 0) found[at] = its; else { const n = found.findIndex((g) => KIND_ORDER.indexOf(g.kind) > KIND_ORDER.indexOf('document')); found.splice(n < 0 ? found.length : n, 0, its) } }
       const wrote = inside?.saying(asked) ?? []; if (wrote.length) found.push({ kind: 'talk', items: wrote })
       // Under what has that name; over it when it is a question.
       if (told.length) { const tours = found.find((g) => g.kind === 'help'), rest = found.filter((g) => g !== tours), its: ResultGroup = { kind: 'help', items: [...told, ...(tours?.items ?? []).slice(0, 2)] }; found.splice(0, found.length, ...(help!.asked(query) ? [its, ...rest] : [...rest, its])) }
-      const shown = found.map((g) => ({ ...g, title: g.kind === 'version' ? y('Versions') : g.kind === 'talk' ? y('In conversations and papers') : kindLabel(g.kind, tx), items: g.kind === 'action' ? g.items : pinFavourites(g.items, quick.favKeys) }))
+      const shown = found.map((g) => ({ ...g, title: g.kind === 'version' ? y('Versions') : g.kind === 'talk' ? y('In conversations') : kindLabel(g.kind, tx), items: g.kind === 'action' ? g.items : pinFavourites(g.items, quick.favKeys) }))
       const act = said?.q === asked && said.told && !(said.bare && (built.asks || ofWork || help?.asked(query))) ? said.told : null
       if (graphs) { const its = { kind: 'section' as const, title: graphs.title, items: graphs.items }; if (graphs.asked) return [its, ...shown]; shown.unshift(its) }
       // Something is called like that: it is looked for, and writing a new one comes after.
@@ -161,7 +179,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
     // With the short menu, here is all the rest: nobody has to know the name of a tool to find it.
     if (round) { const said = new Set([...favs, ...recent].map((i) => i.key)); out.push({ kind: 'section', title: tx('All tools'), items: items.filter((i) => i.kind === 'section' && !i.later && !said.has(i.key)) }) }
     return out
-  }, [query, items, byKey, quick, tx, round, pieces, papers, asked, help, built, ofWork, graphs, none?.said, said, of, asked, inside, y])
+  }, [query, items, byKey, quick, tx, round, pieces, papers, ofPapers, asked, help, built, ofWork, graphs, none?.said, said, of, asked, inside, y])
 
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups])
   useEffect(() => { setActive(0) }, [query, of, said?.told])
@@ -246,6 +264,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
               })}
             </div>
           ))}
+          {!!ofPapers?.notes.length && <div role="status" data-testid="ws-papers-missed" className="px-4 pt-2 pb-1.5 text-[12px] text-[var(--text-dim)]">{ofPapers.notes.map((x) => <p key={x} className="[overflow-wrap:anywhere]">{x}</p>)}</div>}
         </div>
         <div className="hidden sm:flex items-center gap-4 px-4 h-[34px] border-t border-[var(--border)] text-[12px] text-[var(--text-faint)]">
           <span>↑↓ {tx('to move')}</span><span>↵ {tx('to open')}</span><span>Esc {of ? y('back') : tx('to close')}</span>{round && <><span>{!of && hasMenu(flat[active]) && <>Tab {y('what can be done')}</>}</span><button type="button" onClick={() => setKeys(true)} className="ml-auto min-h-[28px] rounded-[6px] hover:text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{y('All the shortcuts')}</button></>}

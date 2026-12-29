@@ -14,7 +14,7 @@ export const SIGNS = ['folder', 'truck', 'receipt', 'contract', 'plan', 'photo',
 export type Sign = (typeof SIGNS)[number]
 
 /** What a delivery note says. */
-export interface NoteSaid { supplier: string; number: string; day: string; total: number | null; money: string }
+export interface NoteSaid { supplier: string; number: string; day: string; total: number | null; /** Without its taxes. */ net: number | null; money: string }
 export interface PaperSaid extends NoteSaid {
   /** Its name here. The one of the file that came is in its record. */
   name: string
@@ -67,9 +67,9 @@ export function readOrder(rows: readonly Row[], me: string): Order {
     else if (r.kind === 'paperfilter') { const v = valueOf(r as Row<'paperfilter'>); if (v?.name && v.filter && !v.gone) filters.push({ id: r.id, name: v.name, filter: v.filter }) }
     else if (r.kind === 'paper') {
       const v = valueOf(r as Row<'paper'>); if (!v) continue
-      const { name, folder = '', pin = '', tint = '', sign = '', supplier, number, day, total, money } = v
+      const { name, folder = '', pin = '', tint = '', sign = '', supplier, number, day, total, net, money } = v
       papers.set(r.id.slice('paper:'.length), { ...(name ? { name } : {}), folder, pin, tint, sign, labels: Object.keys(v).filter((k) => k.startsWith('l:') && v[k as `l:${string}`]).map((k) => k.slice(2)),
-        note: { ...(supplier !== undefined ? { supplier } : {}), ...(number !== undefined ? { number } : {}), ...(day !== undefined ? { day } : {}), ...(total !== undefined ? { total } : {}), ...(money !== undefined ? { money } : {}) } })
+        note: { ...(supplier !== undefined ? { supplier } : {}), ...(number !== undefined ? { number } : {}), ...(day !== undefined ? { day } : {}), ...(total !== undefined ? { total } : {}), ...(net !== undefined ? { net } : {}), ...(money !== undefined ? { money } : {}) } })
     }
   }
   const by = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }), is = new Set(folders.map((f) => f.id)), has = new Set(labels.map((l) => l.id))

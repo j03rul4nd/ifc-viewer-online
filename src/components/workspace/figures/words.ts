@@ -33,19 +33,19 @@ export interface Say {
 const TITLE: Record<string, string> = {
   'issues.open': 'Open issues', 'issues.opened': 'Issues opened', 'issues.closed': 'Issues finished', 'issues.took': 'How long an issue takes', 'issues.done': 'Issues finished, of all there were',
   'tasks.open': 'Open tasks', 'tasks.opened': 'Tasks opened', 'tasks.closed': 'Tasks finished', 'tasks.took': 'How long a task takes', 'tasks.done': 'Tasks finished, of all there were', 'tasks.late': 'Late tasks',
-  'hours.booked': 'Hours booked', 'versions.came': 'Versions that came', 'versions.score': 'Health Score', 'versions.problems': 'Problems of the version', 'versions.pieces': 'What each version changed',
+  'hours.booked': 'Hours booked', 'versions.came': 'Versions that came', 'versions.score': 'Health Score', 'versions.problems': 'Problems and missing information', 'versions.pieces': 'What each version changed',
   'clashes.open': 'Clashes of the version', 'pieces.volume': 'Volume of the version', 'pieces.built': 'Elements built', 'pieces.planned': 'Elements planned', 'photos.taken': 'Photos', 'papers.came': 'Documents that came',
 }
 const COUNT: Record<string, string> = {
   'issues.open': '{{n}} open issue/{{n}} open issues', 'issues.opened': '{{n}} issue opened/{{n}} issues opened', 'issues.closed': '{{n}} issue finished/{{n}} issues finished',
   'tasks.open': '{{n}} open task/{{n}} open tasks', 'tasks.opened': '{{n}} task opened/{{n}} tasks opened', 'tasks.closed': '{{n}} task finished/{{n}} tasks finished', 'tasks.late': '{{n}} late task/{{n}} late tasks',
-  'versions.came': '{{n}} version/{{n}} versions', 'versions.problems': '{{n}} problem/{{n}} problems', 'versions.pieces': '{{n}} element/{{n}} elements',
+  'versions.came': '{{n}} version/{{n}} versions', 'versions.problems': '{{n}} problem or missing fact/{{n}} problems and missing facts', 'versions.pieces': '{{n}} element/{{n}} elements',
   'clashes.open': '{{n}} clash/{{n}} clashes', 'pieces.built': '{{n}} element built/{{n}} elements built', 'pieces.planned': '{{n}} element planned/{{n}} elements planned', 'photos.taken': '{{n}} photo/{{n}} photos', 'papers.came': '{{n}} document/{{n}} documents',
 }
 const HOW: Record<string, string> = {
   'issues.open': 'Issues that were open when each stretch ended.', 'issues.opened': 'Each time an issue was opened. One that came back counts again.', 'issues.closed': 'Each time an issue was finished.', 'issues.took': 'Half of these issues were finished in that time or less.', 'issues.done': 'Of the issues opened in that time, how many are finished now.',
   'tasks.open': 'Tasks that were open when each stretch ended.', 'tasks.opened': 'Each time a task was opened. One that came back counts again.', 'tasks.closed': 'Each time a task was finished.', 'tasks.took': 'Half of these tasks were finished in that time or less.', 'tasks.done': 'Of the tasks opened in that time, how many are finished now.', 'tasks.late': 'Open tasks whose day has passed.',
-  'hours.booked': 'What each person says they worked.', 'versions.came': 'Versions that arrived, without the options that do not count.', 'versions.score': 'The score that the check gave to this version, out of 100.', 'versions.problems': 'The problems that the version has, new ones and the ones from before.', 'versions.pieces': 'Elements that came, that went, and that moved or changed.',
+  'hours.booked': 'What each person says they worked.', 'versions.came': 'Versions that arrived, without the options that do not count.', 'versions.score': 'The score that the check gave to this version, out of 100.', 'versions.problems': 'All that the check found in the version, new and from before: also the missing information and the repeated names, that its page counts apart.', 'versions.pieces': 'Elements that came, that went, and that moved or changed.',
   'clashes.open': 'What this version crossed with the other models when it was searched.', 'pieces.volume': 'What the elements of the version say they measure, class by class.', 'pieces.built': 'Elements that somebody said are built, since the first day they were.', 'pieces.planned': 'Elements that had to be up by then, as the plan of the model says.', 'photos.taken': 'Photos and videos, by the day they were taken.', 'papers.came': 'Plans and documents, by the day they were brought here.',
 }
 export const volumeText = (lang: string, v: number): string => `${new Intl.NumberFormat(lang, { maximumFractionDigits: Math.abs(v) < 10 ? 2 : 1 }).format(v)} m³`

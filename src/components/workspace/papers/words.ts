@@ -2,6 +2,8 @@
 
 import type { Data, Group, Sort, Term, Way } from '../../../lib/workspace/papers/items'
 import type { Shape } from '../../../lib/workspace/papers/face'
+import type { Kind } from '../../../lib/workspace/papers/note'
+import type { Hit, Where } from '../../../lib/workspace/papers/seek'
 import type { Order } from '../../../lib/workspace/papers/order'
 import { shortDay } from '../dates'
 import { wsLocale } from '../i18n'
@@ -20,7 +22,18 @@ export function money(n: number, cur: string): string {
   if (/^[A-Z]{3}$/.test(cur)) try { return new Intl.NumberFormat(wsLocale(), { style: 'currency', currency: cur, currencyDisplay: cur === 'USD' ? 'code' : 'symbol' }).format(n) } catch { /* it is said as it came */ }
   return `${new Intl.NumberFormat(wsLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)}${cur ? ` ${cur}` : ''}`
 }
-export const dataLine = (d: Data): string => [d.supplier?.v, d.number?.v, d.day && shortDay(d.day.v), d.total && money(d.total.v, d.money)].filter(Boolean).join(' · ')
+export const kindOfPaper = (y: Yt, k: Kind): string => ({ note: y('Delivery note'), invoice: y('Invoice'), credit: y('Credit note') })[k]
+/** What it is in all; one that only says it without taxes says so, and it is never taken for the other. */
+export const amountText = (y: Yt, d: Data): string => (d.total ? money(d.total.v, d.money) : d.net ? y('Without taxes: {{amount}}', { amount: money(d.net.v, d.money) }) : '')
+/** Of one that is not a delivery note, which one it is goes first. */
+export const kindWord = (y: Yt, d: Data): string => (d.kind && d.kind !== 'note' ? kindOfPaper(y, d.kind) : '')
+
+/** Where it was found, said under it. */
+export function whereText(y: Yt, h: Hit): string {
+  if (h.line !== undefined) return h.sheet ? y('In the sheet {{name}}: “{{line}}”', { name: h.sheet, line: h.line }) : h.page && h.page > 1 ? y('On page {{n}}: “{{line}}”', { n: h.page, line: h.line }) : y('It says: “{{line}}”', { line: h.line })
+  const W: Record<Exclude<Where, 'text'>, string> = { name: y('In its name'), supplier: y('In its supplier'), number: y('In its number'), amount: y('In its amount'), day: y('In its date'), label: y('In its labels'), place: y('In what it is attached to'), folder: y('In the folder it came in'), came: y('In the name it came with') }
+  return h.in.flatMap((k) => (k === 'text' ? [] : [W[k]])).join(' · ')
+}
 
 export function termName(y: Yt, t: Term, order: Pick<Order, 'labels' | 'folders'>): string {
   const n = (v: number): string => new Intl.NumberFormat(wsLocale()).format(v)
@@ -37,5 +50,10 @@ export function termName(y: Yt, t: Term, order: Pick<Order, 'labels' | 'folders'
     case 'mine': return y('Brought by me')
     case 'star': return y('My starred ones')
     case 'check': return y('With something to check')
+    case 'paper': return kindOfPaper(y, t.v)
+    case 'bare': return y('Without an amount')
+    case 'net': return y('Only without taxes')
+    case 'dayless': return y('Without a date')
+    case 'mute': return y('Without words to look in')
   }
 }

@@ -135,7 +135,7 @@ Any|Cualquiera|Qualsevol|Tous|Alle|Qualsiasi|Qualquer|すべて|任意|ทั้
 Ready, with nothing in front|Lista, sin nada delante|A punt, sense res davant|Prête, rien ne la bloque|Bereit, nichts davor|Pronta, senza niente davanti|Pronta, sem nada à frente|準備完了・待ちなし|就绪，无前置|พร้อม ไม่มีอะไรขวาง
 Handed in, to be looked at|Entregada, por revisar|Lliurada, per revisar|Rendue, à vérifier|Abgegeben, zu prüfen|Consegnata, da rivedere|Entregue, por rever|提出済み・確認待ち|已交回，待查看|ส่งแล้ว รอตรวจ
 Versions|Versiones|Versions|Versions|Versionen|Versioni|Versões|バージョン|版本|เวอร์ชัน
-In conversations and papers|En conversaciones y papeles|En converses i papers|Dans les conversations et documents|In Unterhaltungen und Unterlagen|In conversazioni e documenti|Em conversas e documentos|会話と書類の中|对话和文件中|ในบทสนทนาและเอกสาร
+In conversations|En conversaciones|En converses|Dans les conversations|In Unterhaltungen|In conversazioni|Em conversas|会話|在对话中|ในการสนทนา
 What can be done with it|Qué se puede hacer con esto|Què se’n pot fer|Ce qu’on peut en faire|Was man damit tun kann|Che cosa si può fare|O que se pode fazer com isto|できること|可以做什么|ทำอะไรกับสิ่งนี้ได้บ้าง
 Open|Abrir|Obrir|Ouvrir|Öffnen|Aprire|Abrir|開く|打开|เปิด
 Mark as done|Marcar como hecho|Marcar com a fet|Marquer comme fait|Als erledigt markieren|Segnare come fatto|Marcar como feito|完了にする|标记为完成|ทำเครื่องหมายว่าเสร็จ

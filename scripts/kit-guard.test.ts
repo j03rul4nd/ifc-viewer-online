@@ -23,6 +23,11 @@ describe('the scale of the workspace', () => {
     const more = list.flatMap(({ name, src }) => { const o = outside(src) as Out, was = base[name] ?? [0, 0, 0]; return [o.text, o.radius, o.height].flatMap((n, i) => (n > was[i] ? [`${name}: ${n} ${WORDS[i]} that are not ${RIGHT[i].join(', ')} (there were ${was[i]})`] : [])) })
     expect(more, 'Use a piece of ./kit or a step of the scale (docs/CRAFT.md).').toEqual([])
   })
+  it('a card that the browser skips off screen lets its menu out', () => {
+    // content-visibility holds what is fixed inside: the menu of a paper opened 683 px to the right, out of the screen.
+    const shut = list.filter(({ src }) => /content-visibility:auto|contentVisibility: 'auto'/.test(src) && /<Pop\b|\bmenu\(/.test(src) && !src.includes('has-[[aria-expanded=true]]:[content-visibility:visible]'))
+    expect(shut.map((x) => x.name)).toEqual([])
+  })
   it('the pieces themselves have none', () => { for (const { name, src } of list) if (name.startsWith('kit/')) expect(outside(src), name).toEqual({ text: 0, radius: 0, height: 0 }) })
   it('what the old ones are drawn as is up to date', () => {
     // Only what is missing: a class that is not used any more does no harm, and three branches would break each other.

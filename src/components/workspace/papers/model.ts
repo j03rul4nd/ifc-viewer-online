@@ -11,12 +11,18 @@ import { shapeOf } from '../../../lib/workspace/papers/face'
 import { useFaces } from '../../../lib/workspace/papers/faces'
 import type { KeptFace } from '../../../lib/workspace/papers/faces-store'
 import { dataOf, tradeIn, type Item } from '../../../lib/workspace/papers/items'
-import { readOrder, type Order } from '../../../lib/workspace/papers/order'
+import { readOrder, type Mine, type Order } from '../../../lib/workspace/papers/order'
 import { loadPerson } from '../../../lib/workspace/projects/gate'
 import type { Project } from '../../../lib/workspace/projects/model'
 import { useF } from '../attach/strings'
 import { wheresOf, type Where } from '../attach/where'
 import { wsLocale } from '../i18n'
+
+/** Everything that is known of a paper, for its page and for the search of the workspace. */
+export function itemOf(p: Proof, mine: Mine, k: KeptFace | null, places: string[], star: boolean, old: boolean): Item {
+  const name = mine.name || p.name, shape = shapeOf(p.name)
+  return { id: p.id, name, file: p.name, ...(p.from ? { from: p.from } : {}), added: p.addedAt, by: p.by, bytes: p.bytes, shape, data: dataOf(mine.note, k?.note ?? null), folder: mine.folder, labels: mine.labels, pin: mine.pin, tint: mine.tint, sign: mine.sign, star, places, old, trade: tradeIn(name), ...(k?.note?.is === 'scan' || shape === 'picture' ? { mute: true as const } : {}) }
+}
 
 export interface Paper { p: Proof; i: Item; k: KeptFace | null; at: Where[]; newest: Proof | null; /** How many older ones are under it. */ under: number }
 export interface Model { list: Paper[]; by: ReadonlyMap<string, Paper>; proofs: readonly Proof[]; papers: readonly Proof[]; order: Order; /** Faces that are still being made. */ left: number; full: boolean; ok: boolean; /** Rows of a newer version of the app. */ unread: number }
@@ -32,9 +38,9 @@ export function useModel(project: Project): Model | null {
   return useMemo(() => {
     if (all === 'loading' || !order || !at || places === 'loading') return null
     const list = papers.map((p): Paper => {
-      const mine = order.of(p.id), k = faces.of(p), w = at.get(p.id)!, name = mine.name || p.name, star = order.stars.has(p.id), of = [p, k, w, star, JSON.stringify(mine)], was = had.current.get(p.id)
+      const mine = order.of(p.id), k = faces.of(p), w = at.get(p.id)!, star = order.stars.has(p.id), of = [p, k, w, star, JSON.stringify(mine)], was = had.current.get(p.id)
       if (was && of.every((v, n) => v === was.of[n])) return was.x
-      const x: Paper = { p, k, ...w, i: { id: p.id, name, file: p.name, ...(p.from ? { from: p.from } : {}), added: p.addedAt, by: p.by, bytes: p.bytes, shape: shapeOf(p.name), data: dataOf(mine.note, k?.note ?? null), folder: mine.folder, labels: mine.labels, pin: mine.pin, tint: mine.tint, sign: mine.sign, star, places: w.at.map((x) => x.text), old: !!w.newest, trade: tradeIn(name) } }; had.current.set(p.id, { of, x }); return x
+      const x: Paper = { p, k, ...w, i: itemOf(p, mine, k, w.at.map((x) => x.text), star, !!w.newest) }; had.current.set(p.id, { of, x }); return x
     })
     return { list, by: new Map(list.map((x) => [x.p.id, x])), proofs: all.proofs, papers, order, left: faces.left, full: faces.full, ok: all.ok && places.ok, unread: places.unread }
   }, [all, papers, order, at, places, faces])

@@ -2,31 +2,60 @@
 // languages, and how days and amounts are written. Everything is compared
 // without accents and in small letters.
 
+import { flat, sameLine, type Run } from './phrases'
+
 export const bare = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
 
 /** Without one of these it is another paper, and nothing is read of it. "L I E F E R S C H E I N" too. */
 const IS_NOTE = /\balbara(?:n|nes|)\b|\bdelivery (?:note|docket|ticket)\b|\blieferschein|\bbon de livraison\b|\bdocumento di trasporto\b|\bbolla (?:di (?:consegna|accompagnamento)|n)|\bd\.?d\.?t\.?\s*n|\bguia de (?:remessa|transporte|entrega)\b|\bnota de entrega\b|\bnota di consegna\b/
 /** "l i e f e r": each letter by itself is one word. */
-const close = (s: string): string => (/^(?:\w ){3,}\w$/.test(s) ? s.replace(/ /g, '') : s)
+export const close = (s: string): string => (/^(?:\w ){3,}\w$/.test(s) ? s.replace(/ /g, '') : s)
 export const isNote = (texts: readonly string[]): boolean => texts.some((t) => IS_NOTE.test(close(bare(t))))
 
-const NO = '(?:n(?:umber|um(?:er[oe]?)?|[.º°o])?\\.?[º°]?|no\\.?|nr\\.?|#|nummer|numero|number)'
+export const NO = '(?:(?:nummer|numer[oe]?|number|num\\.?|nr\\.?|no\\.?|n\\.?[º°]\\.?|n\\.|n(?= )|#)(?![a-z]))'
 /** Something else has a number and a day too: an order, a client, a lorry. */
-export const OTHER = /pedido|order|bestell|commande|auftrag|kunden|customer|cliente?\b|client\b|ordine|encomenda|comanda|kommission|referenc|\bpo\b|matricula|vencimiento|due date|echeance|scadenza|vat|iva\b|nif|cif|telefon|\btel|telf|hora|seite|page|pagina|impres|printed|gedruckt/
+export const OTHER = /pedido|order|bestell|commande|auftrag|kunden|customer|cliente?\b|client\b|ordine|encomenda|comanda|kommission|referenc|\bpo\b|matricula|vencimiento|due date|echeance|scadenza|vat|\biva\b|nif|cif|telefon|\btel|telf|hora|seite|page|pagina|impres|printed|gedruckt/
 export const NUMBER: RegExp[] = [
   new RegExp(`^${NO}\\s*(?:de |del |d')?(?:albara|albaran|bon|bl|guia|ddt|bolla|documento)\\b\\s*:?\\s*`), new RegExp(`^albara(?:n)?(?: de entrega| de lliurament)?\\s*${NO}?\\s*:?\\s*`), new RegExp(`^(?:delivery (?:note|docket|ticket)|docket)\\s*${NO}?\\s*:?\\s*`),
-  /^lieferschein\s*-?\s*(?:nr\.?|nummer)?\s*:?\s*/, new RegExp(`^(?:bon de livraison|b\\.?l\\.?)\\s*${NO}?\\s*:?\\s*`), new RegExp(`^(?:documento di trasporto|d\\.?d\\.?t\\.?|bolla(?: di consegna)?)\\s*${NO}?\\s*:?\\s*`), new RegExp(`^guia de (?:remessa|transporte|entrega)\\s*${NO}?\\s*:?\\s*`),
+  /^lieferschein\s*-?\s*(?:nr\.?|nummer)?\s*:?\s*/, new RegExp(`^(?:bon de livraison|b\\.?l\\.?)\\s*${NO}?\\s*:?\\s*`), new RegExp(`^(?:documento di trasporto|d\\.?d\\.?t\\.?|bolla(?: di consegna)?)\\s*${NO}?\\s*:?\\s*`), new RegExp(`^guia de (?:remessa|transporte|entrega)\\s*${NO}?\\s*:?\\s*`), new RegExp(`^not[ae] (?:de entrega|de lliurament|di consegna)\\s*${NO}?\\s*:?\\s*`),
 ]
 /** Alone it says little, but on a delivery note it is the number of the note. */
 export const NUMBER_BARE = /^(?:numero|nummer|number|num\.?|n[º°]\.?|nr\.?)\s*:?\s*/
 /** The first ones are the day of the paper; the others, the day it was delivered. */
 export const DAY: RegExp[] = [/^(?:fecha|data|date|datum)(?: (?:del?|de l'|du|des|of)? ?(?:albaran?|documento?|delivery note|lieferscheins?|bon|issue|emision|emissao|emissione|expedicio|expedicion|envio))?\s*:?\s*/, /^(?:vom|issued|emitido el|emes el)\s*:?\s*/]
 export const DAY_DONE: RegExp[] = [/^(?:fecha de (?:entrega|suministro)|data (?:de lliurament|di consegna|de entrega)|date de livraison|delivery date|date delivered|lieferdatum|liefertag)\s*:?\s*/, /^(?:entregado el|lliurat el|delivered on|livre le|geliefert am|consegnato il|entregue (?:em|a))\s*/]
-export const TOTAL = /^(?:total(?:e)?(?: (?:general|a pagar|albaran?|documento?|due|amount|amount due|payable|eur|euros?|gbp|usd|chf|ttc|t\.t\.c\.|con iva|amb iva|com iva|iva incluid[oa]|iva inclos|inc\.? vat|incl\.? vat|including vat|inkl\.? mwst\.?))*|importe total|import total|grand total|amount due|gesamt(?:betrag|summe)?(?: (?:eur|brutto|inkl\.? mwst\.?))*|endbetrag(?: eur)?|rechnungsbetrag|bruttobetrag|montant (?:total )?ttc|net a payer|valor total|totale documento)\s*(?:\((?:eur|€|£|\$|usd|gbp)\))?\s*:?\s*/
-export const NET = /^(?:base(?: imponible| imposable| tributavel)?|imponibile|sub ?-?total|goods total|net(?: total| amount)?|netto(?:betrag|summe)?|summe netto|total net|(?:total|montant) (?:h\.?t\.?)|total liquido|importe neto)\b/
-export const TAX = /^(?:zzgl\.? ?)?(?:dont )?(?:\d+(?:[.,]\d+)? ?% ?)?(?:iva|i\.v\.a\.|vat|tva|mwst|ust|mehrwertsteuer|umsatzsteuer)\b/
-/** A sentence that says the amounts have no VAT. */
-export const WITHOUT_TAX = /(?:zzgl|exkl|excl|plus|mas|piu|hors) .*(?:mwst|vat|iva|tva)|iva no inclu|sin iva|vat not incl/
+/** The day of an invoice: not the one it was delivered, nor the last one to pay. */
+export const DAY_INVOICE: RegExp[] = [/^(?:fecha|data|date|datum)(?: (?:del?|de l'|de la|du|des|of|da|della)? ?(?:factura|facture|facturation|fattura|fatura|invoice|abono|abonament|avoir|issue|emision|emissao|emissione|expedicio|expedicion|documento?|nota de credito|credit note))?\s*:?\s*/, /^(?:invoice date|credit note date|rechnungsdatum|gutschriftsdatum|belegdatum|issued|emitid[oa] el)\s*:?\s*/, /^vom\s*:?\s*/]
+
+// ── Amounts and what they are called ─────────────────────────────────────────
+const VAT = '(?:i\\.?v\\.?a\\.?|vat|tva|mwst\\.?|ust\\.?|mehrwertsteuer|umsatzsteuer|igic|impuestos|impostos|taxes|tax)'
+/** With its taxes, said beside the amount or in its name. */
+const WITH = `\\b(?:ttc|t\\.t\\.c\\.|brutto|(?:con|amb|com) ${VAT}(?: incluid[oa]| inclos)?|${VAT} (?:incluid[oa]s?|incl\\.?|inclos(?:es|a|os)?|inclus[oa]s?|inclusive|compresa|comprise|included)|(?:incl?\\.?|including|inklusive|inkl\\.?|einschl\\.?|toutes) (?:\\d+(?:[.,]\\d+)? ?% ?)?${VAT}(?: comprises)?)`
+/** Without them. */
+const NONE = `(?:\\b(?:h\\.t\\.|ht\\b|hors taxes?|(?:sin|sense|sem|senza|ohne|zzgl\\.?|exkl\\.?|excl\\.?|excluding|exclusive of|ex\\.?|plus|mas|piu|hors) (?:\\d+(?:[.,]\\d+)? ?% ?)?(?:gesetzl(?:icher|\\.)? ?)?${VAT}|${VAT} (?:no|nao|non) (?:inclu[a-z]*|inclos[a-z]*|compris[ea]?|compres[ao])|${VAT} (?:esclus[ao]|excl[a-z.]*|exclos[a-z]*|a parte|aparte))|\\+ ?(?:\\d+(?:[.,]\\d+)? ?% ?)?${VAT})`
+const CUR = '(?:eur|euros?|gbp|usd|chf|€|£|\\$)', PAPER = "(?:(?:del? |de la |de l'|d'|della? |del |da |do |des |der |du |a )?(?:nota de entrega|nota de credito|nota di credito|nota de credit|credit note|bon de livraison|albaran?|documento?|factura|facture|fattura|fatura|rechnung|lieferscheins?|nota|note|bon|invoice|delivery note|guia|abono|abonament|avoir|credito|credit|general|generale?))"
+/** What is to be paid is a total too: when it is not the same as the other one, neither of them is said. */
+const PAY = "a pagar|importe a pagar|import a pagar|valor a pagar|liquido a (?:pagar|percibir)|liquid a (?:pagar|percebre)|neto a pagar|zu zahlen(?:der betrag)?|zahlbetrag|net a payer|amount (?:due|payable)|to pay|total to pay|balance due|netto a pagare|da pagare"
+export const TOTAL = new RegExp(`^(?:total(?:e)?(?:[ ,]+(?:${PAPER}|a pagar|a pagare|due|amount|amount due|payable|to pay|${CUR}|${WITH}))*|(?:importe|import|importo|valor|montant|importo) total(?:e)?(?: (?:${PAPER}|a pagar|a pagare|${WITH}))*|grand total|gesamt(?:betrag|summe|preis)?(?: (?:${CUR}|${WITH}))*|endbetrag(?: ${CUR})?|endsumme|rechnungsbetrag|rechnungssumme|gutschriftsbetrag|gutschriftbetrag|bruttobetrag|summe brutto|(?:montant|importe|import|importo|valor) (?:${WITH})|(?:${PAY})(?: ${WITH})?)\\s*(?:\\((?:${CUR}|${WITH})\\))?(?![a-z0-9%])`)
+export const NET = new RegExp(`^(?:base(?: (?:imponible|imposable|tributavel|imponibile|total|ht|de calculo))?|(?:total )?(?:base )?imponibil[ei]|totale imponibile|total base(?: imponible| imposable)?|sub ?-?total(?:e)?|goods total|net(?: total| amount| value)?|netto(?:betrag|summe|wert)?|summe netto|gesamt(?:betrag|summe)? netto|total net(?:o|to)?|total neto|(?:importe?|importo|valor|montant|total(?:e)?|suma|summe|gesamt(?:betrag|summe)?|amount|zwischensumme) \\(?${NONE}\\)?|total liquido|importe neto|import net|importo netto)\\s*(?:\\((?:${CUR}|${NONE})\\))?(?![a-z0-9])`)
+/** It says by itself that it is without taxes, or that it is what they are counted on. */
+export const NET_SAID = new RegExp(`${NONE}|^base|imponibil|\\bnet(?:o|to|t)?|liquido`)
+export const PART = /^(?:sub ?-?total|zwischensumme|goods total)/
+export const TAX = new RegExp(`^(?:zzgl\\.? ?|\\+ ?)?(?:dont |total )?(?:\\d+(?:[.,]\\d+)? ?% ?)?(?:cuota (?:de )?)?${VAT}(?![a-z])(?! (?:no|nao|non|esclus|exclu|excl|a parte|aparte|inclu|incl|compr))(?: ?@)? ?(?:\\(? ?(?:al )?\\d+(?:[.,]\\d+)? ?% ?\\)?)?|^recargo(?: de)? equivalencia(?: \\d+(?:[.,]\\d+)? ?%)?`)
+/** Taken off after the total: then what is called total is not all. */
+export const LESS = /^(?:dto\.?|descuento|descompte|rabatt|skonto|nachlass|discount|less|remise|escompte|sconto|desconto|bonificacio)/
+/** A sum that goes on in another page, or that came from it. */
+export const CARRY = /suma y sigue|suma anterior|suma i segueix|carried forward|brought forward|ubertrag|a reporter|report(?:er|e)?\b|riporto|a transportar|transporte da|pagina siguiente/
+export const isWith = (b: string): boolean => new RegExp(WITH).test(b)
+export const isNone = (b: string): boolean => new RegExp(NONE).test(b)
+/** The prices have no VAT, or it is charged besides. It says nothing of a sum that is called total. */
+export const OF_PRICES = /preci|preu|preis|price|prix|prezz|preco|tarif/
+/** Heads of a table: under them there are lines, not sums. */
+export const COLUMN = /^(?:cant(?:idad|\.)?|cantidades|uds?\.?|unidades|quant(?:itat|ity|ite|ita|idade)?\.?|qty|qte|menge|stuck|anzahl|precio|preu|(?:unit )?price|(?:einzel)?preis|prix|prezzo|preco|p\.?u\.?(?: ht)?|pvp|concept[oe]|descripci[oa]n?|descripcio|description|bezeichnung|designation|libelle|descrizione|descricao|material(?:s|es)?|articulo|article|artikel|articolo|item|denominacio|denominacion|detalle|detall|referenci[ae]?|reference|ref\.?|codigo|codi|code|codice|cod\.?|product[oe]?|servicio|leistung|pos\.?|partida)$/
+/** Paper that counts things and not money. */
+export const AMOUNTS_OF_THINGS = /^(?:total (?:de )?)?(?:cant(?:idad|\.)?|toneladas|tonnes?|tones|peso|pes|kg|kilos|quant(?:itat|ity|ite|ita|idade)|qty|menge|gewicht|poids|weight|quantita|m2|m3|m²|m³|uds?\.?|unidades|bultos)\b/
+export const MONEY = /€|£|\beur\b|\busd\b|\bgbp\b|preci|preu\b|price|preis|prix|prezz|preco|import|betrag|montant|amount|valor/
+export const UNIT = /^(?:kgs?|t|tn|tm|ton|toneladas|tonnen|tonnes|g|m|ml|m2|m3|m²|m³|l|h|horas|uds?|u|pcs|stk|st|palets?|pales?|bultos|cajas|sacos|km|%)\b\.?/
 
 const MONTHS: ReadonlyArray<readonly string[]> = [['enero', 'gener', 'january', 'janvier', 'januar', 'janner', 'gennaio', 'janeiro', 'jan', 'ene', 'janv', 'gen'], ['febrero', 'febrer', 'february', 'fevrier', 'februar', 'febbraio', 'fevereiro', 'feb', 'fev', 'fevr'], ['marzo', 'marc', 'march', 'mars', 'marz', 'maerz', 'marco', 'mar'], ['abril', 'april', 'avril', 'aprile', 'abr', 'apr', 'avr'], ['mayo', 'maig', 'may', 'mai', 'maggio', 'maio', 'mag'], ['junio', 'juny', 'june', 'juin', 'juni', 'giugno', 'junho', 'jun', 'giu'], ['julio', 'juliol', 'july', 'juillet', 'juli', 'luglio', 'julho', 'jul', 'juil', 'lug'], ['agosto', 'agost', 'august', 'aout', 'ago', 'aug'], ['septiembre', 'setiembre', 'setembre', 'september', 'septembre', 'settembre', 'setembro', 'sep', 'sept', 'set'], ['octubre', 'october', 'octobre', 'oktober', 'ottobre', 'outubro', 'oct', 'okt', 'ott', 'out'], ['noviembre', 'novembre', 'november', 'novembro', 'nov'], ['diciembre', 'desembre', 'december', 'decembre', 'dezember', 'dicembre', 'dezembro', 'dic', 'dec', 'des', 'dez']]
 const monthOf = (w: string): number => MONTHS.findIndex((l) => l.includes(w.replace(/\.$/, ''))) + 1
@@ -43,11 +72,17 @@ export function dayAt(text: string): { day: string; two: string } | null {
 }
 
 const SIGN: Readonly<Record<string, string>> = { '€': 'EUR', eur: 'EUR', euro: 'EUR', euros: 'EUR', '£': 'GBP', gbp: 'GBP', chf: 'CHF', 'us$': 'USD', usd: 'USD', $: '$' }
-/** An amount alone, with its cents: "1.234,50 €", "£1,234.50". Without them nobody knows if "1.500" is a thousand. */
-export function amountOf(text: string): { n: number; money: string } | null {
-  const m = /^(us\$|[€£$]|eur|usd|gbp|chf)? ?(-?\d{1,3}(?:([., '’])\d{3})*|-?\d+)([.,])(\d\d) ?(us\$|[€£$]|euros?|eur|usd|gbp|chf)?$/.exec(bare(text).replace(/\u00a0|\u202f/g, ' ')); if (!m || m[3] === m[4]) return null
-  const n = Number(`${m[2].replace(/[^\d-]/g, '')}.${m[5]}`); return Number.isFinite(n) ? { n, money: SIGN[m[1] ?? m[6] ?? ''] ?? '' } : null
+const MONEYS = "us\\$|[€£$]|euros?|eur|usd|gbp|chf", AMOUNT = new RegExp(`^(\\()?([-−–] ?)?(${MONEYS})? ?([-−])?(\\d{1,3}(?:([., '’])\\d{3})(?:\\6\\d{3})*|\\d+)([.,])(\\d\\d)(?!\\d|[.,]\\d)([-−])? ?(${MONEYS})?(\\))?`)
+/** The amount that a text begins with, with its cents: "1.234,50 €", "-£1,234.50", "179,08-". Without them nobody knows if "1.500" is a thousand. `long`: how much of the text it is. */
+export function amountAt(text: string): { n: number; money: string; long: number; /** Its sign stands apart: after a name, it could be a dash. */ loose: boolean } | null {
+  const m = AMOUNT.exec(flat(text)); if (!m || m[6] === m[7] || !!m[1] !== !!m[11]) return null
+  const less = [m[1], m[2], m[4], m[9]].filter(Boolean).length; if (less > 1) return null
+  const n = Number(`${m[5].replace(/\D/g, '')}.${m[8]}`), long = m[0].trimEnd().length; return Number.isFinite(n) ? { n: less ? -n : n, money: SIGN[m[3] ?? m[10] ?? ''] ?? '', long, loose: !!m[2] && m[2].length > 1 } : null
 }
+/** The same, when there is nothing else in it. */
+export function amountOf(text: string): { n: number; money: string } | null { const s = text.trim(), a = amountAt(s); return a && a.long === s.length ? { n: a.n, money: a.money } : null }
+/** It has an amount to its right: a line of a table, or a sum. */
+export const priced = (all: readonly Run[], r: Run): boolean => all.some((x) => x !== r && x.page === r.page && x.x > r.x && sameLine(x, r) && !!amountOf(x.t))
 /** Money said by the words of a label: "Total due USD". */
 export const moneyIn = (text: string): string => { const m = /\b(eur|usd|gbp|chf)\b|[€£]|us\$/.exec(bare(text)); return m ? SIGN[m[0]] ?? '' : '' }
 

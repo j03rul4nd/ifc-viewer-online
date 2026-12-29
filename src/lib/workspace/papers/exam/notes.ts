@@ -7,7 +7,7 @@
 import { pdfOf, type Put, type Sheet } from './pdf'
 
 export interface Truth { file: string; supplier: string; lang: 'es' | 'en' | 'de' | 'fr'; number: string; /** YYYY-MM-DD. */ date: string; /** With its VAT. Empty: the paper does not say it. */ total: string; currency: string; kind: 'text' | 'scan' }
-export interface Note { truth: Truth; bytes: Uint8Array }
+export interface Note { truth: Truth; bytes: Uint8Array; /** Without its VAT, when the paper has prices. */ net: string }
 
 function dice(seed: number): () => number { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 const two = (n: number): string => String(n).padStart(2, '0')
@@ -73,7 +73,7 @@ export function makeNotes(): Note[] {
     // One came twice with the same number: corrected, and another day.
     const n = i === TWIN ? at - 1 : at, g: Given = { n, y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), lines, net, vat, total: Math.round((net + vat) * 100) / 100, r, dollars: i === DOLLARS }
     const priced = M.priced(at), number = M.number(g), scan = SCANS.has(i), sheets = M.draw(g, priced, number).map((s): Sheet => (scan ? { ...s, scan: true } : s)), says = priced && !(M.supplier.startsWith('Stahlhandel') && at % 2)
-    out.push({ bytes: pdfOf(sheets), truth: { file: M.file(g, i), supplier: M.supplier, lang: M.lang, number, date: `${g.y}-${two(g.m)}-${two(g.d)}`, total: says ? g.total.toFixed(2) : '', currency: !says ? '' : g.dollars ? 'USD' : k === 3 ? 'GBP' : 'EUR', kind: scan ? 'scan' : 'text' } })
+    out.push({ bytes: pdfOf(sheets), net: g.net.toFixed(2), truth: { file: M.file(g, i), supplier: M.supplier, lang: M.lang, number, date: `${g.y}-${two(g.m)}-${two(g.d)}`, total: says ? g.total.toFixed(2) : '', currency: !says ? '' : g.dollars ? 'USD' : k === 3 ? 'GBP' : 'EUR', kind: scan ? 'scan' : 'text' } })
   }
   return out
 }

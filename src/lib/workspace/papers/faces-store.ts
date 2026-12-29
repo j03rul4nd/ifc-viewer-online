@@ -2,6 +2,7 @@
 // with one of another look, the paper is opened again. It goes with its paper.
 
 import { FACE_LOOK, type Made } from './face'
+import { TEXT_LOOK, type Text } from './texts'
 
 export const FACES_DB = 'ifc-workspace-faces'
 const STORE = 'faces'
@@ -31,12 +32,20 @@ async function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore, out: (v: 
 }
 const isFace = (v: unknown): v is KeptFace => { const k = v as KeptFace; return !!k && k.face?.look === FACE_LOOK && typeof k.face.is === 'string' }
 
-/** Several at once, in one reading. */
-export async function facesKept(keys: readonly string[]): Promise<Map<string, KeptFace>> {
+/** Several at once, in one reading. `older`: the ones of another look too, for a paper whose file is not here to be read again. */
+export async function facesKept(keys: readonly string[], older = false): Promise<Map<string, KeptFace>> {
   const out = new Map<string, KeptFace>(); if (!keys.length) return out
-  await run('readonly', (s) => { for (const k of keys) { const g = s.get(k); g.onsuccess = () => { if (isFace(g.result)) out.set(k, g.result) } } })
+  await run('readonly', (s) => { for (const k of keys) { const g = s.get(k); g.onsuccess = () => { if (isFace(g.result) || (older && typeof (g.result as KeptFace | undefined)?.face?.is === 'string')) out.set(k, g.result as KeptFace) } } })
   return out
 }
+/** Beside its face, and it goes with it: what is before the last bar is the paper. */
+const textKey = (id: string, name: string): string => `${id}|text.${faceKey(id, name).slice(id.length + 1)}`
+export async function textsKept(papers: ReadonlyArray<{ id: string; name: string }>): Promise<Map<string, Text>> {
+  const out = new Map<string, Text>(); if (!papers.length) return out
+  await run('readonly', (s) => { for (const p of papers) { const g = s.get(textKey(p.id, p.name)); g.onsuccess = () => { const v = g.result as Text | undefined; if (v?.look === TEXT_LOOK && Array.isArray(v.pages)) out.set(faceKey(p.id, p.name), v) } } })
+  return out
+}
+export const keepText = async (id: string, name: string, t: Text): Promise<boolean> => !!(await run('readwrite', (s) => { s.put(t, textKey(id, name)) }))
 export const keepFace = async (key: string, k: KeptFace): Promise<boolean> => !!(await run('readwrite', (s) => { s.put(k, key) }))
 export async function dropFaces(papers: Iterable<string>): Promise<void> {
   const gone = new Set(papers); if (!gone.size) return

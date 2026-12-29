@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DICT, paperT } from './strings'
 
-const dir = 'src/components/workspace/papers/', source = readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !/strings|\.test\./.test(f)).map((f) => readFileSync(dir + f, 'utf8')).join('\n')
+const dir = 'src/components/workspace/papers/', source = readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !/strings|\.test\./.test(f)).map((f) => readFileSync(dir + f, 'utf8')).join('\n') + readFileSync('src/components/workspace/search/papers-say.ts', 'utf8')
 const said = new Set([...source.matchAll(/(?:\by\(|\/\* y \*\/ )'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]))
 describe('the words of the papers', () => {
   it('each one in the ten languages, with the same blanks', () => {

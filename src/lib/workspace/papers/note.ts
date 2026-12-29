@@ -4,16 +4,23 @@
 // reason to take one there is none, and what could be read in two ways is marked.
 
 import type { Word } from './pdf-words'
-import { amountOf, bare, DAY, DAY_DONE, dayAt, firmKey, firmsIn, FROM_LABEL, isNote, moneyIn, NET, NUMBER, NUMBER_BARE, OTHER, REGISTER, TAX, TAX_ID, TO_LABEL, TOTAL, WITHOUT_TAX } from './note-words'
+import { kindOf, namesIn, NUMBER_OF, type Kind } from './note-kind'
+import { moneyOf } from './note-money'
+import { amountOf, DAY, DAY_DONE, DAY_INVOICE, dayAt, firmKey, firmsIn, FROM_LABEL, isNote, NUMBER_BARE, OTHER, priced, REGISTER, TAX_ID, TO_LABEL } from './note-words'
+import { partOf, phrasesOf, type Run } from './phrases'
 
+export type { Kind } from './note-kind'
 export interface Found<T = string> { v: T; /** Read in one way only. */ sure: boolean; page: number; box: [x: number, y: number, w: number, h: number] }
-export interface NoteRead { /** `scan`: nothing written in it. `other`: another paper, of which nothing is read. */ is: 'note' | 'scan' | 'other'; supplier?: Found; number?: Found; day?: Found; total?: Found<number> & { money: string } }
+export type FoundMoney = Found<number> & { money: string }
+export interface NoteRead {
+  /** `scan`: nothing written in it. `other`: another paper, of which nothing is read. */ is: 'note' | 'scan' | 'other'
+  /** Of a `note`, which one it is; without it, it is not known. */ kind?: Kind
+  supplier?: Found; number?: Found; day?: Found; /** With its taxes. */ total?: FoundMoney; /** Without them. It is never said as the total. */ net?: FoundMoney
+  /** The delivery notes that an invoice or a credit note names, as they are written. */ names?: string[]
+}
 
-interface Run extends Word { page: number; b: string }
 const mid = (w: Word): number => w.y + w.h / 2
 const place = (r: Run): Pick<Found, 'page' | 'box'> => ({ page: r.page, box: [r.x, r.y, r.w, r.h] })
-/** The part of a run that has the value, near enough to be marked. */
-const partOf = (r: Run, from: number, long = r.t.length - from): Run => { const n = Math.max(1, r.t.length); return { ...r, x: r.x + (r.w * from) / n, w: (r.w * long) / n, t: r.t.slice(from, from + long), b: bare(r.t.slice(from, from + long)) } }
 
 /** What is beside a label: in its own words, to its right with nothing in between, or under it. Only what `take` understands. */
 function beside<T>(all: readonly Run[], label: Run, cut: number, take: (r: Run) => T | null): { r: Run; v: T } | null {
@@ -24,43 +31,40 @@ function beside<T>(all: readonly Run[], label: Run, cut: number, take: (r: Run) 
   if (under) { const v = take(under); if (v !== null) return { r: under, v } }
   return null
 }
-/** How many letters of the text its label takes: accents do not change how many there are once they are joined. */
-const labelled = (r: Run, l: readonly RegExp[]): number | null => { const t = r.t.normalize('NFC').replace(/\p{M}/gu, ''), b = t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); for (const re of l) { const m = re.exec(b); if (m?.[0] && b.length === t.length) return m[0].length } return null }
+/** How many letters of the text its label takes. */
+const labelled = (r: Run, l: readonly RegExp[]): number | null => { for (const re of l) { const m = re.exec(r.b); if (m?.[0]) return m[0].length } return null }
 
-const numberIn = (r: Run): string | null => { const m = /^[:#\s]*([A-Z]{0,6}[-/. ]?\d[A-Z\d]*(?:[-/.][A-Z\d]+)*)$/i.exec(r.t.trim()); return m && (m[1].match(/\d/g) ?? []).length >= 2 && m[1].length <= 26 && !dayAt(m[1]) && !amountOf(m[1]) ? m[1].trim() : null }
+/** What may go after a number in the same line: its day, or another thing that a sign separates. */
+const NUMBER_IN = /^[:#\s]*([A-Z]{0,6}[-/. ]?\d[A-Z\d]*(?:[-/.][A-Z\d]+)*)(?=$|\s*[·|–,;]|\s-\s|\s+(?:de fecha|fecha|data|date|dated|datum|vom|du|del|of|di|de)\b.*\d)/i
+const numberIn = (r: Run): string | null => { const m = NUMBER_IN.exec(r.t.trim()); return m && !/^(?:de|del|du|vom|of|di|do|da|no?|nr|pag|page)\b/i.test(m[1]) && (m[1].match(/\d/g) ?? []).length >= 2 && m[1].length <= 26 && !dayAt(m[1]) && !amountOf(m[1]) ? m[1].trim() : null }
+/** Under a title there may be the tax number of somebody, or a telephone. */
+const NOT_ONE = /^(?:[A-Z]\d{8}|\d{8}[A-Z]|[A-Z]\d{7}[A-Z]|[6-9]\d{8})$/i
 
-function numberOf(all: readonly Run[]): Found | undefined {
-  const got: Array<{ r: Run; v: string }> = []
-  for (const bareOnes of [false, true]) {
-    for (const r of all) { if (OTHER.test(r.b)) continue; const cut = labelled(r, bareOnes ? [NUMBER_BARE] : NUMBER), x = cut === null ? null : beside(all, r, cut, (q) => (OTHER.test(q.b) ? null : numberIn(q))); if (x) got.push(x) }
-    if (got.length) break
+function numberOf(all: readonly Run[], kind: Kind | undefined): Found | undefined {
+  const read = (l: readonly RegExp[]): Found | null | undefined => {
+    // "Albarán 771" with its amount is a line of an invoice, and not the number of this paper.
+    const got = all.flatMap((r) => { if (OTHER.test(r.b) || priced(all, r)) return []; const cut = labelled(r, l), x = cut === null ? null : beside(all, r, cut, (q) => (OTHER.test(q.b) ? null : numberIn(q))); return x && (x.r.page !== r.page || x.r.y === r.y || !NOT_ONE.test(x.v)) ? [x] : [] })
+    if (!got.length) return undefined
+    const { r, v } = got[0]; return new Set(got.map((g) => g.v.toUpperCase())).size === 1 ? { v, sure: true, ...place(partOf(r, Math.max(0, r.t.indexOf(v)), v.length)) } : null
   }
-  const all1 = new Set(got.map((g) => g.v.toUpperCase())); return all1.size === 1 ? { v: got[0].v, sure: true, ...place(got[0].r) } : undefined
+  const own = read(NUMBER_OF[kind ?? 'note']); if (own === null || (!kind && (read(NUMBER_OF.invoice) !== undefined || read(NUMBER_OF.credit) !== undefined))) return undefined
+  return own ?? read([NUMBER_BARE]) ?? undefined
 }
 
 /** In English with numbers, only where the paper is seen to be of who writes the day first; and it is marked. */
 const DAY_FIRST = /\bvat\b|\bltd\b|\bplc\b|£|registered in (?:england|scotland|wales|ireland)/, MONTH_FIRST = /\binc\b|\bllc\b|\bsales tax\b|\bzip\b/
-function dayOf(all: readonly Run[]): Found | undefined {
-  const english = all.some((r) => /\bdelivery (?:note|docket|ticket)\b/.test(r.b)), first = all.some((r) => DAY_FIRST.test(r.b)), month = all.some((r) => MONTH_FIRST.test(r.b))
-  for (const set of [DAY, DAY_DONE]) {
+/** "Rechnung Nr. 12 vom 25.11.2026": the day goes after the number of the title. */
+const AFTER_NUMBER = /^\s*[-·|–,]?\s*(?:de fecha|fecha:?|data:?|date:?|dated|datum:?|vom|du|del?|of|di)\s+/
+function dayOf(all: readonly Run[], kind: Kind | undefined): Found | undefined {
+  const english = all.some((r) => /\bdelivery (?:note|docket|ticket)\b|\binvoice\b|\bcredit note\b/.test(r.b)), first = all.some((r) => DAY_FIRST.test(r.b)), month = all.some((r) => MONTH_FIRST.test(r.b))
+  for (const set of kind === 'invoice' || kind === 'credit' ? [DAY_INVOICE] : [DAY, DAY_DONE]) {
     const got: Array<{ r: Run; v: { day: string; two: string } }> = []
     for (const r of all) { if (OTHER.test(r.b)) continue; const cut = labelled(r, set), x = cut === null ? null : beside(all, r, cut, (q) => dayAt(q.t)); if (x) got.push(x) }
+    if (set !== DAY_DONE) for (const r of all) { const cut = OTHER.test(r.b) ? null : labelled(r, NUMBER_OF[kind ?? 'note']), rest = cut === null ? null : partOf(r, cut), v = rest && numberIn(rest); if (!rest || !v) continue; const at = rest.t.indexOf(v) + v.length, m = AFTER_NUMBER.exec(rest.b.slice(at)), day = m && partOf(rest, at + m[0].length), d = day && dayAt(day.t); if (day && d) got.push({ r: day, v: d }) }
     const days = new Set(got.map((g) => g.v.day)); if (days.size > 1) return undefined
     if (got.length) { const { v, r } = got[0]; if (!v.two || !english) return { v: v.day, sure: true, ...place(r) }; return first && !month ? { v: v.day, sure: false, ...place(r) } : undefined }
   }
   return undefined
-}
-
-function totalOf(all: readonly Run[]): NoteRead['total'] {
-  const near = (test: (r: Run) => boolean): Array<{ r: Run; v: { n: number; money: string }; label: Run }> => all.flatMap((r) => { if (!test(r)) return []; const x = beside(all, r, r.t.length, (q) => amountOf(q.t)); return x ? [{ ...x, label: r }] : [] })
-  // The label is all that its run says: "Total toneladas" is of something else.
-  const got = near((r) => TOTAL.exec(r.b)?.[0].length === r.b.length); if (!got.length || new Set(got.map((g) => g.v.n)).size > 1) return undefined
-  const { r, v, label } = got[0], net = near((x) => NET.test(x.b)), tax = near((x) => TAX.test(x.b)), sums = net.some((a) => tax.some((b) => Math.abs(a.v.n + b.v.n - v.n) < 0.015))
-  // The one that is called total is the one without VAT: how much it is in all is not said.
-  if (!sums && (net.some((a) => a.v.n >= v.n) || all.some((x) => WITHOUT_TAX.test(x.b)))) return undefined
-  const signs = new Set(all.map((x) => amountOf(x.t)?.money || moneyIn(x.t)).filter((m) => m && m !== '$')), money = moneyIn(label.t) || (v.money !== '$' ? v.money : '') || (signs.size === 1 ? [...signs][0] : '')
-  // A sign of dollars is of many countries: which one, only when it is said.
-  return { v: v.n, money: v.money === '$' && money !== 'USD' ? '$' : money, sure: sums || /ttc|iva|vat|mwst|brutto/.test(label.b), ...place(r) }
 }
 
 function supplierOf(all: readonly Run[]): Found | undefined {
@@ -81,8 +85,9 @@ function supplierOf(all: readonly Run[]): Found | undefined {
 }
 
 export function readNote(pages: ReadonlyArray<readonly Word[]>): NoteRead {
-  const all = pages.flatMap((l, i) => l.map((w): Run => ({ ...w, page: i + 1, b: bare(w.t) }))); if (!all.length) return { is: 'scan' }
-  if (!isNote(all.map((r) => r.t))) return { is: 'other' }
-  const supplier = supplierOf(all), number = numberOf(all), day = dayOf(all), total = totalOf(all)
-  return { is: 'note', ...(supplier ? { supplier } : {}), ...(number ? { number } : {}), ...(day ? { day } : {}), ...(total ? { total } : {}) }
+  const all = phrasesOf(pages); if (!all.length) return { is: 'scan' }
+  const is = kindOf(all); if (!is) return { is: 'other' }
+  const its = numberOf(all, is.kind), said = is.weak && !its ? undefined : is.kind; if (!said && !isNote(all.map((r) => r.t))) return { is: 'other' }
+  const kind = said, number = said === is.kind ? its : numberOf(all, undefined), supplier = supplierOf(all), day = dayOf(all, kind), names = kind === 'invoice' || kind === 'credit' ? namesIn(all, number?.v) : []
+  return { is: 'note', ...(kind ? { kind } : {}), ...(supplier ? { supplier } : {}), ...(number ? { number } : {}), ...(day ? { day } : {}), ...moneyOf(all, kind), ...(names.length ? { names } : {}) }
 }

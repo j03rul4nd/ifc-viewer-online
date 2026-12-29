@@ -249,7 +249,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const count = (n: number) => (n > 0 ? <span className="ml-2 tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span> : null)
 
   // Every way in keeps its address; the ones with something inside show it.
-  const small = `min-h-[44px] sm:min-h-[28px] text-left ${GREY}`, photosWay = usePhotosPlace(project, kept, site('Photos and plans')), papersWay = usePapersPlace(kept, f('Documents'), () => open('documents')), issuesWay = useIssuesPlace(project, issues, tx('Issues')), daysWay = useDaysPlace(project, buildT(lang, 'How it gets built')), has = project.deliveries.length > 0
+  const small = `min-h-[44px] sm:min-h-[28px] text-left ${GREY}`, photosWay = usePhotosPlace(project, kept, site('Photos and plans')), papersWay = usePapersPlace(kept, f('Documents'), () => open('documents'), project.deliveries.length ? 1 : 3), issuesWay = useIssuesPlace(project, issues, tx('Issues')), daysWay = useDaysPlace(project, buildT(lang, 'How it gets built')), has = project.deliveries.length > 0
   const list: Array<Place | null | false> = [
     issues.length > 0 && { ...issuesWay, ...(issues.length === late ? { onOpen: () => openWorkspace(`issues?tab=overdue&project=${encodeURIComponent(project.id)}`) } : {}), ...(late > 0 ? { more: <button type="button" onClick={() => openWorkspace(`issues?tab=overdue&project=${encodeURIComponent(project.id)}`)} className={`${small} !text-[var(--danger)]`}>{many(r('{{n}} overdue issue/{{n}} overdue issues'), late, lang)}{settled > 0 && ` (${many(r('{{n}} of them looks fixed or has an answer/{{n}} of them look fixed or have an answer'), settled, lang)})`}</button> } : {}) },
     photosWay, papersWay, daysWay,
@@ -264,7 +264,9 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
     siteOn && !has && { id: 'report', name: k('Report for the client'), testId: 'project-report', onOpen: () => openWorkspace(reportPath(project.id, lastSeven())) },
     siteOn && { id: 'day', name: '', own: <DayLink projectId={project.id} className={small} /> },
   ]
-  const ways = (issues.length > 0 || aside.length > 0 || anyTask || has) && <div className={has ? 'mt-7' : 'mb-6'}><Places testId="project-places" label={seen('What is inside')} list={list.filter((x): x is Place => !!x)} /></div>
+  // With only papers in it, the page is its papers and the place to bring a model: the rest waits in "More".
+  const moves = issues.length > 0 || aside.length > 0 || anyTask || has, inside = (moves ? list : [papersWay]).filter((x): x is Place => !!x)
+  const ways = inside.length > 0 && <div className={has ? 'mt-7' : 'mb-6'}><Places testId="project-places" label={seen('What is inside')} list={inside} /></div>
   const theirs = <Suspense fallback={null}><OwnBlock on="project" projectId={project.id} thing={projectThing(project.id)} name={project.name} className="mt-6 max-w-[520px]" /></Suspense>
   const dialogs = <>
     {giving && <GiveCopy project={project} onClose={() => setGiving(false)} />}

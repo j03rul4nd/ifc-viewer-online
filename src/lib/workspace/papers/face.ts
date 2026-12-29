@@ -7,9 +7,10 @@ import { loadPdfJs } from '../../drawing/pdfjs'
 import { textOf } from '../tables/read-csv'
 import { NotTable } from '../tables/sheet'
 import type { NoteRead } from './note'
+import type { Text } from './texts'
 
 /** Raise it when a face is made in another way: the ones kept are made again. */
-export const FACE_LOOK = 2
+export const FACE_LOOK = 3
 export type NoFace = 'password' | 'broken' | 'empty' | 'old' | 'big' | 'net' | 'gone' | 'slow'
 export interface Face {
   look: number
@@ -21,8 +22,10 @@ export interface Face {
   title?: string; lines?: string[]; word?: true
   why?: NoFace
 }
-export interface Made { face: Face; /** Of a PDF, what its first pages say if it is a delivery note. */ note?: NoteRead }
+export interface Made { face: Face; /** Of a PDF, what it says if it is a delivery note or an invoice. */ note?: NoteRead; /** All its words, when it is short: read in the same opening, to look for it by them (./texts). Kept apart. */ text?: Text }
 
+/** Pages of a paper that is read whole while its face is made. A longer one is read when the faces are done. */
+const SHORT = 12
 /** Of the picture, in pixels: twice what the largest card is wide. */
 const WIDE = 560
 const ext = (n: string): string => /\.([a-z0-9]{1,7})$/i.exec(n)?.[1].toLowerCase() ?? ''
@@ -41,7 +44,7 @@ const none = (why?: NoFace): Made => ({ face: { look: FACE_LOOK, is: 'none', ...
 
 /** One for all of them: the same port is not given twice. */
 let reader: import('pdfjs-dist').PDFWorker | null = null
-async function open(data: Uint8Array): Promise<import('pdfjs-dist').PDFDocumentLoadingTask> {
+export async function openPdf(data: Uint8Array): Promise<import('pdfjs-dist').PDFDocumentLoadingTask> {
   const pdfjs = await loadPdfJs(); if (typeof document !== 'undefined') return pdfjs.getDocument({ data })
   class Canvases { create(w: number, h: number): unknown { const canvas = new OffscreenCanvas(w, h); return { canvas, context: canvas.getContext('2d', { willReadFrequently: true }) } } reset(c: { canvas: OffscreenCanvas }, w: number, h: number): void { c.canvas.width = w; c.canvas.height = h } destroy(c: { canvas: OffscreenCanvas | null; context: unknown }): void { if (c.canvas) c.canvas.width = c.canvas.height = 0; c.canvas = null; c.context = null } }
   class Filters { addFilter(): string { return 'none' } addHCMFilter(): string { return 'none' } addAlphaFilter(): string { return 'none' } addLuminosityFilter(): string { return 'none' } addHighlightHCMFilter(): string { return 'none' } destroy(): void { /* nothing is made */ } }
@@ -50,15 +53,16 @@ async function open(data: Uint8Array): Promise<import('pdfjs-dist').PDFDocumentL
 }
 
 async function pdfFace(b: Blob): Promise<Made> {
-  let task: Awaited<ReturnType<typeof open>>
-  try { task = await open(new Uint8Array(await b.arrayBuffer())) } catch { return none('net') }
+  let task: Awaited<ReturnType<typeof openPdf>>
+  try { task = await openPdf(new Uint8Array(await b.arrayBuffer())) } catch { return none('net') }
   try {
     const doc = await task.promise, page = await doc.getPage(1), one = page.getViewport({ scale: 1 }), v = page.getViewport({ scale: WIDE / one.width }), c = canvasOf(Math.round(v.width), Math.min(Math.round(v.height), WIDE * 3)), ctx = c.getContext('2d') as CanvasRenderingContext2D
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height) // theme-allow-color: a sheet of paper is white
     await page.render({ canvasContext: ctx, viewport: v }).promise
-    const image = await save(c), [{ wordsOf }, { readNote }] = await Promise.all([import('./pdf-words'), import('./note')]), words = [await wordsOf(page)]
-    for (let i = 2; i <= Math.min(doc.numPages, 3); i++) words.push(await wordsOf(await doc.getPage(i)))
-    return { note: readNote(words), face: { look: FACE_LOOK, is: 'picture', ...(image ? { image } : {}), tall: one.height / one.width, pages: doc.numPages } }
+    const image = await save(c), [{ wordsOf }, { readNote }, { lettersOf, textWith }] = await Promise.all([import('./pdf-words'), import('./note'), import('./texts')]), words = [await wordsOf(page)], short = doc.numPages <= SHORT
+    // Its first pages and the last one, where a long invoice has its total; the ones between them are left empty, in their place.
+    for (let i = 2; i <= doc.numPages; i++) words.push(short || i <= 3 || i === doc.numPages ? await wordsOf(await doc.getPage(i)) : [])
+    return { note: readNote(words), ...(short ? { text: textWith(words.map(lettersOf), doc.numPages) } : {}), face: { look: FACE_LOOK, is: 'picture', ...(image ? { image } : {}), tall: one.height / one.width, pages: doc.numPages } }
   } catch (e) { const n = (e as { name?: string }).name; return none(n === 'PasswordException' ? 'password' : 'broken') } finally { void task.destroy() }
 }
 

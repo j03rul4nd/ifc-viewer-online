@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { fileOf } from '../../evidence/store'
 import { FACE_LOOK, makeFace, type Face, type Made } from './face'
-import { faceKey, facesKept, keepFace, type KeptFace } from './faces-store'
+import { faceKey, facesKept, keepFace, keepText, type KeptFace } from './faces-store'
+import type { Text } from './texts'
 
 export interface Asked { id: string; name: string }
 const known = new Map<string, KeptFace>(), subs = new Set<() => void>(), waiting = new Map<string, Asked>()
@@ -18,15 +19,18 @@ const tell = (): void => { if (told) return; told = true; setTimeout(() => { tol
 const MOST_MS = 45_000
 
 const fell = (w: Worker): void => { w.terminate(); if (worker === w) worker = null }
-function apart(blob: Blob, name: string): Promise<Made | null | 'slow' | 'no'> {
+/** In its thread. `text`: only its words, of a long one. */
+export function apart(blob: Blob, name: string): Promise<Made | null | 'slow' | 'no'>
+export function apart(blob: Blob, name: string, text: true): Promise<Text | null | 'slow' | 'no'>
+export function apart(blob: Blob, name: string, text?: true): Promise<unknown> {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return Promise.resolve('no')
   try { worker ??= new Worker(new URL('../../../workers/faces.worker.ts', import.meta.url), { type: 'module', name: 'faces' }) } catch { return Promise.resolve('no') }
   const w = worker, n = ++count
   return new Promise((res) => {
-    const end = (x: Made | null | 'slow' | 'no'): void => { clearTimeout(t); w.removeEventListener('message', got); w.removeEventListener('error', bad); res(x) }
-    const got = (e: MessageEvent<{ n: number; made: Made | null }>): void => { if (e.data.n === n) end(e.data.made) }, bad = (): void => { fell(w); end('no') }
+    const end = (x: unknown): void => { clearTimeout(t); w.removeEventListener('message', got); w.removeEventListener('error', bad); res(x) }
+    const got = (e: MessageEvent<{ n: number; made: unknown }>): void => { if (e.data.n === n) end(e.data.made) }, bad = (): void => { fell(w); end('no') }
     const t = setTimeout(() => { fell(w); end('slow') }, MOST_MS)
-    w.addEventListener('message', got); w.addEventListener('error', bad); w.postMessage({ n, blob, name })
+    w.addEventListener('message', got); w.addEventListener('error', bad); w.postMessage({ n, blob, name, text })
   })
 }
 const nothing = (why: Face['why']): Made => ({ face: { look: FACE_LOOK, is: 'none', why } })
@@ -34,10 +38,11 @@ async function one(a: Asked): Promise<void> {
   const k = faceKey(a.id, a.name), had = (await facesKept([k])).get(k); if (had) { known.set(k, had); tell(); return }
   const blob = await fileOf(a.id, 'original') ?? await fileOf(a.id, 'work')
   // One that is not here may come later: nothing is kept of it.
-  if (!blob) { known.set(k, nothing('gone')); absent.set(k, a); look(); tell(); return }
+  if (!blob) { known.set(k, (await facesKept([k], true)).get(k) ?? nothing('gone')); absent.set(k, a); look(); tell(); return }
   let made = await apart(blob, a.name)
   if (made === 'no' || made === null) made = await makeFace(blob, a.name)
-  const got = made === 'slow' ? nothing('slow') : made ?? nothing('broken')
+  const { text, ...got } = made === 'slow' ? nothing('slow') : made ?? nothing('broken')
+  if (text) await keepText(a.id, a.name, text)
   known.set(k, got); tell()
   // What opens it did not come: it is asked for again in a while, and nothing is kept.
   if (got.face.why === 'net') { late.set(k, a); wait(); return }
@@ -70,6 +75,8 @@ async function ask(l: readonly Asked[]): Promise<void> {
 }
 /** Tried again: the file came back, or there is network now. */
 export const again = (a: Asked): void => { known.delete(faceKey(a.id, a.name)); void ask([a]) }
+/** There are faces on their way: what can wait, waits. */
+export const making = (): boolean => going || waiting.size > 0
 /** One without waiting for a screen. */
 export async function faceOf(a: Asked): Promise<KeptFace | null> { await ask([a]); const k = faceKey(a.id, a.name); while (waiting.has(k)) await new Promise((r) => setTimeout(r, 40)); return known.get(k) ?? null }
 

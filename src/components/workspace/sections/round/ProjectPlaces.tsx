@@ -29,11 +29,11 @@ export function usePhotosPlace(project: Project, kept: Evidence | 'loading', nam
   const l = kept === 'loading' ? [] : [...kept.proofs].sort((a, b) => b.addedAt.localeCompare(a.addedAt))
   return { id: 'photos', name, onOpen: () => openWorkspace(sitePath(project.id)), ...(l.length ? { at: l[0].addedAt, figure: l.length, says: many(t('{{n}} photo/{{n}} photos'), l.length), piece: l.slice(0, 3).map((p) => <span key={p.id} className="block w-[74px] h-[56px] rounded-[6px] overflow-hidden"><Thumb id={p.id} alt="" turn={0} /></span>) } : {}) }
 }
-/** The first page of the last one. */
-export function usePapersPlace(kept: Evidence | 'loading', name: string, onOpen: () => void): Place | null {
-  const { t, many } = useSeen(), l = useMemo(() => (kept === 'loading' ? [] : /* The older ones are under the one that is valid, as in their page. */ kept.papers.filter((p) => !kept.papers.some((q) => q.id !== p.id && olderSaid(q) === p.id)).sort((a, b) => b.addedAt.localeCompare(a.addedAt))), [kept]), faces = useFaces(useMemo(() => l.slice(0, 1).map((p) => ({ id: p.id, name: p.name })), [l]))
+/** The first page of the last one; `most`: of several, when there is little else in the project. */
+export function usePapersPlace(kept: Evidence | 'loading', name: string, onOpen: () => void, most = 1): Place | null {
+  const { t, many } = useSeen(), l = useMemo(() => (kept === 'loading' ? [] : /* The older ones are under the one that is valid, as in their page. */ kept.papers.filter((p) => !kept.papers.some((q) => q.id !== p.id && olderSaid(q) === p.id)).sort((a, b) => b.addedAt.localeCompare(a.addedAt))), [kept]), faces = useFaces(useMemo(() => l.slice(0, most).map((p) => ({ id: p.id, name: p.name })), [l, most]))
   if (!isSiteOn() || !l.length) return null
-  return { id: 'documents', name, testId: 'project-documents', onOpen, at: l[0].addedAt, figure: l.length, says: many(t('{{n}} document/{{n}} documents'), l.length), piece: <span className="block w-[44px] h-[56px] rounded-[6px] overflow-hidden border border-[var(--border)]"><Face p={l[0]} k={faces.of(l[0])} small /></span> }
+  return { id: 'documents', name, testId: 'project-documents', onOpen, at: l[0].addedAt, figure: l.length, says: many(t('{{n}} document/{{n}} documents'), l.length), piece: l.slice(0, most).map((p) => <span key={p.id} className="block w-[44px] h-[56px] rounded-[6px] overflow-hidden border border-[var(--border)]"><Face p={p} k={faces.of(p)} small /></span>) }
 }
 /** The faces of the last ones that moved. */
 export function useIssuesPlace(project: Project, issues: readonly Issue[], name: string): Omit<Place, 'more'> {
