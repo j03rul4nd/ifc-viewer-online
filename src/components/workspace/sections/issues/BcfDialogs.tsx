@@ -18,7 +18,7 @@ import { wsLocale } from '../../i18n'
 import { NO_PROJECT } from '../../../../lib/workspace/work/extra'
 import { issueCol, issueKeyOf } from '../../../../lib/workspace/work/work-all'
 import { beforeWriting, papersInIt, readBcf, writeBcf, type Going } from '../../../../lib/workspace/issues/bcf-file'
-import { askKey, bring, newsIn, plan, type Came, type Done, type Plan, type Returned } from '../../../../lib/workspace/bcf/bring'
+import { askKey, bring, without, newsIn, plan, type Came, type Done, type Plan, type Returned } from '../../../../lib/workspace/bcf/bring'
 import { asksOf } from '../../../../lib/workspace/bcf/back'
 import type { Lost, Losses } from '../../../../lib/workspace/bcf/convert'
 import type { Ver } from '../../../../lib/workspace/bcf/kept'
@@ -26,7 +26,7 @@ import { isSiteOn } from '../../../../lib/evidence/flag'
 import { GONE } from '../../../../lib/workspace/bcf/bring'
 import { keepTrace, undoImport, type Undone } from '../../../../lib/workspace/bcf/undo'
 import { headerOf, projectsFor } from '../../../../lib/workspace/bcf/which-project'
-import { Damaged, DeletedHere, Names } from './BcfCame'
+import { Damaged, ComeIn, DeletedHere, Names } from './BcfCame'
 import { UndoneText } from './UndoImport'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { notBack } from '../../../../lib/workspace/bcf/last-sent'
@@ -151,7 +151,7 @@ export function ImportBcf({ projects, start, onClose, onDone }: { projects: read
   const [file, setFile] = useState<{ came: Came; plan: Plan; next: ReadonlyMap<string, Partial<Issue>>; papers: ReadonlyMap<string, readonly Paper[]>; /** As they are seen here: with what is covered painted. */ seen: Readonly<Record<string, string>> } | null>(null)
   const [state, setState] = useState<'idle' | 'busy' | 'bad' | 'empty' | 'full' | 'blocked'>('idle')
   const [projectId, setProjectId] = useState(active.length === 1 ? active[0].id : ''), [where, setWhere] = useState<{ of: Came; p: Project; w: Where | null; s: Sorted | null } | null>(null), [answers, setAnswers] = useState<ReadonlyMap<string, string>>(new Map())
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()), [off, setOff] = useState<ReadonlySet<string>>(new Set())
   const [done, setDone] = useState<(Done & { ok: true }) | null>(null), [undone, setUndone] = useState<Undone | null>(null), [later, setLater] = useState(false), [broken, setBroken] = useState<readonly string[]>([]), [tie, setTie] = useState<readonly string[]>([])
   const [over, setOver] = useState(false), [cameWith, setWith] = useState<CameWith | null>(null)
   const [me, setMe] = usePerson()
@@ -161,7 +161,7 @@ export function ImportBcf({ projects, start, onClose, onDone }: { projects: read
 
   const read = async (f: File | undefined): Promise<void> => {
     if (!f) return
-    setState('busy'); setFile(null); setChosen(new Set()); setBroken([]); setTie([]); if (!touched.current && active.length > 1) setProjectId('')
+    setState('busy'); setFile(null); setChosen(new Set()); setOff(new Set()); setBroken([]); setTie([]); if (!touched.current && active.length > 1) setProjectId('')
     let came: Came
     try { came = await readBcf(f) } catch { setState('bad'); return }
     setBroken(came.broken ?? []); if (!came.topics.length) { setState('empty'); return }
@@ -186,19 +186,20 @@ export function ImportBcf({ projects, start, onClose, onDone }: { projects: read
     return () => { on = false }
   }, [came, projectId])
 
-  const p = file?.plan, fresh = new Set(p?.fresh.map((t) => t.guid)), revived = p?.gone.filter((r) => chosen.has(askKey(r.issue.guid, GONE))) ?? [], out = new Set(p?.gone.filter((r) => !revived.includes(r)).map((r) => r.issue.guid)), ofIssue = new Map([...(p?.returned ?? []).map((r) => [r.issue.guid, r.issue.projectId] as const), ...revived.map((r) => [r.issue.guid, projects.some((x) => x.id === r.issue.projectId) ? r.issue.projectId : undefined] as const)]), hasPlace = (g: string): boolean => (fresh.has(g) ? !!projectId : !!ofIssue.get(g))
+  const p = file?.plan, enter = (p?.fresh.length ?? 0) - off.size, fresh = new Set(p?.fresh.map((t) => t.guid)), revived = p?.gone.filter((r) => chosen.has(askKey(r.issue.guid, GONE))) ?? [], out = new Set([...off, ...(p?.gone.filter((r) => !revived.includes(r)).map((r) => r.issue.guid) ?? [])]), ofIssue = new Map([...(p?.returned ?? []).map((r) => [r.issue.guid, r.issue.projectId] as const), ...revived.map((r) => [r.issue.guid, projects.some((x) => x.id === r.issue.projectId) ? r.issue.projectId : undefined] as const)]), hasPlace = (g: string): boolean => (fresh.has(g) ? !!projectId : !!ofIssue.get(g))
   const news = p ? newsIn(p) : [], other = (r: Returned): Paper[] => (hasPlace(r.issue.guid) ? (file?.papers.get(r.issue.guid) ?? []).filter((x) => x.instead) : []), keysOf = (r: Returned): string[] => [...asksOf(r.back), ...other(r).map((x) => paperKey(x.id))]
   const asking = [...(p?.returned ?? []), ...revived].filter((r) => keysOf(r).length), asks = asking.reduce((n, r) => n + keysOf(r).length, 0), old = p?.returned.filter((r) => r.back.old).length ?? 0
   const count = (yes: boolean): number => [...(file?.papers ?? [])].reduce((n, [g, l]) => n + (!out.has(g) && hasPlace(g) === yes ? l.filter((x) => !yes || !x.instead).length : 0), 0), attach = count(true), loose = count(false)
   const every = useIssues(), absent = useMemo(() => { const l = new Set(came ? notBack([...came.topics.map((t) => t.guid), ...(came.broken ?? [])]) : []); return l.size && every ? every.filter((i) => l.has(i.guid)) : [] }, [came, every])
-  const quiet = p ? p.returned.filter((r) => !news.includes(r) && !asking.includes(r)).length : 0, any = !!p && p.fresh.length + news.length + asks + attach + revived.length > 0
+  const quiet = p ? p.returned.filter((r) => !news.includes(r) && !asking.includes(r)).length : 0, any = !!p && enter + news.length + asks + attach + revived.length > 0
   const sorted = came && where?.of === came && where.p.id === projectId ? where.s : null
   const add = async (): Promise<void> => {
     if (!file) return
     setState('busy')
-    const r = await bring(file.came, file.plan, chosen, me, projectId || undefined, undefined, sorted ? piecesOf(sorted, answers) : undefined).catch(() => ({ ok: false as const }))
+    const its = without(file.came, file.plan, off), files = new Map([...file.papers].filter(([g]) => !off.has(g)))
+    const r = await bring(its.came, its.plan, chosen, me, projectId || undefined, undefined, sorted ? piecesOf(sorted, answers) : undefined).catch(() => ({ ok: false as const }))
     if (!r.ok) { setState('full'); return }
-    const w = file.papers.size ? await papers().then((m) => m.attachCame(file.papers, me, chosen)).catch(() => ({ did: [], until: '', files: 0, noRoom: [...file.papers.values()].flat().map((x) => x.name), undo: async () => true })) : null, trace = { ...r.trace, ...(w ? { papers: w.did, until: w.until || r.trace.until } : {}) }
+    const w = files.size ? await papers().then((m) => m.attachCame(files, me, chosen)).catch(() => ({ did: [], until: '', files: 0, noRoom: [...files.values()].flat().map((x) => x.name), undo: async () => true })) : null, trace = { ...r.trace, ...(w ? { papers: w.did, until: w.until || r.trace.until } : {}) }
     // Its page is of the round: without it nobody would find it.
     setLater(round && r.fresh + r.back + r.changed + (w?.files ?? 0) > 0 && await keepTrace(trace).catch(() => false)); setWith(w); setDone({ ...r, trace }); setState('idle')
   }
@@ -234,10 +235,11 @@ export function ImportBcf({ projects, start, onClose, onDone }: { projects: read
         {state === 'blocked' && <p role="alert" className="text-[13px] text-[var(--danger)]">{b('What this browser keeps could not be read, so nothing was brought in. Reload the page and try again.')}</p>}
         {file && p && came && <>
           <div role="status" data-testid="bcf-came">
-            {any || p.gone.length ? <p className="text-[15px] font-medium">{[p.fresh.length && many('{{n}} new/{{n}} new', p.fresh.length), news.length && many('{{n}} that was here, with news/{{n}} that were here, with news', news.length), asks && many('{{n}} thing to choose/{{n}} things to choose', asks), attach && many('{{n}} attached file/{{n}} attached files', attach), p.gone.length && many('{{n}} deleted here/{{n}} deleted here', p.gone.length), quiet && many('{{n}} with nothing new/{{n}} with nothing new', quiet)].filter(Boolean).join(' · ')}</p> : <p className="text-[15px] font-medium">{b('There was nothing new, and nothing changed.')}</p>}
+            {any || p.gone.length ? <p className="text-[15px] font-medium">{[enter && many('{{n}} new/{{n}} new', enter), news.length && many('{{n}} that was here, with news/{{n}} that were here, with news', news.length), asks && many('{{n}} thing to choose/{{n}} things to choose', asks), attach && many('{{n}} attached file/{{n}} attached files', attach), p.gone.length && many('{{n}} deleted here/{{n}} deleted here', p.gone.length), quiet && many('{{n}} with nothing new/{{n}} with nothing new', quiet)].filter(Boolean).join(' · ')}</p> : <p className="text-[15px] font-medium">{b('There was nothing new, and nothing changed.')}</p>}
             {absent.length > 0 && <div data-testid="bcf-absent" className="mt-1"><p className="text-[13px]">{many('{{n}} issue went with these in your last BCF, and is not in this one. Here it stays as it was:/{{n}} issues went with these in your last BCF, and are not in this one. Here they stay as they were:', absent.length)}</p><Names list={absent.map((i) => `${tagOf(i)}${i.title}`)} /></div>}
             {old > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{many('{{n}} comes from an older file: only what was missing is added./{{n}} come from an older file: only what was missing is added.', old)}</p>}
           </div>
+          {p.fresh.length > 1 && <ComeIn list={p.fresh} off={off} set={setOff} />}
           <DeletedHere list={p.gone} me={me} taken={new Set(every?.map((i) => i.n))} chosen={chosen} set={(k, yes) => setChosen((c) => { const n = new Set(c); if (yes) n.add(k); else n.delete(k); return n })} />
           {asks > 0 && (
             <section className="flex flex-col gap-3 rounded-[10px] border border-[var(--border)] p-3" aria-label={b('Different here and in the file')}>

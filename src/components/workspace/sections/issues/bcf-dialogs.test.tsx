@@ -37,6 +37,15 @@ it('another picture, another document and the words that somebody changed are as
   const [i] = await I.allIssues(), c = i.comments[0]; expect(c).toMatchObject({ by: 'ana@example.com', text: 'Mira esto', changed: { by: 'Paula', text: 'No mires' } })
   act(() => root!.unmount()); show(createElement(C.default, { c })); expect(text()).toBe('Paula changed it in another program:No mires')
 })
+it('one of the new ones can be left out: nothing of it is kept, and another day it is new again', async () => {
+  const c = await came(F.FILE21), t = c.topics[0], two = 'c1b2c3d4-0000-4000-8000-000000000002'
+  file.came = { ...c, topics: [t, { ...t, guid: two, title: 'The other one', viewpoints: [], comments: [] }], kept: [...c.kept, { ...c.kept[0], guid: two }] }
+  show(createElement(D.ImportBcf, { projects: [], start: new File(['x'], 'back.bcfzip'), onClose: () => undefined, onDone: () => undefined })); await until(() => text().includes('2 new'))
+  const box = [...document.querySelectorAll('label')].find((l) => l.textContent === 'The other one')!.querySelector('input')!; act(() => box.click()); expect(text()).toContain('1 new')
+  const name = document.querySelector<HTMLInputElement>('input[type=text], input:not([type])'); if (name) act(() => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(name, 'Gael'); name.dispatchEvent(new Event('input', { bubbles: true })) })
+  press('Bring in'); await until(() => text().includes('Brought in: ')); expect((await I.allIssues()).map((i) => i.guid)).toEqual([t.guid])
+  expect((await B.plan(file.came as Came))!.fresh.map((x) => x.guid)).toEqual([two])
+})
 it('before it goes out: how many go with a camera, and how many without a picture', async () => {
   await start(); const [i] = await I.allIssues(), bare = { ...i, guid: 'b1b2c3d4-0000-4000-8000-000000000009', n: 2, viewpoints: [], comments: [] }
   show(createElement(D.ExportBcf, { shown: [], all: [i, bare], tell: async (l) => l, onClose: () => undefined })); await until(() => text().includes('With a camera that shows where: 1 of 2')); expect(text()).toContain('1 issue goes without a picture.')

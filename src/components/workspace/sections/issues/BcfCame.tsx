@@ -1,7 +1,7 @@
 // What a file says when it comes in and is not simply new: what is damaged, what
 // had been deleted here, and long lists of names, that go under a fold.
 
-import { Fold } from '../../ui'
+import { Fold, Quiet } from '../../ui'
 import { tagOf } from '../../../../lib/workspace/share/number'
 import { localDay } from '../../../../lib/workspace/issues/model'
 import { askKey, GONE, type Deleted } from '../../../../lib/workspace/bcf/bring'
@@ -19,6 +19,19 @@ export function Names({ list }: { list: readonly string[] }) {
 export function Damaged({ folders }: { folders: readonly string[] }) {
   const { many } = useB(); if (!folders.length) return null
   return <div role="alert" data-testid="bcf-damaged" className="text-[13px]"><p className="font-medium text-[var(--danger)]">{many('{{n}} issue is damaged and did not come in. Ask for the file again./{{n}} issues are damaged and did not come in. Ask for the file again.', folders.length)}</p><Names list={folders} /></div>
+}
+
+/** The new ones, all ticked: who gets forty and wants three does not delete thirty-seven afterwards. */
+export function ComeIn({ list, off, set }: { list: ReadonlyArray<{ guid: string; title: string }>; off: ReadonlySet<string>; set: (off: ReadonlySet<string>) => void }) {
+  const { b } = useB()
+  return (
+    <Fold testid="bcf-come-in" label={b('Choose which ones come in')}>
+      {list.length > FIRST && <div className="mb-1 flex flex-wrap gap-2"><Quiet onClick={() => set(new Set())}>{b('All of them')}</Quiet><Quiet onClick={() => set(new Set(list.map((t) => t.guid)))}>{b('None of them')}</Quiet></div>}
+      <ul className="m-0 p-0 list-none">{list.map((t) => <li key={t.guid}><label className="flex min-h-[44px] sm:min-h-[34px] items-start gap-2 py-1.5 cursor-pointer text-[13px]">
+        <input type="checkbox" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[var(--accent)]" checked={!off.has(t.guid)} onChange={(e) => { const n = new Set(off); if (e.target.checked) n.delete(t.guid); else n.add(t.guid); set(n) }} />
+        <span className="min-w-0 [overflow-wrap:anywhere]">{t.title}</span></label></li>)}</ul>
+    </Fold>
+  )
 }
 
 /** `taken`: the numbers that are in use. */

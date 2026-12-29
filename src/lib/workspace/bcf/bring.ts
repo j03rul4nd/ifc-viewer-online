@@ -52,6 +52,12 @@ export function rowsAfter(c: Came, p: Plan, back: readonly Deleted[] = []): Row[
   })
 }
 
+/** Without the new ones that somebody leaves out: nothing of them is kept, and another day they are new again. */
+export function without(c: Came, p: Plan, off: ReadonlySet<string>): { came: Came; plan: Plan } {
+  const out = new Set(p.fresh.flatMap((t) => (off.has(t.guid) ? [t.guid] : []))), stays = (x: { guid: string }): boolean => !out.has(x.guid)
+  return out.size ? { came: { ...c, topics: c.topics.filter(stays), kept: c.kept.filter(stays) }, plan: { ...p, fresh: p.fresh.filter(stays) } } : { came: c, plan: p }
+}
+
 export type Done = { ok: false } | { ok: true; fresh: number; /** Deleted, and here again. */ back: number; changed: number; trace: Trace; /** The original could not be kept: they go out again with only what the app understands. */ bare: boolean; undo: () => Promise<boolean> }
 export async function bring(c: Came, p: Plan, chosen: ReadonlySet<string>, by: string, projectId?: string, at = new Date().toISOString(), /** Of which model each piece is, and its name, where the file only says a GlobalId (./models). */ pieces?: (g: string) => Partial<Element> | undefined): Promise<Done> {
   const named = (i: Issue): Issue => (pieces && i.elements.some((e) => e.m === undefined && pieces(e.g)) ? { ...i, elements: i.elements.map((e) => (e.m === undefined ? { ...pieces(e.g), ...e } : e)) } : i)
