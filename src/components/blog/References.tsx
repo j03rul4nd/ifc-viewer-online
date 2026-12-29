@@ -1,6 +1,7 @@
 import React from 'react'
 import * as Icons from '../Icons'
-import { getBlogPost, type BlogReference } from '../../lib/blog-posts'
+import { getBlogCard } from '../../lib/blog-library'
+import type { BlogReference } from '../../lib/blog-posts'
 import { editorialCopy } from '../../lib/blog-editorial-copy'
 import './editorial.css'
 
@@ -78,7 +79,7 @@ export function Citation({ id, text }: { id: string; text?: string }) {
   if (!ctx || !ref) return <>{text}</>
   const copy = editorialCopy(ctx.lang)
   const n = index + 1
-  const linked = ref.to ? getBlogPost(ref.to, ctx.lang) : undefined
+  const linked = ref.to ? getBlogCard(ref.to, ctx.lang) : undefined
 
   return (
     <span ref={wrapRef} className="relative inline">
@@ -213,7 +214,7 @@ export function PostPreviewLink({ slug, lang, href, className, onNavigate, child
   const timer = React.useRef<number>()
   const wrapRef = React.useRef<HTMLSpanElement>(null)
   const [shift, setShift] = React.useState(0)
-  const post = getBlogPost(slug, lang)
+  const post = getBlogCard(slug, lang)
   const cardId = React.useId()
   // Hover intent: only after the pointer rests, so skimming the text with the
   // mouse doesn't flash cards. Touch never gets here (no hover) and navigates.

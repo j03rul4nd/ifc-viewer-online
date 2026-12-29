@@ -4,7 +4,8 @@
 
 import { postHero } from './blog-hero'
 import { localizedSrc } from './blog-image-lang'
-import type { BlogPost } from './blog-posts'
+import type { PostSummary } from './blog-card'
+import type { AnyPost } from './blog-related'
 import { filterBlogPosts, type BlogJourney } from './blog-hub'
 import { foundationalPosts } from './blog-topics'
 
@@ -25,7 +26,8 @@ const isPhoto = (src: string | undefined): src is string =>
  * draws its topic tile). Diagrams (PNG/SVG) are skipped: they are pages of
  * small text that nobody can read at card size.
  */
-export function cardImage(post: BlogPost): CardImage | null {
+export function cardImage(post: AnyPost): CardImage | null {
+  if ('picture' in post) return post.picture
   const hero = postHero(post)
   if (isPhoto(hero)) {
     const compact = hero.replace(/-1600x900(\.jpe?g)$/i, '-800x450$1')
@@ -56,14 +58,14 @@ const TILE_TERMS: ReadonlyArray<readonly [label: string, pattern: RegExp]> = [
 ]
 
 /** The word drawn on a card that has no capture, or null to draw the topic icon. */
-export function tileTerm(post: BlogPost): string | null {
+export function tileTerm(post: PostSummary): string | null {
   const find = (text: string) => TILE_TERMS.find(([, pattern]) => pattern.test(text))?.[0] ?? null
   // The slug carries the English subject into every translation.
   return find(`${post.title} ${sourceSlug(post).replace(/-/g, ' ')}`)
 }
 
 /** What a post and its translations have in common: the key, or the shared slug. */
-const sourceSlug = (post: BlogPost) => post.translationKey ?? post.slug
+const sourceSlug = (post: PostSummary) => post.translationKey ?? post.slug
 
 /**
  * Hand-picked answers per journey, by translation key (the English
@@ -91,7 +93,7 @@ export const FINDER_TOPIC: Record<string, string> = {
 }
 
 /** The picks that exist in this language, completed with the journey's most-referenced guides. */
-export function finderGuides(posts: BlogPost[], journey: BlogJourney, limit = 3): BlogPost[] {
+export function finderGuides<P extends AnyPost>(posts: P[], journey: BlogJourney, limit = 3): P[] {
   const bySource = new Map(posts.map((p) => [sourceSlug(p), p]))
   const picks = (FINDER_PICKS[journey.id] ?? []).flatMap((slug) => bySource.get(slug) ?? [])
   if (picks.length >= limit) return picks.slice(0, limit)

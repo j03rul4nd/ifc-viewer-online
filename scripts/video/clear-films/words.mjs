@@ -21,10 +21,21 @@ export const WORDS = {
   ],
   // Seconds of the film. Lowest 16 % quiet in all of them; the stair knock is at 2.3, the name comes when she of the door is inside.
   pro: [
-    [0.4, 2.1, { en: 'What does not fit?', es: '¿Qué no encaja?', de: 'Was passt hier nicht?', fr: 'Qu’est-ce qui cloche ?', pt: 'O que não encaixa?', it: 'Che cosa non torna?', ca: 'Què no encaixa?', zh: '哪里不对劲？', ja: 'どこがおかしい？', th: 'ตรงไหนไม่ลงตัว' }],
-    [13.2, 15.2, { en: 'It was already|on the plans.', es: 'Ya estaba|en el plano.', de: 'Es stand schon|im Plan.', fr: 'C’était déjà|sur le plan.', pt: 'Já estava|no projeto.', it: 'Era già|nel progetto.', ca: 'Ja era|al plànol.', zh: '其实图纸上，|早就有了。', ja: '図面の中に、|もうありました。', th: 'มันอยู่ในแบบ|ตั้งแต่แรกแล้ว' }],
-    [18.3, 20.3, { en: 'Everyone fixes|their own part.', es: 'Cada uno|corrige lo suyo.', de: 'Alle korrigieren|ihren eigenen Teil.', fr: 'Chacun corrige|sa partie.', pt: 'Cada um corrige|a sua parte.', it: 'Ognuno corregge|la sua parte.', ca: 'Cadascú corregeix|la seva part.', zh: '各人修改|自己的部分。', ja: '直すのは、|それぞれの担当者。', th: 'แต่ละคนแก้|ส่วนของตัวเอง' }],
-    [23.7, 26.7, { en: 'Seen before|it was built.', es: 'Visto antes|de construirlo.', de: 'Gesehen, bevor|gebaut wurde.', fr: 'Vu avant|de construire.', pt: 'Visto antes|de construir.', it: 'Visto prima|di costruire.', ca: 'Vist abans|de construir-ho.', zh: '动工之前，|就看到了。', ja: '建てる前に、|気づきました。', th: 'เห็นก่อน|ลงมือสร้าง' }],
+    [1.0, 4.9, { es: '¿Nadie lo vio|antes?', en: 'Did nobody|see it before?', ca: 'Ningú no ho|va veure abans?', fr: 'Personne ne l’a|vu avant ?', de: 'Hat das vorher|keiner gesehen?', it: 'Nessuno l’ha|visto prima?', pt: 'Ninguém viu|isto antes?', ja: '誰も|気づかなかった？', zh: '之前|没人发现吗？', th: 'ไม่มีใครเห็น|ก่อนเลยหรือ' }],
+    [9.4, 11.5, { es: 'Ya estaba|dibujado así.', en: 'It was drawn|like that.', ca: 'Ja estava|dibuixat així.', fr: 'C’était déjà|dessiné comme ça.', de: 'Es war schon|so gezeichnet.', it: 'Era già|disegnato così.', pt: 'Já estava|desenhado assim.', ja: '図面が、|もうこうでした。', zh: '图纸上早就|这样画了。', th: 'ในแบบก็วาดไว้|อย่างนี้แล้ว' }],
+    [13.9, 16.4, { es: 'El programa|los encuentra solo.', en: 'The program finds|them by itself.', ca: 'El programa|els troba tot sol.', fr: 'Le programme|les trouve tout seul.', de: 'Das Programm|findet sie von selbst.', it: 'Il programma|le trova da solo.', pt: 'O programa|encontra-os sozinho.', ja: '見つけるのは、|プログラム。', zh: '程序|自己找出来。', th: 'โปรแกรม|หาเจอเอง' }],
+    [18.4, 20.8, { es: 'Y lo envías|con tu logo.', en: 'And you send it|with your logo.', ca: 'I ho envies|amb el teu logo.', fr: 'Et vous l’envoyez|avec votre logo.', de: 'Sie senden es|mit Ihrem Logo.', it: 'E lo invii|con il tuo logo.', pt: 'E envia-o com|o seu logótipo.', ja: '自社のロゴで|送れます。', zh: '带上您的标志|发出去。', th: 'แล้วส่งไป|พร้อมโลโก้ของคุณ' }],
+    [21.1, 22.75, { es: 'Lo corriges|en tu plano.', en: 'You fix it|in your drawing.', ca: 'Ho corregeixes|al teu plànol.', fr: 'Vous corrigez|sur votre plan.', de: 'Sie ändern es|in Ihrem Plan.', it: 'Lo correggi|nel tuo disegno.', pt: 'Corrige-o|no seu desenho.', ja: '直すのは、|自分の図面で。', zh: '您在自己的|图纸里改好。', th: 'คุณแก้|ในแบบของคุณ' }],
+    [23.3, 25.95, { es: 'Y la versión nueva|lo confirma.', en: 'And the new version|confirms it.', ca: 'I la versió nova|ho confirma.', fr: 'Et la nouvelle version|le confirme.', de: 'Und die neue Version|bestätigt es.', it: 'E la nuova versione|lo conferma.', pt: 'E a nova versão|confirma-o.', ja: '新しい版で、|確かめられます。', zh: '新版本会确认|已经改好。', th: 'แล้วเวอร์ชันใหม่|ก็ยืนยัน' }],
+  ],
+  // The tall one shows the window a second later: that line waits for it.
+  'pro-tall': [
+    [1.0, 4.9, { es: '¿Nadie lo vio|antes?', en: 'Did nobody|see it before?', ca: 'Ningú no ho|va veure abans?', fr: 'Personne ne l’a|vu avant ?', de: 'Hat das vorher|keiner gesehen?', it: 'Nessuno l’ha|visto prima?', pt: 'Ninguém viu|isto antes?', ja: '誰も|気づかなかった？', zh: '之前|没人发现吗？', th: 'ไม่มีใครเห็น|ก่อนเลยหรือ' }],
+    [9.4, 11.5, { es: 'Ya estaba|dibujado así.', en: 'It was drawn|like that.', ca: 'Ja estava|dibuixat així.', fr: 'C’était déjà|dessiné comme ça.', de: 'Es war schon|so gezeichnet.', it: 'Era già|disegnato così.', pt: 'Já estava|desenhado assim.', ja: '図面が、|もうこうでした。', zh: '图纸上早就|这样画了。', th: 'ในแบบก็วาดไว้|อย่างนี้แล้ว' }],
+    [13.9, 16.4, { es: 'El programa|los encuentra solo.', en: 'The program finds|them by itself.', ca: 'El programa|els troba tot sol.', fr: 'Le programme|les trouve tout seul.', de: 'Das Programm|findet sie von selbst.', it: 'Il programma|le trova da solo.', pt: 'O programa|encontra-os sozinho.', ja: '見つけるのは、|プログラム。', zh: '程序|自己找出来。', th: 'โปรแกรม|หาเจอเอง' }],
+    [19.4, 20.85, { es: 'Y lo envías|con tu logo.', en: 'And you send it|with your logo.', ca: 'I ho envies|amb el teu logo.', fr: 'Et vous l’envoyez|avec votre logo.', de: 'Sie senden es|mit Ihrem Logo.', it: 'E lo invii|con il tuo logo.', pt: 'E envia-o com|o seu logótipo.', ja: '自社のロゴで|送れます。', zh: '带上您的标志|发出去。', th: 'แล้วส่งไป|พร้อมโลโก้ของคุณ' }],
+    [21.1, 22.75, { es: 'Lo corriges|en tu plano.', en: 'You fix it|in your drawing.', ca: 'Ho corregeixes|al teu plànol.', fr: 'Vous corrigez|sur votre plan.', de: 'Sie ändern es|in Ihrem Plan.', it: 'Lo correggi|nel tuo disegno.', pt: 'Corrige-o|no seu desenho.', ja: '直すのは、|自分の図面で。', zh: '您在自己的|图纸里改好。', th: 'คุณแก้|ในแบบของคุณ' }],
+    [23.3, 25.95, { es: 'Y la versión nueva|lo confirma.', en: 'And the new version|confirms it.', ca: 'I la versió nova|ho confirma.', fr: 'Et la nouvelle version|le confirme.', de: 'Und die neue Version|bestätigt es.', it: 'E la nuova versione|lo conferma.', pt: 'E a nova versão|confirma-o.', ja: '新しい版で、|確かめられます。', zh: '新版本会确认|已经改好。', th: 'แล้วเวอร์ชันใหม่|ก็ยืนยัน' }],
   ],
   // Seconds of the film. The three lines of the product come in from 1.5 s, above, and answer the question. Lowest 16 % quiet in both.
   project: [
@@ -58,5 +69,5 @@ export const WORDS = {
 }
 /** The second where the name and the address come in. */
 /** Films whose last picture still says something below: the name goes above it, without darkening it. */
-export const END_ON_TOP = ['door', 'pro', 'project', 'free', 'ws-behind', 'ws-changed', 'ws-client']
-export const END = { door: 36.3, pro: 28, project: 29.7, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 12.3, 'ws-client': 13.4 }
+export const END_ON_TOP = ['door', 'pro', 'pro-tall', 'project', 'free', 'ws-behind', 'ws-changed', 'ws-client']
+export const END = { door: 36.3, pro: 28, 'pro-tall': 28, project: 29.7, free: 19.6, 'ws-behind': 13.3, 'ws-changed': 12.3, 'ws-client': 13.4 }

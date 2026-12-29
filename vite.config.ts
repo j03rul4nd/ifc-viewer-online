@@ -323,6 +323,29 @@ function copyWebIfcWasm() {
   }
 }
 
+/** The dev server's cards and articles, which the build writes into the pages (blog-card.ts). Read afresh, so an edited article shows on reload. */
+function serveBlogLibrary(): import('vite').Plugin {
+  return {
+    name: 'serve-blog-library',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /^\/(?:([a-z]{2})\/)?blog\/(?:cards|([\w-]+)\/article)\.json$/.exec((req.url ?? '').split('?')[0])
+        if (!m) { next(); return }
+        const lang = m[1] ?? 'en'
+        void Promise.all([server.ssrLoadModule('/src/lib/blog-i18n/index.ts'), server.ssrLoadModule('/src/lib/blog-card.ts')]).then(([all, card]) => {
+          const posts = (all.EVERY_BLOG_POST as import('./src/lib/blog-posts').BlogPost[]).filter((p) => (p.lang ?? 'en') === lang)
+          const find = (slug: string) => posts.find((p) => p.slug === slug)
+          const post = m[2] ? find(m[2]) : undefined
+          if (m[2] && !post) { res.statusCode = 404; res.end(); return }
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify(post ? card.articleData(post, find) : posts.map(card.blogCard)))
+        }).catch(next)
+      })
+    },
+  }
+}
+
 /**
  * Serve three's Draco and KTX2 decoders, and the reader of iPhone photos, from `/decoders/`.
  *
@@ -391,7 +414,8 @@ export default defineConfig({
   // dist/index.html as its template, and injectLandingContent() appends an
   // ENGLISH <noscript> block to that file. Reversing the two would give every
   // localized shell the English copy on top of its own translated block.
-  plugins: [react(), readerInDev(), announceViewerEngine(), copyWebIfcWasm(), copyThreeDecoders(), generateLanguageShells(), injectLandingContent(), generateRuleFixPages(), generateBlogPageShells(), generateLegalPageShells(), generateEbookPageShell(), generateMspPageShell(), injectHomePictures()],
+  plugins: [react(), readerInDev(), announceViewerEngine(), copyWebIfcWasm(), copyThreeDecoders(),
+    serveBlogLibrary(), generateLanguageShells(), injectLandingContent(), generateRuleFixPages(), generateBlogPageShells(), generateLegalPageShells(), generateEbookPageShell(), generateMspPageShell(), injectHomePictures()],
   // Served from the domain root on Vercel (https://www.ifcvieweronline.eu/).
   // BASE_PATH is honoured if set, but defaults to '/' — the single deploy target.
   base: process.env.BASE_PATH || '/',

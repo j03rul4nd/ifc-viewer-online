@@ -40,18 +40,22 @@ import {
   IFCQUANTITYLENGTH, IFCQUANTITYAREA, IFCQUANTITYVOLUME, IFCQUANTITYWEIGHT,
 } from 'web-ifc'
 import { tailFor, typeSpecFor, type ProxyTarget } from '../lib/autofix/proxy'
+import { definitionIdsOf } from '../lib/ifc-property-assignments'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
 import {
   ENUM, REF, STRING_TAG, currentArgs, encodeRawArgs, encodeStepText, enumOf, idsOfType, nextId, ownerHistoryFor, rawArgs, readLine,
   real, ref, refsIn, schemaOf, str, writeLine, writeRaw, type WrittenLines,
 } from './export-lines'
-import { applyPropertyEdits, sharedProperties, type FindLossy } from './export-property'
+import { applyPropertyEdits, newGuid, sharedProperties, type FindLossy } from './export-property'
 import type { EditDiff } from '../types'
 
 export { encodeStepText, type WrittenLines }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyLine = any
+
+/** Relations that a DELETE split in several: the one in the file → those added, for the next DELETE. */
+const splitRels = new WeakMap<WrittenLines, Map<number, number[]>>()
 
 /**
  * Apply one diff. Pass the same `written` map for every diff of one export —
@@ -79,19 +83,28 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     // Detach the pset from each rel first: a rel that defines only this pset
     // goes with it, one that also defines others (IFC4 set) keeps the rest.
     // Read RAW: web-ifc's typed GetLine drops an IFC4 set of psets here.
-    for (const relId of diff.relIds) {
+    const split = written && (splitRels.get(written) ?? splitRels.set(written, new Map()).get(written))
+    for (const relId of diff.relIds.flatMap((id) => [id, ...(split?.get(id) ?? [])])) {
+      // Gone already: an earlier edit deleted the last set it gave.
+      if (!api.GetRawLineData(modelId, relId)?.arguments?.length) continue
       const args = currentArgs(api, modelId, relId, written)
-      const def: AnyLine = args[5]
-      if (Array.isArray(def)) {
-        const rest = def.filter((r: AnyLine) => r?.value !== diff.expressId)
-        if (rest.length === def.length) continue
-        if (rest.length > 0) {
-          const next = [...args]
-          next[5] = rest
-          writeRaw(api, modelId, relId, IFCRELDEFINESBYPROPERTIES, encodeRawArgs(next), written)
-          continue
+      const sets = definitionIdsOf(args[5])
+      const rest = sets.filter((id) => id !== diff.expressId)
+      if (rest.length === sets.length) continue
+      if (rest.length > 0) {
+        const bare = Array.isArray(args[5])
+        const next = [...args]
+        next[5] = bare ? rest.map(ref) : ref(rest[0])
+        writeRaw(api, modelId, relId, IFCRELDEFINESBYPROPERTIES, encodeRawArgs(next), written)
+        // web-ifc cannot write IFCPROPERTYSETDEFINITIONSET((…)): one relation per set says the same.
+        for (const set of bare ? [] : rest.slice(1)) {
+          const id = nextId(api, modelId)
+          const copy = [...next]
+          copy[0] = { type: STRING_TAG, value: newGuid(`split|${String(args[0]?.value)}|${set}`, new Set()) }
+          copy[5] = ref(set)
+          writeRaw(api, modelId, id, IFCRELDEFINESBYPROPERTIES, encodeRawArgs(copy), written)
+          split?.set(relId, [...(split.get(relId) ?? []), id])
         }
-      } else if (def?.value !== diff.expressId) {
         continue
       }
       api.DeleteLine(modelId, relId)
@@ -384,7 +397,7 @@ function findSitePsets(api: IfcAPI, modelId: number, siteId: number): Map<string
   for (const relId of idsOfType(api, modelId, IFCRELDEFINESBYPROPERTIES)) {
     const args = rawArgs(api, modelId, relId)
     if (!refsIn(args[4]).includes(siteId)) continue
-    for (const psetId of refsIn(args[5])) {
+    for (const psetId of definitionIdsOf(args[5])) {
       const pset = api.GetRawLineData(modelId, psetId)
       const name = pset?.type === IFCPROPERTYSET ? pset.arguments?.[2]?.value : undefined
       if (name === 'ePset_MapConversion' || name === 'ePset_ProjectedCRS') out.set(name, psetId)
@@ -483,7 +496,7 @@ function qtoNamesOf(api: IfcAPI, modelId: number, elementId: number, written?: W
     index = new Map()
     for (const relId of idsOfType(api, modelId, IFCRELDEFINESBYPROPERTIES)) {
       const args = rawArgs(api, modelId, relId)
-      for (const defId of refsIn(args[5])) {
+      for (const defId of definitionIdsOf(args[5])) {
         const def = api.GetRawLineData(modelId, defId)
         if (def?.type !== IFCELEMENTQUANTITY) continue
         const name = def.arguments?.[2]?.value

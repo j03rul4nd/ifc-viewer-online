@@ -37,6 +37,11 @@ describe('the blog bundle', () => {
     expect(bad.map(why)).toEqual([])
   })
 
+  it('does not bring the text of the articles', () => {
+    const bad = Object.keys(from).filter((f) => /^src\/lib\/(blog-(posts|scenes|[\w-]+-en|[\w-]+-es)\.ts|blog-i18n\/)/.test(f))
+    expect(bad.map(why)).toEqual([])
+  })
+
   it('only brings the packages kept in vendor-core', () => {
     const extra = Object.keys(from).filter((f) => { const p = /.*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f)?.[1]; return p && !READER_VENDOR.includes(p) })
     expect(extra.map(why)).toEqual([])

@@ -206,7 +206,8 @@ function fixDuplicateNames(f: StepFile, report: AutoFixReport): void {
 }
 
 // Classes the validator's containment rules look at (IfcElement occurrences,
-// incl. MEP and IFC 4.3 infrastructure).
+// incl. MEP and IFC 4.3 infrastructure). Not IfcEarthworksCut: the standard
+// forbids containing it (IfcFeatureElement.NotContained).
 const CONTAINABLE = new Set([
   ...ELEMENT_CLASSES,
   'IFCWALL', 'IFCWALLSTANDARDCASE', 'IFCSLAB', 'IFCSLABSTANDARDCASE', 'IFCBEAM', 'IFCBEAMSTANDARDCASE',
@@ -215,8 +216,19 @@ const CONTAINABLE = new Set([
   'IFCFLOWTREATMENTDEVICE', 'IFCFLOWSTORAGEDEVICE',
   'IFCPIPESEGMENT', 'IFCPIPEFITTING', 'IFCDUCTSEGMENT', 'IFCDUCTFITTING', 'IFCDISTRIBUTIONCHAMBERELEMENT',
   'IFCCABLESEGMENT', 'IFCCABLECARRIERSEGMENT', 'IFCCOURSE', 'IFCPAVEMENT', 'IFCKERB',
-  'IFCEARTHWORKSFILL', 'IFCEARTHWORKSCUT', 'IFCREINFORCEDSOIL', 'IFCSIGN', 'IFCSIGNAL', 'IFCRAIL',
+  'IFCEARTHWORKSFILL', 'IFCREINFORCEDSOIL', 'IFCSIGN', 'IFCSIGNAL', 'IFCRAIL',
   'IFCTRACKELEMENT', 'IFCBEARING', 'IFCCIVILELEMENT', 'IFCGEOGRAPHICELEMENT', 'IFCELEMENTASSEMBLY',
+])
+
+// Fine directly in the building, so not moved to its storey: networks cross
+// storeys and foundations sit below them. validator-schema-coverage.test.ts
+// checks this against BUILDING_LEVEL_TYPES, which needs web-ifc.
+const BUILDING_LEVEL = new Set([
+  'IFCFOOTING', 'IFCPILE',
+  'IFCFLOWSEGMENT', 'IFCFLOWTERMINAL', 'IFCFLOWFITTING', 'IFCFLOWCONTROLLER', 'IFCFLOWMOVINGDEVICE',
+  'IFCFLOWTREATMENTDEVICE', 'IFCFLOWSTORAGEDEVICE',
+  'IFCPIPESEGMENT', 'IFCPIPEFITTING', 'IFCDUCTSEGMENT', 'IFCDUCTFITTING', 'IFCDISTRIBUTIONCHAMBERELEMENT',
+  'IFCCABLESEGMENT', 'IFCCABLECARRIERSEGMENT',
 ])
 
 const refsOf = (v: StepValue | undefined): number[] =>
@@ -227,6 +239,7 @@ function fixContainment(f: StepFile, guid: () => string, report: AutoFixReport):
   const relFor = new Map<number, StepEntity>()      // structure → its first containment rel
   const referenced = new Map<number, number>()     // element → first referencing structure
   const partOf = new Set<number>()                  // parts of an aggregate / nested items
+  const covers = new Map<number, number[]>()        // covering → the elements and spaces it covers
   const aggChildren = new Map<number, number[]>()
   const byType = (t: string) => [...f.entities.values()].filter((e) => e.type === t)
 
@@ -239,6 +252,9 @@ function fixContainment(f: StepFile, guid: () => string, report: AutoFixReport):
     } else if (e.type === 'IFCRELREFERENCEDINSPATIALSTRUCTURE') {
       const s = e.args[5]
       if (s?.k === 'ref') for (const id of refsOf(e.args[4])) if (!referenced.has(id)) referenced.set(id, s.id)
+    } else if (e.type === 'IFCRELCOVERSBLDGELEMENTS' || e.type === 'IFCRELCOVERSSPACES') {
+      const host = e.args[4]
+      if (host?.k === 'ref') for (const id of refsOf(e.args[5])) covers.set(id, [...(covers.get(id) ?? []), host.id])
     } else if (e.type === 'IFCRELAGGREGATES' || e.type === 'IFCRELNESTS') {
       const whole = e.args[4]
       const parts = refsOf(e.args[5])
@@ -261,8 +277,14 @@ function fixContainment(f: StepFile, guid: () => string, report: AutoFixReport):
   const removals = new Map<number, Set<number>>()  // rel id → elements to drop
   const add = (structure: number, id: number) => additions.set(structure, [...(additions.get(structure) ?? []), id])
 
+  // A covering is where the thing it covers is. A loose wall is placed below; a loose space is not.
+  const placedByHost = (id: number): boolean => (covers.get(id) ?? []).some((host) => {
+    const type = f.entities.get(host)?.type ?? ''
+    return type === 'IFCSPACE' ? partOf.has(host) : contained.has(host) || partOf.has(host) || CONTAINABLE.has(type)
+  })
+
   for (const e of f.entities.values()) {
-    if (!CONTAINABLE.has(e.type) || contained.has(e.id) || partOf.has(e.id)) continue
+    if (!CONTAINABLE.has(e.type) || contained.has(e.id) || partOf.has(e.id) || placedByHost(e.id)) continue
     const target = referenced.get(e.id) ?? defaultTarget
     if (target === undefined) { report.containment.leftAmbiguous++; continue }
     add(target, e.id)
@@ -275,7 +297,10 @@ function fixContainment(f: StepFile, guid: () => string, report: AutoFixReport):
     if (onlyStorey.length !== 1) continue
     const rel = relFor.get(b.id)
     if (!rel) continue
-    const movable = refsOf(rel.args[4]).filter((id) => CONTAINABLE.has(f.entities.get(id)?.type ?? ''))
+    const movable = refsOf(rel.args[4]).filter((id) => {
+      const type = f.entities.get(id)?.type ?? ''
+      return CONTAINABLE.has(type) && !BUILDING_LEVEL.has(type)
+    })
     if (movable.length === 0) continue
     removals.set(rel.id, new Set(movable))
     for (const id of movable) add(onlyStorey[0], id)

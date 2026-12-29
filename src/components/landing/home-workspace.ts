@@ -30,7 +30,7 @@ export function clipFor(id: string, l: HomeLang): Clip | null {
 export { SOON }
 /** The film of the section: the newest that is there. And up to three short ones under it, each with one question. */
 export const BIG = ['ws-week', 'film-door', 'launch'] as const
-export const SHORT = ['ws-behind', 'ws-changed', 'ws-client'] as const
+export const SHORT = ['ws-who', 'ws-behind', 'ws-changed', 'ws-client'] as const
 export const bigFilm = (l: HomeLang): Clip | null => BIG.map((id) => clipFor(id, l)).find(Boolean) ?? null
 export interface Short { id: string; title: string; line: string; wide: Clip; tall?: Clip }
 export function shorts(l: HomeLang): Short[] {

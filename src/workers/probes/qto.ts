@@ -7,10 +7,11 @@ import {
   type IfcAPI,
   IFCWALL, IFCWALLSTANDARDCASE, IFCSLAB, IFCSLABSTANDARDCASE, IFCBEAM, IFCBEAMSTANDARDCASE,
   IFCCOLUMN, IFCCOLUMNSTANDARDCASE, IFCMEMBER, IFCMEMBERSTANDARDCASE, IFCPLATE, IFCPLATESTANDARDCASE,
-  IFCRELDEFINESBYPROPERTIES, IFCELEMENTQUANTITY, IFCRELASSOCIATESMATERIAL, IFCMATERIAL,
+  IFCELEMENTQUANTITY, IFCRELASSOCIATESMATERIAL, IFCMATERIAL,
   IFCEXTRUDEDAREASOLID, IFCRECTANGLEPROFILEDEF, IFCISHAPEPROFILEDEF, IFCLSHAPEPROFILEDEF, IFCUSHAPEPROFILEDEF,
   IFCTSHAPEPROFILEDEF, IFCRECTANGLEHOLLOWPROFILEDEF, IFCCIRCLEHOLLOWPROFILEDEF, IFCBOOLEANCLIPPINGRESULT, IFCBOOLEANRESULT,
 } from 'web-ifc'
+import { propertyAssignments } from '../../lib/ifc-property-assignments'
 import { line, readDeclaredUnits, val } from '../ifc-units'
 import { PROBE_LEAN_LIMIT, type ProbeOptions } from './options'
 
@@ -222,12 +223,10 @@ export function probeQto(api: IfcAPI, modelId: number, opts: ProbeOptions): QtoP
 
   // Existing quantity sets and materials: walk the relationships only.
   const qtos = new Map<number, string[]>()
-  const rels = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
-  for (let i = 0; i < rels.size(); i++) {
-    const rel = line(api, modelId, rels.get(i))
-    const related: number[] = (rel?.RelatedObjects ?? []).map(val).filter((id: number) => wanted.has(id))
+  for (const { definition, objects } of propertyAssignments(api, modelId)) {
+    const related = objects.filter((id) => wanted.has(id))
     if (related.length === 0) continue
-    const def = line(api, modelId, val(rel.RelatingPropertyDefinition))
+    const def = line(api, modelId, definition)
     if (def?.type !== IFCELEMENTQUANTITY) continue
     for (const id of related) {
       const list = qtos.get(id) ?? []

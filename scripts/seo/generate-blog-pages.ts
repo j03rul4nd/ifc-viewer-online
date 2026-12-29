@@ -40,6 +40,7 @@ import {
   type RichText,
 } from '../../src/lib/blog-posts'
 // Every language, the lazily-loaded zh/ja/th packs included: the build needs them all.
+import { articleData, articleTag, blogCard, cardsPath } from '../../src/lib/blog-card'
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
 import { filterBlogPosts, getBlogHubCopy, sortBlogPosts } from '../../src/lib/blog-hub'
 import { editorialCopy } from '../../src/lib/blog-editorial-copy'
@@ -211,6 +212,8 @@ interface PageMeta {
   alternates?: Array<{ lang: string; href: string }>
   ogType?: 'website' | 'article'
   bodyFallback?: string
+  /** The article as data, for the blog's script (blog-card.ts). */
+  data?: string
   publishedTime?: string
   modifiedTime?: string
   /** Keep the page out of search results (unlisted posts). */
@@ -323,7 +326,11 @@ function tweakHtml(template: string, meta: PageMeta): string {
     ? `<link rel="preload" as="image" href="${esc(preferredImage)}"${meta.imageSrcSet ? ` imagesrcset="${esc(meta.imageSrcSet)}" imagesizes="${HERO_SIZES}"` : ''} fetchpriority="high" />`
     : ''
 
-  html = html.replace('</head>', `  ${hreflang}\n  ${ogAlt}\n  ${twitterAlt}\n  ${articleMeta}\n  ${imagePreload}\n  ${jsonLd}\n</head>`)
+  // The cards of the language, asked for before the script that wants them has loaded.
+  const cards = `<link rel="preload" as="fetch" crossorigin href="${process.env.BASE_PATH || '/'}${cardsPath(meta.lang)}" />`
+  if (meta.data) html = html.replace('</body>', () => `  ${meta.data}\n</body>`)
+
+  html = html.replace('</head>', `  ${cards}\n  ${hreflang}\n  ${ogAlt}\n  ${twitterAlt}\n  ${articleMeta}\n  ${imagePreload}\n  ${jsonLd}\n</head>`)
 
   if (meta.bodyFallback) {
     html = html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>\s*/gi, '')
@@ -968,6 +975,10 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
     const posts = postsFor(lang)
     if (posts.length === 0) continue
 
+    const cardsFile = path.join(distDir, cardsPath(lang))
+    mkdirSync(path.dirname(cardsFile), { recursive: true })
+    writeFileSync(cardsFile, JSON.stringify(allPostsFor(lang).map(blogCard)))
+
     const urlBase = `${SITE}/${cfg.prefix}blog/`
     const hubCopy = getBlogHubCopy(lang)
     const sortedPosts = sortBlogPosts(posts, 'newest')
@@ -1116,6 +1127,7 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
             preloadImage: Boolean(post.heroImage),
             ogType: 'article',
             noindex: post.unlisted,
+            data: articleTag(articleData(post, (slug) => allPostsFor(lang).find((p) => p.slug === slug))),
             bodyFallback: postBody(post, cfg.prefix, primaryImage, heroSrcSet(post, distDir)),
             markdown: `${SITE}${markdownPath(post.slug, lang)}`,
             section: post.category,
