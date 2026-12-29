@@ -245,16 +245,18 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const next = items[nextLeft(items, at)], scene = useMemo(() => (item ? sceneOf(item, input, before) : null), [item, input, before]), coming = useMemo(() => (next && next !== item ? sceneOf(next, input, false) : null), [next, item, input])
   const ids = useMemo(() => [...new Set([...(scene?.parts ?? []), ...(coming?.parts ?? [])].map((x) => x.d))].sort(), [scene, coming]), files = useFiles(project, ids)
   const shot = useMemo(() => (item && scene ? momentOf(item, input, scene, sentenceOf(item, input, w.lang), signs) : null), [item, input, scene, signs, w.lang]), after = useMemo(() => (next && coming ? momentOf(next, input, coming, sentenceOf(next, input, w.lang), signs) : null), [next, input, coming, signs, w.lang])
-  const pictured = !!shot && !!item && !three && !blind.has(item.id)
   const size = Math.max(0, ...(scene?.show ?? []).map((x) => files[x]?.size ?? 0)), known = !!scene && scene.show.every((x) => files[x] !== undefined), none = known && scene.show.every((x) => files[x] === null)
   const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData, proves = !!item && (item.proof.kind === 'views' || item.proof.kind === 'clash' || item.proof.kind === 'gone')
+  const alone = !saves && size <= (wide ? SELF_3D : SELF_3D_PHONE) && (wide || proves)
+  // That two pieces do not cross any more is seen from where they did: no picture is taken from there.
+  const pictured = !!shot && !!item && !three && !blind.has(item.id) && !(scene?.stand && known && !none && alone)
   const [mounted, setMounted] = useState(false)
   // The words are on the screen first: the 3D starts once they are.
   useEffect(() => {
-    if (pictured || mounted || !known || none || (!ask3d && (saves || size > (wide ? SELF_3D : SELF_3D_PHONE) || (!wide && !proves)))) return
+    if (pictured || mounted || !known || none || (!ask3d && !alone)) return
     const t = setTimeout(() => setMounted(true), ask3d ? 0 : 250)
     return () => clearTimeout(t)
-  }, [pictured, mounted, known, none, ask3d, saves, size, wide, proves])
+  }, [pictured, mounted, known, none, ask3d, alone])
   const name = (id_: string): string => { const x = project.deliveries.find((y) => y.id === id_); return x ? [chainText(r, project, x), x.label].filter(Boolean).join(' ') : '' }
 
   // ── Two at the same time ──────────────────────────────────────────────────

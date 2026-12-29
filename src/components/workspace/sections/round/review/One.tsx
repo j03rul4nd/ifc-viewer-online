@@ -43,7 +43,7 @@ function Shown({ project, review, item, onDone }: { project: Project; review: Re
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), viewer = useRef<ReviewViewerHandle>(null), [ask3d, setAsk3d] = useState(false), [three, setThree] = useState(false)
   const scene = useMemo(() => sceneOf(item, input, false), [item, input]), ids = useMemo(() => [...new Set((scene?.parts ?? []).map((x) => x.d))].sort(), [scene]), files = useFiles(project, ids), signs = useMemo(() => signsOf(input), [input])
   const known = !!scene && scene.show.every((x) => files[x] !== undefined), here = known && scene.show.some((x) => files[x]), size = Math.max(0, ...(scene?.show ?? []).map((x) => files[x]?.size ?? 0)), seen = here && (ask3d || size <= SELF_3D)
-  const shot = useMemo(() => (scene ? momentOf(item, input, scene, sentenceOf(item, input, lang), signs) : null), [item, input, scene, signs, lang]), pictured = !!shot && !three
+  const shot = useMemo(() => (scene ? momentOf(item, input, scene, sentenceOf(item, input, lang), signs) : null), [item, input, scene, signs, lang]), pictured = !!shot && !three && !(scene?.stand && seen)
   const name = (of: string): string => { const x = project.deliveries.find((y) => y.id === of); return x ? [chainText(r, project, x), x.label].filter(Boolean).join(' ') : '' }
   const line = item.done?.decision ? input.decisions.find((x) => x.id === item.done!.decision) : undefined, said = item.done ? [doneText(item, input, w), untilText(line, w), line?.why && `“${line.why}”`].filter(Boolean).join(' · ') : '', tell = useRef(onDone); tell.current = onDone
   // Read from what was kept: decided in another tab, it is told the same.
