@@ -41,7 +41,7 @@ it('the last used goes first, and the example is not offered', () => {
 })
 
 it('the settings of one in another: only what was chosen, and undone it is the one that it was', () => {
-  const a = world().p, b: Project = { ...a, id: 'b', name: 'Nave', client: 'Other', discipline: 'EST', check: { kind: 'profile', id: 'basic' } as Project['check'], minScore: null, updated: 'x', onDelivery: undefined, prices: { currency: 'EUR', prices: { IFCDOOR: { unit: 'each', price: 5 } }, updated: 'x' } }
+  const a = world().p, b: Project = { ...a, id: 'b', name: 'Nave', client: 'Other', discipline: 'EST', check: { kind: 'profile', id: 'basic' } as Project['check'], minScore: null, updated: 'x', onDelivery: undefined, prices: { currency: 'EUR', prices: { IFCDOOR: { unit: 'unit', price: 5 } }, updated: 'x' } }
   delete b.onDelivery
   expect(changesFrom(settingsOf(a), settingsOf(b))).toEqual([{ what: 'check', takes: false }, { what: 'minScore', takes: false }, { what: 'onDelivery', takes: false }, { what: 'prices', takes: false }])
   // The other way round, two of them would only take something away.
