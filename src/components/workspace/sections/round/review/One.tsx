@@ -23,7 +23,8 @@ import { isLater } from './list'
 import { draftOf, keepDraft } from './place'
 import Proof from './Proof'
 import { behindIt, becauseText, forWhoGetsIt, sentenceOf, whyNow, wordsOf } from './say'
-import { sceneOf, signsOf } from './scene-of'
+import Moment, { pictureOf } from './Moment'
+import { momentOf, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
 const ReviewViewer = page(() => import('../viewer/ReviewViewer'), true)
@@ -39,9 +40,10 @@ export default function One({ project, deliveryId, id, none, onDone }: { project
 
 function Shown({ project, review, item, onDone }: { project: Project; review: Review; item: ReviewItem; onDone: (said: string) => void }) {
   const { i18n } = useTranslation(), lang = i18n?.language || 'en', w = useMemo(() => wordsOf(lang), [lang]), r = useR(), { input } = review, d = input.delivery, live = useIssues() ?? input.issues
-  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), viewer = useRef<ReviewViewerHandle>(null), [ask3d, setAsk3d] = useState(false)
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), viewer = useRef<ReviewViewerHandle>(null), [ask3d, setAsk3d] = useState(false), [three, setThree] = useState(false)
   const scene = useMemo(() => sceneOf(item, input, false), [item, input]), ids = useMemo(() => [...new Set((scene?.parts ?? []).map((x) => x.d))].sort(), [scene]), files = useFiles(project, ids), signs = useMemo(() => signsOf(input), [input])
   const known = !!scene && scene.show.every((x) => files[x] !== undefined), here = known && scene.show.some((x) => files[x]), size = Math.max(0, ...(scene?.show ?? []).map((x) => files[x]?.size ?? 0)), seen = here && (ask3d || size <= SELF_3D)
+  const shot = useMemo(() => (scene ? momentOf(item, input, scene, sentenceOf(item, input, lang), signs) : null), [item, input, scene, signs, lang]), pictured = !!shot && !three
   const name = (of: string): string => { const x = project.deliveries.find((y) => y.id === of); return x ? [chainText(r, project, x), x.label].filter(Boolean).join(' ') : '' }
   const line = item.done?.decision ? input.decisions.find((x) => x.id === item.done!.decision) : undefined, said = item.done ? [doneText(item, input, w), untilText(line, w), line?.why && `“${line.why}”`].filter(Boolean).join(' · ') : '', tell = useRef(onDone); tell.current = onDone
   // Read from what was kept: decided in another tab, it is told the same.
@@ -50,7 +52,7 @@ function Shown({ project, review, item, onDone }: { project: Project; review: Re
   const save = async (a: ReviewAction, x: Answer): Promise<void> => {
     if (busy) return
     setBusy(true); setFailed('')
-    const by = loadPerson(), picture = a === 'assign' && scene ? viewer.current?.picture() : undefined
+    const by = loadPerson(), picture = a !== 'assign' || !scene ? undefined : pictured ? pictureOf(shot!) : viewer.current?.picture()
     const done = await (a === 'accept' ? act.accept([item], input, by, x.why ?? '') : a === 'later' ? act.later([item], input, by, x.day)
       : act.assign([{ i: item, title: sentenceOf(item, input, lang), description: forWhoGetsIt(item, input, lang) }], input, by, { who: x.who ?? '', ...(x.day ? { due: x.day } : {}) })).catch(() => null)
     setBusy(false)
@@ -79,8 +81,9 @@ function Shown({ project, review, item, onDone }: { project: Project; review: Re
           {item.done && failed && <p role="alert" className="mt-2 text-[14px] text-[var(--danger)]">{failed}</p>}
         </div>
       </div>
-      {scene && <div className="mt-6 lg:mt-0 h-[38dvh] min-h-[220px] lg:h-[min(560px,calc(100dvh-330px))] flex flex-col">
-        {seen ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={null} files={files} name={name} signs={signs} /></Suspense>
+      {scene && <div className={`mt-6 lg:mt-0 flex flex-col ${pictured ? '' : 'h-[38dvh] min-h-[220px] lg:h-[min(560px,calc(100dvh-330px))]'}`}>
+        {pictured ? <Moment of={shot!} next={null} w={w} onNone={() => setThree(true)} on3d={() => { setThree(true); setAsk3d(true) }} />
+          : seen ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={null} files={files} name={name} signs={signs} /></Suspense>
           : known && <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center text-[15px] text-[var(--text-dim)]">{here ? <Quiet className="!h-[44px]" onClick={() => setAsk3d(true)}>{w.t('See it in the model')}</Quiet> : w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: name(scene.show[0]) })}</div>}
       </div>}
     </div>
