@@ -12,6 +12,10 @@ describe('what is kept of what somebody brings', () => {
     expect(drawingsOf([say('a', made, { gone: true })])).toEqual([]); expect(drawingsOf([say('a', made, { gone: true }, { gone: false })])).toHaveLength(1)
     expect(drawingsOf([say('a', made), say('b', { ...made, up: 1 })]).map((d) => d.id)).toEqual(['b', 'a'])
   })
+  it('its day by the name of its file is said as that, until somebody writes it', () => {
+    const made = { of: 'drawing', name: 'a.png', proof: 'p', corners: C }
+    expect(drawingsOf([say('a', { ...made, day: '2026-12-01', dayBy: 'name' })])).toMatchObject([{ day: '2026-12-01', dayBy: 'name' }]); expect(drawingsOf([say('a', { ...made, day: '2026-12-01', dayBy: 'name' }, { day: '2026-12-02', dayBy: '' })])).toMatchObject([{ day: '2026-12-02', dayBy: '' }]); expect(drawingsOf([say('a', { ...made, day: '2026-12-01' })])).toMatchObject([{ dayBy: '' }])
+  })
   it('without a place it is not drawn anywhere', () => { for (const x of [{ corners: C.slice(1) }, { pins: [{ from: { x: 0, y: 0 }, to: C[0] }] }, { corners: null }, { corners: [1, 2, 3, 4] }]) expect(drawingsOf([say('a', { of: 'drawing', proof: 'p', ...x })])).toEqual([]) })
   it('what is beside a map is not a drawing, and the place is one', () => {
     const rows = [say('m', { of: 'map', over: true }), say('the-place', { of: 'place', at: C[0] })]

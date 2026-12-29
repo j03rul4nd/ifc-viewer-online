@@ -25,10 +25,10 @@ export interface BroughtSaid {
   cut: Cut | null
   /** The highest is on top. */ up: number
   /** A map that is drawn over the ground, and is not the ground. */ over: boolean
-  day: string; source: string; licence: string
+  day: string; /** 'name': nobody said it, it was read in the name of its file. */ dayBy: 'name' | ''; source: string; licence: string
   at: World; gone: boolean
 }
-export interface Drawing { id: string; name: string; proof: string; page: number; on: boolean; opacity: number; corners: Corners | null; pins: Pin[]; system: string; guessed: boolean; cut: Cut | null; up: number; day: string; source: string; licence: string; /** When and who. */ when: string; by: string }
+export interface Drawing { id: string; name: string; proof: string; page: number; on: boolean; opacity: number; corners: Corners | null; pins: Pin[]; system: string; guessed: boolean; cut: Cut | null; up: number; day: string; dayBy: 'name' | ''; source: string; licence: string; /** When and who. */ when: string; by: string }
 
 export const broughtId = (id: string): string => `brought:${id}`
 const PLACE = 'the-place'
@@ -44,7 +44,7 @@ export function drawingsOf(rows: readonly Row[]): Drawing[] {
     const corners = Array.isArray(v.corners) && v.corners.length === 4 && v.corners.every(isWorld) ? v.corners : null, pins = Array.isArray(v.pins) ? v.pins.filter((p) => p && isWorld(p.to) && Number.isFinite(p.from?.x) && Number.isFinite(p.from?.y)) : []
     if (!corners && pins.length < 2) return []
     const first = row.said[0]
-    return [{ id, name: v.name ?? '', proof: v.proof, page: v.page ?? 1, on: v.on !== false, opacity: v.opacity ?? 1, corners, pins, system: v.system ?? '', guessed: !!v.guessed, cut: v.cut ?? null, up: v.up ?? 0, day: v.day ?? '', source: v.source ?? '', licence: v.licence ?? '', when: first?.at ?? '', by: first?.by ?? '' }]
+    return [{ id, name: v.name ?? '', proof: v.proof, page: v.page ?? 1, on: v.on !== false, opacity: v.opacity ?? 1, corners, pins, system: v.system ?? '', guessed: !!v.guessed, cut: v.cut ?? null, up: v.up ?? 0, day: v.day ?? '', dayBy: v.dayBy === 'name' ? 'name' : '', source: v.source ?? '', licence: v.licence ?? '', when: first?.at ?? '', by: first?.by ?? '' }]
   }).sort((a, b) => a.up - b.up || (a.when < b.when ? -1 : 1))
 }
 /** What is said beside a map or some data, by its id. */

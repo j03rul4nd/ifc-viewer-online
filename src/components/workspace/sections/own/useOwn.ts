@@ -10,6 +10,7 @@ import { allGrounds, hideKeys, keepKeys, shareGround, sharedGrounds, type OwnGro
 import { broughtId, placeSaid, PLACE_ID, type BroughtSaid, type Drawing } from '../../../../lib/evidence/own/said'
 import { keepDocument } from '../../../../lib/evidence/paper'
 import { tellRows, untellRows, usePlaces } from '../../../../lib/evidence/rows'
+import { dayIn } from '../../../../lib/evidence/revisions'
 import { setMap, useMap } from '../../../../lib/evidence/store'
 import type { Land, SiteMap } from '../../../../lib/evidence/types'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
@@ -67,7 +68,7 @@ export function useOwn(project: Project, day = '') {
       return done(true, text, async () => (await off()) && untellRows(project.id, row))
     },
     async keepDrawing(f: File, what: Pick<Drawing, 'name' | 'page' | 'corners' | 'pins' | 'system' | 'guessed' | 'opacity'>, text: string): Promise<boolean> {
-      const proof = await keepDocument(project.id, f, by); return proof ? tell(broughtId(crypto.randomUUID()), { of: 'drawing', proof, on: true, up: next, ...what }, text) : done(false, '', null)
+      const proof = await keepDocument(project.id, f, by), day = dayIn(f.name); return proof ? tell(broughtId(crypto.randomUUID()), { of: 'drawing', proof, on: true, up: next, ...(day ? { day, dayBy: 'name' } : {}), ...what }, text) : done(false, '', null)
     },
     turnMap: (g: OwnGround, on: boolean) => (brought.beside.get(g.id)?.over ? tell(broughtId(g.id), { on }) : remap((m) => ({ base: on ? { id: g.id, opacity: 1 } : m.base?.id === g.id ? null : m.base, ...(on && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) })).then((ok) => done(ok, '', null))),
     /** From being the ground to going over it, and back. */

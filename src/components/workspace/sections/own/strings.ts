@@ -9,6 +9,7 @@ import { LANGS } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+Of {{day}}, by the name of its file.|Del {{day}}, según el nombre de su archivo.|Del {{day}}, segons el nom del seu fitxer.|Du {{day}}, d’après le nom de son fichier.|Vom {{day}}, laut dem Namen der Datei.|Del {{day}}, secondo il nome del file.|De {{day}}, segundo o nome do ficheiro.|{{day}}(ファイル名から)。|{{day}}（依据文件名）。|ของวันที่ {{day}} ตามชื่อไฟล์
 Day of the ground|Día del terreno|Dia del terreny|Jour du terrain|Tag des Geländes|Giorno del terreno|Dia do terreno|地面の日付|地面日期|วันที่ของพื้นที่
 All of them, as in the list|Todas, como en la lista|Totes, com a la llista|Toutes, comme dans la liste|Alle, wie in der Liste|Tutte, come nella lista|Todas, como na lista|すべて(一覧の順)|全部，按列表顺序|ทั้งหมด ตามรายการ
 Press the map to know which photo is seen there.|Pulsa el mapa para saber qué foto se ve ahí.|Prem el mapa per saber quina foto s’hi veu.|Appuyez sur la carte pour savoir quelle photo on y voit.|Drücken Sie auf die Karte, um zu erfahren, welches Foto dort zu sehen ist.|Premi la mappa per sapere quale foto si vede lì.|Carregue no mapa para saber que fotografia se vê aí.|地図を押すと、そこに見えている写真が分かります。|点按地图，可知道那里显示的是哪张照片。|กดบนแผนที่เพื่อดูว่าตรงนั้นเห็นภาพใด
