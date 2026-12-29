@@ -26,7 +26,7 @@ function Side({ id, name, pins, onChange, onShape, shape }: { id: string; name: 
 export default function Three({ a, b, name, had, onKeep, onOff, onLeave }: { a: Stood; b: Stood; name: (s: Stood) => string; had: boolean; onKeep: (v: OverSaid) => Promise<boolean>; onOff: () => void; onLeave: () => void }) {
   const { t } = useP(), [pa, setA] = useState<Uv[]>([]), [pb, setB] = useState<Uv[]>([]), [sa, setSa] = useState(4 / 3), [sb, setSb] = useState(4 / 3), [busy, setBusy] = useState(false), full = pa.length === 3 && pb.length === 3
   const m = useMemo(() => (full ? byThree({ a: pa, b: pb }, sa, sb) : null), [full, pa, pb, sa, sb]), n = Math.min(pa.length, pb.length) + 1
-  const say = full ? (m ? t('Ready. Look at it with the curtain after keeping it.') : t('With these three it does not come out: they are in a line, or not in the same order. Move them apart.')) : pa.length > pb.length ? t('Now the same thing, number {{n}}, in the other photo.', { n }) : pb.length > pa.length ? t('Now the same thing, number {{n}}, in the first photo.', { n }) : t('Press something that has not moved, number {{n}} of 3: a corner of a wall, a window.', { n })
+  const say = full ? (m ? t('Ready. Look at the before and after once it is kept.') : t('With these three it does not come out: they are in a line, or not in the same order. Move them apart.')) : pa.length > pb.length ? t('Now the same thing, number {{n}}, in the other photo.', { n }) : pb.length > pa.length ? t('Now the same thing, number {{n}}, in the first photo.', { n }) : t('Press something that has not moved, number {{n}} of 3: a corner of a wall, a window.', { n })
   return (
     <div data-testid="place-three">
       <p role="status" className="mb-2 text-[13px]" data-testid="place-three-said">{say}</p>
