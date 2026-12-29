@@ -61,7 +61,7 @@ it('what is asked can be answered without opening the link, and that it will not
   let copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { copied = t } } })
   await open(); await press('Ask somebody'); expect(document.querySelector('[role=dialog]')!.textContent).toContain('The message goes without a link'); await press('Cancel')
   saveWork(createWork([], { title: 'Which one?', body: told(), author: 'm1', assignees: ['Pau Costa'], projectId: 'p', ask: true, links: [{ type: 'options', id: 'a2', parent: 'p', label: 'See' }] })[0]); await reload()
-  expect(document.querySelector('[data-testid=opinions-waiting]')!.textContent).toContain('can only open the link if'); await press(/^Copy the message for Pau Costa$/)
+  expect(document.querySelector('[data-testid=opinions-waiting]')!.textContent).toContain('The message goes without a link'); await press(/^Copy the message for Pau Costa$/)
   // By hand: every option with its name, what it tries and the figures of the page, and how to answer.
   for (const x of ['Option A «patio»', 'v3 (current version)', '- Clashes with the other disciplines: 9, to be confirmed', '- Problems: 2 that v3 does not have, 2 of v3 are not in it', '5 problems are in all of them', 'it is enough to say which one: v3 / Option A.']) expect(copied).toContain(x)
   expect(copied).not.toContain('Cost:'); expect(copied).not.toContain('5 that v3 has too')
