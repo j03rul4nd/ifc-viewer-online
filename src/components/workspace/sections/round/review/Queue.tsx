@@ -24,8 +24,9 @@ export type Tab = 'open' | 'later' | 'decided'
 
 /** "The finish crosses 9 fixings", twice: which finish, and how deep. */
 function whichOne(i: ReviewItem, input: ReviewInput, w: Words): string[] {
-  const run = input.clashes, c = i.about === 'cause' && run ? run.causes[i.cause!] : undefined, depth = c && i.proof.kind === 'clash' ? run!.clashes[i.proof.clash]?.depth : undefined
-  return c ? [depth !== undefined ? lengthText(depth, w.lang) : '', c.main ? shortName(c.main.n) : ''] : []
+  const run = input.clashes, c = i.about === 'cause' && run ? run.causes[i.cause!] : undefined, depth = c && c.kind !== 'duplicates' && i.proof.kind === 'clash' ? Math.max(i.most ?? 0, run!.clashes[i.proof.clash]?.depth ?? 0) || undefined : undefined, d = depth !== undefined ? lengthText(depth, w.lang) : ''
+  // How many it holds, and what is measured: a length alone was read as the size of the thing.
+  return c ? [i.size > 1 ? w.n('{{n}} clash/{{n}} clashes', i.size) : '', d && (i.size > 1 ? w.t('up to {{d}} into each other', { d }) : w.t('{{d}} into each other', { d })), c.main ? shortName(c.main.n) : ''] : []
 }
 /** With which discipline it is, to take them by what they are of: 'data' of a rule, 'issue' of an issue, and the discipline of the other side of a clash. */
 function kindOf(i: ReviewItem, input: ReviewInput): string {
