@@ -16,6 +16,7 @@ import type { CdeStore } from '../workspace/cde/store'
 import { newest } from '../workspace/projects/lines'
 import { plainOf } from '../workspace/round-clash/basics'
 import { previous, streamOf, type Delivery, type Project } from '../workspace/projects/model'
+import type { ReviewScene, ScenePart } from '../../components/workspace/sections/round/viewer/ReviewViewer'
 import type { ClashRun } from '../workspace/round-clash/types'
 
 export type CoverOf =
@@ -24,6 +25,8 @@ export type CoverOf =
   /** One of the clashes that a search found, with its two colours. */
   | { kind: 'clash'; project: Project }
   | { kind: 'issue'; project: Project; issue: Issue }
+  /** One decision, as the review paints it: its elements, in the versions it is about, where they were when it was measured (`signs`, by version). `pair`: the two that cross. `was`: where they were in another version, seen through. */
+  | { kind: 'moment'; project: Project; says: string; scene: Pick<ReviewScene, 'key' | 'parts' | 'show' | 'at'>; signs: ReadonlyMap<string, string>; pair?: readonly [Two, Two]; was?: { delivery: Delivery; ids: readonly string[] } }
   /** One model seen inside another, each one where it is now: to say whether they fit. */
   | { kind: 'fit'; project: Project; delivery: Delivery; with: Delivery }
   /** One of several versions of the same thing, looked at from the very place from which all of them are: to put side by side. `all` is the same list, in the same order, for each. With `marks`, what each one has that the first of the list does not stands out, and the rest goes quiet. */
@@ -37,6 +40,7 @@ export type CoverOf =
 /** What each version has different from the first of the list, by the GlobalId of each side. `sign`: two that are the same say the same. */
 export interface Marked { sign: string; of: ReadonlyArray<{ d: string; of: Readonly<Record<Mark, readonly string[]>>; /** All of it is this far from the first, metres, axes of the file. */ shift?: readonly [number, number, number] | null }> }
 
+interface Two { c: string; g: string }
 export type Why = /** Its file is not in this browser. */ 'no-file' | 'nothing' | 'heavy' | 'failed' | 'cannot'
   /** The file has it, without a shape. */ | 'no-shape' | /** This version does not have it. */ 'gone' | /** From nowhere is it seen. */ 'unseen'
 export interface Recipe {
@@ -84,6 +88,7 @@ export function nameOf(o: CoverOf): string {
   if (o.kind === 'file') return `file:${o.file.id}`
   if (o.kind === 'project' || o.kind === 'clash') return `${o.kind}:${o.project.id}:${newest(o.project).map((d) => d.id + (d.fileId ?? '')).join()}`
   if (o.kind === 'issue') return `issue:${o.issue.guid}:${o.issue.updated}`
+  if (o.kind === 'moment') return `moment:${o.scene.key}:${JSON.stringify([o.scene.at ?? 0, ...partsIn(o.scene).map((x) => [x.d, o.signs.get(x.d) ?? 0, x.color ?? 0, x.ids, x.more ?? 0]), o.was ? [o.was.delivery.id, o.was.ids] : 0])}`
   return `${o.kind}:${o.delivery.id}:${o.delivery.fileId ?? ''}${o.kind === 'element' ? `:${o.guid}:${o.before?.id ?? ''}` : o.kind === 'storey' ? `:${o.name ?? ''}:${o.photos ? 1 : 0}` : o.kind === 'fit' ? `:${o.with.id}` : o.kind === 'side' ? `:${o.all.map((d) => d.id).join()}:${o.marks?.sign ?? ''}` : ''}`
 }
 
@@ -139,7 +144,7 @@ export async function recipeOf(o: CoverOf): Promise<Recipe | { none: Why }> {
     for (const d of l) { const r = await loadClashRun(d.id); if (r?.clashes.length && (!run || r.at > run.at)) run = r }
     if (!run) return none('nothing')
     const { endsInOrder } = await import('../../components/workspace/sections/round/viewer/ends'), at = run.causes[0]?.show ?? 0, ends = endsInOrder(run, at)
-    return scene(p, run, 'clash', { parts: ends.map((e, k) => ({ d: run!.sides[e.d].deliveryId, ids: e.g ? [e.g] : [], color: k ? INK.b : INK.a })), at: run.clashes[at].at }, of, run.clashes[at].kind === 'hard' ? blockedOf(...ends) : undefined)
+    return scene(p, await seatOf(run), 'clash', { parts: ends.map((e, k) => ({ d: run!.sides[e.d].deliveryId, ids: e.g ? [e.g] : [], color: k ? INK.b : INK.a })), at: run.clashes[at].at }, of, run.clashes[at].kind === 'hard' ? blockedOf(...ends) : undefined)
   }
   if (o.kind === 'issue') {
     const i = o.issue, [{ pictureScene }, { loadClashRun }] = await Promise.all([import('../../components/workspace/sections/round/viewer/picture-scene'), import('../workspace/round-clash/store')])
@@ -148,11 +153,15 @@ export async function recipeOf(o: CoverOf): Promise<Recipe | { none: Why }> {
     // Said by hand, with no rule and no clash: in the version that its model has today.
     const by = i.model ?? i.elements.find((e) => e.m)?.m, hand = by === undefined ? undefined : newest(p).find((d) => streamOf(d) === by), ids = i.elements.map((e) => e.g).filter(Boolean).slice(0, 200)
     const s = pictureScene(i, run) ?? (hand && ids.length ? { parts: [{ d: hand.id, ids }], at: undefined } as Pick<NonNullable<ReturnType<typeof pictureScene>>, 'parts' | 'at'> : null); if (!s) return none('nothing')
-    const [ea, eb] = i.elements, blocked = ea?.c && eb?.c ? blockedOf({ c: ea.c, g: ea.g }, { c: eb.c, g: eb.g }) : undefined
-    // One floor and two hundred pipes: near one of them there is only floor. All of them, and the floor seen through.
-    const all = s.parts.map((x) => [...x.ids, ...(x.more ?? [])]), many = Math.max(...all.map((l) => l.length)) >= CROWD
-    return scene(p, run, `issue ${i.guid}`, { parts: s.parts.map((x, k) => ({ d: x.d, ids: many ? all[k] : x.ids, color: x.color ? hex(x.color) : INK.bad, ...(many && all.length > 1 && all[k].length === 1 ? { alpha: VEIL } : {}) })), ...(s.at && !many ? { at: s.at } : {}) }, of, i.clash && !many ? blocked : undefined)
+    const [ea, eb] = i.elements
+    return pairScene(p, await seatOf(run), `issue ${i.guid}`, s, of, i.clash && ea?.c && eb?.c ? [{ c: ea.c, g: ea.g }, { c: eb.c, g: eb.g }] : undefined)
   }
+  // The same drawing as the one of its issue, so the one that is made here is already there for whoever gets it.
+  if (o.kind === 'moment' && o.was) {
+    const now = partsIn(o.scene)[0], d = now && p.deliveries.find((x) => x.id === now.d), m = d && await models(p, [{ d }, { d: o.was.delivery, only: [...o.was.ids] }], new Map()); if (!d || !m) return none('no-file')
+    return of('moment', `${o.scene.key} ${d.id} ${o.was.delivery.id}`, m, { close: true, painted: [{ model: 0, guids: now.ids, color: CHANGED.moved }, { model: 1, guids: [...o.was.ids], color: CHANGED.was, alpha: WAS }] })
+  }
+  if (o.kind === 'moment') return pairScene(p, (d) => o.signs.get(d), `issue ${o.scene.key}`, { parts: partsIn(o.scene), at: o.scene.at }, of, o.pair)
 
   const { delivery: d } = o
   if (o.kind === 'fit') { if (d.size + o.with.size > MOST_MB * 1024 * 1024) return none('heavy'); const m = await models(p, [{ d: o.with }, { d }]); return m ? of('fit', `${d.id} ${o.with.id}`, m, { painted: [{ model: 1, guids: [], all: true, color: INK.b }] }) : none('no-file') }
@@ -206,14 +215,24 @@ export async function recipeOf(o: CoverOf): Promise<Recipe | { none: Why }> {
 
 /** From this many pieces on, the picture is of all of them. */
 const CROWD = 5, VEIL = 0.3
+/** What is on show of a decision: the version before is open beside it, and it is not in the picture. */
+const partsIn = (s: Pick<ReviewScene, 'parts' | 'show'>): ScenePart[] => s.parts.filter((x) => s.show.includes(x.d) && x.ids.length)
+type Seat = (delivery: string) => string | undefined
+const seatOf = async (run: ClashRun | null): Promise<Seat | null> => { if (!run) return null; const { signIn } = await import('../workspace/round-clash/place'); return (d) => signIn(run, d) }
+type Of = (kind: string, what: string, m: NonNullable<Awaited<ReturnType<typeof models>>>, job?: Omit<Recipe['job'], 'models'>) => Recipe
+/** Two that cross, or some that fail. One floor and two hundred pipes: near one of them there is only floor. All of them, and the floor seen through. */
+function pairScene(p: Project, seat: Seat | null, what: string, s: { parts: ScenePart[]; at?: readonly [number, number, number] }, of: Of, pair?: readonly [Two, Two]): Promise<Recipe | { none: Why }> {
+  const all = s.parts.map((x) => [...x.ids, ...(x.more ?? [])]), many = Math.max(0, ...all.map((l) => l.length)) >= CROWD
+  return scene(p, seat, what, { parts: s.parts.map((x, k) => ({ d: x.d, ids: many ? all[k] : x.ids, color: x.color ? hex(x.color) : INK.bad, ...(many && all.length > 1 && all[k].length === 1 ? { alpha: VEIL } : {}) })), ...(s.at && !many ? { at: s.at } : {}) }, of, pair && !many ? blockedOf(...pair) : undefined)
+}
 interface Scene { parts: Array<{ d: string; ids: string[]; color: V3; alpha?: number }>; at?: readonly [number, number, number] }
 /** Of two that anybody understands, the one that cannot be used: the door with a column in front. By its id. */
 export const blockedOf = (a: { c: string; g: string }, b: { c: string; g: string }): string | undefined => { const k = plainOf(a.c, b.c); return k ? [a, b].find((x) => new RegExp(`^IFC${k}`, 'i').test(x.c))?.g || undefined : undefined }
-async function scene(p: Project, run: ClashRun | null, what: string, s: Scene, of: (kind: string, what: string, m: NonNullable<Awaited<ReturnType<typeof models>>>, job?: Omit<Recipe['job'], 'models'>) => Recipe, blocked?: string): Promise<Recipe | { none: Why }> {
+async function scene(p: Project, seat: Seat | null, what: string, s: Scene, of: Of, blocked?: string): Promise<Recipe | { none: Why }> {
   const ids = [...new Set(s.parts.map((x) => x.d))], list = ids.flatMap((id) => { const d = p.deliveries.find((x) => x.id === id); return d ? [{ d }] : [] }); if (list.length !== ids.length || s.parts.every((x) => !x.ids.length)) return none('no-file')
   // Where they were when they were crossed: the point was measured there.
   let at: Map<string, Placing> | undefined
-  if (run) { const [{ signIn }, { placingOf }] = await Promise.all([import('../workspace/round-clash/place'), import('../evidence/positions')]); at = new Map(ids.flatMap((id) => { const x = placingOf(signIn(run, id)); return x ? [[id, x] as const] : [] })) }
+  if (seat) { const { placingOf } = await import('../evidence/positions'); at = new Map(ids.flatMap((id) => { const x = placingOf(seat(id)); return x ? [[id, x] as const] : [] })) }
   const m = await models(p, list, at); if (!m) return none('no-file')
   const parts = s.parts.filter((x) => x.ids.length), front = blocked ? parts.findIndex((x) => x.ids.includes(blocked)) : -1
   return of(what.split(' ')[0], what, m, { close: true, painted: parts.map((x) => ({ model: ids.indexOf(x.d), guids: x.ids, color: x.color, ...(x.alpha ? { alpha: x.alpha } : {}) })), ...(s.at ? { at: [s.at[0], s.at[2], -s.at[1]] as V3 } : {}), ...(front >= 0 && parts.length > 1 ? { front } : {}) })

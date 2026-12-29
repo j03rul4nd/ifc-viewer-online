@@ -6,7 +6,7 @@ import type { Issue } from '../../../../../lib/workspace/issues/model'
 import { endsOf, pairOf } from '../../../../../lib/workspace/round-clash/pairs'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { CLASH_COLORS } from './colors'
-import { endsInOrder, restOf } from './ends'
+import { endsInOrder, inOrder, restOf } from './ends'
 import type { ReviewScene, ScenePart } from './ReviewViewer'
 
 const MOST = 200
@@ -21,6 +21,7 @@ export function pictureScene(i: Pick<Issue, 'guid' | 'clash' | 'origin' | 'eleme
       return { key: i.guid, parts, show: [...new Set(parts.map((x) => x.d))], at: run.clashes[mine].at }
     }
     const all = [...pairs].slice(0, MOST).flatMap((p) => { const e = endsOf(p); return e && e[0].g && e[1].g && v[e[0].stream] && v[e[1].stream] ? [e] : [] })
+    if (all.length) all[0] = inOrder(all[0], run, i.elements)
     if (all.length) {
       const parts = all[0].map((e, k): ScenePart => { const more = [...new Set(all.slice(1).flatMap((x) => x.filter((y) => y.stream === e.stream && y.g !== e.g && !all[0].some((z) => z.g === y.g)).map((y) => y.g)))]; return { d: v[e.stream]!, ids: [e.g], color: CLASH_COLORS[k], ...(more.length ? { more } : {}) } })
       return { key: i.guid, parts, show: [...new Set(parts.map((x) => x.d))] }

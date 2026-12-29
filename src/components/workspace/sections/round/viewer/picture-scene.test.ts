@@ -20,4 +20,12 @@ describe('the picture of an issue that nobody looked at', () => {
   it('of a problem, its elements in the version it was found in; with nothing to look at, none', () => {
     expect(pictureScene(issue({ origin: { deliveryId: 'a1' }, elements: [{ g: 'w1' }, { g: '' }] }), null)).toMatchObject({ parts: [{ d: 'a1', ids: ['w1'] }], show: ['a1'] }); expect(pictureScene(issue({}), run)).toBeNull()
   })
+  it('the first colour is of the first one that its words name', () => {
+    const x = { pairs: ['S|p1~|w1'], versions: { '': 'a0', S: 's1' } }, first = (elements: Array<{ g: string }>, r: ClashRun | null) => pictureScene(issue({ clash: x, elements }), r)!.parts[0].ids
+    // Without the search it was made in: as its elements were written.
+    expect([first([{ g: 'w1' }, { g: 'p1' }], null), first([{ g: 'p1' }, { g: 'w1' }], null)]).toEqual([['w1'], ['p1']])
+    // A later search that has the same two knows which one the sentence names first.
+    const main = { ...run, causes: [{ clashes: [0, 1], main: el(1, 'p1') }] } as unknown as ClashRun
+    expect([first([], run), first([{ g: 'w1' }, { g: 'p1' }], main)]).toEqual([['w1'], ['p1']])
+  })
 })

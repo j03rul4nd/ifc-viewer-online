@@ -1,5 +1,6 @@
 // What the 3D shows of each decision. Pure.
 
+import type { CoverOf } from '../../../../../lib/covers/recipes'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { streamOf } from '../../../../../lib/workspace/projects/model'
@@ -7,7 +8,7 @@ import { endsOf } from '../../../../../lib/workspace/round-clash/pairs'
 import type { BuiltChange } from '../../../../../lib/workspace/round-built/changed'
 import { signIn } from '../../../../../lib/workspace/round-clash/place'
 import { CLASH_COLORS, FIXED_COLOR } from '../viewer/colors'
-import { endsInOrder, restOf } from '../viewer/ends'
+import { endsInOrder, inOrder, restOf } from '../viewer/ends'
 import type { ReviewScene, ScenePart } from '../viewer/ReviewViewer'
 
 /** More painted at once says nothing: the first ones are the clearest. */
@@ -49,9 +50,10 @@ export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): Rev
  * one alone nobody can see whether they still cross.
  */
 function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: string[]; now: string[]; /** The version of this discipline it was made in. */ label: string | null } | null {
-  const of = i.about === 'issue' ? input.issues.find((x) => x.guid === i.issue?.guid)?.clash : undefined, own = streamOf(input.delivery)
+  const issue = i.about === 'issue' ? input.issues.find((x) => x.guid === i.issue?.guid) : undefined, of = issue?.clash, own = streamOf(input.delivery)
   const all = (of?.pairs ?? []).slice(0, MOST).flatMap((p) => { const e = endsOf(p); return e && e[0].g && e[1].g ? [e] : [] })
-  if (!of?.versions || !all.length) return null
+  if (!issue || !of?.versions || !all.length) return null
+  all[0] = inOrder(all[0], input.clashes, issue.elements)
   const parts: ScenePart[] = [], was: string[] = [], now: string[] = []
   for (const k of [0, 1] as const) {
     const stream = all[0][k].stream, ids = [all[0][k].g], more = [...new Set(all.slice(1).flatMap((e) => e.filter((x) => x.stream === stream && !all[0].some((y) => y.g === x.g)).map((x) => x.g)))]
@@ -61,6 +63,18 @@ function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: 
     was.push(then); now.push(today)
   }
   return { parts, was: [...new Set(was)], now: [...new Set(now)], label: input.project.deliveries.find((d) => d.id === of.versions![own])?.label ?? null }
+}
+/** The same, as a picture: of this version, and of what was already built, also where it was. The version before is seen in the 3D, from the same place. */
+export function momentOf(i: ReviewItem, input: ReviewInput, scene: ReviewScene, says: string, signs: ReadonlyMap<string, string>): CoverOf | null {
+  if (scene.show.join() !== sceneOf(i, input, false)?.show.join()) return null
+  if (i.about === 'built') {
+    const [now, was] = scene.parts, d = was && input.project.deliveries.find((x) => x.id === was.d)
+    // Written around another zero, the one of before would be drawn where it never was.
+    return d && now.d === input.delivery.id && !was.shift ? { kind: 'moment', project: input.project, says, scene, signs, was: { delivery: d, ids: was.ids } } : null
+  }
+  const run = input.clashes, seen = scene.parts.filter((x) => scene.show.includes(x.d)), c = i.about === 'cause' && run ? run.clashes[i.proof.kind === 'clash' ? i.proof.clash : run.causes[i.cause!].show] : undefined
+  const of = (g: string | undefined): { c: string; g: string } | undefined => i.els.find((e) => e.g === g), pair = c ? (c.kind === 'hard' ? [c.a, c.b] as const : undefined) : seen.length > 1 ? [of(seen[0].ids[0]), of(seen[1].ids[0])] as const : undefined
+  return { kind: 'moment', project: input.project, says, scene, signs, ...(pair?.[0] && pair[1] ? { pair: [pair[0], pair[1]] } : {}) }
 }
 /** Where each model was when it was crossed: the picture is of there. The version before goes with this one, when both are written around the same zero. */
 export function signsOf(input: ReviewInput): ReadonlyMap<string, string> {

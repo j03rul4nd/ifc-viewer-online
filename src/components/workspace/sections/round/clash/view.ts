@@ -3,6 +3,7 @@
 import { MAX_PAIRS, endsOf, joined, pairOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
 import { inGround } from '../../../../../lib/workspace/round-clash/basics'
 import { loosePairs, signIn } from '../../../../../lib/workspace/round-clash/place'
+import { endsInOrder } from '../viewer/ends'
 import { sideOf } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashCause, ClashRun, ClashSide } from '../../../../../lib/workspace/round-clash/types'
 import type { ClashOrigin, Element, Issue } from '../../../../../lib/workspace/issues/model'
@@ -49,10 +50,10 @@ export function staleOf(r: ClashRun, now: readonly ClashSide[], signs: ReadonlyM
 export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])), ...placedOf(r) })
 function placedOf(r: ClashRun): Pick<ClashOrigin, 'placed'> { const l = r.sides.flatMap((s) => { const at = signIn(r, s.deliveryId); return at ? [[s.stream, at] as const] : [] }); return l.length ? { placed: Object.fromEntries(l) } : {} }
 
-/** Every element of both sides, once each. */
+/** Every element of both sides, once each, in the order the sentence names them: the first one is the first colour. */
 export function elementsOf(r: ClashRun, cause: ClashCause): Element[] {
   const seen = new Map<string, Element>()
-  for (const i of cause.clashes) for (const e of [r.clashes[i].a, r.clashes[i].b]) if (e.g && !seen.has(e.g)) seen.set(e.g, { g: e.g, c: e.c, ...(e.n ? { n: e.n } : {}) })
+  for (const i of cause.clashes) for (const e of endsInOrder(r, i)) if (e.g && !seen.has(e.g)) seen.set(e.g, { g: e.g, c: e.c, ...(e.n ? { n: e.n } : {}) })
   return [...seen.values()]
 }
 

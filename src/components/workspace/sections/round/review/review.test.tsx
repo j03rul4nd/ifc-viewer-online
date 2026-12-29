@@ -17,7 +17,7 @@ import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { bringDrafts, draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
 import { behindIt, maybeText, forWhoGetsIt, gapsOf, goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { lengthText } from '../../../../../lib/workspace/round/length'
-import { hasBefore, sceneOf } from './scene-of'
+import { hasBefore, momentOf, sceneOf } from './scene-of'
 import { versionOf } from './story-of'
 import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
 
@@ -210,7 +210,7 @@ describe('what proves it', () => {
     expect(sceneOf(item({ proof: { kind: 'gone', before: ['x'] } }), input(), false)?.show).toEqual(['v1'])
     // An issue of a clash: the two elements, each in its model, then and now.
     const base = input(), own = base.delivery.stream ?? '', clash = { cause: 'c', pairs: [[`${own}|w`, 'S|b'].sort().join('~')], versions: { [own]: 'v1', S: 's1' } }
-    const x = { ...base, issues: [{ guid: 'k', clash }], clashes: { sides: [{ stream: own, deliveryId: base.delivery.id }, { stream: 'S', deliveryId: 's2' }] } } as unknown as ReviewInput
+    const x = { ...base, issues: [{ guid: 'k', clash, elements: [{ g: 'w' }, { g: 'b' }] }], clashes: { sides: [{ stream: own, deliveryId: base.delivery.id }, { stream: 'S', deliveryId: 's2' }], clashes: [], causes: [] } } as unknown as ReviewInput
     const one = item({ about: 'issue', issue: { guid: 'k', n: 1, title: 't', assignee: '', priority: 'normal' } })
     expect([sceneOf(one, x, true)?.show.sort(), sceneOf(one, x, false)?.show.sort(), hasBefore(one, x)]).toEqual([['s1', 'v1'], ['s2', base.delivery.id].sort(), true])
     expect(sceneOf(one, x, false)?.parts.map((p) => `${p.d}:${p.ids}`).sort()).toEqual(['s1:b', 's2:b', 'v1:w', `${base.delivery.id}:w`].sort())
@@ -218,6 +218,17 @@ describe('what proves it', () => {
     // What looks solved is green in the version where it is.
     expect(sceneOf(item({ group: 'close' }), input(), false)?.parts.map((p) => [p.d, p.color])[0]).toEqual(['v2', '#28b36a'])
     expect(sceneOf(item({ els: [], proof: { kind: 'views', now: [], before: [] } }), input(), false)).toBeNull()
+  })
+  it('the first name of an issue is the first colour, whatever way its pair was written, and its picture is of the version there is', () => {
+    const base = input(), own = base.delivery.stream ?? '', pair = [`${own}|w`, 'S|b'].sort().join('~'), one = item({ about: 'issue', issue: { guid: 'k', n: 1, title: 't', assignee: '', priority: 'normal' }, els: [{ g: 'w', n: '', c: 'IfcDoor' }, { g: 'b', n: '', c: 'IfcColumn' }] })
+    const of = (elements: string[]): ReviewInput => ({ ...base, issues: [{ guid: 'k', clash: { cause: 'c', pairs: [pair], versions: { [own]: 'v1', S: 's1' } }, elements: elements.map((g) => ({ g })) }], clashes: { sides: [{ stream: own, deliveryId: base.delivery.id }, { stream: 'S', deliveryId: 's2' }], clashes: [], causes: [] } } as unknown as ReviewInput)
+    for (const [first, second] of [['w', 'b'], ['b', 'w']]) {
+      const x = of([first, second]), scene = sceneOf(one, x, false)!, color = (g: string): string | undefined => scene.parts.find((p) => p.ids[0] === g)?.color, m = momentOf(one, x, scene, 't', new Map())
+      expect([color(first), color(second)]).toEqual(['#ffb000', '#4d94ff'])
+      expect(m).toMatchObject({ kind: 'moment', says: 't', scene: { show: scene.show }, pair: [{ g: first }, { g: second }] })
+      // The one of before is seen in the 3D, from the same place.
+      expect(momentOf(one, x, sceneOf(one, x, true)!, 't', new Map())).toBeNull()
+    }
   })
   it('the building that holds them is never painted: it would paint them all', () => {
     const els = [['a', 'IfcWall'], ['b', 'IfcBuilding'], ['s', 'IfcBuildingStorey']].map(([g, c]) => ({ g, n: '', c }))

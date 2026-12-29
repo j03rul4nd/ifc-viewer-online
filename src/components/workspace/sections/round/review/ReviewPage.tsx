@@ -54,7 +54,8 @@ import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
 import { behindIt, maybeText, gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { useFiles } from './files'
-import { beforeLabel, hasBefore, onlyBefore, sceneOf, signsOf } from './scene-of'
+import Moment, { Opening, pictureOf } from './Moment'
+import { beforeLabel, hasBefore, momentOf, onlyBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 import CopyLink from '../../../links/CopyLink'
 
@@ -138,6 +139,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at], behind = useMemo(() => (item && input ? behindIt(item, input, w.lang).why : ''), [item, input, w.lang])
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<Last | null>(null)
   const [list, setList] = useState(() => listAsked(d.id)), [tab, setTab] = useState<Tab>('open'), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
+  // The picture first. Who asked for the 3D keeps it for the decisions that follow; one that has no picture shows its 3D.
+  const [three, setThree] = useState(false), [blind, setBlind] = useState<ReadonlySet<string>>(new Set()), [seen3d, setSeen3d] = useState('')
   const [together, setTogether] = useState<ReadonlySet<string> | undefined>(undefined), alike = useMemo(() => (item && !item.done ? alikeOf(item, items, input.clashes) : []), [item, items, input.clashes])
   const bar = useBar()
   const back = useDraftsBack(), actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), live = useIssues() ?? input.issues
@@ -195,7 +198,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const lot = drawing[0], toDraw = lot && live.filter((i: Issue) => lot.of.includes(i.guid))
   const doIt = async (a: ReviewAction, x: Answer): Promise<void> => {
     if (!item || busy) return
-    const scene = sceneOf(item, input, before), picture = a === 'assign' && scene ? viewer.current?.picture() : undefined, done = await save(a, [item], x)
+    const scene = sceneOf(item, input, before), picture = a !== 'assign' || !scene ? undefined : pictured ? pictureOf(shot!) : viewer.current?.picture(), done = await save(a, [item], x)
     if (!done) return
     const given = 'lines' in done.back ? done.back.lines[0]?.issue : undefined
     if (picture && given) void picture.then((url) => { if (url) void act.addPicture(given.guid, url, item.els.map((e) => e.g)) })
@@ -239,15 +242,17 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   // ── The 3D ────────────────────────────────────────────────────────────────
   const next = items[nextLeft(items, at)], scene = useMemo(() => (item ? sceneOf(item, input, before) : null), [item, input, before]), coming = useMemo(() => (next && next !== item ? sceneOf(next, input, false) : null), [next, item, input])
   const ids = useMemo(() => [...new Set([...(scene?.parts ?? []), ...(coming?.parts ?? [])].map((x) => x.d))].sort(), [scene, coming]), files = useFiles(project, ids)
+  const shot = useMemo(() => (item && scene ? momentOf(item, input, scene, sentenceOf(item, input, w.lang), signs) : null), [item, input, scene, signs, w.lang]), after = useMemo(() => (next && coming ? momentOf(next, input, coming, sentenceOf(next, input, w.lang), signs) : null), [next, input, coming, signs, w.lang])
+  const pictured = !!shot && !!item && !three && !blind.has(item.id)
   const size = Math.max(0, ...(scene?.show ?? []).map((x) => files[x]?.size ?? 0)), known = !!scene && scene.show.every((x) => files[x] !== undefined), none = known && scene.show.every((x) => files[x] === null)
   const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData, proves = !!item && (item.proof.kind === 'views' || item.proof.kind === 'clash' || item.proof.kind === 'gone')
   const [mounted, setMounted] = useState(false)
   // The words are on the screen first: the 3D starts once they are.
   useEffect(() => {
-    if (mounted || !known || none || (!ask3d && (saves || size > (wide ? SELF_3D : SELF_3D_PHONE) || (!wide && !proves)))) return
+    if (pictured || mounted || !known || none || (!ask3d && (saves || size > (wide ? SELF_3D : SELF_3D_PHONE) || (!wide && !proves)))) return
     const t = setTimeout(() => setMounted(true), ask3d ? 0 : 250)
     return () => clearTimeout(t)
-  }, [mounted, known, none, ask3d, saves, size, wide, proves])
+  }, [pictured, mounted, known, none, ask3d, saves, size, wide, proves])
   const name = (id_: string): string => { const x = project.deliveries.find((y) => y.id === id_); return x ? [chainText(r, project, x), x.label].filter(Boolean).join(' ') : '' }
 
   // ── Two at the same time ──────────────────────────────────────────────────
@@ -338,15 +343,16 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
           {!item && !list && <div className="mt-6"><Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13px]">{failed}</Failed>}</div>}
         </div>
         <div className={show3d ? `order-1 min-w-0 mt-5 lg:mt-0 ${LOW.picture}` : 'hidden'}>
-          <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]`} data-testid="review-3d">
-            {item && mounted && onlyBefore(item, input) && <p data-testid="review-only-before" className="mb-2 text-[13px] text-[var(--text-dim)]">{w.t('Seen as it was in {{label}}', { label: onlyBefore(item, input) })}</p>}
-            {item && hasBefore(item, input) && mounted && (
+          <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))] ${pictured ? '!h-auto !min-h-0' : ''}`} data-testid="review-3d">
+            {item && mounted && !pictured && onlyBefore(item, input) && <p data-testid="review-only-before" className="mb-2 text-[13px] text-[var(--text-dim)]">{w.t('Seen as it was in {{label}}', { label: onlyBefore(item, input) })}</p>}
+            {item && hasBefore(item, input) && (mounted || pictured) && (
               <div role="group" aria-label={w.t('Version shown')} className="mb-2 inline-grid grid-cols-2 self-start rounded-[8px] border border-[var(--border-control)] p-[3px]">
-                {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[28px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--chosen,var(--surface-2))] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? beforeLabel(item, input) ?? w.t('Before') : d.label}</button>)}
+                {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => { setBefore(b); if (b && pictured) { setThree(true); setAsk3d(true); setMounted(true) } }} className={`min-h-[44px] md:min-h-[28px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--chosen,var(--surface-2))] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? beforeLabel(item, input) ?? w.t('Before') : d.label}</button>)}
               </div>
             )}
-            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[8px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} signs={signs} /></Suspense>
-              : <div className="flex-1 grid place-items-center rounded-[8px] border border-[var(--border)] p-6 text-center text-[13px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
+            {pictured && <Moment key={item!.id} of={shot!} next={after} w={w} onNone={() => setBlind((b) => new Set([...b, item!.id]))} on3d={() => { setThree(true); setAsk3d(true); setMounted(true) }} />}
+            {mounted ? <div className={pictured ? 'hidden' : 'relative flex-1 min-h-0 flex flex-col'}>{shot && !pictured && !blind.has(item!.id) && seen3d !== scene?.key && <Opening key={item!.id} of={shot} w={w} />}<Suspense fallback={<div className="flex-1 rounded-[8px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={pictured ? null : scene} next={pictured ? null : coming} files={files} name={name} signs={signs} onShown={setSeen3d} /></Suspense>{shot && !blind.has(item!.id) && <Quiet className="mt-1 self-start !h-[44px] md:!h-[34px]" onClick={() => { setThree(false); setBefore(false) }}>{w.t('See the picture')}</Quiet>}</div>
+              : !pictured && <div className="flex-1 grid place-items-center rounded-[8px] border border-[var(--border)] p-6 text-center text-[13px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
           </div>
         </div>
         {item && !list && <div aria-hidden className="order-4 h-[calc(var(--bar,190px)+30px)] md:hidden" />}
