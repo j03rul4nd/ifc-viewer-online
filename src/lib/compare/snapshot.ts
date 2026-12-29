@@ -9,6 +9,7 @@
 
 import { IFCPROJECT, IFCRELDEFINESBYTYPE } from 'web-ifc'
 import type { IfcAPI } from 'web-ifc'
+import { cutElements } from '../ifc-cut-shapes'
 import { gatherIdsElements, type GatherHooks } from '../ids/ids-gather'
 import type { IdsDocument } from '../ids/ids-types'
 import type { GeoFingerprint, ModelSnapshot, SnapElement } from './types'
@@ -129,6 +130,7 @@ const round = (v: number, step: number): number => Math.round(v / step) * step
 export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (f: number) => void):
   Map<number, GeoFingerprint> {
   const stats = new Map<number, GeomStats>() // geometryExpressID → stats
+  const cut = cutElements(api, modelId)
   const out = new Map<number, GeoFingerprint>()
   api.StreamAllMeshes(modelId, (mesh, index, total) => {
     const parts: string[] = []
@@ -139,7 +141,7 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
     const n = mesh.geometries.size()
     for (let i = 0; i < n; i++) {
       const pg = mesh.geometries.get(i)
-      let st = stats.get(pg.geometryExpressID)
+      let st = cut.has(mesh.expressID) ? undefined : stats.get(pg.geometryExpressID)
       if (st === undefined) {
         try {
           const g = api.GetGeometry(modelId, pg.geometryExpressID)
@@ -148,7 +150,7 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
           st = { sz: `${g.GetVertexDataSize()}/${g.GetIndexDataSize()}`, ...meshStats(verts, idx) }
           g.delete()
         } catch { st = { sz: '?', min: null, max: null, vol: 0 } }
-        stats.set(pg.geometryExpressID, st)
+        if (!cut.has(mesh.expressID)) stats.set(pg.geometryExpressID, st)
       }
       const m = pg.flatTransformation
       // Rotation to 1e-4, translation to the millimetre: stable across
