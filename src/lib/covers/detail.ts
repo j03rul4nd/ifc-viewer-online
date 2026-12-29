@@ -44,7 +44,8 @@ export async function detail(g: Stage, job: Job, given: Map<number, Painted>, at
     const other = boxOf(inFront.map((i) => g.items[i].box)), rimAt = (l: number[]): Float64Array => rimOf(g.placed, g.base, new Set(l)), own = standing(rimAt(blocked), g.plan.angle, other); if (!own.stair) return own
     for (const [i, { box }] of g.items.entries()) {
       if (given.has(i) || !(g.flags[i] & RICH) || !isBox(box) || box.min[1] > other.min[1] - 1 || box.max[1] - box.min[1] < 1 || [0, 2].some((k) => box.min[k] > other.max[k] || box.max[k] < other.min[k])) continue
-      const s = standing(rimAt([i]), g.plan.angle, other); if (s.stair && s.head! > 1 && s.head! < 2.2) return { ...s, climb: i }
+      // Three quarters round it: from its foot, the flight that goes back over one's head was a loose piece in the air.
+      const s = standing(rimAt([i]), g.plan.angle, other); if (s.stair && s.head! > 1 && s.head! < 2.2) return { ...s, climb: i, ways: [0.7, -0.7, 0.95, -0.95].map((x) => ({ azimuth: s.ways[0].azimuth + x, up: 0.13 })) }
     }
     return own
   }
