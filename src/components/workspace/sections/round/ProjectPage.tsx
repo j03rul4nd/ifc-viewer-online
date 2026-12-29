@@ -155,8 +155,9 @@ function Discipline({ v, first, seen, children }: { v: VersionRead; /** With wha
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? (previous(p, d.id) ? r('Compare it now') : r('Check it now')) : state === 'lost' ? tx('Open') : r('See the version')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' || !why ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const part = chainText(r, p, d), name = [part, d.label].filter(Boolean).join(' · ')
+  // Beside the picture of the project there is no room for the text and the button in one line until the window is wide: names were cut in two.
   return (
-    <li data-cover-card className="grid gap-x-8 py-4 sm:grid-cols-[minmax(0,1fr)_auto] items-start" data-testid="discipline" data-why={why ?? ''}>
+    <li data-cover-card className="grid gap-x-8 py-4 sm:grid-cols-[minmax(0,1fr)_auto] lg:max-xl:grid-cols-1 items-start" data-testid="discipline" data-why={why ?? ''}>
       <div className="min-w-0 flex items-start gap-4">{seen && <Cover of={{ kind: 'version', project: p, delivery: d }} size="sm" className="!w-[96px] !h-[60px]" />}<div className="min-w-0 flex-1">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] text-[15px] [overflow-wrap:anywhere]`}>{part || d.label}<span className="text-[13px] font-normal text-[var(--text-dim)]">{[part && d.label, shortDay(d.at)].filter(Boolean).join(' · ')}</span></h3>
         <p className={`mt-0.5 [overflow-wrap:anywhere] ${why && !children ? 'text-[15px] font-medium' : 'text-[13px] text-[var(--text-dim)]'}`}>{says}{v.fresh !== undefined && !again && !making && <> · <span data-testid="fresh-clashes" className={v.fresh ? 'text-[var(--text)]' : ''}>{v.fresh ? many(w('{{n}} new clash/{{n}} new clashes'), v.fresh, lang) : w('No new clashes')}</span></>}</p>
@@ -165,11 +166,11 @@ function Discipline({ v, first, seen, children }: { v: VersionRead; /** With wha
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
         {tried.length > 0 && <WaitingLine project={p} stream={streamOf(d)} tried={tried} />}
       </div></div>
-      <div data-from={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 sm:mt-0 sm:justify-end">{state === 'unread' ? null : first && why && why !== 'compare'
+      <div data-from={d.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 sm:mt-0 sm:justify-end lg:max-xl:mt-2 lg:max-xl:justify-start ${seen ? 'lg:max-xl:pl-[112px]' : ''}`}>{state === 'unread' ? null : first && why && why !== 'compare'
         ? <Primary className="!h-[44px] sm:!h-[34px] justify-self-start" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run}>{act}</Primary>
         : <button type="button" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run} className={`justify-self-start inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-h-[28px] text-[13px] font-medium whitespace-nowrap disabled:opacity-50 ${link}`}>{act}<ArrowRight aria-hidden size={15} /></button>}
         </div>
-      {children && <div className="min-w-0 sm:col-span-2">{children}</div>}
+      {children && <div className="min-w-0 sm:col-span-2 lg:max-xl:col-span-1">{children}</div>}
     </li>
   )
 }
