@@ -113,7 +113,7 @@ The same two types meet at the same point of the plan, one storey above another:
 {{As}} and {{bs}} cross {{n}} times on {{storey}}|{{As}} y {{bs}} se cruzan {{n}} veces en {{storey}}|{{As}} i {{bs}} es creuen {{n}} vegades a {{storey}}|{{As}} et {{bs}} se croisent {{n}} fois : {{storey}}|{{As}} und {{bs}} kreuzen sich {{n}}-mal: {{storey}}|{{As}} e {{bs}} si incrociano {{n}} volte: {{storey}}|{{As}} e {{bs}} cruzam-se {{n}} vezes: {{storey}}|{{storey}}：{{As}}と{{bs}}が {{n}} か所で交差|{{storey}}：{{As}}与{{bs}}相交 {{n}} 处|{{storey}}: {{As}}กับ{{bs}}ตัดกัน {{n}} จุด
 {{As}} and {{bs}} cross {{n}} times|{{As}} y {{bs}} se cruzan {{n}} veces|{{As}} i {{bs}} es creuen {{n}} vegades|{{As}} et {{bs}} se croisent {{n}} fois|{{As}} und {{bs}} kreuzen sich {{n}}-mal|{{As}} e {{bs}} si incrociano {{n}} volte|{{As}} e {{bs}} cruzam-se {{n}} vezes|{{As}}と{{bs}}が {{n}} か所で交差|{{As}}与{{bs}}相交 {{n}} 处|{{As}}กับ{{bs}}ตัดกัน {{n}} จุด
 The same kinds of element on the same storey. It may take more than one change.|Los mismos tipos de elemento en la misma planta. Puede hacer falta más de un cambio.|Els mateixos tipus d’element a la mateixa planta. Pot caldre més d’un canvi.|Les mêmes sortes d’éléments au même niveau. Il faudra peut-être plus d’une modification.|Die gleichen Arten von Bauteilen im selben Geschoss. Dafür kann mehr als eine Änderung nötig sein.|Gli stessi tipi di elemento sullo stesso piano. Potrebbe servire più di una modifica.|Os mesmos tipos de elemento no mesmo pavimento. Pode ser preciso mais de uma alteração.|同じ種類の要素が同じ階にあります。複数の変更が必要かもしれません。|同类构件在同一楼层。可能需要不止一处修改。|องค์ประกอบประเภทเดียวกันในชั้นเดียวกัน อาจต้องแก้มากกว่าหนึ่งจุด
-{{one}} {{name}} crosses {{other}} {{second}}|{{one}} {{name}} cruza {{other}} {{second}}|{{one}} {{name}} travessa {{other}} {{second}}|{{one}} {{name}} croise {{other}} {{second}}|{{one}} {{name}} kreuzt sich mit: {{other}} {{second}}|{{one}} {{name}} incrocia {{other}} {{second}}|{{one}} {{name}} cruza {{other}} {{second}}|{{one}} {{name}} と {{other}} {{second}} が交差|{{one}} {{name}} 与{{other}} {{second}} 相交|{{one}} {{name}} ตัดกับ{{other}} {{second}}
+{{one}} {{name}} crosses {{other}} {{second}}|{{one}} {{name}} cruza {{other}} {{second}}|{{one}} {{name}} travessa {{other}} {{second}}|{{one}} {{name}} croise {{other}} {{second}}|{{one}} {{name}} kreuzt {{other}} {{second}}|{{one}} {{name}} incrocia {{other}} {{second}}|{{one}} {{name}} cruza {{other}} {{second}}|{{one}} {{name}} と {{other}} {{second}} が交差|{{one}} {{name}} 与{{other}} {{second}} 相交|{{one}} {{name}} ตัดกับ{{other}} {{second}}
 A column {{x}} in front of a door {{y}}|Un pilar {{x}} delante de una puerta {{y}}|Un pilar {{x}} davant d’una porta {{y}}|Un poteau {{x}} devant une porte {{y}}|Eine Stütze {{x}} vor einer Tür {{y}}|Un pilastro {{x}} davanti a una porta {{y}}|Um pilar {{x}} em frente a uma porta {{y}}|柱 {{x}} がドア {{y}} の前にあります|柱子 {{x}} 挡在门 {{y}} 前|เสา {{x}} ขวางหน้าประตู {{y}}
 A beam {{x}} in front of a window {{y}}|Una viga {{x}} delante de una ventana {{y}}|Una biga {{x}} davant d’una finestra {{y}}|Une poutre {{x}} devant une fenêtre {{y}}|Ein Träger {{x}} vor einem Fenster {{y}}|Una trave {{x}} davanti a una finestra {{y}}|Uma viga {{x}} em frente a uma janela {{y}}|梁 {{x}} が窓 {{y}} の前にあります|梁 {{x}} 挡在窗 {{y}} 前|คาน {{x}} ขวางหน้าต่าง {{y}}
 A column {{x}} in front of a window {{y}}|Un pilar {{x}} delante de una ventana {{y}}|Un pilar {{x}} davant d’una finestra {{y}}|Un poteau {{x}} devant une fenêtre {{y}}|Eine Stütze {{x}} vor einem Fenster {{y}}|Un pilastro {{x}} davanti a una finestra {{y}}|Um pilar {{x}} em frente a uma janela {{y}}|柱 {{x}} が窓 {{y}} の前にあります|柱子 {{x}} 挡在窗 {{y}} 前|เสา {{x}} ขวางหน้าต่าง {{y}}
@@ -160,6 +160,8 @@ export function theOne(lang: string, c: string, name: string): string {
   const label = classText(lang, c, 'label').toLowerCase(), own = name.trim().toLowerCase()
   return label && own.startsWith(label) && !/^\p{L}/u.test(own.slice(label.length)) ? '' : classText(lang, c, 1)
 }
+/** What is crossed: German says "den Kanal" there, and not "der Kanal". */
+export const crossed = (lang: string, one: string): string => (lang.startsWith('de') ? one.replace(/^der /, 'den ') : one)
 /** A sentence with nothing in one of its holes. */
 export const tidy = (s: string): string => s.replace(/ {2,}/g, ' ').trim()
 const several = (c: string, tr: ClashT): string => classText(tr.lang, c, 2)
@@ -193,7 +195,7 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT, at: read
         if (plain === 'stair') return say(/^IFCPIPE/i.test(x.c) ? 'A pipe {{x}} across a stair {{y}}' : 'A duct {{x}} across a stair {{y}}', vars)
         return say(/^IFCBEAM/i.test(x.c) ? 'A beam {{x}} in front of a window {{y}}' : 'A column {{x}} in front of a window {{y}}', vars)
       }
-      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: theOne(tr.lang, c.a.c, name(c.a)), name: name(c.a), other: theOne(tr.lang, c.b.c, name(c.b)), second: name(c.b) })
+      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: theOne(tr.lang, c.a.c, name(c.a)), name: name(c.a), other: crossed(tr.lang, theOne(tr.lang, c.b.c, name(c.b))), second: name(c.b) })
     }
   }
 }

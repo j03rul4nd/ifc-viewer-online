@@ -43,6 +43,8 @@ describe('words of the clashes', () => {
     expect(es(all[0]).title).toBe('El modelo de Climatización está desplazado 0,30 m respecto a Estructura')
     expect(es(all[4])).toMatchObject({ title: 'Vigas y conductos se cruzan igual en 3 plantas', why: expect.stringContaining('HEB y D200') })
     expect(es({}).title).toBe('La viga V-12 cruza el conducto D-3')
+    // German has another article for what is crossed.
+    expect(causeText(cause({}), run(), clashT('de')).title).toBe('Der Träger V-12 kreuzt den Luftkanal D-3')
     // One wall and another: whose each one is.
     const walls = run(); walls.clashes[0] = { ...walls.clashes[0], a: { ...walls.clashes[0].a, c: 'IFCWALL', n: 'M1' }, b: { ...walls.clashes[0].b, c: 'IFCWALLSTANDARDCASE', n: 'M2' } }
     expect(es({}, walls).title).toBe('El muro M1 (Estructura) cruza el muro M2 (Climatización)')
