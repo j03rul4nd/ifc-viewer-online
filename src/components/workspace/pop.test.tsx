@@ -17,3 +17,13 @@ it('a long list that opens upwards ends under the bar of the top, and not behind
   // Its top: 900 - 320 - 524 = 56, eight under the bar.
   expect(900 - 320 - parseFloat(s.maxHeight)).toBeGreaterThanOrEqual(48 + 8); act(() => root.unmount())
 })
+it('on a phone, touching the dark part closes it when the finger is lifted: what is under it is not pressed', () => {
+  const box = document.body.appendChild(document.createElement('div')), root = createRoot(box)
+  act(() => root.render(<Pop label="For you" button={({ toggle, ref }) => <button ref={ref} onClick={toggle}>Bell</button>}>{() => <input />}</Pop>))
+  act(() => box.querySelector('button')!.click())
+  const veil = box.querySelector<HTMLElement>('[data-veil]')!, open = (): boolean => !!box.querySelector('[role=dialog]')
+  act(() => { veil.dispatchEvent(new Event('pointerdown', { bubbles: true })) }); expect(open()).toBe(true)
+  act(() => veil.click()); expect(open()).toBe(false)
+  // Without the dark part, outside is outside.
+  act(() => box.querySelector('button')!.click()); act(() => { document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })) }); expect(open()).toBe(false); act(() => root.unmount())
+})

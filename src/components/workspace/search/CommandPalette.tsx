@@ -88,6 +88,8 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
   const y = useY(), [said, setSaid] = useState<SaidNow | null>(null), [of, setOf] = useState<SearchItem | null>(null), [early, setEarly] = useState(false), [keys, setKeys] = useState(false)
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
+  /** Whether the press began on the dark part: it closes when it is lifted, so that the same touch does not press what is under it. */
+  const outside = useRef(false)
   const list = useRef<HTMLDivElement>(null)
   const issues = useIssues() ?? undefined, projects = useProjects()
   // Read once: the palette is mounted each time it opens.
@@ -197,8 +199,8 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
   const listId = `${uid}-list`, act2 = said?.q === asked ? said.told?.note : undefined
   let n = -1
   const node = (
-    <div className="fixed inset-0 !m-0 z-[55] bg-[var(--overlay)] flex items-start justify-center sm:px-3 sm:pt-[12vh]" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={tx('Search the workspace')} onMouseDown={(e) => e.stopPropagation()}
+    <div className="fixed inset-0 !m-0 z-[55] bg-[var(--overlay)] flex items-start justify-center sm:px-3 sm:pt-[12vh]" onPointerDown={(e) => { outside.current = e.target === e.currentTarget }} onClick={(e) => { if (outside.current && e.target === e.currentTarget) onClose() }}>
+      <div role="dialog" aria-modal="true" aria-label={tx('Search the workspace')}
         className="w-full h-[100dvh] sm:h-auto max-w-[600px] sm:rounded-[12px] sm:border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden flex flex-col" data-testid="ws-palette">
         <div className="flex items-center gap-2.5 px-4 h-[56px] sm:h-[50px] shrink-0 border-b border-[var(--border)]">
           <Search aria-hidden size={16} className="text-[var(--text-faint)] shrink-0" />

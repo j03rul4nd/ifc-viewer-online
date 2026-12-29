@@ -25,6 +25,8 @@ export function Pop({ label, button, children, width = 280, side = 'below', alig
   const [open, setOpen] = useState(false), round = useRoundOn()
   const anchor = useRef<HTMLButtonElement>(null)
   const box = useRef<HTMLDivElement>(null)
+  /** The dark part on a phone. It goes when the finger is lifted and not before: gone earlier, the same touch pressed what was under it. */
+  const veil = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<React.CSSProperties>(UNPLACED)
   const close = useCallback(() => { setOpen(false); anchor.current?.focus() }, [])
 
@@ -58,7 +60,7 @@ export function Pop({ label, button, children, width = 280, side = 'below', alig
     if (!open) return
     box.current?.querySelector<HTMLElement>('[autofocus], [data-autofocus], input, button, select')?.focus({ preventScroll: true })
     // In a window, pressing the words beside a tick takes the focus to the window itself: that is not going out.
-    const out = (e: Event) => { const t = e.target as Node; if (e.type === 'focusin' && t.contains(box.current)) return; if (!box.current?.contains(t) && !anchor.current?.contains(t)) setOpen(false) }
+    const out = (e: Event) => { const t = e.target as Node; if (t === veil.current || (e.type === 'focusin' && t.contains(box.current))) return; if (!box.current?.contains(t) && !anchor.current?.contains(t)) setOpen(false) }
     const esc = (e: KeyboardEvent) => {
       // A window opened from inside it is on top: the keys are of that one.
       if (box.current?.querySelector('[role="dialog"][aria-modal="true"]')) return
@@ -86,7 +88,7 @@ export function Pop({ label, button, children, width = 280, side = 'below', alig
       {button({ open, toggle: () => setOpen((o) => !o), ref: anchor })}
       {open && (
         <>
-          <div aria-hidden className="sm:hidden fixed inset-0 !m-0 z-[60] bg-[var(--overlay)]" />
+          <div ref={veil} aria-hidden data-veil onClick={() => setOpen(false)} className="sm:hidden fixed inset-0 !m-0 z-[60] bg-[var(--overlay)]" />
           <div ref={box} role="dialog" aria-label={label} style={pos}
             className={`fixed z-[61] overflow-y-auto overscroll-contain bg-[var(--surface)] text-[var(--text)] text-left max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80dvh] max-sm:pb-[max(12px,env(safe-area-inset-bottom))] sm:rounded-[12px] ${round ? 'shadow-[var(--float)] max-sm:rounded-t-[12px]' : 'border border-[var(--border)] shadow-xl max-sm:rounded-t-[16px]'}`}>
             {children(close)}
