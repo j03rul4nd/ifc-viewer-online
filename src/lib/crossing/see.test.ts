@@ -63,3 +63,15 @@ it('mended: the place is one from which the crossing was seen and the air betwee
   const c = choose(post, was, at, { ...lens, from: 90, free: { a: post, b: now, gap } })!
   expect(howFrom(lookFrom(post, now, c, at, lens))).toBe('solid')
 })
+it('mended by going round: from the chosen place the empty way between the post and the duct is seen, whatever side is outside', () => {
+  const join = (...l: Tris[]): Tris => new Float32Array(l.flatMap((x) => [...x]))
+  const post = box([-0.15, 0, -0.15], [0.15, 3, 0.15]), was = box([-4, 2.2, -0.2], [4, 2.6, 0.2]), at: V3 = [0, 2.4, 0]
+  const now = join(box([-4, 2.2, -0.2], [-0.9, 2.6, 0.2]), box([-1.3, 2.2, -0.2], [-0.9, 2.6, 1.05]), box([-1.3, 2.2, 0.65], [1.3, 2.6, 1.05]), box([0.9, 2.2, -0.2], [1.3, 2.6, 1.05]), box([0.9, 2.2, -0.2], [4, 2.6, 0.2])), gap = gapOf(post, now)!
+  expect(gap.d).toBeCloseTo(0.5, 4)
+  for (const aspect of [0.86, 1.5]) for (const from of [90, -90, 45, 0, 180, -135]) {
+    const c = choose(post, was, at, { ...lens, aspect, from, free: { a: post, b: now, gap } })!, l = lookFrom(post, now, c, at, { ...lens, aspect, w: 160, gap })
+    expect(l.open, `${aspect} ${from}`).toBeGreaterThan(0.6)
+    // And the crossing of before is still seen from there.
+    expect(Math.min(...c.share)).toBeGreaterThan(0.01)
+  }
+})

@@ -24,13 +24,15 @@ export interface Look {
   clear: boolean
   /** Dots where one ends and the other starts. */
   line: number
+  /** With `gap`: how much of the way from one to the other has nothing drawn over it or behind it, and is long enough to be seen. 0 to 1. */
+  open: number
 }
 export interface Choice extends Stand { how: How; look: Look; /** Share of the picture that each one has, 0 to 1. */ share: [number, number] }
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const unit = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l] }
-const NEAR = 0.05, far = Infinity
+const NEAR = 0.05, far = Infinity, STEPS = 12
 
 interface Eye { p: V3; r: V3; u: V3; f: V3; kx: number; ky: number; w: number; h: number }
 function eyeOf(s: Stand, fovDeg: number, aspect: number, w: number): Eye {
@@ -73,7 +75,7 @@ function fill(q: ArrayLike<number>, a: number, b: number, c: number, e: Eye, out
   }
 }
 
-export interface Lens { fovDeg: number; aspect: number; slack?: number; w?: number; /** The other ones of the same decision, by colour: they tint what is behind them. */ veil?: readonly [Tris | null, Tris | null] }
+export interface Lens { fovDeg: number; aspect: number; slack?: number; w?: number; /** The air between the two. */ gap?: Gap; /** The other ones of the same decision, by colour: they tint what is behind them. */ veil?: readonly [Tris | null, Tris | null] }
 /** What is seen of `a` and `b` from there. `at`: where they cross; `slack`: metres of the two that may be in front of it. */
 export function lookFrom(a: Tris, b: Tris, s: Stand, at: V3, o: Lens): Look {
   const e = eyeOf(s, o.fovDeg, o.aspect, o.w ?? 64), n = e.w * e.h, za = new Float32Array(n), zb = new Float32Array(n)
@@ -91,9 +93,16 @@ export function lookFrom(a: Tris, b: Tris, s: Stand, at: V3, o: Lens): Look {
     if (x && k % e.w && who(k - 1) === 3 - x) line++
     if (x && k >= e.w && who(k - e.w) === 3 - x) line++
   }
-  const d = sub(at, e.p), z = dot(d, e.f), x = Math.floor(e.w / 2 + (dot(d, e.r) / z) * e.kx), y = Math.floor(e.h / 2 - (dot(d, e.u) / z) * e.ky)
-  const inside = z > NEAR && x >= 0 && y >= 0 && x < e.w && y < e.h, front = inside ? Math.max(za[y * e.w + x], zb[y * e.w + x]) : 0
-  return { of: n, seen, whole, alone, clear: inside && (!front || 1 / front >= z - (o.slack ?? 0.15)), line }
+  const dotOf = (q: V3): { x: number; y: number; z: number; in: boolean } => { const d = sub(q, e.p), z = dot(d, e.f), x = e.w / 2 + (dot(d, e.r) / z) * e.kx, y = e.h / 2 - (dot(d, e.u) / z) * e.ky; return { x: Math.floor(x), y: Math.floor(y), z, in: z > NEAR && x >= 0 && y >= 0 && x < e.w && y < e.h } }
+  let open = 0
+  if (o.gap) {
+    const { from, to } = o.gap, ends = [dotOf(from), dotOf(to)]
+    // Not its two ends, that are on the pieces.
+    for (let i = 1; i <= STEPS; i++) { const m = i / (STEPS + 1), q = dotOf(from.map((c, k) => c + (to[k] - c) * m) as unknown as V3); if (q.in && !za[q.y * e.w + q.x] && !zb[q.y * e.w + q.x]) open += 1 / STEPS }
+    open *= Math.min(1, Math.hypot(ends[0].x - ends[1].x, ends[0].y - ends[1].y) / (0.07 * e.w))
+  }
+  const { x, y, z, in: inside } = dotOf(at), front = inside ? Math.max(za[y * e.w + x], zb[y * e.w + x]) : 0
+  return { of: n, seen, whole, alone, clear: inside && (!front || 1 / front >= z - (o.slack ?? 0.15)), line, open }
 }
 
 /** Only what can be in the picture or in front of it: a terrain has a hundred thousand triangles far from here. */
@@ -141,12 +150,11 @@ function mark(l: Look, how: How): number {
 /** How to draw two that do not touch: solid, or it would look as if one still went into the other. Only when one hides the other, see-through. */
 export function howFrom(l: Look): How { return Math.min(...l.seen) >= (ENOUGH / 2) * l.of ? 'solid' : mark(l, 0) >= mark(l, 1) ? 0 : 1 }
 
-/** From here, is the air between them seen? One beside the other in the picture, and not one behind the other. 0 to 2. */
-function air(l: Look, s: Stand, g: Gap): number {
+/** From here, is the air between them seen? The way from one to the other with nothing on it, and one beside the other rather than behind. A duct that goes round a post is partly behind it from anywhere: what tells is the empty place. 0 to 2. */
+function air(l: Look): number {
   const least = Math.min(...l.whole)
   if (least < LEAST_SHARE * l.of) return 0
-  const f = unit(sub(s.t, s.p)), side = Math.hypot(...cross(f, unit(sub(g.to, g.from))))
-  return (side + 1 - Math.min(1, (4 * (l.whole[0] - l.alone[0])) / least)) * sat(least, ENOUGH * l.of)
+  return (1.6 * l.open + 0.4 * (1 - Math.min(1, (4 * (l.whole[0] - l.alone[0])) / least))) * sat(least, ENOUGH * l.of)
 }
 
 /**
@@ -168,7 +176,7 @@ export function choose(a: Tris, b: Tris, at: V3, o: Lens & { from: number; r: nu
   type Try = Choice & { score: number; turn: number; up: readonly [number, number] }
   const list: Try[] = [], test = (turn: number, up: readonly [number, number], reach: readonly [number, number]): void => {
     const az = ((o.from + turn) * Math.PI) / 180, el = (up[0] * Math.PI) / 180, d = back * reach[0], p: V3 = [t[0] + d * Math.cos(el) * Math.cos(az), t[1] + d * Math.sin(el), t[2] + d * Math.cos(el) * Math.sin(az)]
-    const look = lookFrom(na, nb, { p, t }, at, { ...o, veil, w: 56 }), cost = 0.35 * (Math.abs(turn) / 90) + up[1] + reach[1] - (fa?.length && fb?.length ? 1.5 * air(lookFrom(fa, fb, { p, t }, at, { fovDeg: o.fovDeg, aspect: o.aspect, w: 56 }), { p, t }, o.free!.gap) : 0)
+    const look = lookFrom(na, nb, { p, t }, at, { ...o, veil, w: 56 }), cost = 0.35 * (Math.abs(turn) / 90) + up[1] + reach[1] - (fa?.length && fb?.length ? 1.5 * air(lookFrom(fa, fb, { p, t }, at, { fovDeg: o.fovDeg, aspect: o.aspect, w: 96, gap: o.free!.gap })) : 0)
     for (const how of ['solid', 0, 1] as const) list.push({ p, t, how, look, turn, up, share: shown(look, how).map((x) => x / look.of) as [number, number], score: mark(look, how) - cost })
   }
   for (const turn of turns) for (const up of UP) test(turn, up, FAR[0])
