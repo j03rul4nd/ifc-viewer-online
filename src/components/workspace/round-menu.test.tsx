@@ -76,3 +76,7 @@ it('next to real work, no page of the menu leads nowhere', () => {
   expect(own.some((s) => NOT_YET.has(s.id))).toBe(false); expect(SECTIONS.flatMap((s) => forOwn(s, true, true)).some((s) => s.id === 'pages')).toBe(true)
   expect(own.some((s) => SAMPLE_ONLY.has(s.id))).toBe(false); expect(SECTIONS.flatMap((s) => forOwn(s, true, true)).some((s) => s.id === 'reception')).toBe(true)
 })
+
+it('no section of the new workspace promises hours or money saved: nobody has measured them', () => {
+  expect(SECTIONS.map(forRound).filter((s) => /saved/i.test(s.pitch ?? '')).map((s) => s.id)).toEqual([])
+})

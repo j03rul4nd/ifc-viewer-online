@@ -155,8 +155,8 @@ export function menuOf(visible: readonly SectionDef[], round: boolean): { main: 
 }
 /** The signs of the menu are the ones of the things (./signs). */
 const signed = (s: SectionDef): SectionDef => (s.id === 'projects' ? { ...s, icon: ProjectSign } : s.id === 'work' ? { ...s, icon: ListChecks } : s.id === 'rules' ? { ...s, icon: RuleSign } : s)
-/** The first screen is a list of what to do today, and the tasks are where all the work is. */
-export const forRound = (s: SectionDef): SectionDef => signed(s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'work' ? { ...s, label: 'Work' } : s.id === 'issues' || s.id === 'value' || s.id === 'rules' ? { ...s, soon: false } : s)
+/** The first screen is a list of what to do today, and the tasks are where all the work is. The value report says no hours or money saved: nobody has measured them. */
+export const forRound = (s: SectionDef): SectionDef => signed(s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'work' ? { ...s, label: 'Work' } : s.id === 'value' ? { ...s, soon: false, pitch: undefined } : s.id === 'issues' || s.id === 'rules' ? { ...s, soon: false } : s)
 
 /** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). The ones with made-up data neither, until the server answers them (`live`). */
 export const forOwn = (s: SectionDef, certificates: boolean, live = false): SectionDef[] => (!live && (SAMPLE_ONLY.has(s.id) || NOT_YET.has(s.id)) ? [] : s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
