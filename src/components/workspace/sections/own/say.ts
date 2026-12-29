@@ -3,15 +3,23 @@
 
 import type { NotBrought } from '../../../../lib/evidence/own/bring'
 import type { NoLook } from '../../../../lib/evidence/own/drawing'
+import { reachOf } from '../../../../lib/evidence/own/reach'
 import { systemName } from '../../../../lib/evidence/own/seat'
 import type { What, Wrong, Why } from '../../../../lib/evidence/own/what'
 import type { NoLand } from '../../../../lib/evidence/land'
+import type { World } from '../../../../lib/evidence/world'
 import { noGroundText } from '../site/OwnGround'
 import { noLandText, noOfferText } from '../site/Lands'
 import { noPaperText } from '../site/Lay'
 import type { OwnWords } from './strings'
 
 type S = Parameters<typeof noGroundText>[0]
+/** How far a drawing falls from the project, in kilometres. Null: it is beside it, and that needs no words. */
+export function strayOf(corners: readonly World[] | null, at: World | null): number | null {
+  if (!corners?.length || !at) return null
+  const lat = corners.map((c) => c.lat), lon = corners.map((c) => c.lon), r = reachOf([Math.min(...lon), Math.min(...lat), Math.max(...lon), Math.max(...lat)], at)
+  return r && !r.here && r.km > 0.2 ? r.km : null
+}
 /** "A few metres", "850 m", "477 km": nobody needs more to know that it is far. */
 export const howFar = (km: number, lang: string): string => (km < 1 ? `${Math.round(km * 1000).toLocaleString(lang)} m` : `${km.toLocaleString(lang, { maximumFractionDigits: km < 10 ? 1 : 0 })} km`)
 

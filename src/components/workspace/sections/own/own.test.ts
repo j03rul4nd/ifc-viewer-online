@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { What } from '../../../../lib/evidence/own/what'
-import { askText, howFar, kindText, reachText } from './say'
+import { askText, howFar, kindText, reachText, strayOf } from './say'
 import { DICT, ownWords } from './strings'
 import { sorted } from './trial'
 
@@ -21,6 +21,10 @@ describe('what is said of an address', () => {
     expect(reachText(what({ items: [item('a', { here: true, km: 0, world: true })] }), w)).toMatch(/no asegura nada/); expect(reachText(what({ items: [item('a', null)] }), w)).toBe('')
   })
   it('whose it is by its own word, and if it says nothing by its address', () => { expect(kindText(what({ credit: 'Catastro' }), w)).toBe('Un servicio de mapas de Catastro (WMS 1.3.0).'); expect(kindText(what({}), w)).toContain('maps.example.org') })
+  it('a photo of another place is said to be far, and one beside the building is not', () => {
+    const at = { lat: 41.40631, lon: 2.18991 }, square = (lat: number, lon: number) => [{ lat, lon }, { lat, lon: lon + 0.0007 }, { lat: lat - 0.0004, lon: lon + 0.0007 }, { lat: lat - 0.0004, lon }]
+    expect(strayOf(square(41.39818, 2.16982), at)).toBeCloseTo(1.85, 1); expect(strayOf(square(41.4065, 2.1896), at)).toBeNull(); expect(strayOf(square(41.4074, 2.1896), at)).toBeNull(); expect(strayOf(null, at)).toBeNull()
+  })
   it('near and far', () => { expect(['0.0769', '4.26', '477.4'].map((k) => howFar(Number(k), 'es'))).toEqual(['77 m', '4,3 km', '477 km']) })
   it('what is to be asked has the server and never the address, that may have a key', () => {
     for (const why of ['unclear', 'not-from-a-web', 'key', 'other-crs', 'silent', 'not-https', 'web-page', 'not-a-map'] as const) { const x = askText({ why, host: 'maps.example.org' }, w); expect(x, why).toMatch(/^Hola\./); expect(x).not.toMatch(/https?:\/\/|\{\{/) }

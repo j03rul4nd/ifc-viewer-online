@@ -13,7 +13,7 @@ import { shortText } from '../site/words'
 import { KeyAgain } from '../site/OwnGround'
 import { landSaid } from '../site/Lands'
 import { useS } from '../site/strings'
-import { systemText } from './say'
+import { howFar, strayOf, systemText } from './say'
 import { useO } from './strings'
 import type { Own } from './useOwn'
 
@@ -41,6 +41,7 @@ export default function Kept({ o, onAgain, onSee }: { o: Own; onAgain: (d: Drawi
   const m = (n: number): string => `${n.toLocaleString(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`, flip = (id: string) => (): void => setOpen(open === id ? null : id)
   /** How sure it is. */
   const seat = (d: Drawing): string => { if (d.corners) return d.guessed ? t('In its place by its own file, read in {{system}}.', { system: systemText(d.system, w) }) : t('In its place by its own file.'); const off = o.frame && laidOn(d.pins, o.frame)?.off; return off ? many('Put by hand: the worst of its {{n}} point is {{m}} off./Put by hand: the worst of its {{n}} points is {{m}} off.', d.pins.length, { m: m(Math.max(...off)) }) : t('Put by hand with two points: nobody knows how far off it is.') }
+  const stray = (d: Drawing): string => { const km = d.on ? strayOf(d.corners, o.heart) : null; return km === null ? '' : t('It is {{far}} from the project, so it is not seen beside it.', { far: howFar(km, lang) }) }
   const about = (id: string, day: string, source: string, licence: string, of: 'drawing' | 'map' | 'land'): ReactNode => <>
     {of === 'drawing' && <DayField label={t('Of which day it is')} value={day} onChange={(v) => void o.tell(broughtId(id), { day: v, dayBy: '' })} />}
     <Written label={t('Whose it is')} value={source} onKeep={(v) => void o.tell(broughtId(id), { of, source: v })} /><Written label={t('How it can be used')} value={licence} onKeep={(v) => void o.tell(broughtId(id), { of, licence: v })} /></>
@@ -49,7 +50,7 @@ export default function Kept({ o, onAgain, onSee }: { o: Own; onAgain: (d: Drawi
   return (
     <div data-testid="own-kept" className="grid gap-5">
       {drawings.length > 0 && <section><SectionLabel>{t('Drawings and photos of the ground')}</SectionLabel><ul className="k-rows">{drawings.map((d, i) => { const c = d.cut ?? NO_CUT, side = (label: string, k: 0 | 1 | 2 | 3) => <Slide label={label} max={95} value={Math.round(c[k] * 100)} onChange={(n) => { const next: Cut = cutTo(c, k, n / 100); void o.tell(broughtId(d.id), { cut: next.some((x) => x > 0) ? next : null }) }} />; return (
-        <Row key={d.id} id={d.id} name={d.name} on={d.on} open={open === d.id} onOpen={flip(d.id)} onTurn={(on) => void o.tell(broughtId(d.id), { on })} warn={o.gone.has(d.id) ? t('Its file is not in this browser.') : ''} says={o.coming.has(d.id) ? t('Reading {{name}}…', { name: d.name }) : [seat(d), d.day && (d.dayBy ? t('Of {{day}}, by the name of its file.', { day: shortText(d.day, lang) }) : t('Of {{day}}.', { day: shortText(d.day, lang) }))].filter(Boolean).join(' ')}>
+        <Row key={d.id} id={d.id} name={d.name} on={d.on} open={open === d.id} onOpen={flip(d.id)} onTurn={(on) => void o.tell(broughtId(d.id), { on })} warn={o.gone.has(d.id) ? t('Its file is not in this browser.') : ''} says={o.coming.has(d.id) ? t('Reading {{name}}…', { name: d.name }) : [stray(d), seat(d), d.day && (d.dayBy ? t('Of {{day}}, by the name of its file.', { day: shortText(d.day, lang) }) : t('Of {{day}}.', { day: shortText(d.day, lang) }))].filter(Boolean).join(' ')}>
           <Slide label={t('Strength')} min={10} value={Math.round(d.opacity * 100)} onChange={(n) => void o.tell(broughtId(d.id), { opacity: n / 100 })} />
           <fieldset><legend className="text-[12px] text-[var(--text-dim)]">{t('Cut its sides')}</legend>{side(t('Left'), 0)}{side(t('Right'), 2)}{side(t('Top'), 1)}{side(t('Bottom'), 3)}</fieldset>
           {about(d.id, d.day, d.source, d.licence, 'drawing')}
