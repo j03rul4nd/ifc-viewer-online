@@ -68,7 +68,8 @@ import WelcomeView from './components/WelcomeView'
 import type { Placing } from './lib/evidence/fit'
 import { hasProjects, togetherIn } from './lib/workspace/together-url'
 import { isPricingPreview } from './lib/pricing/pricing-preview'
-import { isWorkspaceOpen } from './lib/pricing/door'
+import { isOwnWorkspace, isTrusted, isWorkspaceOpen } from './lib/pricing/door'
+import { opensWorkspace } from './lib/plain-home'
 import WorkspaceShell from './components/workspace/Shell'
 import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
@@ -137,6 +138,12 @@ const LazyWorkspacePreview = React.lazy(() =>
   Promise.all([import('./components/workspace/WorkspacePreview').then((m) => m.recover().then(() => m)), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Who may come in: the team with its preview, or a company with its plan (lib/pricing/door).
 const LazyWorkspaceDoor = React.lazy(() => { holdDropped(); return Promise.all([import('./components/workspace/Door'), i18n.loadNamespaces('workspace')]).then(([m]) => m) })
+// Straight to the workspace, by somebody who is let in: its three first pieces are asked for
+// at once, and not each one when the one before has been drawn. Whoever is not known waits for the door.
+if (typeof window !== 'undefined' && opensWorkspace(window.location) && isWorkspaceOpen()) {
+  void import('./components/workspace/Door').catch(() => undefined)
+  if (!isOwnWorkspace() || isTrusted()) void import('./components/workspace/ahead').then((m) => m.bringAhead(window.location.pathname)).catch(() => undefined)
+}
 // Hidden plan landings (/plans/*) — same pricing-preview gate as the workspace.
 // The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
 const LazySupplierUploadPage = React.lazy(() =>
