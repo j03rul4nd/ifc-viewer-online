@@ -6491,7 +6491,7 @@ export default function App() {
                   {/* Official LiDAR offer for IFCs located in Spain (ICGC / PNOA). */}
                   {isPointCloudEnabled() && !clientMode && activeModelId && (
                     <React.Suspense fallback={null}>
-                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoorMb !== null} />
+                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoorMb !== null} waits={!!togetherIn(window.location.search)} />
                     </React.Suspense>
                   )}
                   {/* Same treatment as scans: an imported model is legitimate
