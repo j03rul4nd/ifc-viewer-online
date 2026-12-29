@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { bare, numOf } from '../../../../lib/workspace/share/number'
 import { page } from '../../page'
+import { CircleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../lib/issue-message'
 import { Danger, Dialog, Field, Fold, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
@@ -50,7 +51,7 @@ export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
     project.minScore !== null && d.score < project.minScore && j('Score below {{min}}', { min: project.minScore }),
     d.ids && d.ids.failed > 0 && j('Rules not met: {{count}}', { count: d.ids.failed }),
   ].filter(Boolean).join(' · ')
-  return <p className="text-[13px]"><span className="font-medium text-[var(--danger)]">{j('Does not meet the requirements')}</span><span className="text-[var(--text-dim)]"> · {why}</span></p>
+  return <p className="text-[13px]"><CircleAlert aria-hidden size={14} className="inline -mt-0.5 mr-1.5 text-[var(--danger)]" /><span className="font-medium">{j('Does not meet the requirements')}</span><span className="text-[var(--text-dim)]"> · {why}</span></p>
 }
 
 export default function DeliveryDetail({ project, d, onClose, onView, onCompare }: { project: Project; d: Delivery; onClose: () => void; onView: (f: CdeFile) => void; /** With rounds, the comparison of two versions is here and not in the list. */ onCompare?: () => void }) {

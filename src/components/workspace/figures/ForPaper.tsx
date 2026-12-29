@@ -25,25 +25,29 @@ export default function ForPaper({ list, onBlocks, head = false }: { list: reado
   const { t } = useFig(), key = list.map((k) => `${k.name}|${JSON.stringify(k.place)}`).join('||'), day = today(), home = useRef<HTMLDivElement>(null), told = useRef(onBlocks); told.current = onBlocks
   const all = useMemo(() => list.map((k) => ({ ...k, asks: asked(k.place, day) })), [key, day]) // eslint-disable-line react-hooks/exhaustive-deps
   const x = useFigures(useMemo(() => all.flatMap((k) => k.asks), [all]))
-  const got = !x.ready ? null : all.filter((k) => projectsIn(k.place).every((id) => x.all.projects.some((p) => p.id === id))).map((k) => ({ ...k, its: k.asks.map((q) => x.of(q)) })), ready = got?.every((k) => k.its.every(Boolean)) ?? false, turn = ready ? got!.flatMap((k) => k.its.map((i) => i!.a)) : []
+  const here = (k: OnPaper): boolean => projectsIn(k.place).every((id) => x.all.projects.some((p) => p.id === id)), away = x.ready ? all.filter((k) => !here(k)).map((k) => k.name) : []
+  const got = !x.ready ? null : all.filter(here).map((k) => ({ ...k, its: k.asks.map((q) => x.of(q)) })), ready = got?.every((k) => k.its.every(Boolean)) ?? false, turn = ready ? got!.flatMap((k) => k.its.map((i) => i!.a)) : []
   useEffect(() => {
     if (!ready || !got) return; let on = true
     void (async () => {
       await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)) }); if (!on) return
-      const out: Block[] = head && got.length ? [{ is: 'head', text: t('Graphs') }] : []
-      for (const [n, k] of got.entries()) {
-        const names = askNames(x.f, x.name, k.asks)
+      const out: Block[] = head && all.length ? [{ is: 'head', text: t('Graphs') }] : []
+      // One that cannot be drawn takes no other with it, and a paper never keeps quiet about what is missing.
+      for (const [n, k] of got.entries()) try {
+        const its: Block[] = [], names = askNames(x.f, x.name, k.asks)
         for (const [m, one] of (k.its as Asked[]).entries()) {
           const box = home.current?.querySelector<HTMLElement>(`[data-paper="${n}.${m}"]`), title = m ? names[m] : k.name, png = box?.querySelector('[data-testid=fig]') ? await pictureOf(box, title, one.say.how, 2).catch(() => null) : null, first = byText(x.f, one.q.by)
-          if (png) out.push({ is: 'photos', whole: true, wide: true, items: [{ text: '', pictures: [{ src: await dataUrl(png), under: '' }] }] }); else out.push({ is: 'small-head', text: title }, { is: 'line', text: box?.textContent ?? '' })
+          if (png) its.push({ is: 'photos', whole: true, wide: true, items: [{ text: '', pictures: [{ src: await dataUrl(png), under: '' }] }] }); else its.push({ is: 'small-head', text: title }, { is: 'line', text: box?.textContent ?? '' })
           const columns = (one.q.split ? one.a.series : [one.a.all]).map((s, i): Column => ({ key: s.key, name: one.q.split ? one.say.series(s) : one.say.title, a: one.a, say: one.say, s: i, at: (r) => r, hold: nothing }))
-          if (one.a.steps.length) out.push({ is: 'table', head: [first, ...columns.map((c) => c.name)], rows: one.a.steps.map((_, i) => [one.say.step(i), ...columns.map((c) => cellOf(c, i))]) })
+          if (one.a.steps.length) its.push({ is: 'table', head: [first, ...columns.map((c) => c.name)], rows: one.a.steps.map((_, i) => [one.say.step(i), ...columns.map((c) => cellOf(c, i))]) })
         }
-      }
+        out.push(...its)
+      } catch { out.push({ is: 'small-head', text: k.name }, { is: 'line', text: t('This graph could not be drawn. Open the report again to try once more.') }) }
+      for (const name of away) out.push({ is: 'small-head', text: name }, { is: 'line', text: t('This graph is not here: the project it is about is not in this browser.') })
       if (on) told.current(out)
-    })().catch(() => { if (on) told.current([]) })
+    })()
     return () => { on = false }
-  }, [ready, key, ...[0, 1, 2, 3, 4, 5].map((i) => turn[i])]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, key, away.length, ...[0, 1, 2, 3, 4, 5].map((i) => turn[i])]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={home} aria-hidden data-theme="light" className="fixed left-0 top-0 h-0 overflow-hidden pointer-events-none invisible">
       {/* A page of paper is always white. */}
