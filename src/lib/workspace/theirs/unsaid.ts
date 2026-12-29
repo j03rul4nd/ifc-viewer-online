@@ -122,8 +122,8 @@ Leave it as it is
 Assigned
 Opened again
 Assigned to {{who}}
-It looks fixed: {{title}}
-Nobody can tell if it is fixed: {{title}}
+It looks fixed: “{{title}}”
+Nobody can tell if it is fixed: “{{title}}”
 Nobody has it
 It is closed, and it is not known since when: the file that brought it does not say it.
 On this day it was still open.

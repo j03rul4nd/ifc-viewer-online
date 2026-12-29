@@ -151,7 +151,7 @@ function noneText(rule: string, { project, delivery }: ReviewInput, w: Words): s
 }
 export function sentenceOf(i: ReviewItem, input: ReviewInput, lang: string): string {
   const w = wordsOf(lang)
-  if (i.about === 'issue') return i.group === 'close' ? w.t('It looks fixed: {{title}}', { title: i.issue!.title }) : i.group === 'back' ? w.t('It is failing again: {{title}}', { title: i.issue!.title }) : w.t(i.gone && i.gone === i.size ? 'Its element is no longer in the model: {{title}}' : i.proof.kind === 'gone' ? 'Some of its elements are no longer in the model: {{title}}' : 'Nobody can tell if it is fixed: {{title}}', { title: i.issue!.title })
+  if (i.about === 'issue') return i.group === 'close' ? w.t('It looks fixed: “{{title}}”', { title: i.issue!.title }) : i.group === 'back' ? w.t('It is failing again: “{{title}}”', { title: i.issue!.title }) : w.t(i.gone && i.gone === i.size ? 'Its element is no longer in the model: “{{title}}”' : i.proof.kind === 'gone' ? 'Some of its elements are no longer in the model: “{{title}}”' : 'Nobody can tell if it is fixed: “{{title}}”', { title: i.issue!.title })
   if (i.about === 'cause') return input.clashes?.causes[i.cause!] ? causeSentence(w, i, input.clashes) : ''
   if (i.about === 'built') { const kinds = new Set(builtOfItem(i, input).map((x) => x.kind)); const one = i.size === 1 && i.els.length === 1 ? shortName(i.els[0].n) : ''; return w.n(kinds.size === 1 ? BUILT[[...kinds][0]] : BUILT.type, i.size, { x: !one ? subject(w, i) : i.storeys.length === 1 ? w.t('{{x}} on {{storey}}', { x: one, storey: i.storeys[0] }) : one }) }
   const rule = i.rule!

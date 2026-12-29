@@ -167,7 +167,7 @@ describe('submission check results', () => {
     const fixes = [{ ruleId: 'RULE_MISSING_MATERIAL', severity: 'warning' as const, count: 2 }]
     const ids = { state: 'fail' as const, name: 'puertas.ids', passed: 0, failed: 1, na: 0, total: 1, failing: [{ name: 'La puerta dice cuánto aguanta al fuego', failed: 3, applicable: 14 }] }
     const r = await buildSubmissionReport(input())
-    const bad = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said('es'), 'es'), good = buildReportHtml({ ...r, verdict: 'pass', ids: null, fixes }, said('es'), 'es')
+    const bad = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said('es'), 'es'), good = buildReportHtml({ ...r, verdict: 'pass', ids: undefined, fixes }, said('es'), 'es')
     expect(bad).toContain('puertas: requisitos cumplidos, 0 de 1'); expect(bad).toContain('La puerta dice cuánto aguanta al fuego — sin cumplir: 3 de 14'); expect(bad).not.toContain('3/14'); expect(bad).toContain('Qué corregir')
     expect(good).toContain('Lo que aún se puede mejorar'); expect(good).not.toContain('Qué corregir')
     for (const l of ['en', 'es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']) { const t = buildReportHtml({ ...r, verdict: 'fail', ids, fixes }, said(l), l); expect(t.split('<script')[0]).not.toMatch(/undefined|\{(failed|total|passed|name)\}/); expect(said(l).improveHeading).toBeTruthy() }

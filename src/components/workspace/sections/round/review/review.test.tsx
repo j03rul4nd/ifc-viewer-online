@@ -112,7 +112,7 @@ describe('what a decision says', () => {
     expect(say('earlier')).toBe('No está en v4, y en v3 ya no estaba: se borró antes.')
     expect(say('other')).not.toContain('v3')
     const gone = item({ about: 'issue', group: 'unknown', size: 1, gone: 1, issue: { guid: 'g', n: 1, title: 'Pilar', assignee: '', priority: 'high' }, proof: { kind: 'gone', before: ['a'], where: 'here' } })
-    expect(sentenceOf(gone, input(), 'es')).toBe('Su elemento ya no está en el modelo: Pilar')
+    expect(sentenceOf(gone, input(), 'es')).toBe('Su elemento ya no está en el modelo: «Pilar»')
   })
   it('a rule that leaves many classes out says which ones it looks at, and they are the ones of the checker', () => {
     const list = /MATERIAL_ELEMENT_TYPES = \[([^\]]*)\]/.exec(readFileSync(join(__dirname, '../../../../../workers/validator.worker.ts'), 'utf8'))![1]
