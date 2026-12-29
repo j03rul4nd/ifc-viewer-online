@@ -4,6 +4,8 @@
 // one are counted. Pure, without a graphics card, so a test can say if the
 // floor hides the bolt.
 
+import { buildBvh, bvhDistance, nearestOn } from '../clash/geometry'
+
 export type V3 = readonly [number, number, number]
 /** Triangles, nine numbers each, metres. */
 export type Tris = Float32Array | Float64Array
@@ -121,6 +123,10 @@ export function boxOf(tris: Tris): { min: V3; max: V3 } | null {
 export const ENOUGH = 0.03
 /** Below this it is a dot: another way has to be found. */
 export const LEAST_SHARE = 0.004
+/** Two that do not touch: the air between them, from where to where. */
+export interface Gap { d: number; from: V3; to: V3 }
+/** They as they are when there is air between them. */
+export interface Free { a: Tris; b: Tris; gap: Gap }
 const AROUND = [0, 30, -30, 60, -60, 95, -95, 130, -130, 180], UP: ReadonlyArray<readonly [number, number]> = [[28, 0], [14, 0.1], [48, 0.1], [74, 0.45], [-22, 1.7]], FAR: ReadonlyArray<readonly [number, number]> = [[1, 0], [0.55, 0.25], [1.9, 0.2], [3, 0.45]]
 /** Dots of each one that keep its own colour. The see-through one, only where it is alone: behind the other it is hidden, in front it is a mix. */
 export const shown = (l: Look, how: How): [number, number] => (how === 'solid' ? l.seen : how === 0 ? [l.alone[0], l.whole[1]] : [l.whole[0], l.alone[1]])
@@ -132,14 +138,28 @@ function mark(l: Look, how: How): number {
   return 2 * sat(got[0], need) + 2 * sat(got[1], need) + (least < LEAST_SHARE ? -3 : 0) + (how !== 'solid' ? 0.6 : l.clear ? 1.5 : 0) + 0.8 * sat(l.line, 10) - (how === 'solid' ? 4 * Math.max(0, fills - 0.5) : 2 * Math.max(0, fills - 0.7)) - (how === 'solid' ? 0 : 0.4)
 }
 
+/** How to draw two that do not touch: solid, or it would look as if one still went into the other. Only when one hides the other, see-through. */
+export function howFrom(l: Look): How { return Math.min(...l.seen) >= (ENOUGH / 2) * l.of ? 'solid' : mark(l, 0) >= mark(l, 1) ? 0 : 1 }
+
+/** From here, is the air between them seen? One beside the other in the picture, and not one behind the other. 0 to 2. */
+function air(l: Look, s: Stand, g: Gap): number {
+  const least = Math.min(...l.whole)
+  if (least < LEAST_SHARE * l.of) return 0
+  const f = unit(sub(s.t, s.p)), side = Math.hypot(...cross(f, unit(sub(g.to, g.from))))
+  return (side + 1 - Math.min(1, (4 * (l.whole[0] - l.alone[0])) / least)) * sat(least, ENOUGH * l.of)
+}
+
 /**
  * The best place to look from. `from`: degrees of the side to prefer (the one
- * outside the building); `r`: metres around the point that have to fit.
+ * outside the building); `r`: metres around the point that have to fit; `free`:
+ * the same two in the version where they do not touch, which is seen from the
+ * same place: there the air between them has to be in sight.
  */
-export function choose(a: Tris, b: Tris, at: V3, o: Lens & { from: number; r: number }): Choice | null {
+export function choose(a: Tris, b: Tris, at: V3, o: Lens & { from: number; r: number; free?: Free }): Choice | null {
   const half = Math.atan(Math.tan((o.fovDeg * Math.PI) / 360) * Math.min(1, o.aspect)), back = (o.r * 1.15) / Math.sin(half), all = back * 3 + o.r
   const na = near(a, at, all), nb = near(b, at, all), veil = (o.veil ?? []).map((x) => x && near(x, at, all, 4000)) as unknown as Lens['veil']
   if (!na.length || !nb.length) return null
+  const fa = o.free && near(o.free.a, at, all), fb = o.free && near(o.free.b, at, all)
   // The middle of the small one and where they meet: both in the picture.
   const boxes = [na, nb].map((x) => boxOf(x)!), size = boxes.map((x) => Math.hypot(...sub(x.max, x.min))), s = boxes[size[0] <= size[1] ? 0 : 1]
   const t = at.map((c, k) => c + Math.max(-o.r * 0.5, Math.min(o.r * 0.5, ((s.min[k] + s.max[k]) / 2 - c) * 0.6))) as unknown as V3
@@ -148,7 +168,7 @@ export function choose(a: Tris, b: Tris, at: V3, o: Lens & { from: number; r: nu
   type Try = Choice & { score: number; turn: number; up: readonly [number, number] }
   const list: Try[] = [], test = (turn: number, up: readonly [number, number], reach: readonly [number, number]): void => {
     const az = ((o.from + turn) * Math.PI) / 180, el = (up[0] * Math.PI) / 180, d = back * reach[0], p: V3 = [t[0] + d * Math.cos(el) * Math.cos(az), t[1] + d * Math.sin(el), t[2] + d * Math.cos(el) * Math.sin(az)]
-    const look = lookFrom(na, nb, { p, t }, at, { ...o, veil, w: 56 }), cost = 0.35 * (Math.abs(turn) / 90) + up[1] + reach[1]
+    const look = lookFrom(na, nb, { p, t }, at, { ...o, veil, w: 56 }), cost = 0.35 * (Math.abs(turn) / 90) + up[1] + reach[1] - (fa?.length && fb?.length ? 1.5 * air(lookFrom(fa, fb, { p, t }, at, { fovDeg: o.fovDeg, aspect: o.aspect, w: 56 }), { p, t }, o.free!.gap) : 0)
     for (const how of ['solid', 0, 1] as const) list.push({ p, t, how, look, turn, up, share: shown(look, how).map((x) => x / look.of) as [number, number], score: mark(look, how) - cost })
   }
   for (const turn of turns) for (const up of UP) test(turn, up, FAR[0])
@@ -178,6 +198,17 @@ function inside(t: Tris, p: V3): boolean {
 }
 /** One of the two is not there where they are said to meet: nothing of it within `gap` metres and the point is not in it. The search reads the file, the picture reads the model on the screen, and they may differ. */
 export const apart = (a: Tris, b: Tris, at: V3, gap = 0.5): boolean => [a, b].some((t) => !near(t, at, gap).length && !inside(t, at))
+
+/** Metres: further than this nobody asks how far. Triangles: more are not measured while somebody waits. */
+const FAR_APART = 5, MOST_MEASURED = 100_000 * 9
+/** The air between the two as they are drawn, whole. Null when they touch, when one is in the other, or when it is not known. */
+export function gapOf(a: Tris, b: Tris): Gap | null {
+  if (a.length < 9 || b.length < 9 || a.length > MOST_MEASURED || b.length > MOST_MEASURED) return null
+  const got = bvhDistance(buildBvh(a as Float32Array), buildBvh(b as Float32Array), FAR_APART)
+  if (!got || got.distance < 0.001 || inside(b, [a[0], a[1], a[2]]) || inside(a, [b[0], b[1], b[2]])) return null
+  const from = nearestOn(a, got.point), to = nearestOn(b, got.point)
+  return from && to ? { d: got.distance, from, to } : null
+}
 
 /** Where the surfaces of the two cut each other, as segments (six numbers each), near the point. Nothing for faces that only touch. */
 export function cutLines(a: Tris, b: Tris, at: V3, r: number, most = 1500): Float32Array {

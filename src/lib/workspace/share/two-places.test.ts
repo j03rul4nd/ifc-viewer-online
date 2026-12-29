@@ -152,3 +152,12 @@ describe.each(KINDS)('a %s deleted by one while the other changes its title', (k
     on(nil, (m) => m.draft.keepDraft(box, null))
   }, 60_000)
 })
+describe.each(KINDS)('a %s taken out by one while the other moves it to another project', (kind) => {
+  it('it is where the last one put it for both, and whoever took it out is told in it', async () => {
+    const id = await make(kind), key = keyOf(kind, id), box = `text:${key}`; on(nil, (m) => m.draft.keepDraft(box, 'half a sentence'))
+    await during(Promise.all([move(nil, kind, id, ''), move(dolors, kind, id, B)])); await settle(); await settle()
+    for (const c of [nil, dolors]) expect(await where(c, kind, id), c.name).toBe(B)
+    expect(on(nil, (m) => m.taken.takenNow()).filter((x) => x.key === key)).toMatchObject([{ by: 'Dolors', to: B }]); expect(on(dolors, (m) => m.taken.takenNow()).filter((x) => x.key === key)).toEqual([])
+    on(nil, (m) => m.draft.keepDraft(box, null))
+  }, 60_000)
+})

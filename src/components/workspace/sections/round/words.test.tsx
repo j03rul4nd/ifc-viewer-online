@@ -5,12 +5,12 @@ import { useRevisionText } from '../../../compare/useRevisionText'
 import { useRoundText } from './useRoundText'
 import { reasonText } from './words'
 
-vi.mock('react-i18next', () => { const t = (k: string, p?: Record<string, unknown>) => (p && 'dir' in p ? `${k} ${p.dir}` : k), i18n = { language: 'es' }; return { useTranslation: () => ({ t, i18n }) } })
+vi.mock('react-i18next', () => { const t = (k: string, p?: Record<string, unknown>) => (p && 'dir' in p ? `${k} ${p.mm} mm ${p.dir}` : k), i18n = { language: 'es' }; return { useTranslation: () => ({ t, i18n }) } })
 const moved = { summary: { key: 'moved_mm', params: { mm: 200, dir: 'E' } } } as unknown as RevisionChange
 it('a move goes the same way in the changes and in who it affects; the free comparison keeps its words', () => {
   const Round = () => <>{useRoundText().phrase(moved)}</>, Free = () => <>{useRevisionText().phrase(moved)}</>
-  expect(renderToStaticMarkup(<Round />)).toBe('rc.summary.moved_mm hacia la derecha del plano')
-  expect(renderToStaticMarkup(<Free />)).toBe('rc.summary.moved_mm rc.dir.E')
+  expect(renderToStaticMarkup(<Round />)).toBe('rc.summary.moved_mm 20 cm hacia la derecha del plano')
+  expect(renderToStaticMarkup(<Free />)).toBe('rc.summary.moved_mm 200 mm rc.dir.E')
 })
 it('an option that was put away is said by its name, with when and why', () => {
   const r = ((x: string, v: Record<string, unknown> = {}) => x.replace(/{{(\w+)}}/g, (_, k: string) => String(v[k]))) as never, end = { what: 'kept', at: '2026-12-03T10:00:00Z', by: 'Ana', why: 'dear' }

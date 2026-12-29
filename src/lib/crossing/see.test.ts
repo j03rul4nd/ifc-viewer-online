@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { apart, choose, cutLines, ENOUGH, lookFrom, near, type Tris, type V3 } from './see'
+import { apart, choose, cutLines, ENOUGH, gapOf, howFrom, lookFrom, near, type Tris, type V3 } from './see'
 
 /** A box as twelve triangles. */
 function box(min: V3, max: V3): Tris {
@@ -45,4 +45,21 @@ it('of a huge one it keeps what is near, the big faces first', () => {
   expect(near(slab, [0, 0, 0], 1)).toHaveLength(4 * 9)
   expect(near(slab, [0, 0, 0], 1, 2)).toHaveLength(2 * 9)
   expect(near(slab, [90, 0, 0], 1)).toHaveLength(0)
+})
+it('measures the air between two, and none when they touch or one is in the other', () => {
+  const post = box([-0.15, 0, -0.15], [0.15, 3, 0.15]), duct = box([-4, 2, 0.5], [4, 2.4, 0.9]), g = gapOf(post, duct)!
+  expect(g.d).toBeCloseTo(0.35, 5)
+  expect([Math.abs(g.to[2] - g.from[2]), g.to[0] - g.from[0], g.to[1] - g.from[1]].map((x) => Number(x.toFixed(4)))).toEqual([0.35, 0, 0])
+  expect(gapOf(post, box([-4, 2, -0.2], [4, 2.4, 0.2]))).toBeNull()
+  expect(gapOf(box([-9, -9, -9], [9, 9, 9]), post)).toBeNull()
+  expect(gapOf(post, box([-4, 2, 20], [4, 2.4, 21]))).toBeNull()
+})
+it('mended: the place is one from which the crossing was seen and the air between them is seen, whatever side is outside', () => {
+  const post = box([-0.15, 0, -0.15], [0.15, 3, 0.15]), was = box([-4, 2, -0.2], [4, 2.4, 0.2]), now = box([-4, 2, 0.5], [4, 2.4, 0.9]), at: V3 = [0, 2.2, 0], gap = gapOf(post, now)!
+  const over = (free: boolean, from: number): number => { const c = choose(post, was, at, { ...lens, aspect: 1.5, from, ...(free ? { free: { a: post, b: now, gap } } : {}) })!, l = lookFrom(post, now, c, at, lens); expect(Math.min(...c.share)).toBeGreaterThan(0.01); return (l.whole[0] - l.alone[0]) / Math.min(...l.whole) }
+  // From the long side one goes behind the other, and it looks as if nothing had changed.
+  expect(Math.max(...[90, -90].map((d) => over(false, d)))).toBeGreaterThan(0.15)
+  for (const d of [90, -90, 45, 0, 180]) expect(over(true, d), String(d)).toBeLessThan(0.02)
+  const c = choose(post, was, at, { ...lens, from: 90, free: { a: post, b: now, gap } })!
+  expect(howFrom(lookFrom(post, now, c, at, lens))).toBe('solid')
 })

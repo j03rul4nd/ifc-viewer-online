@@ -7,8 +7,8 @@ import { readableClass } from '../../lib/compare/revision-view'
 
 const DIRS = new Set(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'up', 'down'])
 
-/** `way`: another way of saying a direction, where the plan is what people look at. */
-export function useRevisionText(way?: (dir: string) => string) {
+/** `way`: another way of saying a direction, where the plan is what people look at; `far`: another way of saying how far, from millimetres. */
+export function useRevisionText(way?: (dir: string) => string, far?: (mm: number, lang: string) => string) {
   const { t, i18n } = useTranslation('compare')
   const num = useCallback((n: number, digits = 0) => n.toLocaleString(i18n.language, { maximumFractionDigits: digits, minimumFractionDigits: digits }), [i18n.language])
 
@@ -20,7 +20,7 @@ export function useRevisionText(way?: (dir: string) => string) {
   }, [t])
 
   const phrase = useCallback((c: RevisionChange): string => {
-    const { key, params } = c.summary
+    const { key, params } = c.summary, long = key === 'moved_mm' && far && typeof params?.mm === 'number' ? far(params.mm, i18n.language) : ''
     const p: Record<string, string | number> = { ...params }
     if (typeof p.mm === 'number') p.mm = num(p.mm)
     if (typeof p.before === 'number') p.before = key === 'volume_m3' ? num(p.before, 3) : num(p.before)
@@ -30,8 +30,10 @@ export function useRevisionText(way?: (dir: string) => string) {
     if (typeof p.class === 'string') p.class = className(p.class)
     if (typeof p.axis === 'string') p.axis = (t as unknown as (key: string) => string)(`rc.axis.${p.axis}`)
     const k = key === 'moved_mm' && !p.dir ? 'moved_mm_nodir' : key
-    return t(`rc.summary.${k}`, { ...p, defaultValue: t('rc.summary.changed') })
-  }, [t, num, className, way])
+    const said = t(`rc.summary.${k}`, { ...p, defaultValue: t('rc.summary.changed') })
+    // The sentence has its unit written: number and unit are changed together, or not at all.
+    return long ? said.replace(new RegExp(`${String(p.mm).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s?(mm|มม\\.)`), () => long) : said
+  }, [t, num, className, way, far, i18n.language])
 
   return { phrase, className, t, num }
 }

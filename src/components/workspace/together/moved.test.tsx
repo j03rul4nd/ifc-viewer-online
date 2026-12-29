@@ -10,13 +10,13 @@ vi.mock('../../../lib/workspace/live/together', async (real) => ({ ...(await rea
 vi.mock('../../../lib/workspace/share/number', async (real) => ({ ...(await real<object>()), inCompany: (p: string) => on.shared.includes(p) }))
 vi.mock('./usePassed', async (real) => ({ ...(await real<object>()), openThing: (t: unknown) => { on.opened.push(t); return true } }))
 Object.defineProperty(globalThis, 'indexedDB', { value: makeIdb(new Map<string, Stores>()), configurable: true })
-const { LeavesWith, MovedAsked, MovedAt, MovedRows, OnlyHere, stops, useMovedMine } = await import('./Moved')
+const { LeavesWith, MovedAsked, MovedAt, movedItems, OnlyHere, stops, useMovedMine } = await import('./Moved')
 const { putGone } = await import('../../../lib/workspace/work/bin'), { togetherT } = await import('./strings'), { savePerson } = await import('../../../lib/workspace/projects/gate'), { changeProjects } = await import('../../../lib/workspace/projects/store'), { createProject } = await import('../../../lib/workspace/projects/model'), { loadWork } = await import('../../../lib/workspace/work/store')
 const g = (t: string, v?: Record<string, unknown>): string => togetherT('en', t, v), at = '2026-12-28T08:00:00.123Z'
 const task = (o: Partial<WorkItem> = {}): WorkItem => ({ n: 1, title: 'Move the pipe', body: 'Two centimetres up', author: 'Berta Ruiz', created: at, updated: at, assignees: ['m1'], reviewers: [], labels: [], checklist: [], links: [], kind: 'task', state: 'todo', priority: 'none', projectId: 'casa', events: [{ at, who: 'm1', what: 'comment', body: 'I go tomorrow' }], ...o } as unknown as WorkItem)
 let box: HTMLElement, root: Root
 const show = (e: React.ReactNode): Promise<void> => act(async () => root.render(e)), wait = (): Promise<void> => act(async () => { await new Promise((r) => setTimeout(r, 40)) }), press = async (t: string): Promise<void> => { await act(async () => { [...document.querySelectorAll('button')].find((b) => b.textContent === t)!.click() }); await wait() }
-const Bell = (): React.ReactNode => createElement(MovedRows, { l: useMovedMine(), name: () => 'Casa', onClose: () => undefined })
+const Bell = (): React.ReactNode => createElement('ul', null, movedItems(useMovedMine(), { name: () => 'Casa', onClose: () => undefined }).map((x) => x.row))
 const line = (o: object = {}): void => { localStorage.setItem('ifc:workspace-moved:v1', JSON.stringify([{ key: `t-${at}`, what: 'out', title: 'Move the pipe', by: 'Berta Ruiz', project: 'casa', name: 'Casa', at, mine: true, ...o }])); dispatchEvent(new StorageEvent('storage', { key: 'ifc:workspace-moved:v1' })) }
 beforeEach(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true; box = document.body.appendChild(document.createElement('div')); root = createRoot(box); on.opened = []; localStorage.clear(); savePerson('Quim') })
 afterEach(async () => { await act(async () => root.unmount()); box.remove() })

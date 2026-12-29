@@ -79,10 +79,10 @@ export function movedGroups(l: readonly MovedLine[]): MovedLine[][] {
   return out
 }
 interface Rows { name: (project: string) => string; onClose: () => void }
-export function MovedRows({ l, name, onClose }: { l: readonly MovedLine[] } & Rows) {
-  if (!l.length) return null
-  return <ul className="divide-y divide-[var(--border)] border-b border-[var(--border)]">{movedGroups(l).map((x) => (x.length > 1 ? <Several key={`many-${x[0].by}`} l={x} name={name} onClose={onClose} /> : <One key={`${x[0].key}${x[0].at}`} x={x[0]} name={name} onClose={onClose} />))}</ul>
-}
+/** Each with the hour of its last one: in the bell they are among the rest, the newest first. */
+export const movedItems = (l: readonly MovedLine[], { name, onClose }: Rows): Array<{ at: string; row: JSX.Element }> => movedGroups(l).map((x) => ({
+  at: x.reduce((m, y) => (y.at > m ? y.at : m), ''), row: x.length > 1 ? <Several key={`many-${x[0].by}`} l={x} name={name} onClose={onClose} /> : <One key={`${x[0].key}${x[0].at}`} x={x[0]} name={name} onClose={onClose} />,
+}))
 const openOne = (x: MovedLine, onClose: () => void): void => { const project = x.what === 'back' ? x.project : x.to ?? ''; readMoved(x); onClose(); openThing({ kind: x.key[0] === 'i' ? 'issue' : 'task', project, id: x.key[0] === 'i' ? x.key.slice(2) : x.key }) }
 function Several({ l, name, onClose }: { l: readonly MovedLine[] } & Rows) {
   const g = useG(), [open, setOpen] = useState(false), who = firstName(l[0].by) || g('Somebody'), to = new Set(l.map((x) => x.to)), last = l.reduce((m, x) => (x.at > m ? x.at : m), '')

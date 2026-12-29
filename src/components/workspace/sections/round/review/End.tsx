@@ -41,7 +41,8 @@ export default function End({ aside, label, tally, any, checked, gaps, w, search
   const { problems: p, clashes: c } = checked, still = checked.still, /** Also what was put off in the review of another discipline. */ put = p.later + c.later, told = (p.told ?? 0) + (c.told ?? 0)
   const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : later ? w.n('Nothing left to decide now; {{n}} waits for later/Nothing left to decide now; {{n}} wait for later', later)
     : decided ? (blind ? w.t('What was checked is decided') : put ? w.t('There is nothing left to decide now') : w.t('Everything in {{label}} is decided', { label })) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
-  const seen = [(p.now > (p.data ?? 0) || !p.data) && w.n('{{n}} problem/{{n}} problems', p.now - (p.data ?? 0)), !!p.data && w.n('{{n}} missing piece of information/{{n}} missing pieces of information', p.data), c.state !== 'not-searched' && !c.unseen && w.n('{{n}} clash/{{n}} clashes', c.now)].filter(Boolean).join(' · ')
+  // "0 problems · 4 clashes": for everybody a clash is a problem.
+  const seen = [(p.now > (p.data ?? 0) || (!p.data && !(c.state !== 'not-searched' && !c.unseen && c.now))) && w.n('{{n}} problem/{{n}} problems', p.now - (p.data ?? 0)), !!p.data && w.n('{{n}} missing piece of information/{{n}} missing pieces of information', p.data), c.state !== 'not-searched' && !c.unseen && w.n('{{n}} clash/{{n}} clashes', c.now)].filter(Boolean).join(' · ')
   const how = [p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), put > 0 && w.n('{{n}} for later/{{n}} for later', put), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned), told > 0 && w.n('{{n}} marked as done/{{n}} marked as done', told)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">

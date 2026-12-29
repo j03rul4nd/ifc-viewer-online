@@ -6,7 +6,7 @@ import type { AcrossModels, AcrossFinder, Cam, FoundInModel } from '../embed-vie
 import { atLeast, longSide, viewTowards } from '../embed-viewpoint'
 import { fromIfcAxes } from '../measure/measure-math'
 import { fitPose } from '../camera-framing'
-import { apart, boxOf, choose, cutLines, lookFrom, shown, type How, type Tris, type V3 } from './see'
+import { apart, boxOf, choose, cutLines, gapOf, howFrom, lookFrom, shown, type Free, type How, type Tris, type V3 } from './see'
 import { buildPair, dress, dropPair, setPair } from './layer'
 
 /** What is needed of the library's model, which the viewer hands out untyped. */
@@ -16,7 +16,7 @@ interface Model {
   getItemsGeometry(ids: number[]): Promise<Array<Array<{ positions?: ArrayLike<number>; indices?: ArrayLike<number>; transform: { elements: ArrayLike<number> } }>>>
   object: { matrixWorld: { elements: ArrayLike<number> } }
 }
-interface Plan { models: FoundInModel[]; group: ReturnType<typeof buildPair> | null; pose: { p: V3; t: V3 } | null; how?: How; share?: [number, number]; apart?: boolean; best?: ReturnType<typeof choose> }
+interface Plan { models: FoundInModel[]; group: ReturnType<typeof buildPair> | null; pose: { p: V3; t: V3 } | null; how?: How; share?: [number, number]; apart?: boolean; best?: ReturnType<typeof choose>; gap?: number }
 /** Metres around the point: a bolt needs less, a slab does not need more. */
 const LEAST = 0.7, MOST = 3
 /** Metres: nearer than this in every side, it is the same place. */
@@ -58,6 +58,9 @@ async function planOf(finder: AcrossFinder, q: AcrossModels, cam: { fovDeg: numb
   // Where they did cross says where to look from; what is drawn is what they are now.
   const led = q.other?.stand ? await planOf(finder, { ...q, models: q.other.models, other: { models: q.models } }, cam) : null
   if (led?.group) dropPair(led.group)
+  // The other version is seen from here too. If there they do not touch, the air between them has to be in sight from this place.
+  const others = !led && q.other?.models.length === 2 ? await Promise.all(q.other.models.map((m) => { const o = offOf(finder, m); return shape(finder.getFragmentsModel(m.modelId) as Model | null, m.globalIds, [o[0] - look[0], o[1] - look[1], o[2] - look[2]]) })) : null
+  const oa = others?.[0].tris, ob = others?.[1].tris, air = oa && ob ? gapOf(oa, ob) : null, free: Free | undefined = air ? { a: oa!, b: ob!, gap: air } : undefined
   const [parts, more] = await Promise.all([Promise.all(q.models.map((m, i) => shape(model(i), m.globalIds, move[i]))), Promise.all(q.models.map((m, i) => shape(model(i), m.more ?? [], move[i])))])
   const boxes = parts.map((p) => (p.tris ? boxOf(p.tris) : null)), reach = q.around!.reach
   const away = boxes.map((b) => !!b && [0, 1, 2].some((i) => b.min[i] > at[i] + reach || b.max[i] < at[i] - reach))
@@ -68,13 +71,15 @@ async function planOf(finder: AcrossFinder, q: AcrossModels, cam: { fovDeg: numb
   const size = boxes.map((b) => (b ? longSide({ min: vec(b.min), max: vec(b.max) }) : Infinity)), small = (size[0] <= (size[1] ?? Infinity) ? 0 : 1) as 0 | 1, r = Math.min(MOST, Math.max(LEAST, size[small] * 0.8))
   const b = finder.getModelBounds(q.models[0].modelId), building = b && { min: { x: b.center.x - b.size.x / 2, y: b.center.y - b.size.y / 2, z: b.center.z - b.size.z / 2 }, max: { x: b.center.x + b.size.x / 2, y: b.center.y + b.size.y / 2, z: b.center.z + b.size.z / 2 } }
   const spot = { min: vec(at.map((x) => x - r) as unknown as V3), max: vec(at.map((x) => x + r) as unknown as V3) }, view = viewTowards(spot, building)
-  const veil = [more[0].tris, more[1]?.tris ?? null] as const, best = led?.best ? led.best : away.some(Boolean) ? null : choose(tris[0], tris[1], at, { fovDeg: cam.fovDeg, aspect, veil, from: view.azimuthDeg, r })
+  const veil = [more[0].tris, more[1]?.tris ?? null] as const, best = led?.best ? led.best : away.some(Boolean) ? null : choose(tris[0], tris[1], at, { fovDeg: cam.fovDeg, aspect, veil, from: view.azimuthDeg, r, free })
   const twin = !!boxes[0] && !!boxes[1] && [0, 1, 2].every((i) => Math.abs(boxes[0]!.min[i] - boxes[1]!.min[i]) < SAME && Math.abs(boxes[0]!.max[i] - boxes[1]!.max[i]) < SAME)
   const colors = q.models.map((m, i) => m.color ?? COLORS[i] ?? COLORS[1]) as [string, string]
-  const group = buildPair({ tris, colors: [colors[0], colors[1] ?? COLORS[1]], how: twin ? 'solid' : best?.how ?? 'solid', small: twin ? 1 : small, twin, more: [veil[0], veil[1]], cut: best && !twin ? cutLines(tris[0], tris[1], at, r * 1.6) : none, at, room: r * 1.3 })
-  if (best) {
-    const seen = lookFrom(tris[0], tris[1], best, at, { fovDeg: cam.fovDeg, aspect, veil, w: 160 }), got = twin ? seen.whole : shown(seen, best.how)
-    return { models, group, pose: { p: best.p, t: best.t }, how: twin ? 'solid' : best.how, best, share: [got[0] / seen.of, got[1] / seen.of], ...(!twin && !led && apart(tris[0], tris[1], at) ? { apart: true } : {}) }
+  // Mended: only what is said to be so and measured is drawn as such. See-through would look as if one still went into the other.
+  const gap = led ? gapOf(...tris) : null, seen = best ? lookFrom(tris[0], tris[1], best, at, { fovDeg: cam.fovDeg, aspect, veil, w: 160 }) : null, how: How = twin || !best || !seen ? 'solid' : gap ? howFrom(seen) : best.how
+  const group = buildPair({ tris, colors: [colors[0], colors[1] ?? COLORS[1]], how, ...(gap && how === 'solid' ? { gap: [...gap.from, ...gap.to] } : {}), small: twin ? 1 : small, twin, more: [veil[0], veil[1]], cut: best && !twin ? cutLines(tris[0], tris[1], at, r * 1.6) : none, at, room: r * 1.3 })
+  if (best && seen) {
+    const got = twin ? seen.whole : shown(seen, how)
+    return { models, group, pose: { p: best.p, t: best.t }, how, best, ...(gap ? { gap: gap.d } : {}), share: [got[0] / seen.of, got[1] / seen.of], ...(!twin && !led && apart(tris[0], tris[1], at) ? { apart: true } : {}) }
   }
   // One of the two has no shape, or is not where it was measured: what there is, whole.
   const f = (g: (...n: number[]) => number, m: 'min' | 'max'): Vec => ({ x: g(...some.map((s) => s[m].x)), y: g(...some.map((s) => s[m].y)), z: g(...some.map((s) => s[m].z)) })
@@ -83,7 +88,7 @@ async function planOf(finder: AcrossFinder, q: AcrossModels, cam: { fovDeg: numb
 }
 
 /** The crossing on the screen, or with `prepare` only made ready. Answers when it is there. */
-export async function showCrossing(viewer: Cam, finder: AcrossFinder, q: AcrossModels): Promise<{ models: FoundInModel[]; how?: How; share?: [number, number]; apart?: boolean }> {
+export async function showCrossing(viewer: Cam, finder: AcrossFinder, q: AcrossModels): Promise<{ models: FoundInModel[]; how?: How; share?: [number, number]; apart?: boolean; gap?: number }> {
   const cam = viewer.getCameraViewpoint(), key = JSON.stringify([q.models, q.look, q.around, q.other ?? 0, (cam?.aspect ?? 1.6).toFixed(1)])
   const had = plans.get(key), plan = had ?? planOf(finder, q, { fovDeg: cam?.fovDeg ?? 45, aspect: cam?.aspect })
   plans.delete(key); plans.set(key, plan)
@@ -103,7 +108,7 @@ export async function showCrossing(viewer: Cam, finder: AcrossFinder, q: AcrossM
   }
   if (p.group) setPair(finder, p.group)
   for (const [k, x] of plans) { if (plans.size <= KEEP) break; if (x === plan) continue; plans.delete(k); void x.then((y) => { if (y.group && !y.group.parent) dropPair(y.group) }).catch(() => undefined) }
-  return { models: p.models, ...(p.how !== undefined ? { how: p.how } : {}), ...(p.share ? { share: p.share } : {}), ...(p.apart ? { apart: true } : {}) }
+  return { models: p.models, ...(p.how !== undefined ? { how: p.how } : {}), ...(p.share ? { share: p.share } : {}), ...(p.apart ? { apart: true } : {}), ...(p.gap ? { gap: p.gap } : {}) }
 }
 /** Nothing of a crossing stays when something else is shown. */
 export const hideCrossing = (finder: AcrossFinder): void => { setPair(finder, null) }

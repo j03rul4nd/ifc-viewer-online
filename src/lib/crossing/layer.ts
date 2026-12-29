@@ -13,7 +13,7 @@ import type { How, Tris, V3 } from './see'
 type Host = Pick<ViewerAPI, 'drawingHost'>
 const NAME = 'crossing-pair', DRESS = 'crossing-dress'
 // theme-allow-color: 3D materials, not the page
-const CUT = '#d11f3a', GHOST = { light: { color: '#8f949c', opacity: 0.12 }, dark: { color: '#c9ccd2', opacity: 0.1 } }
+const CUT = '#d11f3a', AIR = '#1f9d57', GHOST = { light: { color: '#8f949c', opacity: 0.12 }, dark: { color: '#c9ccd2', opacity: 0.1 } }
 /** What setSpotlight() fades: told by its opacity, the materials have no other mark. */
 const FADED = 0.16
 export type Theme = 'light' | 'dark'
@@ -35,7 +35,7 @@ const paint = (o: THREE.MeshBasicMaterialParameters): THREE.MeshBasicMaterial =>
 /** Nearer than the faded copy of itself, which is in the same place. */
 const OVER = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 } as const
 
-export interface Pair { /** In the order of the colours. */ tris: [Tris, Tris]; colors: [string, string]; how: How; /** The smaller one: 0 or 1. */ small: 0 | 1; /** The same thing twice in one place: the second is only its edges. */ twin?: boolean; /** The other ones of the same decision, by colour. */ more: [Tris | null, Tris | null]; cut: Float32Array; at: V3; /** Metres in front of the point that stay; what is nearer to the eye is cut. */ room: number }
+export interface Pair { /** In the order of the colours. */ tris: [Tris, Tris]; colors: [string, string]; how: How; /** The smaller one: 0 or 1. */ small: 0 | 1; /** The same thing twice in one place: the second is only its edges. */ twin?: boolean; /** The other ones of the same decision, by colour. */ more: [Tris | null, Tris | null]; cut: Float32Array; /** There is air between them: neither is seen through the other, and from where to where, in six numbers. */ gap?: ArrayLike<number>; at: V3; /** Metres in front of the point that stay; what is nearer to the eye is cut. */ room: number }
 
 export function buildPair(p: Pair): THREE.Group {
   const group = new THREE.Group()
@@ -52,17 +52,18 @@ export function buildPair(p: Pair): THREE.Group {
     if (p.how === k) put(new THREE.Mesh(g, paint({ transparent: true, opacity: 0.4, depthWrite: false, ...OVER })), -2)
     else if (p.small === k) {
       // The part that is inside the other one, fainter; then what is outside. Both after the big one.
-      if (p.how === 'solid') put(new THREE.Mesh(g, paint({ transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth })), -4)
+      if (p.how === 'solid' && !p.gap) put(new THREE.Mesh(g, paint({ transparent: true, opacity: 0.45, depthWrite: false, depthFunc: THREE.GreaterDepth })), -4)
       put(new THREE.Mesh(g, paint({ transparent: true, ...OVER })), -3)
     } else put(new THREE.Mesh(g, paint(OVER)), 0)
     if (p.tris[k].length <= 9 * 20_000) {
       const e = new THREE.EdgesGeometry(g, 28)
-      put(new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: dark, transparent: true, opacity: p.small === k || p.how === k ? 0.9 : 0.55, depthTest: p.small !== k && p.how !== k, toneMapped: false, fog: false })), -1)
+      put(new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: dark, transparent: true, opacity: p.small === k || p.how === k ? 0.9 : 0.55, depthTest: !!p.gap || (p.small !== k && p.how !== k), toneMapped: false, fog: false })), -1)
     }
     const m = p.more[k]
     if (m?.length) put(new THREE.Mesh(solid(m, p.colors[k]), paint({ transparent: true, opacity: 0.4, depthWrite: false, ...OVER })), -5)
   }
   if (p.cut.length) thick(p.cut, CUT)
+  if (p.gap) thick(p.gap, AIR)
   group.userData = { at: new THREE.Vector3(...p.at), room: p.room, redrawEveryMs: STILL }
   return group
 }

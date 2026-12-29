@@ -16,6 +16,7 @@ import { placingOf } from '../../../../../lib/evidence/positions'
 import { localCdeStore } from '../../../../../lib/workspace/cde/store'
 import { Quiet } from '../../../ui'
 import { useViewer } from '../../../studio/useViewer'
+import { metres } from '../clash/affected-words'
 import { useW } from '../review/strings'
 import { extraOpen, FOCUS_RING, hotOf, PAPER, paperOf, PATIENCE_MS, sceneSrc, toJpeg, useFrameKeys, useSceneTheme, type SceneTheme } from './scene'
 import { useV } from './strings'
@@ -50,7 +51,7 @@ const REACH = 2.5, LOST_MS = 3000
 /** Another decision in the same model takes less than this to be drawn: covering it before would only blink. */
 const STALE_MS = 150
 type Load = 'loading' | 'ready' | 'failed' | 'missing'
-type Seen = { key: string; sig: string; found: Array<{ d: string; f: FoundInModel | null }>; dead: boolean; /** Of a crossing: which of the two is see-through, and how much of the picture each one has. */ how?: 'solid' | 0 | 1; share?: [number, number]; /** Drawn, but not touching where they were measured. */ apart?: boolean }
+type Seen = { key: string; sig: string; found: Array<{ d: string; f: FoundInModel | null }>; dead: boolean; /** Of a crossing: which of the two is see-through, and how much of the picture each one has. */ how?: 'solid' | 0 | 1; share?: [number, number]; /** Drawn, but not touching where they were measured. */ apart?: boolean; /** Mended: metres of air between the two, as they are drawn. */ gap?: number }
 const sigOf = (s: ReviewScene | null, theme: SceneTheme): string => (s ? `${s.key}|${s.show.join()}|${theme}` : '')
 
 /** Of a crossing only the two on show are drawn: the ones of the other version are somewhere else. */
@@ -62,7 +63,7 @@ const STAND_MOST = 40e6
 const whole = (g: Seen, c: ReviewScene): boolean => (c.at && !c.stand ? g.found.length === asked(c).length && g.found.every((x) => x.f?.drawn && !x.f.away) : g.found.some((x) => x.f?.drawn))
 
 const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () => void }>(function Scene(p, ref) {
-  const v = useV(), { t } = useW(), [src] = useState(sceneSrc), { frame, ready, send } = useViewer(PATIENCE_MS)
+  const v = useV(), { t, lang } = useW(), [src] = useState(sceneSrc), { frame, ready, send } = useViewer(PATIENCE_MS)
   const [load, setLoad] = useState<Record<string, Load>>({}), [seen, setSeen] = useState<Seen | null>(null), [moved, setMoved] = useState(false), [lost, setLost] = useState(false), [wiped, setWiped] = useState<string | null>(null)
   const theme = useSceneTheme(), ring = useFrameKeys(frame, ready), props = useRef({ ...p, theme }); props.current = { ...p, theme }
   const s = useRef({
@@ -134,10 +135,10 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     for (const x of here) { const m = s.model.get(x.d)!; s.model.delete(x.d); s.model.set(x.d, m) }
     for (const id of [...s.model.keys()]) await see(id, c.show.includes(id))
     const across: AcrossModels = { ...askOf(c), ...(!go && s.look && s.model.has(s.look) ? { from: s.model.get(s.look)! } : {}) }
-    const r = await send('set-viewpoint', { across }), data = r.data as { models: FoundInModel[] } & Pick<Seen, 'how' | 'share' | 'apart'> | undefined, got = data?.models ?? []
+    const r = await send('set-viewpoint', { across }), data = r.data as { models: FoundInModel[] } & Pick<Seen, 'how' | 'share' | 'apart' | 'gap'> | undefined, got = data?.models ?? []
     s.key = c.key; s.look = look
     let k = 0
-    return { key: c.key, sig: sigOf(c, props.current.theme), found: asked(c).map((x) => ({ d: x.d, f: s.model.has(x.d) ? got[k++] ?? null : null })), dead: !r.ok, how: data?.how, share: data?.share, apart: data?.apart }
+    return { key: c.key, sig: sigOf(c, props.current.theme), found: asked(c).map((x) => ({ d: x.d, f: s.model.has(x.d) ? got[k++] ?? null : null })), dead: !r.ok, how: data?.how, share: data?.share, apart: data?.apart, gap: data?.gap }
   }, [s, send, askOf, dress, see])
 
   const sync = useCallback(async (force = false): Promise<void> => {
@@ -224,7 +225,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
         )}
         {here && !hides && moved && <button type="button" onClick={() => void enqueue(() => sync(true), undefined)} className="absolute right-2 bottom-2 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)] text-[12.5px] text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{t('Back to the element')}</button>}
       </div>
-      <p role="status" className="m-0 pt-1.5 min-h-[24px] text-[12.5px] leading-[18px] text-[var(--text-dim)]">{hides ? '' : [...new Set(trouble)].join(' ') || wait || (here?.apart && !c?.stand ? v('As they are drawn here, the two do not touch at this point: look at it before you decide.') : says ? v('The one of {{name}} is see-through here: it would hide the other.', { name: p.name(says.d) }) : '')}</p>
+      <p role="status" className="m-0 pt-1.5 min-h-[24px] text-[12.5px] leading-[18px] text-[var(--text-dim)]">{hides ? '' : [...new Set(trouble)].join(' ') || wait || (here?.apart && !c?.stand ? v('As they are drawn here, the two do not touch at this point: look at it before you decide.') : here?.gap && c?.stand ? v('Between the two there are now {{d}}, at the nearest point.', { d: metres(here.gap, lang) }) : says ? v('The one of {{name}} is see-through here: it would hide the other.', { name: p.name(says.d) }) : '')}</p>
     </section>
   )
 })

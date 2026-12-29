@@ -8,6 +8,7 @@ const BLUE = '#4d94ff', AMBER = '#ffb000'
 /** Elements by GlobalId, metres of the scene (y up); null has no shape. */
 const things: Record<string, [V3, V3] | null> = {
   wall: [[-3, 0, -0.1], [3, 3, 0.1]], pipe: [[-0.1, 1, -2], [0.1, 1.2, 2]], other: [[1, 1, -2], [1.2, 1.2, 2]], twin: [[-3, 0, -0.1], [3, 3, 0.1]], mute: null, faraway: [[50, 0, 0], [51, 1, 1]],
+  post: [[-0.15, 0, -0.15], [0.15, 3, 0.15]], ductWas: [[-4, 2, -0.2], [4, 2.4, 0.2]], ductNow: [[-4, 2, 0.5], [4, 2.4, 0.9]],
 }
 const box = (min: V3, max: V3): ArrayLike<number> => new THREE.BoxGeometry(max[0] - min[0], max[1] - min[1], max[2] - min[2]).toNonIndexed().translate((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2).getAttribute('position').array
 const names = Object.keys(things)
@@ -79,4 +80,15 @@ it('mended, it is seen from where it crossed: the camera is the same in both ver
   expect(b.scene.children.filter((x) => x.name === 'crossing-pair')).toHaveLength(1)
   await b.show('wall', 'pipe', { from: 'x', other: { models: [{ modelId: 'y', globalIds: ['faraway'], color: BLUE, more: [] }] } })
   expect(b.f.setCameraLookAt).toHaveBeenCalledTimes(1)
+})
+
+it('mended and near: it says how much air there is, shows it, and pressing the version before is the same place', async () => {
+  const pair = (b: string) => [{ modelId: 'x', globalIds: ['post'], color: AMBER, more: [] }, { modelId: 'y', globalIds: [b], color: BLUE, more: [] }], around = { at: [0, 0, 2.2], reach: 2.5 }
+  const s = stage(), now = await s.show('post', 'ductNow', { around, other: { models: pair('ductWas'), stand: true } }) as { gap?: number; how?: unknown }
+  expect(now.gap).toBeCloseTo(0.35, 4); expect(now.how).toBe('solid')
+  const lines = () => s.scene.getObjectByName('crossing-pair')!.children.filter((o) => (o as { isLineSegments2?: boolean }).isLineSegments2).length
+  expect(lines()).toBe(1)
+  // "Back to the element" from the version before chooses again, and it is the same place.
+  const was = await s.show('post', 'ductWas', { around, other: { models: pair('ductNow') } }) as { gap?: number }
+  expect(was.gap).toBeUndefined(); expect(s.f.setCameraLookAt.mock.calls[1]).toEqual(s.f.setCameraLookAt.mock.calls[0])
 })
