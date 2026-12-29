@@ -407,6 +407,9 @@ export const IdsDocumentSchema: z.ZodType<IdsDocument> = z.object({
       facet:       IdsFacetSchema,
       cardinality: z.enum(['required', 'optional', 'prohibited']),
     })),
+    // Same trap: without it, a rule we could not read reaches the engine as if
+    // we had read all of it, and comes back as passed.
+    unread:        z.object({ applicability: z.array(z.string()), requirements: z.array(z.string()) }).optional(),
   })).min(1),
 })
 
@@ -421,7 +424,7 @@ const IdsSpecResultSchema = z.object({
   identifier:      z.string().optional(),
   status:          z.enum(['pass', 'fail', 'na']),
   // MUST be declared or the worker's result parse strips the skip honesty flag.
-  skippedReason:   z.literal('ifcVersion').optional(),
+  skippedReason:   z.enum(['ifcVersion', 'unread']).optional(),
   applicableCount: z.number().int().nonnegative(),
   passedCount:     z.number().int().nonnegative(),
   failedCount:     z.number().int().nonnegative(),

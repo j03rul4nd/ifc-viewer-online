@@ -33,6 +33,8 @@ export interface IdsReportTexts {
   checkedElements: (count: string) => string
   noApplicable: string
   otherSchema: string
+  /** The specification asks for something in a way we cannot read. */
+  notRead: string
   facetsSkipped: string
   // Table
   element: string
@@ -85,7 +87,7 @@ const en: IdsReportTexts = {
   met: 'Met', failed: 'Not met', notApplicable: 'Not applicable',
   failsOf: (f, a) => `Elements that fail: ${f} of ${a}`,
   checkedElements: (n) => `Elements checked: ${n}`,
-  noApplicable: 'no applicable elements', otherSchema: 'targets a different IFC schema',
+  noApplicable: 'no applicable elements', otherSchema: 'targets a different IFC schema', notRead: 'not checked: it asks in a way this checker cannot read',
   facetsSkipped: 'Facets not evaluated',
   element: 'Element', storey: 'Storey', problem: 'What is wrong',
   more: (n) => `More elements that fail and are not listed here: ${n}. They are included in the counts.`,
@@ -123,7 +125,7 @@ const es: IdsReportTexts = {
   met: 'Se cumplen', failed: 'No se cumplen', notApplicable: 'No se aplican',
   failsOf: (f, a) => `Elementos que fallan: ${f} de ${a}`,
   checkedElements: (n) => `Elementos comprobados: ${n}`,
-  noApplicable: 'no hay elementos a los que aplicarlo', otherSchema: 'es para otra versión de IFC',
+  noApplicable: 'no hay elementos a los que aplicarlo', otherSchema: 'es para otra versión de IFC', notRead: 'sin comprobar: lo pide de una forma que no sabemos leer',
   facetsSkipped: 'Facetas no evaluadas',
   element: 'Elemento', storey: 'Planta', problem: 'Qué falla',
   more: (n) => `Otros elementos que fallan y no aparecen en esta lista: ${n}. Sí están incluidos en los recuentos.`,
@@ -160,7 +162,7 @@ const de: IdsReportTexts = {
   met: 'Erfüllt', failed: 'Nicht erfüllt', notApplicable: 'Nicht anwendbar',
   failsOf: (f, a) => `Fehlerhafte Elemente: ${f} von ${a}`,
   checkedElements: (n) => `Geprüfte Elemente: ${n}`,
-  noApplicable: 'keine zutreffenden Elemente', otherSchema: 'gilt für eine andere IFC-Version',
+  noApplicable: 'keine zutreffenden Elemente', otherSchema: 'gilt für eine andere IFC-Version', notRead: 'nicht geprüft: Die Anforderung ist in einer Form geschrieben, die wir nicht lesen können',
   facetsSkipped: 'Nicht ausgewertete Facetten',
   element: 'Element', storey: 'Geschoss', problem: 'Was nicht stimmt',
   more: (n) => `Weitere fehlerhafte Elemente, die hier nicht aufgeführt sind: ${n}. In den Summen sind sie enthalten.`,
@@ -197,7 +199,7 @@ const fr: IdsReportTexts = {
   met: 'Respectées', failed: 'Non respectées', notApplicable: 'Sans objet',
   failsOf: (f, a) => `Éléments en échec : ${f} sur ${a}`,
   checkedElements: (n) => `Éléments contrôlés : ${n}`,
-  noApplicable: 'aucun élément concerné', otherSchema: 'vise une autre version d’IFC',
+  noApplicable: 'aucun élément concerné', otherSchema: 'vise une autre version d’IFC', notRead: 'non contrôlée : elle est écrite d’une façon que nous ne savons pas lire',
   facetsSkipped: 'Facettes non évaluées',
   element: 'Élément', storey: 'Étage', problem: 'Problème',
   more: (n) => `Autres éléments en échec, non listés ici : ${n}. Ils sont compris dans les totaux.`,
@@ -234,7 +236,7 @@ const it: IdsReportTexts = {
   met: 'Soddisfatti', failed: 'Non soddisfatti', notApplicable: 'Non applicabili',
   failsOf: (f, a) => `Elementi non conformi: ${f} su ${a}`,
   checkedElements: (n) => `Elementi verificati: ${n}`,
-  noApplicable: 'nessun elemento interessato', otherSchema: 'riguarda un’altra versione di IFC',
+  noApplicable: 'nessun elemento interessato', otherSchema: 'riguarda un’altra versione di IFC', notRead: 'non controllato: è scritto in un modo che non sappiamo leggere',
   facetsSkipped: 'Facet non valutati',
   element: 'Elemento', storey: 'Piano', problem: 'Che cosa non va',
   more: (n) => `Altri elementi non conformi non elencati qui: ${n}. Sono compresi nei conteggi.`,
@@ -271,7 +273,7 @@ const pt: IdsReportTexts = {
   met: 'Cumpridos', failed: 'Não cumpridos', notApplicable: 'Não se aplicam',
   failsOf: (f, a) => `Elementos que falham: ${f} de ${a}`,
   checkedElements: (n) => `Elementos verificados: ${n}`,
-  noApplicable: 'não há elementos a que se aplique', otherSchema: 'destina-se a outra versão do IFC',
+  noApplicable: 'não há elementos a que se aplique', otherSchema: 'destina-se a outra versão do IFC', notRead: 'não verificado: está escrito de uma forma que não sabemos ler',
   facetsSkipped: 'Facetas não avaliadas',
   element: 'Elemento', storey: 'Piso', problem: 'O que falha',
   more: (n) => `Outros elementos que falham e não aparecem nesta lista: ${n}. Estão incluídos nas contagens.`,
@@ -308,7 +310,7 @@ const ca: IdsReportTexts = {
   met: 'Es compleixen', failed: 'No es compleixen', notApplicable: 'No s’apliquen',
   failsOf: (f, a) => `Elements que fallen: ${f} de ${a}`,
   checkedElements: (n) => `Elements comprovats: ${n}`,
-  noApplicable: 'no hi ha elements als quals aplicar-lo', otherSchema: 'és per a una altra versió d’IFC',
+  noApplicable: 'no hi ha elements als quals aplicar-lo', otherSchema: 'és per a una altra versió d’IFC', notRead: 'sense comprovar: ho demana d’una manera que no sabem llegir',
   facetsSkipped: 'Facetes no avaluades',
   element: 'Element', storey: 'Planta', problem: 'Què falla',
   more: (n) => `Altres elements que fallen i no surten en aquesta llista: ${n}. Sí que estan inclosos en els recomptes.`,
@@ -345,7 +347,7 @@ const ja: IdsReportTexts = {
   met: '合格', failed: '不合格', notApplicable: '対象外',
   failsOf: (f, a) => `不合格の要素：${a}件中${f}件`,
   checkedElements: (n) => `チェックした要素：${n}件`,
-  noApplicable: '該当する要素がありません', otherSchema: '別のIFCバージョン向けの要件です',
+  noApplicable: '該当する要素がありません', otherSchema: '別のIFCバージョン向けの要件です', notRead: '未確認：この書き方の要件は読み取れません',
   facetsSkipped: '評価していないファセット',
   element: '要素', storey: '階', problem: '問題の内容',
   more: (n) => `ここに記載していない不合格の要素：ほか${n}件。件数の集計には含まれています。`,
@@ -382,7 +384,7 @@ const zh: IdsReportTexts = {
   met: '已满足', failed: '未满足', notApplicable: '不适用',
   failsOf: (f, a) => `未通过的构件：${f} / ${a}`,
   checkedElements: (n) => `已检查的构件：${n}`,
-  noApplicable: '没有适用的构件', otherSchema: '针对其他 IFC 版本',
+  noApplicable: '没有适用的构件', otherSchema: '针对其他 IFC 版本', notRead: '未检查：该要求的写法无法读取',
   facetsSkipped: '未评估的分面',
   element: '构件', storey: '楼层', problem: '问题',
   more: (n) => `此处未列出的其他未通过构件：${n} 个。统计数字已包含这些构件。`,
@@ -420,7 +422,7 @@ const th: IdsReportTexts = {
   met: 'ผ่าน', failed: 'ไม่ผ่าน', notApplicable: 'ไม่เกี่ยวข้อง',
   failsOf: (f, a) => `องค์ประกอบที่ไม่ผ่าน: ${f} จาก ${a}`,
   checkedElements: (n) => `องค์ประกอบที่ตรวจสอบ: ${n}`,
-  noApplicable: 'ไม่มีองค์ประกอบที่เกี่ยวข้อง', otherSchema: 'ใช้กับ IFC เวอร์ชันอื่น',
+  noApplicable: 'ไม่มีองค์ประกอบที่เกี่ยวข้อง', otherSchema: 'ใช้กับ IFC เวอร์ชันอื่น', notRead: 'ยังไม่ได้ตรวจ: ข้อกำหนดเขียนในรูปแบบที่เราอ่านไม่ได้',
   facetsSkipped: 'เงื่อนไขที่ไม่ได้ประเมิน',
   element: 'องค์ประกอบ', storey: 'ชั้น', problem: 'ปัญหา',
   more: (n) => `องค์ประกอบอื่นที่ไม่ผ่านและไม่ได้แสดงในรายการนี้: ${n} แต่นับรวมในจำนวนทั้งหมดแล้ว`,

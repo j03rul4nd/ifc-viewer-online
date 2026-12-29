@@ -579,7 +579,7 @@ function buildRows(
         status: spec.status,
         severity: eirSeverity(spec.identifier),
         title: spec.name,
-        fraction: { type: 'spec', status: spec.status, skipped: spec.skippedReason === 'ifcVersion', passed: spec.passedCount, applicable: spec.applicableCount },
+        fraction: { type: 'spec', status: spec.status, skipped: !!spec.skippedReason, passed: spec.passedCount, applicable: spec.applicableCount },
         facets: specFacets?.[i] ?? [],
         detail: spec.description,
         expandable: spec.failures.length > 0 || !!spec.description,
