@@ -4,9 +4,11 @@
 
 import { useEffect, useState } from 'react'
 import { useAway } from '../../../lib/workspace/live/reach'
+import { talkIn } from '../../../lib/workspace/live/talk'
 import { useTogether } from '../../../lib/workspace/live/together'
 import { allIssues } from '../../../lib/workspace/issues/store'
 import { loadPerson } from '../../../lib/workspace/projects/gate'
+import { loadProjects } from '../../../lib/workspace/projects/store'
 import { useSharing, type Sharing } from '../../../lib/workspace/share/live'
 import { waitingOf, type Waiting } from '../../../lib/workspace/share/waits'
 import { loadWork, WORK_EVENT } from '../../../lib/workspace/work/store'
@@ -16,7 +18,8 @@ import { useG } from './strings'
 const SHOWN = 2, LOOK_MS = 4000
 async function waitingNow(mine: Sharing['mine']): Promise<Waiting[]> {
   const issues = await allIssues(), work = loadWork() ?? [], me = loadPerson()
-  return Object.values(mine).flatMap((s) => waitingOf(s, issues, work, me) ?? [])
+  const l = await Promise.all(Object.values(mine).map(async (s) => waitingOf(s, issues, work, me, { said: await talkIn(s.id), title: loadProjects().find((p) => p.id === s.id)?.name ?? '' }) ?? []))
+  return l.flat()
 }
 /** Only looked at while there is nobody to send it to. */
 export function useWaiting(): readonly Waiting[] {
@@ -29,7 +32,7 @@ export function useWaiting(): readonly Waiting[] {
   }, [on, mine])
   return l
 }
-const ISSUE = /^[ti]\|/
+const ISSUE = /^[tip]\|/
 export default function Away() {
   const g = useG(), away = useAway(), { on } = useTogether(), { mine } = useSharing(), waits = useWaiting()
   // Whoever works alone has nothing to wait for.

@@ -13,6 +13,7 @@ import { loadPerson } from '../../../lib/workspace/projects/gate'
 import type { Project } from '../../../lib/workspace/projects/model'
 import type { Message } from '../../../lib/workspace/threads/model'
 import Places from '../attach/Places'
+import { CameBack } from '../together/TookBack'
 import SameAsk from '../attach/SameAsk'
 import { folderOf } from '../attach/find'
 import { longDay, shortDay } from '../dates'
@@ -78,6 +79,7 @@ export default function Side({ project, m, x, acts, onFrom, onOpen, onAttach, on
       <section>{head(y('Versions'))}
         {newest ? <p><span className="font-medium">{y('This one is not the valid one.')}</span> <button type="button" onClick={() => onOpen(newest.id)} className={link}>{y('Open the newest: {{name}}', { name: m.by.get(newest.id)?.i.name ?? newest.name })}</button></p> : <p>{before ? y('This is the valid one.') : y('There is only this one.')}</p>}
         {before && <p><button type="button" onClick={() => onOpen(before.p.id)} className={link}>{y('The one before: {{name}}', { name: before.i.name })}</button></p>}
+        <CameBack id={p.id} className="mt-1.5" />
         <SameAsk projectId={project.id} every={m.papers} p={p} act={(w) => acts.act(w)} className="mt-1.5" /></section>
       {(me || talk.length > 0) && <Fold open={talk.length > 0} testid="paper-talk" label={talk.length ? y('What is said of it: {{n}}', { n: talk.length }) : y('Say something about it')}>
         <Threads messages={talk} me={me} people={together ? people.filter((q) => q.id !== mine).map((q) => nameOf(q.id, people)).filter(Boolean) : []} draftOf={`paper|${project.id}|${p.id}`} onChange={async (l: Message[]) => { const had = new Set(talk.map((t) => t.id)); let ok = true; for (const q of l) if (!had.has(q.id)) ok = (await import('../../../lib/evidence/rows').then((r) => r.tellRows(project.id, me, 'person', sayMessage(p.id, q)))) !== null && ok; return ok }} /></Fold>}

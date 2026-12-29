@@ -42,6 +42,9 @@ import { localCdeStore, type CdeStore } from '../../../lib/workspace/cde/store'
 import { sampleCdeState } from '../../../lib/workspace/cde/sample'
 import { FileCover, QuickLook, FullViewer, TYPE_ICON } from './FilePreview'
 import { dropCovers } from '../../../lib/covers/store'
+import { OldFiles } from '../together/Newer'
+import { newestFirst } from '../../../lib/workspace/projects/newer'
+import { useProjects } from '../../../lib/workspace/projects/store'
 import { FunctionPicture } from '../../covers/WhatItDoes'
 import { localDate } from '../../../lib/site/local-date'
 
@@ -164,7 +167,8 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
   /** Models and scans open in the studio: the scene they are already in, or a new one kept only if it is worth it. */
   const inStudio = (f: CdeFile) => ['model', 'cloud'].includes(sceneRole(f)?.role ?? '')
   const studio = draft ?? undefined
-  const s = state ?? emptyState()
+  const s = state ?? emptyState(), kept = (id: string): boolean => s.nodes[id]?.kind === 'file'
+  const openFile = (id: string): void => { const f = s.nodes[id] as CdeFile; if (inStudio(f)) { setViewing(null); setDraft({ ...newFileScene(f.name, [f.id], s), map: false, terrain: false }) } else { setDraft(null); setViewing(f.id) } }
 
   // /workspace/files/<id>: a task, the palette or a teammate points at one file.
   useEffect(() => {
@@ -185,10 +189,11 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
   // A folder that was deleted (or never existed) falls back to the root.
   useEffect(() => { if (folder && state && !state.nodes[folder]) setFolder(null) }, [folder, state])
 
-  const rows = useMemo(() => list(s, {
-    folder, sort, desc, type, assignee, importantOnly, search,
-    assignedTo: mine ? ME : undefined,
-  }), [s, folder, sort, desc, type, assignee, importantOnly, search, mine])
+  const projects = useProjects(), rows = useMemo(() => {
+    const l = list(s, { folder, sort, desc, type, assignee, importantOnly, search, assignedTo: mine ? ME : undefined })
+    // Two drawings of the same thing: the last one is on top, and not the one whose name comes first.
+    return round && sort === 'name' ? newestFirst(l, projects) : l
+  }, [s, folder, sort, desc, type, assignee, importantOnly, search, mine, round, projects])
   const crumbs = pathTo(s, folder)
   /** Everything under the folder that is open, for the papers of its projects. */
   const inFolder = useMemo(() => { if (!folder) return null; const under = (id: string | null, left = 40): boolean => id === folder || (!!id && left > 0 && under(s.nodes[id]?.parent ?? null, left - 1)); return new Set(Object.values(s.nodes).filter((n) => under(n.parent)).map((n) => n.id)) }, [s, folder])
@@ -407,12 +412,12 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
       {round && isSiteOn() && state && !mine && <Suspense fallback={null}><FromProjects files={inFolder} search={search} /></Suspense>}
 
       {look && s.nodes[look]?.kind === 'file' && (
-        <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)}
-          onOpen={() => { const f = s.nodes[look] as CdeFile; setLook(null); if (inStudio(f)) setDraft({ ...newFileScene(f.name, [f.id], s), map: false, terrain: false }); else setViewing(f.id) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
+        <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)} old={round && <OldFiles ids={[look]} has={kept} onFile={setLook} />}
+          onOpen={() => { setLook(null); openFile(look) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
       )}
-      {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} />}
+      {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} old={round && <OldFiles ids={[viewing]} has={kept} onFile={openFile} />} />}
       {studio && (
-        <Studio key={studio.id} scene={scenes.find((x) => x.id === studio.id) ?? studio} draft={!scenes.some((x) => x.id === studio.id)} cde={s} store={store} work={work} onChange={saveScene} onClose={() => setDraft(null)}
+        <Studio key={studio.id} scene={scenes.find((x) => x.id === studio.id) ?? studio} draft={!scenes.some((x) => x.id === studio.id)} cde={s} store={store} work={work} onChange={saveScene} onClose={() => setDraft(null)} onFile={openFile}
           onOpenWork={(n) => { setDraft(null); go?.('work'); history.replaceState(null, '', `/workspace/work/${n}${location.search}`); notifyNav() }} onData={() => { setDraft(null); go?.('data') }} />
       )}
       {dlg?.kind === 'link' && state && <ServiceLinkDialog close={() => setDlg(null)} add={(name, service) => { commit(addService(s, folder, { name, service, by: ME })[0]); setDlg(null) }} />}
@@ -519,6 +524,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
                 </button>
                 <span className={`block text-[13px] text-[var(--text-faint)] ${n.kind === 'file' ? 'pl-[48px]' : 'pl-6'}`}>
                   {stats ? tx('{{count}} files', { count: stats.files }) : where ?? null}
+                  {round && n.kind === 'file' && <OldFiles ids={[n.id]} only className="block" />}
                   {n.kind === 'file' && n.assignment?.comment && <span className="block truncate max-w-[420px]">“{n.assignment.comment}”</span>}
                 </span>
               </td>
@@ -564,7 +570,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
   store: CdeStore; rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void
   open: (n: CdeNode) => void; onDrop: (e: DragEvent, t: string | null) => void; dragStart: (e: DragEvent, id: string) => void
 }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   return (
     <div className="grid gap-3 p-3 grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
       {rows.map((n) => (
@@ -581,6 +587,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
             {n.kind === 'file' ? <FileCover store={store} f={n} size="lg" /> : <div className="h-[110px] grid place-items-center"><NodeIcon node={n} size={44} /></div>}
             <span className="text-[12.5px] font-medium break-all line-clamp-2">{n.name}</span>
           </button>
+          {round && n.kind === 'file' && <OldFiles ids={[n.id]} only className="text-[12px]" />}
           {n.kind === 'file'
             ? <span className="flex items-center gap-1.5"><StatusChip status={n.status} />{n.assignment && <span className="text-[10px] font-semibold">{personOf(n.assignment.to).initials}</span>}</span>
             : <span className="text-[12px] text-[var(--text-faint)]">{tx('{{count}} files', { count: folderStats(s, n.id).files })}</span>}

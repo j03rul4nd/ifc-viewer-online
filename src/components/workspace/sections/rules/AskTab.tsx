@@ -258,7 +258,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
     a.href = url; a.download = `${s.name.replace(/[\\/:*?"<>|]+/g, '-')}.ids`; a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
-  const total = picked.length
+  const total = picked.length, made = picked.reduce((n, x) => n + x.specs.length, 0)
   held.current = { now: { ...now, ticked: total }, keeps: (!!doc || listed) && !saved && worth(now) }
   const outcomes = picked.map((x) => outcomeOf(x.specs, of))
   const short = outcomes.filter((o) => o && (o.missing > 0 || o.absent)).length, known = outcomes.filter(Boolean).length
@@ -271,18 +271,18 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
       onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setOver(true) }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setOver(false); void open(e.dataTransfer.files[0]) }}
       className={round ? `flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[8px] ${doc ? 'px-4 py-3 bg-[var(--soft)]' : ''} ${over ? 'outline outline-2 outline-dashed outline-offset-8 outline-[var(--accent)]' : ''}` : `rounded-[12px] border border-dashed px-4 ${doc ? 'py-3' : 'py-6'} flex flex-wrap items-center gap-x-4 gap-y-3 transition-colors ${over ? 'border-[var(--text)] bg-[var(--surface-2)]' : 'border-[var(--border-strong,var(--border))]'}`}>
-      {doc ? <FileUp size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" /> : full ? null : <span aria-hidden data-cover-card className="contents"><FunctionPicture id="rules" small className="w-full sm:w-[240px] shrink-0 rounded-[10px] border border-[var(--border-subtle)]" /></span>}
+      {doc ? <FileUp size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" /> : full ? null : <span aria-hidden data-cover-card className="contents"><FunctionPicture id="rules" small className="w-full sm:w-[240px] shrink-0 rounded-[8px] border border-[var(--border-subtle)]" /></span>}
       <div className="min-w-0 flex-1 basis-[240px]">
-        <p className={doc ? 'text-[14px] font-semibold' : 'text-[19px] sm:text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]'}>{doc ? r('Another document?') : r('Drop here what your client sent')}</p>
-        {!doc && <p className="mt-1.5 text-[14.5px] text-[var(--text-dim)]">{w('PDF, Word or Excel. We tick what it asks for, with its page.')}</p>}
+        <p className={doc ? 'text-[15px] font-semibold' : 'text-[20px] sm:text-[20px] leading-[1.25] font-semibold tracking-[-0.01em]'}>{doc ? r('Another document?') : r('Drop here what your client sent')}</p>
+        {!doc && <p className="mt-1.5 text-[15px] text-[var(--text-dim)]">{w('PDF, Word or Excel. We tick what it asks for, with its page.')}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         {doc ? <Quiet disabled={!!busy} onClick={() => input.current?.click()}>{r('Choose a file')}</Quiet> : <Primary disabled={!!busy} onClick={() => input.current?.click()}>{r('Choose a file')}</Primary>}
         <Quiet disabled={!!busy} onClick={() => setAsking('sources')}>{r('Use a published one')}</Quiet>
       </div>
       <input ref={input} type="file" accept=".pdf,.docx,.xlsx,.xlsm,.csv,.ids,.xml" className="sr-only" tabIndex={-1} aria-label={r('Choose a file')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void open(f) }} />
-      {busy && <p role="status" className="w-full text-[12.5px] text-[var(--text-dim)]">{r('Reading {{name}}…', { name: busy })}</p>}
-      {problem && <p role="alert" className="w-full text-[12.5px] text-[var(--danger)]">{problem}</p>}
+      {busy && <p role="status" className="w-full text-[13px] text-[var(--text-dim)]">{r('Reading {{name}}…', { name: busy })}</p>}
+      {problem && <p role="alert" className="w-full text-[13px] text-[var(--danger)]">{problem}</p>}
     </div>
   )
 
@@ -301,12 +301,12 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
         <div className="flex flex-wrap items-end gap-x-3 gap-y-2 mb-3">
           <div ref={top} tabIndex={-1} className="min-w-0 flex-1 basis-[260px] outline-none">
             <h2 id="ask-list" className="text-[15px] font-semibold [overflow-wrap:anywhere]">{doc ? doc.name : w('What they usually ask')}</h2>
-            <p className="text-[12.5px] text-[var(--text-dim)]">
+            <p className="text-[13px] text-[var(--text-dim)]">
               {doc ? doc.annex.kind === 'ids' ? r('{{n}} checks. Untick the ones you do not want.', { n: rows.length }) : rows.length ? r('Read each sentence before you trust it: we may be wrong, and there may be more.') : r('It asks for nothing a rule can check, only what is listed below.')
                 : r('Taken from {{n}} tenders, manuals and public rules.', { n: DOCUMENTS_READ })}
             </p>
-            {again && <p role="status" className="text-[12.5px]">{r('You had been through this document already: it is as you left it.')}</p>}
-            {doc && doc.annex.kind === 'pdf' && <p className="mt-0.5 text-[12.5px] tabular-nums">{countOf(doc.annex, rows.length, r)}</p>}
+            {again && <p role="status" className="text-[13px]">{r('You had been through this document already: it is as you left it.')}</p>}
+            {doc && doc.annex.kind === 'pdf' && <p className="mt-0.5 text-[13px] tabular-nums">{countOf(doc.annex, rows.length, r)}</p>}
           </div>
           {doc && doc.annex.marks.length > 0 && (
             <Field label={r('Only what is asked for')}><select className={`${inputClass} !w-auto max-w-[260px]`} value={mark} onChange={(e) => { setMark(e.target.value); setSaved(null) }}>
@@ -333,7 +333,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
 
         {/* By when, before the names of the data: it is what everybody understands, and what is lost first. */}
         {doc && doc.annex.kind === 'pdf' && !!doc.annex.dates?.length && <Dates list={doc.annex.dates} read={doc.annex.pages ? (n) => setReading(n) : undefined} r={r} />}
-        {doc && doc.annex.kind === 'pdf' && !!doc.annex.dates?.length && shown.length > 0 && <h3 className="mt-6 mb-2 text-[13.5px] font-semibold">{r('What the model must have')}</h3>}
+        {doc && doc.annex.kind === 'pdf' && !!doc.annex.dates?.length && shown.length > 0 && <h3 className="mt-6 mb-2 text-[13px] font-semibold">{r('What the model must have')}</h3>}
         {list(doc ? shown : rows.filter((x) => x.mine || starts.has(x.key)))}
         {others.length > 0 && (
           <div className="mt-2">
@@ -354,7 +354,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
           {saved ? <Saved s={saved.set} project={projects.find((p) => p.id === saved.project)} onLibrary={onLibrary} r={r} /> : (
             <div className="flex items-center gap-x-3 gap-y-2 md:flex-wrap">
               <p aria-live="polite" className="min-w-0 flex-1 text-[13px] md:basis-[200px]">
-                <span className="font-semibold">{r('{{n}} ticked', { n: total })}</span>
+                <span className="font-semibold">{r('{{n}} ticked', { n: total })}</span>{made > total && <span> · {r('they make {{n}} rules, each one checked apart', { n: made })}</span>}
                 {model && known > 0 && <span className="text-[var(--text-dim)]"> · {checking ? r('Looking at the model…') : short ? r('{{a}} of {{b}} are not complete in {{name}}', { a: short, b: known, name: model.name }) : r('{{name}} has them all', { name: model.name })}</span>}
               </p>
               <div className="hidden items-center gap-2 md:flex">{bar}</div>
@@ -379,7 +379,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
             <Field label={r('Name')}><input className={inputClass} value={title} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void save() }} /></Field>
             {projects.length > 0 && <Field label={r('Check this project with them')}><select className={inputClass} value={into} onChange={(e) => setInto(e.target.value)}><option value="">{r('None for now')}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>}
             {versions && <Field label={r('IFC version')}><select className={inputClass} value={version} onChange={(e) => { const v = e.target.value as AskVersion; setChosen(v); setAdded((l) => l.map((x) => inVersion(x, v))); setFixed((f) => Object.fromEntries(Object.entries(f).map(([k, x]) => [k, x && inVersion(x, v)]))); if (doc?.source?.make) setDoc({ ...doc, annex: { ...doc.annex, found: doc.source.make(v).map((spec) => ({ spec })) } }) }}>{ASK_VERSIONS.map((v) => <option key={v} value={v}>{VERSION_NAME[v]}</option>)}</select></Field>}
-            {note && <p role="alert" className="text-[12.5px] text-[var(--danger)]">{note}</p>}
+            {note && <p role="alert" className="text-[13px] text-[var(--danger)]">{note}</p>}
           </div>
         </Dialog>
       )}
@@ -429,8 +429,8 @@ function List({ rows, on, set, of, model, answers, answer, r, ...acts }: Acts & 
   const all = rows.filter((x) => x.specs.length), every = all.length > 0 && all.every(on)
   return (
     <>
-      {rows.length > 8 && <label className="mb-1.5 inline-flex items-center gap-2 text-[12.5px] text-[var(--text-dim)] cursor-pointer"><input type="checkbox" className="accent-[var(--accent)]" checked={every} ref={(e) => { if (e) e.indeterminate = !every && all.some(on) }} onChange={() => set(all, !every)} />{r('All of them')}</label>}
-      <ul className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+      {rows.length > 8 && <label className="mb-1.5 inline-flex items-center gap-2 text-[13px] text-[var(--text-dim)] cursor-pointer"><input type="checkbox" className="accent-[var(--accent)]" checked={every} ref={(e) => { if (e) e.indeterminate = !every && all.some(on) }} onChange={() => set(all, !every)} />{r('All of them')}</label>}
+      <ul className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
         {rows.slice(0, n).map((x) => <Item key={x.key} model={model} x={x} on={on(x)} set={(v) => set([x], v)} o={model ? of(x) : undefined} {...acts} a={answers[x.key] ?? {}} answer={(f, v) => { answer(x.key, f, v); if (v) set([x], true) }} r={r} />)}
       </ul>
       {rows.length > n && <div className="mt-2"><Quiet onClick={() => setN(n + 100)}>{r('Show more ({{n}} left)', { n: rows.length - n })}</Quiet></div>}
@@ -450,17 +450,17 @@ function Item({ model, x, on, set, o, a, answer, r, say, fix, read }: Acts & { x
         <input id={id} type="checkbox" className="mt-[3px] shrink-0 accent-[var(--accent)]" checked={on} onChange={(e) => { if (waits) { setOpen(true); setTimeout(() => document.getElementById(`${id}-0`)?.focus(), 0) } else set(e.target.checked) }} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <label htmlFor={id} className="text-[13.5px] font-medium cursor-pointer [overflow-wrap:anywhere]">{x.title}</label>
+            <label htmlFor={id} className="text-[13px] font-medium cursor-pointer [overflow-wrap:anywhere]">{x.title}</label>
             {!x.mine && x.level && x.level !== 'asked' && <span className="text-[12px] text-[var(--text-dim)]">{x.level === 'no' ? r('It says it is not needed') : r('It is only mentioned')}</span>}
             {x.when && <span className="text-[12px] text-[var(--text-dim)]">«{x.when}»</span>}
             {x.mine && <span className="text-[12px] text-[var(--text-faint)]">{x.put ? r('Corrected by you') : r('Written by you')}</span>}
             {o && <Result o={o} r={r} specs={x.specs} model={model} title={x.title} />}
           </div>
-          {!waits && !x.ask && <p className="mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{x.who}{x.must.length > 0 && x.must.join(' · ') !== x.title ? ` → ${x.must.join(' · ')}` : ''}{least}</p>}
-          {waits && <p className="mt-0.5 text-[12.5px] text-[var(--text-dim)]">{r('It needs the name your client uses.')}</p>}
-          {x.quotes?.[0] ? <Said q={x.quotes[0]} r={r} read={read} /> : x.page && read ? <button type="button" onClick={() => read(x.page!)} className="mt-0.5 text-[12.5px] text-[var(--text-dim)] underline underline-offset-2">{r('page {{n}}', { n: x.page })}</button> : null}
+          {!waits && !x.ask && <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{x.who}{x.must.length > 0 && x.must.join(' · ') !== x.title ? ` → ${x.must.join(' · ')}` : ''}{least}</p>}
+          {waits && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{r('It needs the name your client uses.')}</p>}
+          {x.quotes?.[0] ? <Said q={x.quotes[0]} r={r} read={read} /> : x.page && read ? <button type="button" onClick={() => read(x.page!)} className="mt-0.5 text-[13px] text-[var(--text-dim)] underline underline-offset-2">{r('page {{n}}', { n: x.page })}</button> : null}
         </div>
-        {x.specs.length === 1 && !x.unread && <button type="button" onClick={() => fix(x, 0)} className="ws-press -my-1 min-h-[32px] shrink-0 rounded-[8px] px-2 text-[12.5px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]" aria-label={r('Change the rule: {{name}}', { name: x.title })}>{r('Change the rule')}</button>}
+        {x.specs.length === 1 && !x.unread && <button type="button" onClick={() => fix(x, 0)} className="ws-press -my-1 min-h-[34px] shrink-0 rounded-[8px] px-2 text-[13px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]" aria-label={r('Change the rule: {{name}}', { name: x.title })}>{r('Change the rule')}</button>}
         {(x.ask || x.tech) && <button type="button" aria-expanded={more} aria-label={r('Details of {{name}}', { name: x.title })} onClick={() => setOpen(!open)} className="ws-press shrink-0 -my-1 grid h-8 w-8 place-items-center rounded-[8px] text-[var(--text-dim)] hover:bg-[var(--surface-2)]"><ChevronDown size={16} aria-hidden className={`transition-transform ${more ? 'rotate-180' : ''}`} /></button>}
       </div>
       {more && (
@@ -473,10 +473,10 @@ function Item({ model, x, on, set, o, a, answer, r, say, fix, read }: Acts & { x
             </Field>
           ))}</div>}
           {open && x.quotes?.slice(1).map((q, i) => <Said key={i} q={q} r={r} read={read} />)}
-          {open && x.specs.length > 1 && <ul className="space-y-0.5">{x.specs.map((y, i) => ({ i, t: say(y) })).map(({ i, t }) => <li key={x.ids[i]}><button type="button" onClick={() => fix(x, i)} className="min-h-[28px] text-left text-[12.5px] underline decoration-[var(--border-strong,var(--border))] underline-offset-2 hover:decoration-current [overflow-wrap:anywhere]">{t.who} → {t.must.join(' · ')}</button></li>)}</ul>}
-          {!waits && x.ask && !(open && x.specs.length > 1) && <p className="text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{x.who} → {x.must.join(' · ')}{least}</p>}
+          {open && x.specs.length > 1 && <ul className="space-y-0.5">{x.specs.map((y, i) => ({ i, t: say(y) })).map(({ i, t }) => <li key={x.ids[i]}><button type="button" onClick={() => fix(x, i)} className="min-h-[28px] text-left text-[13px] underline decoration-[var(--border-strong,var(--border))] underline-offset-2 hover:decoration-current [overflow-wrap:anywhere]">{t.who} → {t.must.join(' · ')}</button></li>)}</ul>}
+          {!waits && x.ask && !(open && x.specs.length > 1) && <p className="text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{x.who} → {x.must.join(' · ')}{least}</p>}
           {open && <p className="text-[12px] text-[var(--text-faint)]">{[x.ask && r('Asked in {{a}} of the {{b}} documents we read', { a: x.ask.seen, b: DOCUMENTS_READ }), x.from].filter(Boolean).join(' · ')}</p>}
-          {x.tech && <p className="font-mono text-[11.5px] text-[var(--text-faint)] whitespace-pre-line [overflow-wrap:anywhere]">{x.tech}</p>}
+          {x.tech && <p className="font-mono text-[12px] text-[var(--text-faint)] whitespace-pre-line [overflow-wrap:anywhere]">{x.tech}</p>}
         </div>
       )}
     </li>
@@ -484,7 +484,7 @@ function Item({ model, x, on, set, o, a, answer, r, say, fix, read }: Acts & { x
 }
 
 function Said({ q, r, read }: { q: Quote; r: R; read?: (page: number) => void }) {
-  return <p dir="auto" className="mt-1 border-s-2 border-[var(--border)] ps-2.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{q.before}<mark className="bg-transparent font-medium text-[var(--text)]">{q.hit}</mark>{q.after} {read ? <button type="button" onClick={() => read(q.page)} className="whitespace-nowrap underline underline-offset-2 [unicode-bidi:isolate]">{r('page {{n}}', { n: q.page })}</button> : <span className="whitespace-nowrap text-[var(--text-faint)] [unicode-bidi:isolate]">{r('page {{n}}', { n: q.page })}</span>}</p>
+  return <p dir="auto" className="mt-1 border-s-2 border-[var(--border)] ps-2.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{q.before}<mark className="bg-transparent font-medium text-[var(--text)]">{q.hit}</mark>{q.after} {read ? <button type="button" onClick={() => read(q.page)} className="whitespace-nowrap underline underline-offset-2 [unicode-bidi:isolate]">{r('page {{n}}', { n: q.page })}</button> : <span className="whitespace-nowrap text-[var(--text-faint)] [unicode-bidi:isolate]">{r('page {{n}}', { n: q.page })}</span>}</p>
 }
 
 /** Its times, as it writes them. No date is worked out: "one month after signing" depends on a day nobody has said here. */
@@ -503,9 +503,9 @@ function DateList({ title, sub, list, read, r }: { title: string; sub: string; l
   const [n, setN] = useState(4)
   return (
     <div className="mt-5" data-testid="dates">
-      <h3 className="text-[13.5px] font-semibold">{title}</h3>
-      <p className="mb-2 text-[12.5px] text-[var(--text-dim)]">{sub}</p>
-      <ul className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+      <h3 className="text-[13px] font-semibold">{title}</h3>
+      <p className="mb-2 text-[13px] text-[var(--text-dim)]">{sub}</p>
+      <ul className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
         {list.slice(0, n).map((d, i) => <li key={i} className="px-3 pb-2.5 pt-1.5"><Said q={{ ...d, level: 'asked' }} r={r} read={read} /></li>)}
       </ul>
       {list.length > n && <div className="mt-2"><Quiet onClick={() => setN(list.length)}>{r('Show more ({{n}} left)', { n: list.length - n })}</Quiet></div>}
@@ -524,14 +524,14 @@ function Beyond({ list, model, r }: { list: Mention[]; model: ModelElements | nu
   }
   return (
     <div className="mt-5">
-      <h3 className="text-[13.5px] font-semibold">{r('It also asks for this')}</h3>
-      <p className="mb-2 text-[12.5px] text-[var(--text-dim)]">{r('A rule file cannot say it. Keep it in mind before you deliver.')}</p>
-      <ul className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+      <h3 className="text-[13px] font-semibold">{r('It also asks for this')}</h3>
+      <p className="mb-2 text-[13px] text-[var(--text-dim)]">{r('A rule file cannot say it. Keep it in mind before you deliver.')}</p>
+      <ul className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
         {list.map((m) => { const l = live(m); return (
           <li key={m.topic} className="px-3 py-2.5">
-            <p className="flex flex-wrap items-baseline gap-x-3 text-[13.5px] font-medium">{r(BEYOND[m.topic]!)}
+            <p className="flex flex-wrap items-baseline gap-x-3 text-[13px] font-medium">{r(BEYOND[m.topic]!)}
               {m.values && <span className="font-normal text-[var(--text-dim)]">{m.values.slice(0, 4).map((v) => m.topic === 'size' ? `${v} MB` : m.topic === 'position' ? `EPSG:${v}` : VERSION_NAME[v as AskVersion] ?? v).join(' · ')}</span>}
-              {l && <span className="text-[12.5px] font-normal" style={{ color: l[0] ? 'var(--ok)' : 'var(--danger)' }}>{l[1]}</span>}
+              {l && <span className="text-[13px] font-normal" style={{ color: l[0] ? 'var(--ok)' : 'var(--danger)' }}>{l[1]}</span>}
             </p>
             {m.quotes[0] && <Said q={m.quotes[0]} r={r} />}
           </li>
@@ -544,7 +544,7 @@ function Beyond({ list, model, r }: { list: Mention[]; model: ModelElements | nu
 function Credit({ s }: { s: Source }) {
   const r = useR()
   return (
-    <p className="mb-2 text-[12.5px] text-[var(--text-dim)]">
+    <p className="mb-2 text-[13px] text-[var(--text-dim)]">
       {s.note === 'ours' ? r('Written by us from the public document of {{who}} ({{date}}).', { who: s.publisher, date: s.date }) : r('By {{who}}, {{date}}.', { who: s.publisher, date: s.date })}
       {s.note === 'changed' && ` ${r('We corrected two checks that could never be met.')}`}{s.licence && ` ${s.licence}.`}
       {s.id === 'es-junta' && ' Información obtenida del Portal de la Junta de Andalucía.'} {r('They have not reviewed it: compare it with your contract.')}{' '}

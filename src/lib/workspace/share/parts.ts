@@ -4,6 +4,9 @@
 // computer asks only for what it does not have. What the server has and this
 // browser does not (an IFC, a photo of somebody else) is never taken for deleted.
 
+import { wordsOf } from './waits'
+import { talkIn } from '../live/talk'
+import { sayMoved } from './moved'
 import { bringEntries, gather, unzipped, zipped, type FullResult } from '../projects/full-backup'
 import type { Backup } from '../projects/backup'
 import { mergeProjects } from '../projects/backup'
@@ -18,24 +21,29 @@ import type { WorkItem } from '../work/model'
 import { loadPerson } from '../projects/gate'
 import { valuesOf, type Agreed, type Values } from './twice'
 
+/** Not deleted: it is in another project, or in none, of whoever moved it. `k`: `i|guid` or `t|created`, `to`: the other project, when the company has it too. */
+export interface Moved { k: string; by: string; at: string; to?: string }
 /** What somebody took out of the project: what is deleted in one computer goes in the others. */
-export interface Gone { d: string[]; i: string[]; p: string[]; /** Tasks, by when they were written. */ t: string[] }
+export interface Gone { d: string[]; i: string[]; p: string[]; /** Tasks, by when they were written. */ t: string[]; /** Of `i` and `t`, the ones that were moved. A web of before does not know it, and says that they were deleted. */ m?: Moved[] }
 /** What there was the last time, to know what has been deleted since. */
 export type Ids = Gone
+type Kind = 'd' | 'i' | 'p' | 't'
 export const NONE: Gone = { d: [], i: [], p: [], t: [] }
 export const KINDS = ['d', 'i', 'p', 't'] as const
-export const joinGone = (a: Gone, b: Gone): Gone => { const of = (k: keyof Gone): string[] => [...new Set([...a[k], ...b[k]])].sort(); return { d: of('d'), i: of('i'), p: of('p'), t: of('t') } }
+export const joinGone = (a: Gone, b: Gone): Gone => { const of = (k: Kind): string[] => [...new Set([...a[k], ...b[k]])].sort(); return withMoved({ d: of('d'), i: of('i'), p: of('p'), t: of('t') }, [...b.m ?? [], ...a.m ?? []]) }
+/** The last time that each one was moved, of the ones that are out. */
+export function withMoved(g: Gone, m: readonly Moved[]): Gone { const last = new Map<string, Moved>(); for (const x of m) if (g[x.k[0] as 'i' | 't']?.includes(x.k.slice(2)) && x.at > (last.get(x.k)?.at ?? '')) last.set(x.k, x); return last.size ? { ...g, m: [...last.values()].sort((a, b) => (a.k < b.k ? -1 : 1)) } : g }
 export const isGone = (g: Gone): boolean => KINDS.some((k) => g[k].length > 0)
 export function readGone(v: unknown): Gone {
-  const g = v as Partial<Record<keyof Gone, unknown>> | null, of = (k: keyof Gone): string[] => (Array.isArray(g?.[k]) ? (g[k] as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 128) : [])
-  return { d: of('d'), i: of('i'), p: of('p'), t: of('t') }
+  const g = v as Partial<Record<keyof Gone, unknown>> | null, of = (k: Kind): string[] => (Array.isArray(g?.[k]) ? (g[k] as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 128) : [])
+  return withMoved({ d: of('d'), i: of('i'), p: of('p'), t: of('t') }, Array.isArray(g?.m) ? (g.m as Moved[]).filter((x) => x && [x.k, x.by, x.at].every((y) => typeof y === 'string') && (x.to === undefined || typeof x.to === 'string')) : [])
 }
 
 const PROJECT = 'projects.gz', REST = 'workspace.gz', GONE = 'gone.json'
 const findings = (id: string): string => `findings/${encodeURIComponent(id)}.gz`, picture = (guid: string): string => `pictures/${encodeURIComponent(guid)}`
 const site = (id: string): string => `site/${encodeURIComponent(id)}.gz`
 
-export interface Mine { name: string; parts: Map<string, Blob>; ids: Ids; /** Files and pictures that something of the project names, here or not. */ named: ReadonlySet<string>; /** What each thing says (./twice). */ values: Values }
+export interface Mine { name: string; parts: Map<string, Blob>; ids: Ids; /** Files and pictures that something of the project names, here or not. */ named: ReadonlySet<string>; /** What each thing says (./twice). */ values: Values; /** And its conversation (./waits). */ words: Record<string, string> }
 /** Null: this browser cannot read all of it (or no longer has it), and half a project is not sent. */
 export async function partsOf(id: string, withFiles: boolean): Promise<Mine | null> {
   const got = await gather(undefined, id, Infinity), p = got?.projects.projects[0]
@@ -49,7 +57,7 @@ export async function partsOf(id: string, withFiles: boolean): Promise<Mine | nu
   for (const [name, b] of got.blobs) if ((withFiles || !name.startsWith('files/')) && !/^(ids|snapshots|plans)\//.test(name)) parts.set(name, b)
   const photos = parts.get(site(id)), rows = photos ? unzipped(new Uint8Array(await photos.arrayBuffer())) as { proofs?: Array<{ id?: unknown }> } : null
   const named = new Set([...p.deliveries.flatMap((d) => (d.fileId ? [`files/${d.fileId}`] : [])), ...(backup.tracked ?? []).flatMap((i) => i.viewpoints.map((v) => picture(v.guid)))])
-  return { name: p.name, parts, named, values: valuesOf(backup.tracked ?? [], Array.isArray(rest.work) ? rest.work as WorkItem[] : [], loadPerson(), [p]), ids: { d: p.deliveries.map((d) => d.id).sort(), i: (backup.tracked ?? []).map((i) => i.guid).sort(), p: (rows?.proofs ?? []).flatMap((x) => (typeof x.id === 'string' ? [x.id] : [])).sort(), t: (Array.isArray(rest.work) ? rest.work as Array<{ created?: unknown }> : []).flatMap((x) => (typeof x?.created === 'string' ? [x.created] : [])).sort() } }
+  return { name: p.name, parts, named, values: valuesOf(backup.tracked ?? [], Array.isArray(rest.work) ? rest.work as WorkItem[] : [], loadPerson(), [p]), words: wordsOf(id, backup.tracked ?? [], Array.isArray(rest.work) ? rest.work as WorkItem[] : [], await talkIn(id)), ids: { d: p.deliveries.map((d) => d.id).sort(), i: (backup.tracked ?? []).map((i) => i.guid).sort(), p: (rows?.proofs ?? []).flatMap((x) => (typeof x.id === 'string' ? [x.id] : [])).sort(), t: (Array.isArray(rest.work) ? rest.work as Array<{ created?: unknown }> : []).flatMap((x) => (typeof x?.created === 'string' ? [x.created] : [])).sort() } }
 }
 
 const STAMP = /\b20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g
@@ -68,7 +76,7 @@ export async function writtenSince(m: Mine, theirs: readonly ApiPart[], since: s
 }
 
 /** Whose a part is, when it goes with something that can be deleted. */
-function ownerOf(name: string): { k: keyof Gone; id: string } | null {
+function ownerOf(name: string): { k: Kind; id: string } | null {
   const m = /^(findings|rounds|clashes|photos|bcf)\/([^/]+?)(?:\.gz)?(?:\/|$)/.exec(name)
   return m ? { k: m[1] === 'photos' ? 'p' : m[1] === 'bcf' ? 'i' : 'd', id: decodeURIComponent(m[2]).split(/[#~]/)[0] } : null
 }
@@ -126,7 +134,8 @@ export async function takeOut(id: string, gone: Gone, /** What this browser chan
   }
   if (gone.i.length || gone.t.length) {
     const [{ keepTaken }, { storedIssues }, { loadWork }] = await Promise.all([import('./taken'), import('../issues/store'), import('../work/store')]), i = new Set(gone.i), t = new Set(gone.t)
-    await keepTaken(id, p?.name ?? '', ((await storedIssues()) ?? []).filter((x) => x.projectId === id && i.has(x.guid)), (loadWork() ?? []).filter((x) => x.projectId === id && t.has(x.created)), touched).catch((e: unknown) => { console.error('taken', e) })
+    if (gone.m) sayMoved(id, p?.name ?? '', gone.m, (await storedIssues()) ?? [], loadWork() ?? [])
+    await keepTaken(id, p?.name ?? '', ((await storedIssues()) ?? []).filter((x) => x.projectId === id && i.has(x.guid)), (loadWork() ?? []).filter((x) => x.projectId === id && t.has(x.created)), touched, gone.m).catch((e: unknown) => { console.error('taken', e) })
   }
   if (gone.i.length) {
     const { storedIssues, changeIssues } = await import('../issues/store'), out = new Set(gone.i)

@@ -21,6 +21,8 @@ export interface Shared {
   byMe: boolean
   /** What each thing had in that one, in short. */
   was?: Short
+  /** What was written in the conversation of each thing in that one, in short. Absent in one remembered before 28 December 2026: then nothing is said of it. */
+  words?: Record<string, string>
   /** The same of what is being sent, until the answer comes: the net may go after the server has kept it, and then what is there is of this person. */
   sent?: Short
   /** Of whoever cannot save the project (../../cloud/paid-client, ApiMay): what is here and stays only here, by thing with its title. Absent for who saves it all. */

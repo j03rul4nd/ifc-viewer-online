@@ -102,6 +102,11 @@ describe('the list', () => {
     await act(async () => { saveWork(loadWork()!.map((i) => ({ ...i, title: 'Fire doors' }))) }); await until(() => !!document.querySelector('[data-testid=text-twice]')); expect(box().value).toBe('Doors of the first floor'); expect(document.querySelector('[data-testid=text-twice]')!.textContent).toContain('Fire doors')
     await press(/^Keep mine$/); await until(() => loadWork()![0].title === 'Doors of the first floor')
   })
+  it('a small task does not say what it lacks to be given, until somebody asks', async () => {
+    seed({ title: 'Buy tape', assignees: ['m1'] }); history.replaceState(null, '', '/workspace/work?open=t-2026-06-01T10:00:00.001Z'); await show(createElement(AllWork)); await until(() => !!document.querySelector('[data-testid=work-sheet] textarea'))
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)) }); expect(document.querySelector('[data-testid=given]')).toBeNull(); expect(page()).not.toMatch(/left to say/)
+    await press(/^Prepare it for somebody else or for Claude$/); await until(() => !!document.querySelector('[data-testid=given] textarea'))
+  })
   it('what was written by mistake goes from its panel, says so, and comes back', async () => {
     seed({ title: 'Doors', assignees: ['m1'] }, { title: 'Stairs', assignees: ['m1'] }); history.replaceState(null, '', '/workspace/work?open=t-2026-06-01T10:00:00.001Z'); await show(createElement(AllWork)); await until(() => !!document.querySelector('[data-testid=work-sheet]'))
     await press(/^Delete$/); await see('“Doors” is deleted'); expect(document.querySelector('[data-testid=work-sheet]')).toBeNull(); expect(loadWork()!.map((i) => i.title)).toEqual(['Stairs'])

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import { mayChange } from '../../../../lib/workspace/live/together'
 import { mayText } from '../../together/may'
+import { stopsText } from '../../together/Moved'
 import { farOf } from '../../together/ShareAsk'
 import { useG } from '../../together/strings'
 import { paidApi } from '../../../../lib/cloud/paid-client'
@@ -199,6 +200,7 @@ export function useAll(asked: Asked = {}): All {
     const took = !second && list.length === 1 && list[0][1].col === 'done' && isOpen(list[0][0]) ? { took: list[0][0].key } : {}
     // Given to somebody who cannot see it: said at once, with the way.
     const far = given.map(([e, c]) => (c.who?.length ? farOf(g, c.projectId ?? e.projectId, c.who.filter((x) => x !== ME).map((x) => now.current?.name(x) ?? x)) : null)).find(Boolean), more = far?.next ? { next: far.next } : {}; if (far && text) text += ` ${far.text}`
+    if (text && !far && given.length === 1 && given[0][1].projectId !== undefined) text = [text, stopsText(g, issueIn(given[0][0]), workIn(given[0][0]), given[0][1].projectId, true)].filter(Boolean).join(' ')
     if (text) { kept.past = [...kept.past, undo].slice(-30); setSaid({ text, undo, ...took, ...more, n: ++n.current }) } else kept.past = [...kept.past, undo].slice(-30)
     // It reads what each version was found to have: the notice does not wait for it.
     const n0 = n.current; void Promise.all([coming, doubt(list)]).then(([next, still]) => {

@@ -39,7 +39,7 @@ export interface WorkEvent {
   to?: string
   body?: string
   /** Of a title or a text: the words that were before, and of whom when two wrote at once. */
-  was?: string; of?: string
+  was?: string; of?: string; /** Whoever they are of knows it: they were asked. */ seen?: true
   /** Of a comment in a conversation (../threads/model). */
   id?: string; re?: string; does?: 'resolve' | 'reopen' | 'edit' | 'withdraw'
 }
@@ -369,7 +369,5 @@ export function suggestAssignees(items: WorkItem[], people: Person[], about: { t
   return out.filter((s) => s.reason !== 'free' || s.open === least).sort((a, b) => b.score - a.score || a.open - b.open).slice(0, limit)
 }
 
-/** The words that somebody wrote over, back in their place; the ones that go stay in the history in their turn. */
-export const putBackWork = (items: WorkItem[], n: number, e: Pick<WorkEvent, 'what' | 'was'>): WorkItem[] => (e.was === undefined || (e.what !== 'title' && e.what !== 'text') ? items : patchWork(items, n, e.what === 'title' ? { title: e.was } : { body: e.was }))
-/** Of two that wrote at once one stayed: the words of the other go to the history, whichever of the two is here now. */
-export const lostWords = (i: WorkItem, what: 'title' | 'text', was: string, of: string, now = new Date().toISOString()): WorkItem => ({ ...i, updated: now > i.updated ? now : i.updated, events: [...i.events, { at: now, who: 'm1', what, was, ...(of ? { of } : {}) }] })
+/** The words that somebody wrote over, back in their place; the ones that go stay in the history in their turn. `over`: whose those are, when both wrote at once. */
+export const putBackWork = (items: WorkItem[], n: number, e: Pick<WorkEvent, 'what' | 'was'>, over = ' '): WorkItem[] => (e.was === undefined || (e.what !== 'title' && e.what !== 'text') ? items : patchWork(items, n, e.what === 'title' ? { title: e.was } : { body: e.was }, undefined, 'm1', over))

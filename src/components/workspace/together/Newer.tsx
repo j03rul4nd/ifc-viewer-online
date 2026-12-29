@@ -2,6 +2,7 @@
 // what was passed, with one press to the last one. Nobody is stopped.
 
 import type { Thing } from '../../../lib/workspace/links/link'
+import { newerFile } from '../../../lib/workspace/projects/newer'
 import { latestIn, streamOf, type Delivery, type Project } from '../../../lib/workspace/projects/model'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useR } from '../sections/round/strings'
@@ -36,4 +37,11 @@ export function NewerOne({ thing, onGo }: { thing: Thing | null | undefined; onG
 export function BeforeOld({ list, onLast }: { list: ReadonlyArray<{ of: Thing }>; onLast: (was: Thing, x: Newer) => void }) {
   const g = useG(), projects = useProjects(), old = list.flatMap(({ of }) => { const x = newerOf(projects, of); return x ? [{ of, x }] : [] })
   return <>{old.map(({ of, x }) => <div key={of.id} role="note" data-testid="passes-old" className="text-[13px]"><p>{g('{{label}} is not the last one: there is {{last}}.', { label: x.label, last: x.last.label })}</p><Quiet className="mt-1.5 !h-[44px] sm:!h-[34px]" onClick={() => onLast(of, x)}>{g('Pass {{label}} instead', { label: x.last.label })}</Quiet></div>)}</>
+}
+/** Where a kept file is seen: the versions among them that have a later one, and one press to it. `onFile`: opens it in the same place, when its file is here. */
+export function OldFiles({ ids, has, onFile, only, className = '' }: { ids: readonly string[]; has?: (file: string) => boolean; onFile?: (file: string, was: string) => void; /** Only to read it, in a list. */ only?: true; className?: string }) {
+  const g = useG(), projects = useProjects(), old = ids.flatMap((id) => { const x = newerFile(projects, id); return x ? [{ id, ...x }] : [] }); if (!old.length) return null
+  if (only) return <span data-testid="old-file" className={`text-[var(--warn)] ${className}`}>{g('This is {{label}}. There is a newer one: {{last}}.', { label: old[0].d.label, last: old[0].last.label })}</span>
+  const go = (x: (typeof old)[number]): void => { const f = x.last.fileId; if (f && onFile && has?.(f)) onFile(f, x.id); else openThing({ kind: 'version', project: x.project.id, id: x.last.id }) }
+  return <>{old.map((x) => <div key={x.id} role="note" data-testid="old-file" className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[8px] border border-[var(--warn)] bg-[var(--surface)] px-3 py-2 text-[13px] ${className}`}><p className="min-w-0 flex-1 basis-[220px] [overflow-wrap:anywhere]">{g('This is {{label}}. There is a newer one: {{last}}.', { label: old.length > 1 ? `${x.d.stream || x.d.fileName} ${x.d.label}` : x.d.label, last: x.last.label })}</p><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => go(x)}>{g('See {{label}}', { label: x.last.label })}</Quiet></div>)}</>
 }

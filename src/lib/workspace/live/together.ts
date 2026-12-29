@@ -88,12 +88,15 @@ export function startTogether(): () => void {
 
 // ── What this person answers ─────────────────────────────────────────────────
 
+/** Taken out of the list by this person: that it is not there is no news. */
+export const doneHere = new Set<string>()
 /** Out of the list at once; back in it if the server did not hear it. */
 export async function markDone(ids: readonly string[], done: boolean): Promise<boolean> {
+  for (const id of ids) if (done) doneHere.add(id); else doneHere.delete(id)
   const was = state.waits, out = new Set(ids)
   if (done) set({ waits: was.filter((n) => !out.has(n.id)) })
   const r = await paidApi.noticesDone(ids, done)
-  if (!r.ok) { if (done) set({ waits: was }); return false }
+  if (!r.ok) { if (done) { for (const id of ids) doneHere.delete(id); set({ waits: was }) } return false }
   if (!done) await readTogether()
   return true
 }

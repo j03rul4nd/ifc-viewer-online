@@ -4,7 +4,7 @@
 // the IFC viewer (embedded, the bytes handed over by postMessage — nothing is
 // uploaded), the browser's PDF reader, an image viewer or a sheet table.
 
-import { Fragment, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { RefreshCw, Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
 import { Dialog, Primary, Quiet } from '../ui'
 import { page } from '../page'
@@ -296,8 +296,8 @@ function useBig(store: CdeStore, f: CdeFile, page: number): Big | null {
   return big
 }
 
-export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
-  store: CdeStore; f: CdeFile; onClose: () => void; onOpen: () => void; onDownload: () => void; onUnzip: () => void
+export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip, old }: {
+  /** That there is a newer one, above everything. */ old?: ReactNode; store: CdeStore; f: CdeFile; onClose: () => void; onOpen: () => void; onDownload: () => void; onUnzip: () => void
 }) {
   const tx = useTx()
   const [page, setPage] = useState(1)
@@ -317,6 +317,7 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
         {big?.kind !== 'empty' && how !== 'zip' && how !== 'download' && <Primary onClick={onOpen}><ExternalLink size={14} aria-hidden /> {how === 'ifc' ? tx('Open in 3D') : tx('Open')}</Primary>}
       </>}>
       <div className="space-y-3" data-testid="cde-quicklook">
+        {old}
         <p className="text-[12px] text-[var(--text-faint)] break-all">
           {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: personOf(f.addedBy, f.added).name, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
         </p>
@@ -412,7 +413,7 @@ function SheetTable({ rows, sheet, full }: { rows: string[][]; sheet?: string; f
 
 // ── Full viewers ─────────────────────────────────────────────────────────────
 
-export function FullViewer({ store, f, profile, onClose }: { store: CdeStore; f: CdeFile; /** Rules of its project, so the score is the same one. */ profile?: string; onClose: () => void }) {
+export function FullViewer({ store, f, profile, onClose, old }: { /** That there is a newer one, over the model. */ old?: ReactNode; store: CdeStore; f: CdeFile; /** Rules of its project, so the score is the same one. */ profile?: string; onClose: () => void }) {
   const tx = useTx()
   const how = openWith(f), round = useRoundOn()
   const [src, setSrc] = useState<string | null>(null)
@@ -469,6 +470,7 @@ export function FullViewer({ store, f, profile, onClose }: { store: CdeStore; f:
         {round && how === 'ifc' && <Suspense fallback={null}><CompareFileButton f={f} /></Suspense>}
         <button onClick={onClose} aria-label={tx('Close')} className="w-10 h-10 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)]"><X size={16} aria-hidden /></button>
       </div>
+      {old && <div className="empty:hidden px-3 py-2">{old}</div>}
       <div className="flex-1 min-h-0 grid place-items-center">
         {error ? <span className="text-[13px] text-[var(--text-faint)]">{tx('This file could not be opened.')}</span>
           : how === 'ifc' ? <iframe ref={frame} title={f.name} src={`${base}?embed=1&tree=1&expect=1&lang=${encodeURIComponent(wsLocale())}${profile ? `&profile=${encodeURIComponent(profile)}` : ''}`} className="w-full h-full border-0" />

@@ -30,6 +30,8 @@ export interface Event {
   was?: string
   /** Two wrote it at once and one stayed: of whom are the words that did not. */
   of?: string
+  /** Whoever they are of knows it already: they were asked, here. */
+  seen?: true
   /** The file that brought it. `by` is who the file names, or '' when it names nobody: never who opened it here. */
   file?: string
   /** Of a file that came with other fields: who changed them there, or '' when it does not say it. */

@@ -71,7 +71,7 @@ export default function Queue({ start, bar, saved, items, at, input, held, w, bu
   }, [input, items, held, lang, r])
   const of = (t: Tab): ReviewItem[] => items.filter((x) => (t === 'later' ? isLater(x) : !x.done)), list = tab === 'decided' ? [] : of(tab)
   // The ones that wait since another version: not asked here, and it is said that they are there.
-  const older = decided.before.filter((x) => x.later), here = decided.here.filter((x) => !x.later), before = decided.before.filter((x) => !x.later)
+  const older = decided.before.filter((x) => x.later), part = decided.part, here = decided.here.filter((x) => !x.later), before = decided.before.filter((x) => !x.later)
   const kinds = useMemo(() => { const n = new Map<string, number>(); for (const x of list) { const k = kindOf(x, input); n.set(k, (n.get(k) ?? 0) + 1) } return [...n] }, [list, input]), alike = tab === 'open' && start ? list.filter((x) => start.has(x.id)) : [], on = kind === '=' ? (alike.length ? '=' : '') : kinds.some(([k]) => k === kind) ? kind : ''
   const seen = on === '=' ? alike : on ? list.filter((x) => kindOf(x, input) === on) : list, can = (x: ReviewItem): boolean => x.actions.includes('assign'), choose = seen.filter(can), chosen = choose.filter((x) => picked.has(x.id))
   const kindText = (k: string): string => (k === 'data' ? w.t('Data') : k === 'issue' ? w.t('Issues') : k === `~${streamOf(input.delivery)}` ? w.t('Inside {{name}}', { name: name(k.slice(1)) }) : w.t('With {{name}}', { name: name(k.slice(1)) }))
@@ -121,9 +121,9 @@ export default function Queue({ start, bar, saved, items, at, input, held, w, bu
           {tab === 'later' && older.length > 0 && <section className="mt-6"><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{w.t('Put off in other versions, and not asked here · {{n}}', { n: fmtInt(older.length) })}</h3><Decisions rows={older} w={w} busy={busy} onUndo={onUndo} /></section>}
         </>
       )}
-      {tab === 'decided' && (here.length + before.length + decided.elsewhere.length + decided.itself.length === 0 ? <p className="py-3 text-[14px] text-[var(--text-dim)]">{w.t('Nothing has been decided yet.')}</p> : (
+      {tab === 'decided' && (here.length + part.length + before.length + decided.elsewhere.length + decided.itself.length === 0 ? <p className="py-3 text-[14px] text-[var(--text-dim)]">{w.t('Nothing has been decided yet.')}</p> : (
         <div className="space-y-7">
-          {([[w.t('In {{label}} · {{n}}', { label: input.delivery.label, n: fmtInt(here.length) }), here], [w.t('In other versions, and it still counts · {{n}}', { n: fmtInt(before.length) }), before], [w.t('Issues made in another screen · {{n}}', { n: fmtInt(decided.elsewhere.length) }), decided.elsewhere], [w.t('Settled by the comparison itself · {{n}}', { n: fmtInt(decided.itself.length) }), decided.itself]] as const).map(([head, rows]) => (rows.length ? <section key={head}><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{head}</h3><Decisions rows={rows} w={w} busy={busy} onUndo={onUndo} /></section> : null))}
+          {([[w.t('In {{label}} · {{n}}', { label: input.delivery.label, n: fmtInt(here.length) }), here], [w.t('Also decided, and now it is part of something else in the list · {{n}}', { n: fmtInt(part.length) }), part], [w.t('In other versions, and it still counts · {{n}}', { n: fmtInt(before.length) }), before], [w.t('Issues made in another screen · {{n}}', { n: fmtInt(decided.elsewhere.length) }), decided.elsewhere], [w.t('Settled by the comparison itself · {{n}}', { n: fmtInt(decided.itself.length) }), decided.itself]] as const).map(([head, rows]) => (rows.length ? <section key={head}><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{head}</h3><Decisions rows={rows} w={w} busy={busy} onUndo={onUndo} /></section> : null))}
         </div>
       ))}
       {/* On a phone it rests on the menu, and is as high as what it asks for. */}

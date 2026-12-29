@@ -15,11 +15,12 @@ import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { createProject, inStream, latest, previous, problemsIn, removeProject, scoreDrop, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { draft, keepDraft } from '../../../../lib/workspace/keep/draft'
-import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
+import { changeProjects, dropIssues, keptFile } from '../../../../lib/workspace/projects/store'
 import { loadPerson, publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { excelText } from '../../../../lib/evidence/excel'
 import { FullViewer } from '../FilePreview'
+import { OldFiles } from '../../together/Newer'
 import { makeBackup } from '../../../../lib/workspace/projects/backup'
 import { makeFullBackup } from '../../../../lib/workspace/projects/full-backup'
 import { markBackup, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
@@ -340,7 +341,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
 
       {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} onCompare={round && previous(project, shown.id) ? () => { setLook(null); setCompare({ from: previous(project, shown.id)!.id, to: shown.id }) } : undefined} />}
       {compare && <Comparison project={project} {...compare} onClose={() => setCompare(null)} />}
-      {viewing && <FullViewer store={localCdeStore} f={viewing} profile={project.check.kind === 'profile' ? project.check.id : 'none'} onClose={() => setViewing(null)} />}
+      {viewing && <FullViewer store={localCdeStore} f={viewing} profile={project.check.kind === 'profile' ? project.check.id : 'none'} onClose={() => setViewing(null)} old={round && <OldFiles ids={[viewing.id]} has={() => true} onFile={(id) => void keptFile(id).then((n) => { if (n) setViewing(n) })} />} />}
       {gone && (
         <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
           <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>

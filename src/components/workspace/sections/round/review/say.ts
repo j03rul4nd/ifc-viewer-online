@@ -1,8 +1,10 @@
 // What each decision says: one human sentence with the place, why it is here now
 // and what proves it. Pure. The class, the id and the rule are in the detail.
 
+import { parseIds } from '../../../../../lib/ids/ids-parser'
+import { sayer } from '../../../../../lib/ids/ids-say'
 import { examplesOf } from '../../../../../lib/ids/pattern-examples'
-import { bare, numOf } from '../../../../../lib/workspace/share/number'
+import { bare, inCompany, numOf } from '../../../../../lib/workspace/share/number'
 import { MOVED_M, type BuiltChange } from '../../../../../lib/workspace/round-built/changed'
 import { bareName } from '../../../../../lib/workspace/round/element-name'
 import type { Checked, ReviewInput } from '../../../../../lib/workspace/decide/review'
@@ -136,13 +138,24 @@ export function builtSaid(i: ReviewItem, input: ReviewInput, w: Words): string {
   return [one ? w.t('Already built on {{day}}, says {{who}}.', v) : w.t('All of them were already built on {{day}}, says {{who}}.', v), half ? w.n('{{x}} of them is only half built./{{x}} of them are only half built.', half, { x: String(half) }) : ''].filter(Boolean).join(' ')
 }
 
+/** Of what there has to be one, and in which file there is none. Null: the rules of the project do not say it any more. */
+let read: { xml: string; lang: string; who: Map<string, string> } | null = null
+function noneText(rule: string, { project, delivery }: ReviewInput, w: Words): string | null {
+  const c = project.check; if (c.kind !== 'ids') return null
+  if (read?.xml !== c.xml || read.lang !== w.lang) {
+    const who = new Map<string, string>()
+    try { const say = sayer(w.lang); for (const s of parseIds(c.xml).specifications) who.set(`ids:${s.name}`, [...new Set([who.get(`ids:${s.name}`), say(s).who].filter(Boolean))].join(' · ')) } catch { /* Not read: the rule is said by its name. */ }
+    read = { xml: c.xml, lang: w.lang, who }
+  }
+  const who = read.who.get(rule); return who ? w.t('{{file}} has none of what “{{rule}}” asks for: {{who}}', { file: delivery.fileName, rule: plainRule(rule, w.lang), who }) : null
+}
 export function sentenceOf(i: ReviewItem, input: ReviewInput, lang: string): string {
   const w = wordsOf(lang)
   if (i.about === 'issue') return i.group === 'close' ? w.t('It looks fixed: {{title}}', { title: i.issue!.title }) : i.group === 'back' ? w.t('It is failing again: {{title}}', { title: i.issue!.title }) : w.t(i.gone && i.gone === i.size ? 'Its element is no longer in the model: {{title}}' : i.proof.kind === 'gone' ? 'Some of its elements are no longer in the model: {{title}}' : 'Nobody can tell if it is fixed: {{title}}', { title: i.issue!.title })
   if (i.about === 'cause') return input.clashes?.causes[i.cause!] ? causeSentence(w, i, input.clashes) : ''
   if (i.about === 'built') { const kinds = new Set(builtOfItem(i, input).map((x) => x.kind)); const one = i.size === 1 && i.els.length === 1 ? shortName(i.els[0].n) : ''; return w.n(kinds.size === 1 ? BUILT[[...kinds][0]] : BUILT.type, i.size, { x: !one ? subject(w, i) : i.storeys.length === 1 ? w.t('{{x}} on {{storey}}', { x: one, storey: i.storeys[0] }) : one }) }
   const rule = i.rule!
-  if (isRequirement(rule)) return i.els.length ? w.n('{{x}} does not meet “{{rule}}”/{{x}} do not meet “{{rule}}”', i.size, { x: subject(w, i), rule: plainRule(rule, lang) }) : i.prints.some((p) => p.k === 'problem' && p.m === ABSENT) ? w.t('“{{rule}}” requires at least one, and the model has none', { rule: plainRule(rule, lang) }) : plainRule(rule, lang)
+  if (isRequirement(rule)) return i.els.length ? w.n('{{x}} does not meet “{{rule}}”/{{x}} do not meet “{{rule}}”', i.size, { x: subject(w, i), rule: plainRule(rule, lang) }) : i.prints.some((p) => p.k === 'problem' && p.m === ABSENT) ? noneText(rule, input, w) ?? w.t('“{{rule}}” requires at least one, and the model has none', { rule: plainRule(rule, lang) }) : plainRule(rule, lang)
   const verb = lostIt(i, input) ? LOST : VERB[rule]
   if (verb && i.els.length && i.prints.every((p) => p.k !== 'problem' || !p.count || p.g)) return w.n(verb, i.size, { x: subject(w, i) })
   if (rule === 'RULE_EMPTY_PROPERTY_VALUE') {
@@ -331,7 +344,7 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
-  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(c.clashes.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Nobody has looked for clashes with this version.'), 'search')
+  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(c.clashes.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : inCompany(project.id) ? w.t('No search for clashes with this version is here yet.') : w.t('Nobody has looked for clashes with this version.'), 'search')
   if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
   if (run) {
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : x.why === 'units' ? '{{name}} is not of its real size, so it was not crossed: its unit of length is wrong.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))

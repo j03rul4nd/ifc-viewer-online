@@ -9,7 +9,7 @@ import type { ReviewAction, ReviewItem } from '../../../../lib/workspace/decide/
 export type Left = Pick<ReviewItem, 'id' | 'group' | 'about' | 'severity' | 'size' | 'rule'> & { issue?: { guid: string }; /** Settled: by a person, or by the round itself. */ done?: { by: string; person: boolean; /** 'later' is not decided: tallyOf (./review/list) counts it apart. */ what: ReviewAction } }
 
 /** One thing to decide, said and with its place in its model: what a picture needs to point at it. The sentence is the title that the review gives it. */
-export interface Told { id: string; text: string; /** Its elements, by the version they are in. */ parts: Array<{ d: string; guids: string[] }>; /** Where two of them cross, metres of the file. */ at?: [number, number, number]; error: boolean }
+export interface Told { id: string; text: string; /** Its elements, by the version they are in. */ parts: Array<{ d: string; guids: string[] }>; /** Where two of them cross, metres of the file. */ at?: [number, number, number]; error: boolean; /** Of a clash: the two versions that were crossed. */ of?: string[] }
 /** A page points at seven at the most. */
 export const TOLD = 7
 export function toldOf(i: ReviewInput, items: readonly ReviewItem[], say: (x: ReviewItem) => string): Told[] {
@@ -17,7 +17,7 @@ export function toldOf(i: ReviewInput, items: readonly ReviewItem[], say: (x: Re
   return items.filter((x) => !x.done).slice(0, TOLD).map((x) => {
     const run = i.clashes, c = x.about === 'cause' && run ? run.clashes[run.causes[x.cause!]?.show ?? -1] : undefined, base = { id: x.id, text: say(x), error: x.severity === 'error' }
     // With a model in another place since, the point is not there any more: its elements are.
-    if (c) return { ...base, parts: [c.a, c.b].flatMap((e) => { const d = run!.sides[e.d]?.deliveryId, g = some([e.g]); return d && g.length ? [{ d, guids: g }] : [] }), ...(!i.elsewhere && c.at ? { at: [...c.at] as [number, number, number] } : {}) }
+    if (c) return { ...base, of: [c.a.d, c.b.d].flatMap((d) => run!.sides[d]?.deliveryId ?? []), parts: [c.a, c.b].flatMap((e) => { const d = run!.sides[e.d]?.deliveryId, g = some([e.g]); return d && g.length ? [{ d, guids: g }] : [] }), ...(!i.elsewhere && c.at ? { at: [...c.at] as [number, number, number] } : {}) }
     const g = some(x.els.map((e) => e.g)); return { ...base, parts: g.length ? [{ d: i.delivery.id, guids: g }] : [] }
   })
 }

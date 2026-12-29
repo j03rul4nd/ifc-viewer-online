@@ -27,6 +27,7 @@ import { THUMB_EVENT } from './ViewThumb'
 import { Views } from './Views'
 import { Dock, type Side } from './Dock'
 import { Presenter } from './Presenter'
+import { OldFiles } from '../together/Newer'
 import CopyLink from '../links/CopyLink'
 import { SidePanel, type SideTab } from './SidePanel'
 
@@ -47,6 +48,8 @@ export interface StudioProps {
   onClose: () => void
   onOpenWork: (n: number) => void
   onData: () => void
+  /** Another file, opened here instead of this one: only of a file, and not of a saved scene. */
+  onFile?: (id: string) => void
   /** A file opened from Files: not a scene until something worth keeping is saved. */
   draft?: boolean
   /** View to open on, and whether to start presenting. */
@@ -54,7 +57,7 @@ export interface StudioProps {
   present?: boolean
 }
 
-export default function Studio({ scene, cde, store, work, owner, onChange, onClose, onOpenWork, onData, draft = false, initialView, present = false }: StudioProps) {
+export default function Studio({ scene, cde, store, work, owner, onChange, onClose, onOpenWork, onData, onFile, draft = false, initialView, present = false }: StudioProps) {
   const tx = useTx(), round = useRoundOn()
   const { frame, ready, send } = useViewer()
   const views = useMemo(() => scene.views ?? [], [scene.views])
@@ -303,6 +306,7 @@ export default function Studio({ scene, cde, store, work, owner, onChange, onClo
             : <Primary onClick={start} disabled={!views.length || !first}><Play aria-hidden size={14} /><span className="max-sm:sr-only">{tx('Present')}</span></Primary>}
         </header>
       )}
+      {!presenting && round && <div className="empty:hidden space-y-2 px-3 py-2 border-b border-[var(--border)]"><OldFiles ids={scene.fileIds} has={(id) => !!onFile && draft && cde?.nodes[id]?.kind === 'file'} onFile={onFile} /></div>}
       <div className="relative flex-1 min-h-0 flex max-sm:flex-col">
         {!presenting && <Views views={views} active={active} canSave={loaded && first} busy={busy} onGo={(v) => void goTo(v)} onSave={() => void save()} onSuggest={() => void suggest()}
           onChange={(next) => change({ views: next })} onRemove={removeView} onRetake={(v) => void retake(v)} onTask={(v) => { void goTo(v); setAboutView(v); setSide('tasks') }} />}

@@ -9,6 +9,7 @@ import { isOpen, type Issue } from '../issues/model'
 import { allIssues } from '../issues/store'
 import { loadPerson } from '../projects/gate'
 import { onSharing, sharingNow } from '../share/live'
+import { holds } from '../share/lost'
 import { loadProjects } from '../projects/store'
 import { named, type Message } from '../threads/model'
 import type { Thing } from '../links/link'
@@ -26,8 +27,15 @@ type People = readonly ApiColleague[]
 const called = (people: People): string[] => people.flatMap((p) => p.name?.trim() || [])
 /** Written longer ago than this and told now: it was done without net. */
 const LATE_MS = 60_000
-/** Whoever had written the title that this one took away. */
-const hadTitle = <E extends { at: string; what: string }>(l: readonly E[], e: E, by: (x: E) => string, author: string): string => { const b = l.filter((x) => x.what === 'title' && x.at < e.at).pop(); return b ? by(b) : author }
+/**
+ * The title that is there is of this person, who wrote it without net over the one of somebody else: the line where that
+ * one went, and of whom it was. Null when what is there is of another, or says the same.
+ */
+function overTitle<E extends { at: string; what: string; was?: string; of?: string }>(l: readonly E[], now: string, own: (x: E) => boolean, by: (x: E) => string, author: string): { e: E; of: string } | null {
+  const t = l.filter((x) => x.what === 'title'); let k = t.length
+  while (k > 0 && own(t[k - 1])) k--
+  const e = t[k]; return e && !e.of && e.was && now.trim() !== e.was.trim() ? { e, of: k ? by(t[k - 1]) : author } : null
+}
 const cut = (s: string): string => (s.length > 300 ? `${s.slice(0, 299)}…` : s)
 export const issueThing = (i: Issue): Thing => ({ kind: 'issue', project: i.projectId ?? '', id: i.guid })
 export const workThing = (w: WorkItem): Thing => ({ kind: w.ask ? 'question' : 'task', project: w.projectId ?? '', id: `t-${w.created}` })
@@ -56,8 +64,9 @@ export function givenOf(issues: readonly Issue[], work: readonly WorkItem[], peo
 }
 type Word = Omit<Message, 'does'> & { does?: string }
 /** `name`: how this browser calls whoever has the work ('' is nobody of the company). Pure. */
-export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], since: string, people: People, me: string, mine: string, all?: { project: string; name: string; said: readonly Message[] }, hours: readonly Booking[] = []): ApiTell[] {
+export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], since: string, people: People, me: string, mine: string, all?: { project: string; name: string; said: readonly Message[] }, hours: readonly Booking[] = [], /** The last time that this was looked at with everything sent: what was written before it did not wait for any net. */ ran = ''): ApiTell[] {
   const out: ApiTell[] = [], own = (s: string): boolean => memberOf(s, people)?.id === me || (!!mine && s.trim().toLowerCase() === mine.trim().toLowerCase())
+  const late = (at: string): boolean => at > since && at > ran && Date.now() - Date.parse(at) > LATE_MS
   const say = (who: string, x: Omit<ApiTell, 'to'>): void => { const to = memberOf(who, people)?.id; if (to && to !== me && !out.some((o) => o.to === to && o.key === x.key)) out.push({ to, ...x }) }
   const talk = (thing: Thing, title: string, l: readonly Word[], has: readonly string[], isMe: (by: string) => boolean): void => {
     for (const m of l) {
@@ -76,19 +85,19 @@ export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], sinc
     const end = [...i.events].reverse().find((e) => e.what === 'status')
     if (end && end.at > since && !end.file && own(end.by) && (i.status === 'resolved' || i.status === 'closed')) for (const p of new Set([given?.by ?? '', i.author])) say(p, { kind: 'done', key: `done|${i.guid}|${end.at}`, thing, title })
     // Two wrote at once and one text stayed: whoever wrote the other knows where theirs is.
-    for (const e of i.events) if (e.of && e.at > since && own(e.by)) say(e.of, { kind: 'kept', key: `kept|${i.guid}|${e.at}`, thing, title, body: cut(e.was ?? '') })
-      else if (e.what === 'title' && !e.of && e.was && e.at > since && own(e.by) && Date.now() - Date.parse(e.at) > LATE_MS) say(hadTitle(i.events, e, (x) => x.by, i.author), { kind: 'kept', key: `kept|${i.guid}|${e.at}`, thing, title, body: cut(e.was) })
+    for (const e of i.events) if (e.of && !e.seen && e.was && e.at > since && own(e.by) && !holds(e.what === 'title' ? i.title : i.description, e.was)) say(e.of, { kind: 'kept', key: `kept|${i.guid}|${e.at}`, thing, title, body: cut(e.was) })
+    const over = overTitle(i.events, i.title, (x) => own(x.by), (x) => x.by, i.author); if (over && late(over.e.at)) say(over.of, { kind: 'kept', key: `kept|${i.guid}|${over.e.at}`, thing, title, body: cut(over.e.was ?? '') })
     talk(thing, title, i.comments.map((c) => ({ id: c.guid, by: c.by, at: c.at, text: c.text, re: c.in, does: c.does })), [i.assignee, i.author].filter(Boolean), own)
   }
   for (const w of work) {
     const thing = workThing(w), title = w.title.slice(0, 200), isMe = (by: string): boolean => by === ME
     for (const e of w.events) {
       if (e.at <= since || e.who !== ME) continue
-      if (e.of) say(e.of, { kind: 'kept', key: `kept|${w.created}|${e.at}`, thing, title, body: cut(e.was ?? '') })
-      else if (e.what === 'title' && e.was && Date.now() - Date.parse(e.at) > LATE_MS) say(hadTitle(w.events, e, (x) => x.who, w.author), { kind: 'kept', key: `kept|${w.created}|${e.at}`, thing, title, body: cut(e.was) })
+      if (e.of) { if (!e.seen && e.was && !holds(e.what === 'title' ? w.title : w.body, e.was)) say(e.of, { kind: 'kept', key: `kept|${w.created}|${e.at}`, thing, title, body: cut(e.was) }) }
       else if (e.what === 'requested' && e.to) say(e.to, { kind: 'look', key: `look|${w.created}|${e.at}`, thing, title })
       else if (e.what === 'state' && e.to === 'review' && w.state === 'review') say(w.author, { kind: 'look', key: `look|${w.created}|${e.at}`, thing, title })
     }
+    const over = overTitle(w.events, w.title, (x) => isMe(x.who), (x) => x.who, w.author); if (over && late(over.e.at)) say(over.of, { kind: 'kept', key: `kept|${w.created}|${over.e.at}`, thing, title, body: cut(over.e.was ?? '') })
     const end = [...w.events].reverse().find((e) => e.what === 'state')
     if (end && w.state === 'done' && end.at > since && end.who === ME) for (const p of new Set([[...w.events].reverse().find((e) => e.what === 'assigned' && e.to === ME)?.who ?? '', w.author])) say(p, { kind: 'done', key: `done|${w.created}|${end.at}`, thing, title })
     talk(thing, title, w.events.filter((e) => e.what === 'comment').map((e) => ({ id: e.id ?? `${w.created}|${e.at}`, by: e.who, at: e.at, text: e.body ?? '', re: e.re, does: e.does })), [...w.assignees, w.author], isMe)
@@ -106,6 +115,11 @@ export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], sinc
 export function overOf(waits: readonly ApiNotice[], issues: readonly Issue[], work: readonly WorkItem[], me: string, people: People): string[] {
   const mine = (s: string): boolean => s === ME || memberOf(s, people)?.id === me
   return waits.flatMap((n) => {
+    // Their words are there again: that the other ones stayed is not true any more.
+    if (n.kind === 'kept') {
+      const at = n.key.split('|').pop(), i = issues.find((x) => x.guid === n.thing?.id), w = work.find((x) => `t-${x.created}` === n.thing?.id), e = (i?.events ?? w?.events ?? []).find((x) => x.at === at && (x.what === 'title' || x.what === 'text' || x.what === 'description') && x.was)
+      return e?.was && holds(e.what === 'title' ? (i ?? w)!.title : i ? i.description : w!.body, e.was) ? [n.id] : []
+    }
     if (n.kind !== 'given' && n.kind !== 'look') return []
     const i = n.thing?.kind === 'issue' ? issues.find((x) => x.guid === n.thing!.id) : undefined, w = n.thing?.kind === 'task' || n.thing?.kind === 'question' ? work.find((x) => `t-${x.created}` === n.thing!.id) : undefined
     if (i) return i.status === 'resolved' || i.status === 'closed' || !mine(i.assignee) ? [n.id] : []
@@ -114,7 +128,7 @@ export function overOf(waits: readonly ApiNotice[], issues: readonly Issue[], wo
   })
 }
 
-const KEY = 'ifc:workspace-told:v1', GIVEN = 'ifc:workspace-given:v1'
+const KEY = 'ifc:workspace-told:v1', GIVEN = 'ifc:workspace-given:v1', RAN = 'ifc:workspace-told-ran:v1'
 /** Whoever has something in the project: it is in their hands, it is their work, or they talked in it. */
 export function inIt(issues: readonly Issue[], work: readonly WorkItem[], people: People, me: string): string[] {
   const names = [...issues.flatMap((i) => [...(isOpen(i) ? [i.assignee] : []), i.author, ...i.comments.map((c) => c.by)]), ...work.flatMap((w) => [...(w.state === 'done' ? [] : w.assignees), w.author, ...w.reviewers.map((r) => r.who), ...w.events.flatMap((e) => (e.what === 'comment' ? [e.who] : []))])]
@@ -126,18 +140,19 @@ async function tellNew(): Promise<void> {
   const t = togetherNow(), s = sharingNow(); if (!t.on) return
   const ids = Object.keys(s.mine).filter((id) => s.how[id]?.now === 'fine' || s.how[id]?.now === 'looks'); if (!ids.length) return
   // The hour is of before looking: what is written while it reads is of the next time.
-  const now = new Date().toISOString(), [all, work, told, given, brought] = [await allIssues(), loadWork() ?? [], read<string>(KEY), read<string[]>(GIVEN), read<Brought[]>(BROUGHT)]
+  const now = new Date().toISOString(), [all, work, told, given, brought] = [await allIssues(), loadWork() ?? [], read<string>(KEY), read<string[]>(GIVEN), read<Brought[]>(BROUGHT)], ran = read<string>(RAN)
   const items: ApiTell[] = [], names = new Map(loadProjects().map((p) => [p.id, p])), then: Array<() => void> = []
   for (const id of ids) {
     const k = `${t.company}|${id}`, p = names.get(id), issues = all.filter((i) => i.projectId === id), tasks = work.filter((w) => w.projectId === id)
     // What was said there before it was shared is told to nobody; what is given and still to be done, always.
     if (!told[k]) keep(KEY, k, now)
-    const l = !told[k] ? [] : tellOf(issues, tasks, told[k], t.people, t.me, loadPerson(), { project: id, name: p?.name ?? '', said: await talkIn(id) }, bookingsOf((await placesOf(id)).rows)).filter((x) => x.kind !== 'given')
+    const l = !told[k] ? [] : tellOf(issues, tasks, told[k], t.people, t.me, loadPerson(), { project: id, name: p?.name ?? '', said: await talkIn(id) }, bookingsOf((await placesOf(id)).rows), ran[k]).filter((x) => x.kind !== 'given')
     const gives = givenOf(issues, tasks, t.people, t.me, loadPerson()), had = new Set(given[k] ?? /* Before it was kept by name, only the hour was. */ gives.filter((x) => told[k] && x.at <= told[k]).map((x) => x.key))
     // What could not go to the company is not said to anybody.
     const held = new Set((s.mine[id].held ?? []).map((x) => x.thing)), of = (x: ApiTell): string => (x.thing.kind === 'issue' ? `i|${x.thing.id}` : `t|${(x.thing.id ?? '').slice(2)}`), goes = (x: ApiTell): boolean => !held.has(of(x))
     const there = s.mine[id].was, fresh = gives.filter((x) => !had.has(x.key) && goes(x) && (!there || !!there[of(x)])), went = l.filter((x) => x.kind === 'named' || x.kind === 'answer' || goes(x)), news = (brought[id] ?? []).filter((b) => !there || there[`d|${b.id}`])
     if (went.length) then.push(() => keep(KEY, k, now))
+    then.push(() => keep(RAN, k, now))
     if (fresh.length || !given[k]) then.push(() => keep(GIVEN, k, gives.filter((x) => had.has(x.key) || fresh.includes(x)).map((x) => x.key)))
     items.push(...went, ...fresh.map(({ at: _, ...x }) => x))
     if (news.length) {

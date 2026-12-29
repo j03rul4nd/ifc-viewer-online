@@ -38,7 +38,7 @@ export interface Row {
   line?: Decision; item?: ReviewItem
 }
 /** `here`: in this version. `before`: said in another one, and still counts. `elsewhere`: an issue made in another screen, without a decision of the review. `itself`: what the comparison settled, that nobody decided. */
-export interface Decided { here: Row[]; before: Row[]; elsewhere: Row[]; itself: Row[] }
+export interface Decided { here: Row[]; /** In this version too, of something that has no line of its own there now: it is not one of the ones of the count. */ part: Row[]; before: Row[]; elsewhere: Row[]; itself: Row[] }
 
 export function decidedIn(o: { input: ReviewInput; items: readonly ReviewItem[]; held: readonly Held[]; /** "FAC v1", of the version of a line. */ version: (d: Decision) => string }, lang: string): Decided {
   const { input } = o, w = wordsOf(lang), d = input.delivery, stream = streamOf(d), foot = (l: Array<string | false | undefined>): string => l.filter(Boolean).join(' · ')
@@ -57,7 +57,7 @@ export function decidedIn(o: { input: ReviewInput; items: readonly ReviewItem[];
     }
   })
   const pick = (f: (x: (typeof rows)[number]) => boolean): Row[] => rows.filter(f).map(({ mine: _, ...x }) => x)
-  return { here: [...done.filter((x) => !own(x)).map(row), ...pick((x) => x.mine)], itself: done.filter(own).map(row), before: pick((x) => !x.mine && !!x.line), elsewhere: pick((x) => !x.line) }
+  return { here: done.filter((x) => !own(x)).map(row), part: pick((x) => x.mine), itself: done.filter(own).map(row), before: pick((x) => !x.mine && !!x.line), elsewhere: pick((x) => !x.line) }
 }
 
 /** What it is about, with what is left of it in this version. */

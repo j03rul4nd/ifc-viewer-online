@@ -28,7 +28,7 @@ vi.mock('./parts', async (o) => {
       if (!p) return null
       const parts = new Map<string, Blob>(Object.entries(p.texts).filter(([n]) => files || !n.startsWith('files/')).map(([n, t]) => [n, n.endsWith('.gz') ? zipped(t) : new Blob([t])]))
       parts.set('projects.gz', zipped({ decisions: [...p.decisions].sort() }))
-      return { name: 'Tower', parts, named: new Set(['files/a']), values: new Map(), ids: { d: Object.keys(p.texts).filter((n) => n.startsWith('rounds/')).map((n) => n.slice(7, -3)), i: [], p: [], t: [] } }
+      return { name: 'Tower', parts, named: new Set(['files/a']), values: new Map(), words: {}, ids: { d: Object.keys(p.texts).filter((n) => n.startsWith('rounds/')).map((n) => n.slice(7, -3)), i: [], p: [], t: [] } }
     },
     bring: async (theirs: readonly ApiPart[], _: unknown, read: (p: ApiPart) => Promise<Blob>) => {
       const p = (me().project ??= { texts: {}, decisions: [] })
@@ -180,7 +180,7 @@ describe('the parts of a project', () => {
     expect(pure.readGone(null)).toEqual(pure.NONE)
   })
   it('knows that something was written while the rest was being joined', async () => {
-    const m = (at: string): Mine => ({ name: '', parts: new Map([['workspace.gz', zipped({ tasks: [{ at }] })]]), ids: pure.NONE, named: new Set(), values: new Map() })
+    const m = (at: string): Mine => ({ name: '', parts: new Map([['workspace.gz', zipped({ tasks: [{ at }] })]]), ids: pure.NONE, named: new Set(), values: new Map(), words: {} })
     expect(await pure.writtenSince(m('2026-12-25T10:00:00.000Z'), [], '2026-12-25T10:00:01.000Z')).toBe(false)
     expect(await pure.writtenSince(m('2026-12-25T10:00:02.000Z'), [], '2026-12-25T10:00:01.000Z')).toBe(true)
   })

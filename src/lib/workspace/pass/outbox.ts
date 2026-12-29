@@ -11,10 +11,11 @@ import type { Thing } from '../links/link'
 import { outOf } from '../share/confirmed'
 import { sharingNow } from '../share/live'
 import { readTogether, togetherNow } from '../live/together'
+import { startBack } from './back'
 
 export interface Passed { thing: Thing; title: string }
 export interface Pass { id: string; /** Company. */ org: string; to: string[]; note: string; things: Passed[]; files: Array<{ n: string; h: string; blob: Blob }>; at: number }
-export type State = { is: 'going'; pct: number } | /** No network. */ { is: 'waits' } | { is: 'gone' } | { is: 'failed'; why: 'no-room' | 'too-big' | 'away' | 'refused' } | { is: 'taken'; opened: boolean; /** Who has a copy that stays. */ kept?: string[] } | { is: 'not-taken' }
+export type State = { is: 'going'; pct: number } | /** No network. */ { is: 'waits' } | { is: 'gone' } | { is: 'failed'; why: 'no-room' | 'too-big' | 'away' | 'refused' } | { is: 'taken'; opened: boolean; /** Who has a copy that stays. */ kept?: string[] } | { is: 'not-taken' } | /** In a few seconds, and it can still be left as it was. */ { is: 'taking' }
 export interface Going extends Omit<Pass, 'files'> { files: string[]; state: State; /** False: this browser has no room for it, and it goes only while this tab is open. */ kept: boolean }
 
 const DB = 'ifc-workspace-outbox', OS = 'passes', EVERY_MS = 20_000, STAY_MS = 9000
@@ -121,10 +122,29 @@ export async function takeBack(id: string): Promise<State> {
   return s
 }
 
+// ── Taken back, with some seconds to think again ─────────────────────────────
+
+export const UNDO_MS = 8000
+const TAKING = 'ifc:workspace-taking:v1', waitingBack = new Map<string, ReturnType<typeof setTimeout>>()
+interface Taking { id: string; at: number }
+const taking = (): Taking[] => { try { const v: unknown = JSON.parse(localStorage.getItem(TAKING) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is Taking => !!x && typeof (x as Taking).id === 'string' && typeof (x as Taking).at === 'number') : [] } catch { return [] } }
+const setTaking = (f: (l: Taking[]) => Taking[]): void => { try { localStorage.setItem(TAKING, JSON.stringify(f(taking()))) } catch { /* no room: it is taken back while this page is open */ } }
+const takeNow = (id: string): void => { clearTimeout(waitingBack.get(id)); waitingBack.delete(id); setTaking((l) => l.filter((x) => x.id !== id)); void takeBack(id) }
+/** They still have it until then. Closing the page does not forget it: it goes when the page is opened again. */
+export function takeBackSoon(p: { id: string; to: string[]; note: string; things: Passed[]; files: string[] }): void {
+  if (waitingBack.has(p.id)) return
+  const at = Date.now(); if (list.some((g) => g.id === p.id)) say(p.id, { is: 'taking' }); else put([...list, { ...p, org: togetherNow().company, at, state: { is: 'taking' }, kept: true }])
+  setTaking((l) => [...l.filter((x) => x.id !== p.id), { id: p.id, at }]); waitingBack.set(p.id, setTimeout(() => takeNow(p.id), UNDO_MS))
+}
+export function leaveIt(id: string): void { clearTimeout(waitingBack.get(id)); waitingBack.delete(id); setTaking((l) => l.filter((x) => x.id !== id)); close(id) }
+/** Of a page that was closed in those seconds. */
+const takeRest = (): void => { for (const x of taking()) if (!waitingBack.has(x.id) && Date.now() - x.at > UNDO_MS + 4000) takeNow(x.id) }
+
 export function startOutbox(): () => void {
   // What waited in this browser is seen again, and goes.
   void kept().then((l) => { for (const p of l) if (p.org === togetherNow().company && !list.some((g) => g.id === p.id)) show(p, { is: 'waits' }); if (l.length) void flush() })
-  const go = (): void => { void flush() }, every = setInterval(() => { if (list.some((g) => g.state.is === 'waits')) go() }, EVERY_MS)
-  addEventListener('online', go)
-  return () => { clearInterval(every); removeEventListener('online', go) }
+  takeRest()
+  const go = (): void => { void flush() }, hide = (): void => { for (const id of [...waitingBack.keys()]) takeNow(id) }, every = setInterval(() => { takeRest(); if (list.some((g) => g.state.is === 'waits')) go() }, EVERY_MS)
+  addEventListener('online', go); addEventListener('pagehide', hide); const back = startBack()
+  return () => { back(); removeEventListener('pagehide', hide); clearInterval(every); removeEventListener('online', go) }
 }

@@ -8,6 +8,7 @@ import { ISSUES, WALL } from '../../../../lib/workspace/issues/aside-truth'
 import { withoutCurrent } from '../../../../lib/workspace/projects/lines'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, loadProjects } from '../../../../lib/workspace/projects/store'
+import { changeRuleSets } from '../../../../lib/workspace/rules/store'
 import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
 import { ThemeProvider } from '../../../../theme'
 import { RoundContext } from './on'
@@ -38,4 +39,12 @@ it('without a version that counts, the architecture is there with its options', 
 it('clashes with a version that was deleted are not told, and no button leads to it', () => {
   const side = (deliveryId: string, stream: string) => ({ deliveryId, stream, label: '', fileName: '' }), run = { v: 1, id: 'a2', projectId: WALL.id, at: '2026-12-08', sides: [side('a2', 'A'), side('p1', 'P'), side('s1', 'S')], notChecked: [], noShape: 0, clashes: [], total: 4, causes: [], seats: null } as unknown as ClashRun
   expect(readClashes(WALL, [run])).toMatchObject({ total: 4 }); const c = readClashes(none, [run]); expect(c).toMatchObject({ state: 'never', total: 0 }); expect(none.deliveries.some((d) => d.id === c.deliveryId)).toBe(true)
+})
+it('its rules have an approved version that it does not use: it says so, and one press puts it to use', async () => {
+  const v = (version: number): object => ({ version, status: 'approved', author: 'Berta', date: '2026-12-28', note: '', rules: [] })
+  changeRuleSets(() => [{ id: 's1', name: 'Gaps', discipline: '', versions: [v(1), v(2)], comments: [] }] as never)
+  const box = await page({ ...WALL, check: { kind: 'ids', name: 'Gaps', xml: '<ids/>', set: { id: 's1', version: 1 } } })
+  expect(box.textContent).toMatch(/newer version: v2\. This project checks against v1/)
+  act(() => [...box.querySelectorAll('button')].find((b) => /Use v2 from now on/.test(b.textContent!))!.click())
+  await vi.waitFor(() => expect(loadProjects()[0].check).toMatchObject({ set: { version: 2 } }), { timeout: 20_000 })
 })

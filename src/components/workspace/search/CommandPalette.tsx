@@ -17,6 +17,8 @@ import { pinFavourites, type QuickRef } from '../../../lib/workspace/quick-acces
 import { isSiteOn } from '../../../lib/evidence/flag'
 import { useRoundOn } from '../sections/round/on'
 import { bestScore, fold } from './fuzzy'
+import { newerFile } from '../../../lib/workspace/projects/newer'
+import { useG } from '../together/strings'
 import { buildItems, hasMenu, kindLabel, searchItems, type ResultGroup, type SearchItem } from './items'
 import { runItem, entryTarget, type Runner } from './run'
 import { useH } from '../hours/strings'
@@ -93,13 +95,13 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
   const [cde, setCde] = useState<CdeState | null>(null)
   useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }).catch(() => { /* no files on this device */ }); return () => { live = false } }, [])
   // How it is done: read when somebody writes a question, with the search of the help and not by the letters of its titles.
-  const h = useH(), { i18n } = useTranslation(), lang = i18n.language || 'en', [reports, setReports] = useState<SearchItem[]>([]), [help, setHelp] = useState<{ answer: (q: string) => SearchItem[]; asked: (q: string) => boolean; none: (q: string) => ReturnType<typeof import('../help/find').noAnswer> } | null>(null)
+  const h = useH(), g = useG(), { i18n } = useTranslation(), lang = i18n.language || 'en', [reports, setReports] = useState<SearchItem[]>([]), [help, setHelp] = useState<{ answer: (q: string) => SearchItem[]; asked: (q: string) => boolean; none: (q: string) => ReturnType<typeof import('../help/find').noAnswer> } | null>(null)
   useEffect(() => { if (!round) return; let live = true; void import('../help/find').then((m) => { if (!live) return; setReports(visible.some((s) => s.id === 'projects') ? m.reportItems(projects ?? [], lang) : []); const answer = m.helpAnswers(visible.filter((s) => !('soon' in s && s.soon)), lang, everybodyOpen(issues ?? []).map((p) => p.name)); setHelp({ answer, asked: m.isQuestion, none: (q) => m.noAnswer(q, lang) }) }).catch(() => { /* without it, the rest is found the same */ }); return () => { live = false } }, [round, visible, projects, lang])
   const [called, setCalled] = useState<ReadonlyMap<number, readonly string[]>>()
   useEffect(() => { if (!round || !kept.work.length || !projects) return; let live = true; void import('./on-bar').then((m) => m.wordsOnBar(kept.work, projects.map((p) => p.id), lang)).then((m) => { if (live) setCalled(m) }).catch(() => undefined); return () => { live = false } }, [round, kept, projects, lang])
   const [own, setOwn] = useState<ReadonlyMap<string, readonly string[]>>()
   useEffect(() => { if (!round || !projects) return; let live = true; void import('../theirs/found').then((m) => m.ownFound(projects.map((p) => p.id), issues ?? [], kept.work, lang)).then((m) => { if (live) setOwn(m) }).catch(() => undefined); return () => { live = false } }, [round, kept, projects, issues, lang])
-  const items = useMemo(() => [...buildItems(data, tx, { visible, issues, projects, cde, called, own, ...kept, ...(round ? { round, people: everybodyOpen(issues ?? []), ...(isSiteOn() ? { hours: h('Hours') } : {}) } : {}) }), ...reports], [h, data, tx, visible, issues, projects, cde, called, own, kept, reports, round])
+  const items = useMemo(() => [...buildItems(data, tx, { visible, issues, projects, cde, called, own, ...kept, ...(round ? { round, newer: (id: string) => { const x = newerFile(projects, id); return x ? g('There is a newer one: {{label}}', { label: x.last.label }) : '' }, people: everybodyOpen(issues ?? []), ...(isSiteOn() ? { hours: h('Hours') } : {}) } : {}) }), ...reports], [h, g, data, tx, visible, issues, projects, cde, called, own, kept, reports, round])
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items])
 
   // The walls and doors of the models, by their name. Asked for only when somebody writes, and a moment after: there can be many.

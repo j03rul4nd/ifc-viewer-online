@@ -26,6 +26,19 @@ describe('what one person did that is for another', () => {
     const w = work({ author: 'Ana Ferrer', events: [{ at, who: 'm1', what: 'title', was: 'Pedir' }] })
     expect(tell([], [w])).toEqual(['kept ana']); expect(tell([], [{ ...w, events: [{ at: new Date(Date.now() - 900_000).toISOString(), who: 'Carla Puig', what: 'title', was: 'x' }, ...w.events] }])).toEqual(['kept carla'])
   })
+  it('that the other one stayed is told only to whoever has not got theirs there, and it goes away when they have it again', () => {
+    const at = (ms: number): string => new Date(Date.now() - ms).toISOString(), ana = { at: at(900_000), by: 'Ana Ferrer', what: 'title' as const, was: 'Losa' }, bruno = { at: at(600_000), by: 'Bruno Costa', what: 'title' as const, was: 'Losa de Ana' }
+    const told = (i: Issue, ran = ''): string[] => short(tellOf([i], [], OLD, people, 'user_bruno', 'Bruno Costa', undefined, [], ran)), i = issue({ title: 'Losa de Bruno', author: 'Carla Puig', events: [ana, bruno] })
+    expect(told(i)).toEqual(['kept ana'])
+    // Written with the net there, minutes ago: it was looked at then, and nothing waited.
+    expect(told(i, at(599_000))).toEqual([])
+    // Ana said that hers stays, or put it back.
+    expect(told({ ...i, title: 'Losa de Ana', events: [...i.events, { at: at(100_000), by: 'Ana Ferrer', what: 'title', was: 'Losa de Bruno' }] })).toEqual([]); expect(told({ ...i, title: 'Losa de Ana' })).toEqual([])
+    const both = { at: at(5000), by: 'Bruno Costa', what: 'title' as const, was: 'Losa de Ana', of: 'Ana Ferrer' }, x = { ...i, events: [ana, both] }
+    expect(told(x)).toEqual(['kept ana']); expect(told({ ...x, title: 'Losa de Ana' })).toEqual([]); expect(told({ ...x, events: [ana, { ...both, seen: true as const }] })).toEqual([])
+    const n = { id: 'n1', kind: 'kept', from: 'user_bruno', project: 'p_1', thing: { kind: 'issue', project: 'p_1', id: x.guid }, title: '', body: 'Losa de Ana', key: `kept|${x.guid}|${both.at}`, times: 1, at: '' } as ApiNotice
+    expect(overOf([n], [x], [], 'user_ana', people)).toEqual([]); expect(overOf([n], [{ ...x, title: 'Losa de Ana' }], [], 'user_ana', people)).toEqual(['n1'])
+  })
   it('named, and whoever already talked in it; one line for each of them', () => {
     const i = addComment(addComment(issue({ author: 'Carla Puig' }), '¿Cuándo llega?', 'Ana Ferrer'), '@Ana mañana', 'Bruno Costa')
     const l = tellOf([{ ...i, comments: i.comments.map((c, k) => ({ ...c, at: `2026-12-27T10:0${k}:00.000Z` })) }], [], OLD, people, 'user_bruno', 'Bruno Costa')

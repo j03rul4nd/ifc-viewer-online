@@ -56,7 +56,7 @@ export type Busy = { is: 'down'; pct: number } | { is: 'bad'; why: Trouble | 'no
 export function usePassed(p: ApiPassed | undefined, of?: Thing): { next: Next; /** Kept already in the project where it would be kept. */ there: boolean; busy: Busy; run: () => Promise<{ undo?: () => Promise<void> } | null>; open: ((hash?: string) => Promise<void>) | null; /** Absent: there is nothing to tell. */ seen?: () => void; save: () => Promise<boolean> } {
   const [busy, setBusy] = useState<Busy>(null), next: Next = p ? nextOf(p, loadProjects()) : { do: 'open' }, there = useThere(p, next.do === 'keep' ? next.project.id : undefined)
   /** They have a copy now: taken back, it stays, and whoever passed it is told so. */
-  const copied = (): void => { if (p && p.from !== togetherNow().me) { noteCame(p.files.map((f) => f.h), { at: p.at, from: p.from }); void paidApi.passKept(p.id) } }
+  const copied = (): void => { if (p && p.from !== togetherNow().me) { noteCame(p.files.map((f) => f.h), { at: p.at, from: p.from, id: p.id }); void paidApi.passKept(p.id) } }
   const down = useCallback(async (only?: string): Promise<File[] | null> => {
     if (!p) return null
     setBusy({ is: 'down', pct: 0 }); const r = await filesOf(p.id, (pct) => setBusy({ is: 'down', pct }), only)

@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { bringNow, useSharing } from '../../../lib/workspace/share/live'
 import { Primary } from '../ui'
 import { useBring } from './bring'
+import { MovedAt } from './Moved'
 import { said, useNotHere } from './NotHere'
 import { useG } from './strings'
 
@@ -26,11 +27,11 @@ export function MissingThing({ asked, found, className = '' }: { asked: string |
   const g = useG(), away = useNotHere(), had = useRef(''), { busy, bad, bring } = useBring()
   useEffect(() => { if (asked && found) had.current = asked }, [asked, found])
   if (!asked || found || had.current === asked) return null
-  return (
+  return <MovedAt asked={asked} otherwise={(
     <div role="status" data-testid="missing-thing" className={`rounded-[8px] bg-[var(--surface-2)] px-4 py-3 text-[13px] ${className}`}>
       <p className="font-medium">{g('What this address opens is not on this computer.')}</p>
       <p className="mt-0.5 text-[var(--text-dim)] [overflow-wrap:anywhere]">{away.length ? g('It may be in what your company shares and is not here: {{names}}.', { names: said(away.map((p) => p.name)) }) : g('It may have been deleted, or not have arrived yet.')}</p>
       {away.length > 0 && <div className="mt-2.5"><Primary disabled={busy} onClick={() => void bring(away.map((p) => () => bringNow(p.id)))}>{busy ? `${g('Bringing it')}…` : away.length === 1 ? g('Bring it') : g('Bring them')}</Primary></div>}
       <Bad bad={bad} />
-    </div>)
+    </div>)} />
 }

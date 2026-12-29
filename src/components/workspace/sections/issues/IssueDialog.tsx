@@ -24,6 +24,10 @@ import { addComment, isOpen, isOverdue, localDay, patchIssue, putBack, removeVie
 import { useSharing } from '../../../../lib/workspace/share/live'
 import TwiceLines from '../../together/TwiceLines'
 import Happened from '../../together/Happened'
+import { OnlyHere, stops } from '../../together/Moved'
+import { useG } from '../../together/strings'
+import YoursGone, { yoursGone } from '../../together/YoursGone'
+import { once } from '../../../../lib/workspace/share/lost'
 import { LookOnly, Only, useMay } from '../../together/may'
 import { OnlyYours } from '../../together/OutLine'
 import Body from '../all-work/Body'
@@ -53,7 +57,7 @@ const Attached = page(() => import('../../attach/Attached')), LeftFiles = page((
 export default function IssueDialog({ issue: i, issues, projects, check, can3d, astray, onView, onClose }: {
   issue: Issue; issues: readonly Issue[]; projects: readonly Project[]; check?: Check; can3d: boolean; /** Its elements are in no model of its project. */ astray?: boolean; onView: (viewpoint?: string) => void; onClose: () => void
 }) {
-  const tt = useTeamTx(), j = useJ(), { b } = useB(), said = useE(), ruleTitle = useRuleTitle(), round = useRoundOn()
+  const g = useG(), tt = useTeamTx(), j = useJ(), { b } = useB(), said = useE(), ruleTitle = useRuleTitle(), round = useRoundOn()
   const [me, setMe] = usePerson()
   const [asked] = useState(!me)
   // Only what is being typed here, and null while nobody types: what another tab, or a copy, writes meanwhile is seen, and closing does not put the old one back.
@@ -108,7 +112,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
   const place = projects.length > 0 && (
     <Field label={j('Project')} hint={!can3d && (project ? j('No file of this project is kept on this device, so it cannot open in 3D.') : j('Choose its project to open it in 3D.'))}>
       <select className={inputClass} value={i.projectId ?? ''} onChange={(e) => patch({ projectId: e.target.value })}>
-        <option value="">{j('No project')}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        <option value="">{j('No project')}{stops(g, i, null, '')}</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}{stops(g, i, null, p.id)}</option>)}
       </select>
     </Field>
   )
@@ -131,7 +135,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
     <p className="text-[13px] text-[var(--text-dim)]">{j('From {{label}}: {{rule}}', { label: i.origin.label, rule: ruleTitle(i.origin.rule) })}{project && <What of={round ? aboutCheck(i.origin.rule, project, project.deliveries.find((x) => x.id === i.origin!.deliveryId)) : null} mark={ruleTitle(i.origin.rule)} className="ml-1.5" />}</p>
     <FixSuggestion rule={i.origin.rule} tt={tt} />
   </>
-  const history = <ul className="mt-2 mb-0 p-0 list-none flex flex-col gap-1 text-[13px] text-[var(--text-dim)]">{i.events.map((e, k) => <li key={k}><Dot color="var(--border)" /> {momentText(e.at)} · {eventWho(said, e) || '—'} {what(e)} <PutBack issue={i} event={e} onPress={() => void save((x) => putBack(x, e, me))} /></li>)}</ul>
+  const history = <ul className="mt-2 mb-0 p-0 list-none flex flex-col gap-1 text-[13px] text-[var(--text-dim)]">{once(i.events).map((e, k) => <li key={k}><Dot color="var(--border)" /> {momentText(e.at)} · {eventWho(said, e) || '—'} {what(e)} <PutBack issue={i} event={e} onPress={() => void save((x) => putBack(x, e, me))} /></li>)}</ul>
   const rest = i.elements.length > SHOWN && <li className="py-1.5 text-[12px] text-[var(--text-dim)]">{j('and {{n}} more', { n: i.elements.length - SHOWN })}</li>
 
   const savedViews = views.length > 0 && <section aria-label={j('Saved views')}>
@@ -144,7 +148,9 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
       {alert}
       {i.projectId && <LookOnly project={i.projectId} thing={`i|${i.guid}`} />}
       {i.projectId && <OnlyYours project={i.projectId} />}
-      <Happened thing={`i|${i.guid}`} />
+      <Happened thing={`i|${i.guid}`} but={yoursGone(i, null, me).map((x) => x.field)} />
+      {i.projectId && <YoursGone issue={i} project={i.projectId} />}
+      <OnlyHere thing={`i|${i.guid}`} project={i.projectId ?? ''} />
       {i.projectId && <div className="empty:hidden [&>*]:mt-0"><TwiceLines project={i.projectId} thing={`i|${i.guid}`} /></div>}
       {check && <Only may={may}><div className="[&>*]:mb-0">{newest}</div></Only>}
       {astray && <div className="[&>*]:mb-0" data-testid="issue-astray"><Banner tone="warn" title={b('None of its elements is in the models of this project')}>{b('It may be of another project, or of a file that was not brought here. Opened in 3D, you see the building without them.')}</Banner></div>}

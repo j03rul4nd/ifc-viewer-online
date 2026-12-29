@@ -13,7 +13,7 @@ import type { WorkItem } from './model'
 
 export const BIN_DB = 'ifc-workspace-bin', BIN_DAYS = 30, BIN_EVENT = 'ifc:workspace-bin'
 export interface Gone {
-  id: string; at: string; /** Since when it is over its days. */ over?: string; /** Who deleted it, by name, or ''. */ by: string; title: string; projectId: string; /** Its name then. */ project: string
+  id: string; at: string; /** Since when it is over its days. */ over?: string; /** Who deleted it, by name, or ''. */ by: string; title: string; projectId: string; /** Its name then. */ project: string; /** It was not deleted: somebody took it out of the shared project, and they have it. */ moved?: true
   task?: WorkItem
   issue?: Issue; pictures?: Record<string, string>; bcf?: { rows: Row[]; wholes: Whole[] }
 }

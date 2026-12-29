@@ -151,7 +151,7 @@ describe('the text that does not stay', () => {
     for (const who of [ana, bruno]) {
       const e = await during(find(who, key)), text = FIELDS.text.of(e); expect(asks(who, thing)).toEqual([])
       if (pick === 'both') expect(text).toBe(`${x.theirs}\n\n${x.mine}`)
-      else { expect(text).toBe(x[pick]); expect(lost(e)).toContainEqual(pick === 'mine' ? { was: x.theirs, of: other } : { was: x.mine }) }
+      else { expect(text).toBe(x[pick]); expect(lost(e)).toContainEqual(pick === 'mine' ? { was: x.theirs, of: other } : { was: x.mine, of: c.name }) }
     }
   }, 60_000)
   it('a question that nobody answered is still there after writing again, by either of them', async () => {

@@ -7,6 +7,7 @@ import { draft, keepDraft } from '../../../../lib/workspace/keep/draft'
 import { Quiet } from '../../ui'
 import { firstName } from '../../together/Face'
 import { lately } from '../../../../lib/workspace/share/happened'
+import { bothTexts } from '../../../../lib/workspace/share/lost'
 import { useG } from '../../together/strings'
 import { useA } from './strings'
 
@@ -37,7 +38,7 @@ export default function Body({ id, text, label, line, className, onSave, hint, o
     {other && <div role="alert" data-testid="text-twice" className="mt-2 rounded-[8px] border border-[var(--warn)] px-3 py-2.5 text-[13px]">
       <p>{by ? g('{{who}} changed this text while you were writing. Now it says:', { who: by }) : g('You changed this text in another window while you were writing. Now it says:')}</p>
       <p className="mt-1 whitespace-pre-wrap text-[var(--text-dim)] [overflow-wrap:anywhere]">{text.trim() || a('Nothing')}</p>
-      <div className="mt-2 flex flex-wrap gap-2">{!line && <Quiet onClick={() => void save([text.trim(), half!.text.trim()].filter(Boolean).join('\n\n'))}>{a('Keep both')}</Quiet>}<Quiet onClick={() => void save(half!.text, by || ' ')}>{a('Keep mine')}</Quiet><Quiet onClick={drop}>{a('Keep the other')}</Quiet></div>
+      <div className="mt-2 flex flex-wrap gap-2">{!line && <Quiet onClick={() => void save(bothTexts({ theirs: text, mine: half!.text, base: half!.base }))}>{a('Keep both')}</Quiet>}<Quiet onClick={() => void save(half!.text, by || ' ')}>{a('Keep mine')}</Quiet><Quiet onClick={drop}>{a('Keep the other')}</Quiet></div>
     </div>}
   </>
 }

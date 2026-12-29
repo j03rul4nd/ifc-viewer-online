@@ -8,6 +8,8 @@ import { lookOver, type ReviewInput } from '../../../../../lib/workspace/decide/
 import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
 import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
+import { ABSENT } from '../../../../../lib/workspace/projects/model'
+import { sharedNow } from '../../../../../lib/workspace/share/number'
 import { newIssue } from '../../../../../lib/workspace/issues/model'
 import { asksText } from '../asks-text'
 import { roundT } from '../strings'
@@ -42,6 +44,18 @@ it('looked for with a model in another place: it says so, and not that nobody ha
   const said = (o: Partial<ReviewInput>) => { const i = input(o); return gapsOf(lookOver({ ...i, project: { ...i.project, deliveries: [{ id: 'v1', label: 'v1', stream: 'A' }, { id: 'v2', label: 'v2', stream: 'A' }] } as never, delivery: { id: 'v2', label: 'v2', stream: 'A' } as never }).checked, null, i.project, 0, 'es').filter((g) => g.do === 'search').map((g) => g.text) }
   expect(said({ elsewhere: true })).toEqual(['Uno de los modelos se ha colocado en otro sitio después de buscar los choques.'])
   expect(said({})).toEqual(['Nadie ha buscado choques con esta versión.'])
+})
+it('in a shared project another window may be looking: it says what is not here, and not that nobody has looked', () => {
+  const at = (id: string): string[] => { const i = input(); return gapsOf(lookOver({ ...i, project: { ...i.project, id, deliveries: [{ id: 'v1', label: 'v1', stream: 'A' }, { id: 'v2', label: 'v2', stream: 'A' }] } as never, delivery: { id: 'v2', label: 'v2', stream: 'A' } as never }).checked, null, { ...i.project, id } as never, 0, 'es').filter((g) => g.do === 'search').map((g) => g.text) }
+  sharedNow(['p_casa'])
+  expect(at('p_casa')).toEqual(['Aquí aún no hay ninguna búsqueda de choques con esta versión.']); expect(at('p')).toEqual(['Nadie ha buscado choques con esta versión.']); sharedNow([])
+})
+it('a rule that asks for at least one says of what, and in which file there is none', () => {
+  const xml = '<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema"><info><title>x</title></info><specifications><specification name="(4.3) Carga portante" ifcVersion="IFC4"><applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability><requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute></requirements></specification></specifications></ids>'
+  const none = item({ rule: 'ids:(4.3) Carga portante', size: 1, els: [], storeys: [], prints: [print('', ABSENT)] }), i = input({ delivery: { id: 'v2', label: 'v2', fileName: 'HUECO-ARQ-P02.ifc' } as never })
+  const says = sentenceOf(none, { ...i, project: { ...i.project, check: { kind: 'ids', name: 'x', xml } } as never }, 'es')
+  expect(says).toMatch(/^En HUECO-ARQ-P02\.ifc no hay nada de lo que pide «\(4\.3\) Carga portante»: .*[Mm]uro/)
+  expect(sentenceOf(none, { ...i, project: { ...i.project, check: { kind: 'profile' } } as never }, 'es')).toBe('«(4.3) Carga portante» exige al menos uno, y el modelo no tiene ninguno')
 })
 
 it('taking back an assignment never takes with it what the other person answered', () => {

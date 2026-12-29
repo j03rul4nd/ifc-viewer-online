@@ -3,6 +3,7 @@
 // (docs/MEETING_AND_CLIENT.md, A). Nothing is decided here that is not written
 // where it always is.
 
+import { useNoSearchHere } from '../together/here-yet'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, X } from 'lucide-react'
@@ -50,7 +51,7 @@ import { clashes, useLooking } from '../sections/round/clash/session'
 
 const Sheet = page(() => import('../sections/all-work/Sheet'))
 const END = '.', FIRST = 10, ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
-const icon = `grid place-items-center w-[44px] h-[44px] shrink-0 rounded-[10px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-30 ${ring}`
+const icon = `grid place-items-center w-[44px] h-[44px] shrink-0 rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-30 ${ring}`
 
 export function whyText(m: Mt, p: Point): string {
   switch (p.why) {
@@ -125,7 +126,7 @@ export default function Decide({ all: every, project, tabs, clock }: { all: All;
   const end = (): void => { change((k) => afterEnd(k, results.done)); endWhole(project.id, results.done) }
   return (
     <div data-testid="decide" data-at={!seen ? (steps[n] === END ? 'end' : 'agenda') : 'point'} className="min-h-[calc(100dvh-40px)] flex flex-col [--dock:56px]">
-      <header className="flex max-sm:flex-wrap items-center gap-2 text-[14px] text-[var(--text-dim)]">
+      <header className="flex max-sm:flex-wrap items-center gap-2 text-[15px] text-[var(--text-dim)]">
         <button type="button" className={icon} onClick={leave} aria-label={m('Leave the meeting')} title={m('Leave the meeting')}><X size={20} aria-hidden /></button>
         <Named title={!ready}>{project.name}</Named><HelpButton id="agenda" name={m('What has to be decided')} />
         <span className="flex-1" />
@@ -134,8 +135,8 @@ export default function Decide({ all: every, project, tabs, clock }: { all: All;
       {!ready ? <div className="mt-10"><Skeleton rows={5} /></div> : (
         <div className={`flex-1 ${sheet ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8' : ''}`}>
           <div key={steps[n]} className={`mx-auto w-full pt-6 sm:pt-10 pb-28 ${point && ('crossing' in point.of || 'option' in point.of) ? 'max-w-[1240px]' : 'max-w-[980px]'}`}>
-            {seen && <p className="mb-2 text-[15px] sm:text-[17px] text-[var(--text-dim)]">{[m('{{n}} of {{of}}', { n, of: turns.length }), point && whyText(m, point), point && 'entry' in point.of && optionText(r, all, point.of.entry)].filter(Boolean).join(' · ')}</p>}
-            <h1 ref={title} tabIndex={-1} className={`${seen ? 'text-[26px] sm:text-[36px]' : 'text-[32px] sm:text-[46px]'} leading-[1.12] font-semibold tracking-[-0.022em] text-balance outline-none [overflow-wrap:anywhere]`}>{head}</h1>
+            {seen && <p className="mb-2 text-[15px] sm:text-[15px] text-[var(--text-dim)]">{[m('{{n}} of {{of}}', { n, of: turns.length }), point && whyText(m, point), point && 'entry' in point.of && optionText(r, all, point.of.entry)].filter(Boolean).join(' · ')}</p>}
+            <h1 ref={title} tabIndex={-1} className={`${seen ? 'text-[20px] sm:text-[20px]' : 'text-[20px] sm:text-[20px]'} leading-[1.12] font-semibold tracking-[-0.022em] text-balance outline-none [overflow-wrap:anywhere]`}>{head}</h1>
             {bad && <p role="alert" className="mt-3 text-[15px] text-[var(--danger)]">{m('This browser could not write the agenda. If you close the page, its changes are lost.')}</p>}
             {steps[n] === END && going ? <Agreed project={project} all={all} results={results} besides={besides} onEnd={end} onLeave={leave} />
               : seen ? <div className="mt-8"><Turn key={seen.key} point={point} seen={seen} entry={entry} all={all} project={project} onOpen={setOpen} onDid={(t) => did(seen.key, t)} />
@@ -147,7 +148,7 @@ export default function Decide({ all: every, project, tabs, clock }: { all: All;
       )}
       {ready && going && <nav aria-label={m('Turns')} className="fixed z-[30] inset-x-0 bottom-0 flex items-center justify-center gap-2 px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] bg-[var(--bg)]">
         <button type="button" className={icon} disabled={n === 0} onClick={() => go(n - 1)} aria-label={m('Before')} title={`${m('Before')} (←)`}><ArrowLeft size={22} aria-hidden /></button>
-        <span aria-live="polite" className="min-w-0 max-w-[60vw] truncate text-center text-[14px] text-[var(--text-dim)]">{n < steps.length - 1 ? m('Next: {{name}}', { name: steps[n + 1] === END ? m('the end') : ((x) => (x ? titleOf(x) : going.seen.find((s) => s.key === steps[n + 1])?.title ?? ''))(found.get(steps[n + 1])) }) : ''}</span>
+        <span aria-live="polite" className="min-w-0 max-w-[60vw] truncate text-center text-[15px] text-[var(--text-dim)]">{n < steps.length - 1 ? m('Next: {{name}}', { name: steps[n + 1] === END ? m('the end') : ((x) => (x ? titleOf(x) : going.seen.find((s) => s.key === steps[n + 1])?.title ?? ''))(found.get(steps[n + 1])) }) : ''}</span>
         <button type="button" className={icon} disabled={n === steps.length - 1} onClick={() => go(n + 1)} aria-label={m('Next')} title={`${m('Next')} (→)`}><ArrowRight size={22} aria-hidden /></button>
       </nav>}
       <Undo all={all} beside={!!sheet} />
@@ -159,23 +160,23 @@ export default function Decide({ all: every, project, tabs, clock }: { all: All;
 const gapText = (m: Mt, c: Crossings): string => (c.unread || c.state === 'unread' ? m('Some decisions cannot be read in this browser, so a clash may be missing.') : c.state === 'never' ? m('Nobody has looked for clashes between these models yet, so there are none here.') : c.state === 'old' ? m('The clashes are of versions that are not the last ones.') : c.state === 'partial' ? m('Not everything could be measured, so a clash may be missing.') : '')
 
 function Agenda({ all, project, agenda, crossings, kept, change, going, onBegin }: { all: All; project: Project; agenda: ReturnType<typeof agendaOf>; crossings: Crossings; kept: Kept; change: (f: (k: Kept) => Kept) => void; going: boolean; onBegin: () => void }) {
-  const m = useM(), r = useR(), { points, alone, off } = agenda, [more, setMore] = useState(false), half = `meeting:${project.id}:line`, [text, keepText] = useState(() => draft<string>(half) ?? ''), setText = (s: string): void => { keepText(s); keepDraft(half, s) }, looking = useLooking().has(project.id), gap = looking ? m('Clashes are being looked for. They come here when it ends.') : gapText(m, crossings), say = useRef<HTMLParagraphElement>(null)
+  const m = useM(), noSearch = useNoSearchHere(project.id), r = useR(), { points, alone, off } = agenda, [more, setMore] = useState(false), half = `meeting:${project.id}:line`, [text, keepText] = useState(() => draft<string>(half) ?? ''), setText = (s: string): void => { keepText(s); keepDraft(half, s) }, looking = useLooking().has(project.id), gap = looking ? m('Clashes are being looked for. They come here when it ends.') : crossings.state === 'never' && !crossings.unread && noSearch ? noSearch : gapText(m, crossings), say = useRef<HTMLParagraphElement>(null)
   const touch = (t: Partial<Kept['touch']>): void => change((k) => ({ ...k, touch: { ...k.touch, ...t } })), put = (e: FormEvent): void => { e.preventDefault(); const x = text.trim(); if (!x) return; touch({ lines: [...(kept.touch.lines ?? []), { key: `l-${crypto.randomUUID()}`, text: x.slice(0, 300) }] }); setText('') }
   const drop = (p: Point): void => ('line' in p.of ? touch({ lines: (kept.touch.lines ?? []).filter((l) => l.key !== p.key) }) : touch({ off: [...(kept.touch.off ?? []), p.key], added: (kept.touch.added ?? []).filter((k) => k !== p.key) }))
   const shown = more ? points : points.slice(0, FIRST)
   return (
     <div className="mt-3">
-      <p className="text-[16px] sm:text-[18px] text-[var(--text-dim)]">{points.length ? m('Made from what is waiting: first what needs several people, then what is late.') : gap ? m('So far, nothing that is known needs several people.') : m('Nothing needs several people today.')}</p>
+      <p className="text-[15px] sm:text-[15px] text-[var(--text-dim)]">{points.length ? m('Made from what is waiting: first what needs several people, then what is late.') : gap ? m('So far, nothing that is known needs several people.') : m('Nothing needs several people today.')}</p>
       {gap && <div role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px]"><p className="[overflow-wrap:anywhere]">{gap}</p>{!looking && (crossings.state === 'never' || crossings.state === 'old') ? <Quiet className="!h-[44px]" onClick={() => clashes.start(project, project.deliveries[project.deliveries.length - 1].id)}>{m('Look for clashes')}</Quiet> : null}</div>}
-      {points.length > 0 && <Primary className="mt-6 !h-[48px] !text-[16px]" onClick={onBegin}>{going ? m('Go on with the meeting') : m('Begin')}</Primary>}
+      {points.length > 0 && <Primary className="mt-6 !h-[48px] !text-[15px]" onClick={onBegin}>{going ? m('Go on with the meeting') : m('Begin')}</Primary>}
       <ol className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)] empty:hidden">
         {shown.map((p, i) => (
           <li key={p.key} data-point={p.key} className="flex items-center gap-2 sm:gap-3 py-2">
             <span className="w-[24px] shrink-0 text-[15px] tabular-nums text-[var(--text-dim)]">{i + 1}</span>
-            <span className="min-w-0 flex-1"><span className="block text-[17px] sm:text-[19px] leading-snug [overflow-wrap:anywhere]">{titleOf(p)}</span><span className={`block text-[14px] ${p.late ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{[whyText(m, p), 'entry' in p.of && optionText(r, all, p.of.entry), 'entry' in p.of && p.of.entry.who.map(all.name).join(', '), p.late && 'entry' in p.of && dueText(p.of.entry.due)].filter(Boolean).join(' · ')}</span></span>
+            <span className="min-w-0 flex-1"><span className="block text-[15px] sm:text-[20px] leading-snug [overflow-wrap:anywhere]">{titleOf(p)}</span><span className={`block text-[15px] ${p.late ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{[whyText(m, p), 'entry' in p.of && optionText(r, all, p.of.entry), 'entry' in p.of && p.of.entry.who.map(all.name).join(', '), p.late && 'entry' in p.of && dueText(p.of.entry.due)].filter(Boolean).join(' · ')}</span></span>
             <span className="shrink-0 flex max-sm:flex-col">
-              <button type="button" className={`${icon} max-sm:!h-[36px]`} disabled={i === 0} aria-label={m('Move “{{name}}” up', { name: titleOf(p) })} onClick={() => touch({ first: moved(points, p.key, -1) })}><ArrowUp size={18} aria-hidden /></button>
-              <button type="button" className={`${icon} max-sm:!h-[36px]`} disabled={i === points.length - 1} aria-label={m('Move “{{name}}” down', { name: titleOf(p) })} onClick={() => touch({ first: moved(points, p.key, 1) })}><ArrowDown size={18} aria-hidden /></button>
+              <button type="button" className={`${icon} max-sm:!h-[34px]`} disabled={i === 0} aria-label={m('Move “{{name}}” up', { name: titleOf(p) })} onClick={() => touch({ first: moved(points, p.key, -1) })}><ArrowUp size={18} aria-hidden /></button>
+              <button type="button" className={`${icon} max-sm:!h-[34px]`} disabled={i === points.length - 1} aria-label={m('Move “{{name}}” down', { name: titleOf(p) })} onClick={() => touch({ first: moved(points, p.key, 1) })}><ArrowDown size={18} aria-hidden /></button>
             </span>
             <button type="button" className={icon} aria-label={m('Leave “{{name}}” out of this meeting', { name: titleOf(p) })} title={m('Not in this meeting')} onClick={() => { drop(p); say.current?.focus() }}><X size={18} aria-hidden /></button>
           </li>
@@ -184,12 +185,12 @@ function Agenda({ all, project, agenda, crossings, kept, change, going, onBegin 
       {!more && points.length > FIRST && <Quiet className="mt-3 !h-[44px] !text-[15px]" onClick={() => setMore(true)}>{m('See {{n}} more', { n: points.length - FIRST })}</Quiet>}
       <form onSubmit={put} className="mt-5 flex max-w-[640px] gap-2"><input value={text} onChange={(e) => setText(e.target.value)} aria-label={m('Something else to talk about')} placeholder={m('Something else to talk about')} className={`${inputClass} flex-1 !h-[44px] !text-[16px]`} /><Quiet type="submit" className="!h-[44px]">{m('Add')}</Quiet></form>
       <p ref={say} tabIndex={-1} className="mt-5 flex flex-wrap items-center gap-x-4 text-[15px] text-[var(--text-dim)] outline-none">
-        {alone > 0 && <button type="button" onClick={() => openWorkspace(workPath({ filter: { project: project.id || NO_PROJECT }, all: true }))} className={`min-h-[44px] text-left text-[var(--accent-text)] hover:underline underline-offset-4 rounded-[4px] ${ring}`}>{alone === 1 ? m('One more thing does not need a meeting') : m('{{n}} more things do not need a meeting', { n: alone })}</button>}
-        {off.length > 0 && <button type="button" onClick={() => touch({ off: [] })} className={`min-h-[44px] text-left text-[var(--accent-text)] hover:underline underline-offset-4 rounded-[4px] ${ring}`}>{m('Bring back what you left out ({{n}})', { n: off.length })}</button>}
+        {alone > 0 && <button type="button" onClick={() => openWorkspace(workPath({ filter: { project: project.id || NO_PROJECT }, all: true }))} className={`min-h-[44px] text-left text-[var(--accent-text)] hover:underline underline-offset-4 rounded-[6px] ${ring}`}>{alone === 1 ? m('One more thing does not need a meeting') : m('{{n}} more things do not need a meeting', { n: alone })}</button>}
+        {off.length > 0 && <button type="button" onClick={() => touch({ off: [] })} className={`min-h-[44px] text-left text-[var(--accent-text)] hover:underline underline-offset-4 rounded-[6px] ${ring}`}>{m('Bring back what you left out ({{n}})', { n: off.length })}</button>}
       </p>
       {/* Closed: this page is on the wall of a room. */}
-      <details className="mt-6 max-w-[640px]"><summary className={`inline-flex items-center min-h-[44px] cursor-pointer text-[15px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[4px] ${ring}`}>{m('Notes only for you')}</summary>
-        <textarea rows={3} aria-label={m('Notes only for you')} value={kept.notes} onChange={(e) => { const notes = e.target.value.slice(0, 5000); change((k) => ({ ...k, notes })) }} className="mt-1 w-full rounded-[10px] border border-[var(--border-control)] bg-[var(--surface)] p-3 text-[16px]" /><p className="text-[14px] text-[var(--text-dim)]">{m('They stay in this browser. They are in no summary, and not in the copy of the project.')}</p></details>
+      <details className="mt-6 max-w-[640px]"><summary className={`inline-flex items-center min-h-[44px] cursor-pointer text-[15px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}>{m('Notes only for you')}</summary>
+        <textarea rows={3} aria-label={m('Notes only for you')} value={kept.notes} onChange={(e) => { const notes = e.target.value.slice(0, 5000); change((k) => ({ ...k, notes })) }} className="mt-1 w-full rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)] p-3 text-[15px]" /><p className="text-[15px] text-[var(--text-dim)]">{m('They stay in this browser. They are in no summary, and not in the copy of the project.')}</p></details>
     </div>
   )
 }
@@ -198,22 +199,22 @@ function Turn({ point, seen, entry, all, project, onOpen, onDid }: { point: Poin
   const m = useM(), a = useA(), { s } = useS(), [crossing] = useState(() => (point && 'crossing' in point.of ? point.of.crossing : null)), settled = m('This is settled, or the last version does not have it any more.')
   if (seen.key.startsWith('x:')) return crossing ? <One project={project} deliveryId={crossing.deliveryId} id={crossing.key} none={settled} onDone={onDid} /> : <p className="text-[20px]">{seen.did || settled}</p>
   if (seen.key.startsWith(OPTION)) return <OptionTurn project={project} stream={seen.key.slice(OPTION.length)} none={settled} />
-  if (seen.key.startsWith('l-')) return <label className="block max-w-[640px]"><span className="text-[17px] text-[var(--text-dim)]">{m('What was agreed')}</span><textarea rows={3} value={seen.did ?? ''} onChange={(e) => onDid(e.target.value.slice(0, 1000))} className="mt-2 w-full rounded-[10px] border border-[var(--border-control)] bg-[var(--surface)] p-3 text-[18px]" /><span className="block text-[15px] text-[var(--text-dim)]">{m('Left empty, it goes to the next meeting.')}</span></label>
+  if (seen.key.startsWith('l-')) return <label className="block max-w-[640px]"><span className="text-[15px] text-[var(--text-dim)]">{m('What was agreed')}</span><textarea rows={3} value={seen.did ?? ''} onChange={(e) => onDid(e.target.value.slice(0, 1000))} className="mt-2 w-full rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)] p-3 text-[15px]" /><span className="block text-[15px] text-[var(--text-dim)]">{m('Left empty, it goes to the next meeting.')}</span></label>
   if (!entry) return <p className="text-[20px] text-[var(--text-dim)]">{settled}</p>
   const issue = issueIn(entry), said = issue && saidNow(issue), wait = waitOf(entry, all.by), of = pictureOf(entry, all.projects), late = isLate(entry, all.today), back = !isOpen(entry) && point?.why === 'still'
   return (
     <div className={of ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:items-start' : ''}>
-      <div className="min-w-0 space-y-3 text-[18px] sm:text-[20px] leading-relaxed">
+      <div className="min-w-0 space-y-3 text-[15px] sm:text-[20px] leading-relaxed">
         {issue?.description && <p className="whitespace-pre-line [overflow-wrap:anywhere] line-clamp-6">{issue.description}</p>}
         {said && <p>{saidText(s, said)}{said.note && <span className="block text-[var(--text-dim)] [overflow-wrap:anywhere]">“{said.note}”</span>}</p>}
         {wait && <p>{waitText(m, wait, all.name)}</p>}
         <p className={late ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}>{[entry.who.map(all.name).join(', ') || m('Nobody has this yet'), entry.due && dueText(entry.due)].filter(Boolean).join(' · ')}</p>
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          {back ? <Primary className="!h-[48px] !text-[16px]" onClick={() => void all.act([[entry, { col: 'todo' }]], a('“{{name}}” is open again.', { name: entry.title }))}>{a('Open again')}</Primary> : isOpen(entry) && <OnlyOf project={entry.projectId}>
+          {back ? <Primary className="!h-[48px] !text-[15px]" onClick={() => void all.act([[entry, { col: 'todo' }]], a('“{{name}}” is open again.', { name: entry.title }))}>{a('Open again')}</Primary> : isOpen(entry) && <OnlyOf project={entry.projectId}>
             {movable(entry) && <Finish e={entry} all={all} size={26} onOpen={() => onOpen(entry.key)} />}
             {givable(entry) && <WhoPick wide value={entry.who} all={all} about={about(entry)} single={oneOnly(entry)} label={a('Who')} onChange={(who) => void all.act([[entry, { who }]], who.length ? a('{{who}} has “{{name}}” now.', { who: who.map(all.name).join(', '), name: entry.title }) : a('Nobody has “{{name}}” now.', { name: entry.title }))} />}
             <DayPick wide value={entry.due} all={all} late={late} label={a('Day')} onChange={(due) => void all.act([[entry, { due }]], due ? `“${entry.title}”: ${dueText(due)}.` : `“${entry.title}”: ${a('No day')}.`)} /></OnlyOf>}
-          <Quiet className="!h-[48px] !text-[16px]" onClick={() => onOpen(entry.key)}>{point?.why === 'asks' ? m('Answer') : m('Open it')}</Quiet>
+          <Quiet className="!h-[48px] !text-[15px]" onClick={() => onOpen(entry.key)}>{point?.why === 'asks' ? m('Answer') : m('Open it')}</Quiet>
         </div>
       </div>
       {of && <div className="mt-6 lg:mt-0"><Cover of={of} size="lg" otherwise={null} /></div>}

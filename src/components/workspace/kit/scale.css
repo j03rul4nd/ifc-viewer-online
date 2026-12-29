@@ -157,6 +157,8 @@
 [data-kit] .sm\:text-\[13px\]{font-size:13px}
 [data-kit] .sm\:\!text-\[14px\]{font-size:15px !important}
 [data-kit] :where(button, select, summary).sm\:\!text-\[14px\]{font-size:13px !important}
+[data-kit] .sm\:text-\[15px\]{font-size:15px}
+[data-kit] :where(button, select, summary).sm\:text-\[15px\]{font-size:13px}
 [data-kit] .sm\:text-\[16px\]{font-size:15px}
 [data-kit] :where(button, select, summary).sm\:text-\[16px\]{font-size:13px}
 [data-kit] .sm\:text-\[17px\]{font-size:15px}
@@ -165,7 +167,6 @@
 [data-kit] :where(button, select, summary).sm\:text-\[18px\]{font-size:13px}
 [data-kit] .sm\:text-\[19px\]{font-size:20px}
 [data-kit] .sm\:text-\[20px\]{font-size:20px}
-[data-kit] .sm\:text-\[21px\]{font-size:20px}
 [data-kit] .sm\:text-\[22px\]{font-size:20px}
 [data-kit] .sm\:text-\[23px\]{font-size:20px}
 [data-kit] .sm\:text-\[24px\]{font-size:20px}
@@ -174,7 +175,6 @@
 [data-kit] .sm\:text-\[28px\]{font-size:20px}
 [data-kit] .sm\:text-\[32px\]{font-size:20px}
 [data-kit] .sm\:text-\[34px\]{font-size:20px}
-[data-kit] .sm\:text-\[36px\]{font-size:20px}
 [data-kit] .sm\:text-\[46px\]{font-size:20px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[24px\]:is(.sm\:h-\[24px\]){width:28px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).sm\:w-\[30px\]:is(.sm\:h-\[30px\],.sm\:\!h-\[30px\]){width:28px}
@@ -203,7 +203,6 @@
 }
 @media not all and (min-width: 640px){
 [data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:\!h-\[34px\]{height:34px !important}
-[data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:\!h-\[36px\]{height:34px !important}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:\!h-\[44px\]{height:44px !important}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:h-\[44px\]{height:44px}
 [data-kit] :where(button, a, select, summary, input, [role="button"]).max-sm\:min-h-\[44px\]{min-height:44px}

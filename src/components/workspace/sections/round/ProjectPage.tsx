@@ -2,6 +2,7 @@
 // for? One line for each, the one that asks for more on top; then its versions.
 // What is not an answer to that is under "More".
 
+import { useNoSearchHere } from '../../together/here-yet'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { Banner, Danger, Dialog, Head, Primary, Quiet, SettingGroup, SettingRow, Skeleton, fmtInt } from '../../ui'
@@ -19,7 +20,7 @@ import { useIssues } from '../../../../lib/workspace/issues/store'
 import { loadPerson, publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { official, officialStreams, openOptions, withoutCurrent } from '../../../../lib/workspace/projects/lines'
 import { inStream, previous, removeProject, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
-import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
+import { changeProjects, dropIssues, keptFile } from '../../../../lib/workspace/projects/store'
 import { hoursIn, keepWork } from '../../../../lib/workspace/hours/orphans'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import { dropAgendas } from '../../../../lib/workspace/meeting/kept'
@@ -33,6 +34,7 @@ import { useAllRules } from '../../../../lib/workspace/rules/company'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { useWork } from '../../work/useWork'
 import { FullViewer } from '../FilePreview'
+import { OldFiles } from '../../together/Newer'
 import { openWorkspace } from '../MyChecklist'
 import { lastSeven, reportPath } from './send/period'
 import { page } from '../../page'
@@ -188,10 +190,10 @@ function NoCurrent({ project: p, stream }: { project: Project; stream: string })
 /** Why a model has no clashes that anybody knows. */
 const UNSEEN = { 'no-file': 'The file of {{name}} is not in this browser.', 'too-big': '{{name}} is too big for this computer.', unreadable: '{{name}} could not be read.', units: '{{name}} could not be read.' } as const
 function Clashes({ p, c }: { p: Project; c: ClashRead }) {
-  const k = useC(), r = useR(), w = useW(), { t } = useS(), lang = wsLocale()
+  const noSearch = useNoSearchHere(p.id), k = useC(), r = useR(), w = useW(), { t } = useS(), lang = wsLocale()
   if (c.state === 'alone') return null
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
-  const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? w('Not looked for yet with these versions.')
+  const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? noSearch ?? w('Not looked for yet with these versions.')
     : c.state === 'old' && c.elsewhere ? r('{{found}} on {{date}}, with one of the models in another place.', { found, date: on })
       : c.out && c.state === 'partial' ? r('{{found}} on {{date}}, with models out of their place: they are not worth anything yet.', { found, date: on })
       : c.loose && c.state === 'partial' ? w('{{found}}, to be confirmed: it is not known if the models fit.', { found })
@@ -220,7 +222,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const { change: may } = useMay(project.id), out = useOut(), newer = newerRules(project.check, useAllRules(shared && !project.example && project.check.kind === 'ids' && !!project.check.set)), takes = !project.archived && !project.example && can('version.upload') && may
   const clues = useClues(project, takes && project.deliveries.length > 0)
   const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
-  const { t: seen } = useSeen(), asked = useMemo(() => askedOf(project.archived ? [] : versions), [reads, project]), [lit, setLit] = useState<string | null>(null), [placed, setPlaced] = useState<Placed>(undefined) // eslint-disable-line react-hooks/exhaustive-deps -- `versions` is made of the two
+  const { t: seen } = useSeen(), asked = useMemo(() => askedOf(project.archived ? [] : versions, (d) => [chainText(r, project, d), d.label].filter(Boolean).join(' ')), [reads, project]), [lit, setLit] = useState<string | null>(null), [placed, setPlaced] = useState<Placed>(undefined) // eslint-disable-line react-hooks/exhaustive-deps -- `versions` is made of the two
   const none = withoutCurrent(project), shown = project.deliveries.find((d) => d.id === look), both = togetherOf(versions)
 
   // In the address, so Back from a task returns to where it was opened from.
@@ -267,7 +269,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
     {giving && <GiveCopy project={project} onClose={() => setGiving(false)} />}
     {ending && <Suspense fallback={null}><HandOver project={project} onClose={() => setEnding(false)} /></Suspense>}
     {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} onCompare={previous(project, shown.id) ? () => openWorkspace(roundPath(project.id, shown.id)) : undefined} />}
-    {viewing && <FullViewer store={localCdeStore} f={viewing} profile={project.check.kind === 'profile' ? project.check.id : 'none'} onClose={() => setViewing(null)} />}
+    {viewing && <FullViewer store={localCdeStore} f={viewing} profile={project.check.kind === 'profile' ? project.check.id : 'none'} onClose={() => setViewing(null)} old={<OldFiles ids={[viewing.id]} has={() => true} onFile={(id) => void keptFile(id).then((n) => { if (n) setViewing(n) })} />} />}
     {gone && (
       <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
         {project.example ? <p className="text-[13px]">{r('The example goes away with everything made from it: its files, its issues and its tasks.')}</p> : <>

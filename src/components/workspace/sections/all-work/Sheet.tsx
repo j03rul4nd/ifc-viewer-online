@@ -3,6 +3,7 @@
 // the screen in a phone, without covering its bar.
 
 import { EveryPick } from './Every'
+import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { Fragment, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, ChevronRight, Hourglass, Link2, Trash2, UserRound, X } from 'lucide-react'
 import { putBackWork, type WorkEvent } from '../../../../lib/workspace/work/model'
@@ -58,9 +59,15 @@ import { isSiteOn } from '../../../../lib/evidence/flag'
 import { useSharing } from '../../../../lib/workspace/share/live'
 import { useCame } from '../../../../lib/workspace/share/came'
 import type { FieldName } from '../../../../lib/workspace/share/twice'
+import { once } from '../../../../lib/workspace/share/lost'
 import TwiceLines from '../../together/TwiceLines'
 import Happened from '../../together/Happened'
+import YoursGone, { yoursGone } from '../../together/YoursGone'
 import { LookOnly, Only, useMay } from '../../together/may'
+import { OnlyHere, stops } from '../../together/Moved'
+import { peopleIn } from '../../../../lib/workspace/share/moved'
+import AskGive from '../../acts/AskGive'
+import { useG } from '../../together/strings'
 import { OnlyYours } from '../../together/OutLine'
 import { mayChange } from '../../../../lib/workspace/live/together'
 import { onOf, useFields } from '../../theirs/use'
@@ -76,7 +83,7 @@ const Measured = page(() => import('../../together/Measured'))
 const Answered = page(() => import('../round/send/Talk')), Given = page(() => import('../../acts/Given'))
 
 export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All; onClose: () => void; onOpen: (key: string) => void }) {
-  const a = useA(), r = useR(), title = useId(), ref = useRef<HTMLElement>(null), i = issueIn(e), w = workIn(e), d = deliveryIn(e), picture = pictureOf(e, all.projects), close = useRef(onClose), [told, setTold] = useState(''); close.current = onClose
+  const a = useA(), g = useG(), r = useR(), title = useId(), ref = useRef<HTMLElement>(null), i = issueIn(e), w = workIn(e), d = deliveryIn(e), picture = pictureOf(e, all.projects), close = useRef(onClose), [told, setTold] = useState(''), [giving, setGiving] = useState(''); close.current = onClose
   // The keyboard comes in with it, and goes back to its row.
   useEffect(() => {
     ref.current?.focus({ preventScroll: true })
@@ -84,7 +91,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
     addEventListener('keydown', on)
     return () => removeEventListener('keydown', on)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const thing = i ? `i|${i.guid}` : w ? `t|${w.created}` : null, shared = useSharing().mine[e.projectId], other = shared && !shared.byMe ? shared.by?.trim().split(/\s+/)[0] : undefined
+  const yours = yoursGone(i, w, loadPerson()).map((x) => x.field), thing = i ? `i|${i.guid}` : w ? `t|${w.created}` : null, shared = useSharing().mine[e.projectId], other = shared && !shared.byMe ? shared.by?.trim().split(/\s+/)[0] : undefined
   const text = i ? i.description : w?.body ?? '', message = useMemo(() => (i && e.who[0] ? messagePath(i, all.projects.find((p) => p.id === i.projectId)) : null), [i, e.who, all.projects])
   const rules = w && !w.ask && w.kind === 'task' ? <JobBlock w={w} all={all} projectId={e.projectId} onClose={() => void all.act([[e, { col: 'done' }]], a('“{{name}}” is now in {{where}}.', { name: e.title, where: colText(a, 'done') }))} /> : null
   // Deleted by somebody while it was being written: there is nowhere to write it, and the words stay in their box (../../together/TakenAway).
@@ -102,7 +109,8 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
       <h2 id={title} className="sr-only">{e.title}</h2>
       {!d && <LookOnly project={e.projectId} thing={thing} className="mb-2" />}
       {!d && <OnlyYours project={e.projectId} className="mb-2" />}
-      <Happened thing={thing} className="mb-2" />
+      <Happened thing={thing} but={yours} className="mb-2" />
+      {!d && <YoursGone key={`g${e.key}`} issue={i} work={w} project={e.projectId} className="mb-2" />}
       {d ? <p className="text-[20px] leading-[26px] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]"><What of={{ kind: 'version', project: d.project, delivery: d.delivery }}>{e.title}</What></p>
         : <Only may={may}><Lit thing={thing} field="title"><Body key={`t${e.key}`} line id={e.key} other={other} thing={thing} label={a('Title')} text={e.title} onSave={(title, over) => save({ title, ...(over ? { over } : {}) })}
           className={`${box} -mx-2 w-[calc(100%+16px)] px-2 py-1 text-[20px] leading-[26px] font-semibold tracking-[-0.015em]`} /></Lit></Only>}
@@ -118,7 +126,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
         {e.as !== 'note' && <Line label={a('Status')} thing={thing} field="state"><StatePick wide e={e} all={all} onOpen={() => {}} /></Line>}
         <Line label={a('Who')} thing={thing} field="who">{givable(e) ? <WhoPick wide value={e.who} all={all} about={about(e)} single={oneOnly(e)} hand label={a('Who')} onChange={(who) => void all.act([[e, { who }]], who.length ? a('{{who}} has “{{name}}” now.', { who: who.map(all.name).join(', '), name: e.title }) : a('Nobody has “{{name}}” now.', { name: e.title }))} /> : <span className="text-[13px]">{e.who.map(all.name).join(', ') || a('Nobody yet')}</span>}</Line>
         <Line label={a('Day')} thing={thing} field="due"><DayPick wide value={e.due} all={all} late={isLate(e, all.today)} label={a('Day')} onChange={(due) => void all.act([[e, { due }]])} /></Line>
-        <Line label={a('Project')}><select data-its-project aria-label={a('Project')} value={e.projectId} disabled={!!i?.origin} onChange={(x) => void all.act([[e, { projectId: x.target.value }]])} className={inputClass}><option value="">{a('No project')}</option>{all.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Line>
+        <Line label={a('Project')}><select data-its-project aria-label={a('Project')} value={e.projectId} disabled={!!i?.origin} onChange={(x) => void all.act([[e, { projectId: x.target.value }]])} className={inputClass}><option value="">{a('No project')}{stops(g, i, w, '')}</option>{all.projects.map((p) => <option key={p.id} value={p.id}>{p.name}{stops(g, i, w, p.id)}</option>)}</select></Line>
         {e.on && e.projectId && isSiteOn() && <Line label={a('In the job')}><button type="button" onClick={() => openWorkspace(daysPath(e.projectId, '', barOf(e)?.from ?? e.on!.day, e.key))} className={link}>{a('See it on its day')}</button></Line>}
         {w && w.kind === 'task' && !e.as && isOpen(e) && <Line label={a('It comes back')}><EveryPick e={e} all={all} /></Line>}
         {e.as !== 'note' && fields.length > 0 && <Suspense fallback={null}><OwnFields key={e.key} fields={fields} said={e.own} people={all.people.map((p) => p.id === ME ? all.me || p.name : p.name)} onSay={(own, name, says) => void all.act([[e, { own }]], says ? th('“{{name}}”: {{field}}, {{value}}.', { name: e.title, field: name, value: says }) : th('“{{name}}”: {{field}} is empty now.', { name: e.title, field: name }))} line={(label, value, id) => <Line key={id} label={label}>{value}</Line>} /></Suspense>}
@@ -127,7 +135,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
       {i && <Theirs i={i} />}
       {!d && may && isOpen(e) && <Usual e={e} all={all} />}
 
-      {!d && isOpen(e) && <NotThere project={e.projectId} thing={thing} who={e.who.filter((x) => x !== ME).map(all.name)} />}
+      {!d && <OnlyHere thing={thing} project={e.projectId} otherwise={isOpen(e) && <NotThere project={e.projectId} thing={thing} who={[...new Set([...e.who.filter((x) => x !== ME).map(all.name), ...(e.projectId ? [] : peopleIn(i, w))])]} />} />}
       {tellable(e) && e.who.some((x) => x !== ME) && <div className="mt-3 flex flex-wrap gap-2">{e.who.map((x) => <Tell key={x} who={x} list={[e]} all={all} main={e.who.length > 1} onCopied={() => setTold(e.key)} />)}</div>}
       {/* Its photos are below: what the message leaves out matters once there is a message. */ tellable(e) && w && told === e.key && <TellFiles e={e} all={all} />}
       {i && isOpen(e) && e.who[0] !== ME && message && <div className="mt-3"><Quiet onClick={() => openWorkspace(message)}>{a('Write to {{who}}', { who: all.name(e.who[0]) })}</Quiet></div>}
@@ -135,7 +143,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
       {!d && <Only may={may}><Lit thing={thing} field="text"><Body key={`b${e.key}`} id={e.key} other={other} thing={thing} text={text} onSave={(v, over) => save({ text: v, ...(over ? { over } : {}) })} className={`${box} -mx-2 mt-3 w-[calc(100%+16px)] px-2 py-1.5 text-[13px] leading-[20px] placeholder:text-[var(--hint,var(--text-faint))]`} /></Lit></Only>}
       {!d && <Only may={may}><div className="mt-2"><Labels key={e.key} e={e} all={all} /></div></Only>}
       {i && <About i={i} all={all} />}
-      {!d && <Suspense fallback={null}><Given e={e} all={all} /></Suspense>}
+      {/* A small task is not a form: this comes when something was said of it, or when somebody asks. */ !d && (e.given || giving === e.key) && <Suspense fallback={null}><Given key={e.key} e={e} all={all} asked={giving === e.key} /></Suspense>}
       {i && isSiteOn() && <div className="mt-4 empty:hidden" data-testid="sheet-files"><Suspense fallback={null}>{i.projectId && <Attached projectId={i.projectId} spot={{ to: 'issue', id: i.guid, name: i.title }} quiet onAll={(path) => openWorkspace(path)} />}<LeftFiles to="issue" id={i.guid} name={i.title} projectId={i.projectId ?? ''} projects={all.projects} /></Suspense></div>}
       {w && isSiteOn() && <div className="mt-4 empty:hidden" data-testid="sheet-files"><Suspense fallback={null}><TaskFiles w={w} projectId={e.projectId} projects={all.projects} onProject={(projectId) => void all.act([[e, { projectId }]])} /></Suspense></div>}
       {w && w.links.length > 0 && <ul className="mt-2">{w.links.filter((l) => l.type !== 'project' && !(l.type === 'rules' && w.job)).map((l) => <li key={l.id}><button type="button" onClick={() => openLink(l)} className={link}><Link2 aria-hidden size={14} className="shrink-0" />{l.label}</button></li>)}</ul>}
@@ -145,6 +153,7 @@ export default function Sheet({ e, all, onClose, onOpen }: { e: Entry; all: All;
       {!d && (may || e.start || e.hours > 0 || e.after.length > 0) && <Days e={e} all={all} onOpen={onOpen}>{apart && rules}</Days>}
       {(!d || d.handover) && <Section title={a('Conversation')}><Talk e={e} all={all} /></Section>}
       <History e={e} all={all} />
+      {!d && may && isOpen(e) && !e.given && giving !== e.key && <AskGive onAsk={() => setGiving(e.key)} />}
       {!d && may && <button type="button" onClick={() => void all.erase([e]).then((ok) => { if (ok) onClose() })} className={`mt-5 inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[28px] text-[13px] text-[var(--danger)] hover:underline underline-offset-2 rounded-[6px] ${ring}`}><Trash2 aria-hidden size={14} />{a('Delete')}</button>}
     </aside>
   )
@@ -291,8 +300,8 @@ interface Step { at: string; who: string; text: string; /** Of an issue: it may 
 function steps(e: Entry, a: At, name: All['nameAt'], s: ReturnType<typeof useS>['s'], b: Say): Step[] {
   const i = issueIn(e), w = workIn(e), d = deliveryIn(e)
   if (d) return (d.handover?.history ?? []).map((x) => ({ at: x.at, who: x.by, text: (x.what === 'ok' ? a('says it is right') : x.what === 'back' ? a('sent it back') : a('put it in {{where}}', { where: standText(a, x.what) })) + (x.why ? `: ${x.why}` : '') }))
-  if (i) return [...(i.said ?? []).map((x) => ({ at: x.at, who: x.by, text: low(whatText(s, x)) + (x.note ? `: “${x.note}”` : '') })), ...i.events.map((x) => ({ at: x.at, who: x.by, e: x, text: x.what === 'created' ? a('wrote it') : x.what === 'imported' ? `${a('brought it from a BCF')}${x.to ? `: ${x.to}` : ''}` : x.what === 'status' ? a('put it in {{where}}', { where: x.to === 'open' ? colText(a, 'todo') : x.to === 'in_progress' ? colText(a, 'doing') : colText(a, 'done') }) : x.what === 'assignee' ? (x.to ? a('gave it to {{who}}', { who: x.to }) : a('left it to nobody')) : x.what === 'due' ? (x.to ? a('set the day: {{day}}', { day: dayText(x.to) }) : a('took the day away')) : textChange(b, x) ?? a('changed how urgent it is') }))].sort((x, y) => x.at.localeCompare(y.at))
-  return (w?.events ?? []).filter((x) => x.what !== 'comment').map((x) => ({ at: x.at, who: name(x.who, x.at), t: x, text: (x.what === 'title' || x.what === 'text' ? textChange(b, { at: x.at, by: x.who, what: x.what === 'title' ? 'title' : 'description', was: x.was }) ?? '' : x.what === 'created' ? a('wrote it') : x.what === 'assigned' ? a('gave it to {{who}}', { who: name(x.to ?? '', x.at) }) : x.what === 'unassigned' ? a('took it from {{who}}', { who: name(x.to ?? '', x.at) }) : x.what === 'state' ? a('put it in {{where}}', { where: colText(a, x.to === 'open' ? 'todo' : x.to as 'doing') }) : x.what === 'due' ? (x.to ? a('set the day: {{day}}', { day: dayText(x.to) }) : a('took the day away')) : x.what === 'requested' ? a('asked {{who}} to look at it', { who: name(x.to ?? '', x.at) }) : x.what === 'approved' ? a('says it is right') : x.what === 'changes' ? a('sent it back') : a('published it')) + (x.body ? `: ${x.body}` : '') }))
+  if (i) return [...(i.said ?? []).map((x) => ({ at: x.at, who: x.by, text: low(whatText(s, x)) + (x.note ? `: “${x.note}”` : '') })), ...once(i.events).map((x) => ({ at: x.at, who: x.by, e: x, text: x.what === 'created' ? a('wrote it') : x.what === 'imported' ? `${a('brought it from a BCF')}${x.to ? `: ${x.to}` : ''}` : x.what === 'status' ? a('put it in {{where}}', { where: x.to === 'open' ? colText(a, 'todo') : x.to === 'in_progress' ? colText(a, 'doing') : colText(a, 'done') }) : x.what === 'assignee' ? (x.to ? a('gave it to {{who}}', { who: x.to }) : a('left it to nobody')) : x.what === 'due' ? (x.to ? a('set the day: {{day}}', { day: dayText(x.to) }) : a('took the day away')) : textChange(b, x) ?? a('changed how urgent it is') }))].sort((x, y) => x.at.localeCompare(y.at))
+  return once(w?.events ?? []).filter((x) => x.what !== 'comment').map((x) => ({ at: x.at, who: name(x.who, x.at), t: x, text: (x.what === 'title' || x.what === 'text' ? textChange(b, { at: x.at, by: x.who, what: x.what === 'title' ? 'title' : 'description', was: x.was, of: x.of }) ?? '' : x.what === 'created' ? a('wrote it') : x.what === 'assigned' ? a('gave it to {{who}}', { who: name(x.to ?? '', x.at) }) : x.what === 'unassigned' ? a('took it from {{who}}', { who: name(x.to ?? '', x.at) }) : x.what === 'state' ? a('put it in {{where}}', { where: colText(a, x.to === 'open' ? 'todo' : x.to as 'doing') }) : x.what === 'due' ? (x.to ? a('set the day: {{day}}', { day: dayText(x.to) }) : a('took the day away')) : x.what === 'requested' ? a('asked {{who}} to look at it', { who: name(x.to ?? '', x.at) }) : x.what === 'approved' ? a('says it is right') : x.what === 'changes' ? a('sent it back') : a('published it')) + (x.body ? `: ${x.body}` : '') }))
 }
 function History({ e, all }: { e: Entry; all: All }) {
   const a = useA(), b = useE(), i = issueIn(e), w = workIn(e), { s } = useS(), [open, setOpen] = useState(false), l = useMemo(() => (open ? steps(e, a, all.nameAt, s, b).reverse() : []), [open, e, a, all.nameAt, s, b]), n = deliveryIn(e)?.handover?.history.length ?? issueIn(e)?.events.length ?? workIn(e)?.events.filter((x) => x.what !== 'comment').length ?? 0

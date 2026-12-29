@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { newIssue, patchIssue, type Issue } from '../issues/model'
 import type { WorkItem } from '../work/model'
 import { shortOf, valuesOf } from './twice'
-import { waitingOf } from './waits'
+import { waitingOf, wordsOf } from './waits'
 
 const P = 'p_1', issue = (title: string): Issue => newIssue({ title, projectId: P }, 1, 'Ana')!
 const task = (n: number, title: string): WorkItem => ({ n, kind: 'task', title, body: '', state: 'open', priority: 'normal', assignees: [], reviewers: [], labels: [], checklist: [], links: [], author: 'm1', projectId: P, created: `2026-12-27T09:00:00.00${n}Z`, updated: '', events: [] })
@@ -16,5 +16,11 @@ describe('what waits to go to the company', () => {
   })
   it('of another project, nothing; and with no memory of what is there, it is not invented', () => {
     expect(waits([i, { ...issue('Otra'), projectId: 'p_2' }], [t])).toEqual([]); expect(waitingOf({ id: P }, [i], [t], 'Ana')).toBeNull()
+  })
+  it('a comment and a message of the project, like a change; and nothing is said of one remembered before they were', () => {
+    const words = wordsOf(P, [i], [t], []), said = { ...t, events: [{ at: '2026-12-28T10:00:00.000Z', id: 'c1', who: 'm1', what: 'comment' as const, body: 'Ya voy' }] }, talk = { said: [{ id: 'x1', at: '', by: 'Ana', text: 'Hola' }] as never, title: 'Casa' }
+    expect(waitingOf({ id: P, was, words }, [i], [t], 'Ana')).toEqual([])
+    expect(waitingOf({ id: P, was, words }, [i], [said], 'Ana', talk)).toEqual([{ thing: `t|${t.created}`, title: 'Pedir muestras' }, { thing: `p|${P}`, title: 'Casa' }])
+    expect(waitingOf({ id: P, was }, [i], [said], 'Ana', talk)).toEqual([])
   })
 })

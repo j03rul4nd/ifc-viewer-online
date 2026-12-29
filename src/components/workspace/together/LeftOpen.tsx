@@ -1,20 +1,20 @@
 // What somebody who is not in the company any more still has in their name: how
 // much it is, and who takes it, with one press. Before taking them out and after.
 
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { memberOf, useTogether } from '../../../lib/workspace/live/together'
 import type { ApiColleague } from '../../../lib/cloud/together-api'
-import { isOpen, ME, type Entry } from '../../../lib/workspace/work/work-all'
-import { inCompany } from '../../../lib/workspace/share/number'
+import { counts, isBare, isOpen, ME, type Entry } from '../../../lib/workspace/work/work-all'
 import { inputClass, Quiet } from '../ui'
 import { useAll, type All } from '../sections/all-work/data'
 import { useA } from '../sections/all-work/strings'
+import { LeavesWith } from './Moved'
 import { useG } from './strings'
 
-/** Open, in a project of the company, and of this person and nobody else with a name like it. */
-export const openOf = (l: readonly Entry[], who: ApiColleague, people: readonly ApiColleague[]): Entry[] => l.filter((e) => isOpen(e) && inCompany(e.projectId) && e.who.some((w) => w !== ME && memberOf(w, [...people.filter((p) => p.id !== who.id), who])?.id === who.id))
+/** Open, also in what is only on this computer, or the page of the team would say another number; and of this person and nobody else with a name like it. */
+export const openOf = (l: readonly Entry[], who: ApiColleague, people: readonly ApiColleague[]): Entry[] => l.filter((e) => isOpen(e) && counts(e) && !isBare(e) && e.who.some((w) => w !== ME && memberOf(w, [...people.filter((p) => p.id !== who.id), who])?.id === who.id))
 const FEW = 5
-export default function LeftOpen({ list, before }: { list: readonly ApiColleague[]; /** They are still in: it says what will happen. */ before?: boolean }) { const all = useAll(); return <>{list.map((p) => <One key={p.id} who={p} before={before} all={all} />)}</> }
+export default function LeftOpen({ list, before }: { list: readonly ApiColleague[]; /** They are still in: it says what will happen. */ before?: boolean }) { const all = useAll(); return <>{list.map((p) => <Fragment key={p.id}><One who={p} before={before} all={all} /><LeavesWith name={p.name ?? ''} /></Fragment>)}</> }
 function One({ who, before, all }: { who: ApiColleague; before?: boolean; all: All }) {
   const g = useG(), a = useA(), { people, me } = useTogether(), l = useMemo(() => openOf(all.entries, who, people), [all.entries, who, people]), others = people.filter((p) => p.id !== who.id && p.name?.trim()), [to, setTo] = useState(''), [gave, setGave] = useState(''), [busy, setBusy] = useState(false), [bad, setBad] = useState(false), name = who.name?.trim() ?? ''
   const one = others.find((p) => p.id === (to || me)) ?? others[0]

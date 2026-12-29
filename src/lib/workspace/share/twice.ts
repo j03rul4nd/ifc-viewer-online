@@ -24,6 +24,10 @@ export interface Twice {
   thing: string; field: FieldName; mine: string; theirs: string
   /** Who changed it to `theirs`. '' when it cannot be told apart. */
   by: string; at: string
+  /** What was written here when it was asked, if it has been written over since without answering, and when that was. */
+  first?: string; from?: string
+  /** Of a text: what it said before both of them, when both went on from it. */
+  base?: string
 }
 
 const text = (x: unknown): string => (x === undefined || x === null ? '' : JSON.stringify(x))
@@ -39,7 +43,7 @@ export function valuesOf(issues: readonly Issue[], work: readonly WorkItem[], me
   for (const p of projects) { out.set(`p|${p.id}`, projectValues(p)); for (const d of p.deliveries ?? []) out.set(`d|${d.id}`, deliveryValues(d)) }
   return out
 }
-const short = (s: string): string => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h.toString(36) }
+export const short = (s: string): string => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h.toString(36) }
 export const shortOf = (v: Values): Short => Object.fromEntries([...v].map(([k, f]) => [k, order(k).map((n) => (f[n] === undefined ? '' : short(f[n]!))).join('.')]))
 
 /**
@@ -74,6 +78,7 @@ export function twiceIn(was: Short | undefined, mine: Values, theirs: Values, wh
   if (agreed) for (const [thing, t] of theirs) { const m = thing[0] === 'p' || thing[0] === 'd' ? undefined : mine.get(thing); if (m) { const of = agreed(thing, m, t); FIELDS.forEach(of) } }
   return out
 }
+const firstOf = (x: Twice): Pick<Twice, 'first' | 'from'> => ({ first: x.first ?? x.mine, from: x.from ?? x.at })
 /**
  * The ones that still have to be answered. Somebody who goes on writing has not answered: with a third value the
  * question stays, about what is written now. `whose`: who can have put it there.
@@ -81,7 +86,7 @@ export function twiceIn(was: Short | undefined, mine: Values, theirs: Values, wh
 export const stillTwice = (l: readonly Twice[], now: Values, whose: 'mine' | 'theirs' = 'theirs'): Twice[] => l.flatMap((x) => {
   const v = now.get(x.thing)?.[x.field]; if (v === undefined) return []
   if (v === x.mine || v === x.theirs) return [x]
-  const next = { ...x, [whose]: v }; return next.mine === next.theirs ? [] : [next]
+  const next = { ...x, ...(whose === 'mine' ? firstOf(x) : {}), [whose]: v }; return next.mine === next.theirs ? [] : [next]
 })
-/** One for each field: `mine` is what was written here first, and `theirs` the last that came. */
-export const joinTwice = (had: readonly Twice[], more: readonly Twice[]): Twice[] => { const m = new Map(had.map((x) => [`${x.thing}|${x.field}`, x])); for (const x of more) m.set(`${x.thing}|${x.field}`, x); return [...m.values()].slice(-100) }
+/** One for each field, the last. What was written here in the one of before goes with it: nobody has answered it. */
+export const joinTwice = (had: readonly Twice[], more: readonly Twice[]): Twice[] => { const m = new Map(had.map((x) => [`${x.thing}|${x.field}`, x])); for (const x of more) { const k = `${x.thing}|${x.field}`, old = m.get(k); m.set(k, old && (old.first ?? old.mine) !== x.mine ? { ...x, ...firstOf(old) } : x) } return [...m.values()].slice(-100) }

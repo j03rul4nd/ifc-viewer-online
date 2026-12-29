@@ -17,8 +17,8 @@ export function happenedText(g: Gt, x: What): string {
     default: return g('{{who}} changed its description.', v)
   }
 }
-export default function Happened({ thing, className = '' }: { thing: string | null; className?: string }) {
-  const g = useG(), [since, setSince] = useState(() => Date.now()), [of, setOf] = useState(thing), l = useHappened(thing, since)
+export default function Happened({ thing, but, className = '' }: { thing: string | null; /** Said already beside it, with its words (./YoursGone). */ but?: ReadonlyArray<What['field']>; className?: string }) {
+  const g = useG(), [since, setSince] = useState(() => Date.now()), [of, setOf] = useState(thing), l = useHappened(thing, since).filter((x) => !but?.includes(x.field))
   if (of !== thing) { setOf(thing); setSince(Date.now()) }
   useEffect(() => () => { if (thing) seenIt(thing) }, [thing])
   if (!l.length || !thing) return null

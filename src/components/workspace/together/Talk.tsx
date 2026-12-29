@@ -7,7 +7,7 @@ import { paidApi } from '../../../lib/cloud/paid-client'
 import type { ApiPassed } from '../../../lib/cloud/together-api'
 import { markDone, nameOf, togetherNow, useTogether } from '../../../lib/workspace/live/together'
 import { showable } from '../../../lib/workspace/pass/arrive'
-import { pass, takeBack, useOutbox } from '../../../lib/workspace/pass/outbox'
+import { leaveIt, pass, takeBackSoon, useOutbox } from '../../../lib/workspace/pass/outbox'
 import { hourOf, shortDay } from '../dates'
 import { wsLocale } from '../i18n'
 import { ago } from '../sections/company/ago'
@@ -57,7 +57,9 @@ export default function Talk({ id, onBack, onClose }: { id: string; onBack: () =
 function Item({ p, other, onChange, onClose }: { p: ApiPassed; other: string; onChange: () => void; onClose: () => void }) {
   const g = useG(), { people, me } = useTogether(), x = usePassed(p), place = usePlace(), mine = p.from === me, its = p.to.find((t) => t.id === other), opened = its?.opened_at, kept = its?.kept_at, things = p.things.filter((t) => t.title), at = p.things.find((t) => !t.title)?.thing.project, [edit, setEdit] = useState<string | null>(null), [bad, setBad] = useState(false), lang = wsLocale()
   const save = async (): Promise<void> => { const r = await paidApi.passEdit(p.id, (edit ?? '').trim()); setBad(!r.ok); if (r.ok) { setEdit(null); onChange() } }
-  const back = async (): Promise<void> => { const s = await takeBack(p.id); setBad(s.is === 'not-taken'); onChange() }
+  // It is taken back in a few seconds, here or with the panel closed (./PassDock).
+  const state = useOutbox().find((y) => y.id === p.id)?.state.is, over = state === 'taken' || state === 'not-taken'
+  useEffect(() => { if (over) onChange() }, [over]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <li className="py-2.5" data-passed={p.id}>
       <p className="text-[12px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{mine ? g('You') : firstName(nameOf(p.from, people))}</span> · {ago(p.at, lang)} · {hourOf(p.at)}{p.edited && !p.taken_back ? ` · ${g('edited')}` : ''}{at && place(at) ? ` · ${place(at)}` : ''}</p>
@@ -71,10 +73,10 @@ function Item({ p, other, onChange, onClose }: { p: ApiPassed; other: string; on
         <div className="flex flex-wrap items-center gap-x-3">
           {!p.over && !!p.files.length && <>{p.files.length === 1 && x.open && <button type="button" className={small} onClick={() => void x.open!()}>{g('See it')}</button>}<button type="button" className={small} disabled={x.busy?.is === 'down'} onClick={() => void x.save()}>{x.busy?.is === 'down' ? `${x.busy.pct} %` : g('Download')}</button></>}
           {mine && p.note && edit === null && <button type="button" className={small} onClick={() => setEdit(p.note)}>{g('Edit')}</button>}
-          {mine && <button type="button" className={small} onClick={() => void back()}>{p.files.length || things.length ? g('Take back') : g('Delete')}</button>}
+          {mine && <button type="button" className={small} onClick={() => (state === 'taking' ? leaveIt(p.id) : takeBackSoon({ id: p.id, to: p.to.map((t) => t.id), note: p.note, things: p.things, files: p.files.map((f) => f.n) }))}>{state === 'taking' ? `${g('Taking it back…')} ${g('Undo')}` : p.files.length || things.length ? g('Take back') : g('Delete')}</button>}
           {(!!p.files.length || things.length > 0) && <span className="text-[12px] text-[var(--text-dim)]">{[mine && (kept ? g('{{who}} kept a copy', { who: firstName(nameOf(other, people)) || g('Somebody') }) : opened ? g('Opened {{when}}', { when: ago(opened, lang) }) : g('Not opened yet')), !!p.files.length && !p.over && g('until {{day}}', { day: shortDay(p.until.slice(0, 10)) })].filter(Boolean).join(' · ')}</span>}
         </div>
-        {(bad || x.busy?.is === 'bad') && <p role="alert" className="text-[13px] text-[var(--danger)]">{x.busy?.is === 'bad' && x.busy.why === 'gone' ? g('It is not there any more: it was taken back, or its thirty days are over.') : g('No connection. Try again when there is.')}</p>}
+        {(bad || state === 'not-taken' || x.busy?.is === 'bad') && <p role="alert" className="text-[13px] text-[var(--danger)]">{x.busy?.is === 'bad' && x.busy.why === 'gone' ? g('It is not there any more: it was taken back, or its thirty days are over.') : g('No connection. Try again when there is.')}</p>}
       </>}
     </li>
   )

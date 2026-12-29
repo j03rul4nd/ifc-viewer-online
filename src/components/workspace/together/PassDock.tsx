@@ -4,7 +4,7 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { nameOf, useTogether } from '../../../lib/workspace/live/together'
-import { close, retry, startOutbox, takeBack, useOutbox, type Going } from '../../../lib/workspace/pass/outbox'
+import { close, leaveIt, retry, startOutbox, takeBack, takeBackSoon, useOutbox, type Going } from '../../../lib/workspace/pass/outbox'
 import { useSharing } from '../../../lib/workspace/share/live'
 import { outOf, type Out } from '../../../lib/workspace/share/confirmed'
 import { andOf, firstName } from './Face'
@@ -21,6 +21,7 @@ function sayOf(g: Gt, x: Going, who: string, named: (l: readonly string[]) => st
     // What was passed is where the thing is: until the company has it there is nothing there.
     case 'gone': return out !== 'yes' ? g('{{who}} has been told, but it has not gone out from here yet. It goes by itself.', { who }) : n > 1 ? g('{{who}} have it.', { who }) : g('{{who}} has it.', { who })
     case 'taken': return s.kept?.length ? g('Taken back. {{who}} kept a copy, and it stays.', { who: named(s.kept) }) : n > 1 ? (s.opened ? g('Taken back. Somebody had opened it already.') : g('Taken back. Nobody opened it.')) : s.opened ? g('Taken back. {{who}} had opened it already.', { who }) : g('Taken back. {{who}} did not open it.', { who })
+    case 'taking': return g('Taking it back from {{who}}…', { who })
     case 'not-taken': return n > 1 ? g('It could not be taken back. They still have it.') : g('It could not be taken back. {{who}} still has it.', { who })
     case 'failed': return s.why === 'no-room' ? g('It did not go: your company has no room left for files.') : s.why === 'too-big' ? g('It did not go: the file is larger than your plan allows.') : s.why === 'away' ? g('It did not go: {{who}} is not in your company any more.', { who }) : g('It did not go: you are not allowed to pass this.')
   }
@@ -43,10 +44,11 @@ function Line({ x }: { x: Going }) {
     <li data-state={x.state.is} className={`rounded-[8px] border bg-[var(--surface)] px-3.5 py-2 shadow-lg ${bad ? 'border-[var(--danger)]' : 'border-[var(--border-control)]'}`}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1"><p className="truncate text-[13px] text-[var(--text-dim)]">{what}{more > 0 ? ` +${more}` : ''}</p><p className="text-[13px] leading-snug">{sayOf(g, x, who, named, out)}</p></div>
-        {(x.state.is === 'gone' || x.state.is === 'going' || x.state.is === 'waits') && <button type="button" className={press} onClick={() => void takeBack(x.id)}>{x.state.is === 'gone' ? g('Take back') : g('Do not pass it')}</button>}
+        {(x.state.is === 'gone' || x.state.is === 'going' || x.state.is === 'waits') && <button type="button" className={press} onClick={() => { if (x.state.is === 'gone') takeBackSoon(x); else void takeBack(x.id) }}>{x.state.is === 'gone' ? g('Take back') : g('Do not pass it')}</button>}
+        {x.state.is === 'taking' && <button type="button" className={press} onClick={() => leaveIt(x.id)}>{g('Undo')}</button>}
         {x.state.is === 'not-taken' && <button type="button" className={press} onClick={() => void takeBack(x.id)}>{g('Try again')}</button>}
         {x.state.is === 'failed' && <button type="button" className={press} onClick={() => retry(x.id)}>{g('Try again')}</button>}
-        {x.state.is !== 'going' && x.state.is !== 'waits' && <button type="button" aria-label={g('Close')} onClick={() => { if (x.state.is === 'failed') void takeBack(x.id).then(() => close(x.id)); else close(x.id) }} className={`shrink-0 -mr-2 grid h-[44px] w-[44px] sm:h-[28px] sm:w-[28px] place-items-center rounded-[6px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={15} /></button>}
+        {x.state.is !== 'going' && x.state.is !== 'waits' && x.state.is !== 'taking' && <button type="button" aria-label={g('Close')} onClick={() => { if (x.state.is === 'failed') void takeBack(x.id).then(() => close(x.id)); else close(x.id) }} className={`shrink-0 -mr-2 grid h-[44px] w-[44px] sm:h-[28px] sm:w-[28px] place-items-center rounded-[6px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={15} /></button>}
       </div>
       {x.state.is === 'going' && x.files.length > 0 && <div aria-hidden className="mt-1.5 h-1 overflow-hidden rounded-full bg-[var(--surface-2)]"><div className="h-full bg-[var(--accent)] motion-safe:transition-[width]" style={{ width: `${Math.max(3, x.state.pct)}%` }} /></div>}
     </li>

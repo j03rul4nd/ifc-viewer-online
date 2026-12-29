@@ -101,6 +101,8 @@ export interface BuildOptions {
   own?: ReadonlyMap<string, readonly string[]>
   /** Whoever has something of the work, and how many open things. */
   people?: ReadonlyArray<{ name: string; open: number }>
+  /** Of a kept file, that there is a later version of it: '' when it is the last one. */
+  newer?: (fileId: string) => string
   /** Everything in Files. */
   cde?: CdeState | null
   scenes?: ReadonlyArray<{ id: string; name: string; projectId?: string; removed?: boolean }>
@@ -168,7 +170,7 @@ function build(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
   // Same key as a starred file, so the star shows. The newest delivery of a name wins.
   for (const p of opts.projects ?? []) for (const d of p.archived ? [] : [...official(p)].reverse()) {
     const key = `file:${d.fileName}`
-    if (!files.has(d.fileName) && files.set(d.fileName, p.id)) items.push({ key, kind: 'file', label: d.fileName, hint: p.name, target: { type: 'file', project: p.id } })
+    if (!files.has(d.fileName) && files.set(d.fileName, p.id)) items.push({ key, kind: 'file', label: d.fileName, hint: [p.name, d.fileId && opts.newer?.(d.fileId)].filter(Boolean).join(' · '), target: { type: 'file', project: p.id } })
   }
   const nameOf = (id?: string) => (id && (opts.projects?.find((p) => p.id === id)?.name ?? projectName.get(id))) || undefined
   if (can('files') && opts.cde) {

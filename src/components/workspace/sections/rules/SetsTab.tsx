@@ -21,6 +21,7 @@ import { useW } from '../../clean/strings'
 import { idsWrongText } from '../projects/ids-words'
 import { useJ } from '../projects/strings'
 import { changeProjects, useOwnProjects } from '../../../../lib/workspace/projects/store'
+import UseNew from './UseNew'
 import { OtherRulesOf } from '../round/OtherRules'
 import { updateProject } from '../../../../lib/workspace/projects/model'
 import { localDate } from '../../../../lib/site/local-date'
@@ -193,6 +194,7 @@ function OneSet({ s, shared, there, may = true, library, setLibrary, addSet, set
 
       {news && news.list.length > 0 && st !== 'withdrawn' && !fixed && <Banner tone="info" title={r('“{{name}}” has a new version', { name: s.from!.name })} action={<Quiet onClick={() => setAsking('news')}>{r('See what changes')}</Quiet>} />}
       {msg && (!as || as === stamp(s)) && <p role="status" className="mb-3 text-[12.5px] text-[var(--text-dim)]">{msg}</p>}
+      {good && st !== 'withdrawn' && <UseNew s={good} projects={projects} r={r} onUsed={(id) => setGiven((l) => [...l.filter((x) => x !== id), id])} />}
       <OtherRulesOf ids={given} />
       {removed && <p role="status" className="mb-3 flex items-center gap-3 text-[13px]">{r('Rule removed.')}<Quiet onClick={() => put(removed)}>{r('Undo')}</Quiet></p>}
 

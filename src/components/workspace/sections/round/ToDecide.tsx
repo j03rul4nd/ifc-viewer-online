@@ -8,6 +8,7 @@ import Num from '../../kit/seen/Number'
 import { useSeen } from '../../kit/seen/strings'
 import { TOLD, type Told } from './asks'
 import { leaving } from './came-back'
+import type { Delivery } from '../../../../lib/workspace/projects/model'
 import type { VersionRead } from './reads'
 import { openAt } from './review/place'
 
@@ -15,12 +16,18 @@ export interface Asked extends Pin { project: string; d: string; item: string }
 /** Of two models, a clash is one thing: whoever has it second points at the same pin. */
 const keyOf = (v: VersionRead, x: Told): string => { const l = v.left.find((y) => y.id === x.id); return l?.about === 'cause' ? x.id : l?.issue ? `issue:${l.issue.guid}` : `${v.d.id}|${x.id}` }
 
+/** A clash of two models is measured by each of them, and not always with the same versions: what is said is what the ones of now give, and one that only an old version gives says which. */
+function current(v: VersionRead, x: Told, all: readonly VersionRead[], name?: (d: Delivery) => string): Told {
+  const now = new Set(all.map((y) => y.d.id)), fits = (y: Told): boolean => !!y.of?.every((d) => now.has(d)); if (!x.of || fits(x)) return x
+  for (const w of all) for (const y of w.told ?? []) if (y.id === x.id && fits(y)) return { ...x, text: y.text, parts: y.parts, at: y.at }
+  const old = v.project.deliveries.find((d) => x.of!.includes(d.id) && !now.has(d.id)); return old && name ? { ...x, text: `${x.text} · ${name(old)}` } : x
+}
 /** Seven at the most among all the models, one of each in turn, so that none is without its own. The numbers go down the page. */
-export function askedOf(versions: readonly VersionRead[]): { pins: Asked[]; rows: ReadonlyMap<string, Asked[]> } {
+export function askedOf(versions: readonly VersionRead[], /** Of a version that is not the last one. */ name?: (d: Delivery) => string): { pins: Asked[]; rows: ReadonlyMap<string, Asked[]> } {
   const took = new Map<string, Told[]>(), keys = new Set<string>(), most = Math.max(0, ...versions.map((v) => v.told?.length ?? 0))
   for (let i = 0; i < most; i++) for (const v of versions) { const x = v.told?.[i]; if (!x) continue; const k = keyOf(v, x); if (!keys.has(k) && keys.size >= TOLD) continue; keys.add(k); took.set(v.d.id, [...(took.get(v.d.id) ?? []), x]) }
   const by = new Map<string, Asked>(), rows = new Map<string, Asked[]>()
-  for (const v of versions) rows.set(v.d.id, (took.get(v.d.id) ?? []).map((x) => { const id = keyOf(v, x), has = by.get(id), a: Asked = { id, n: has?.n ?? by.size + 1, label: x.text, parts: x.parts, ...(x.at ? { at: x.at } : {}), project: v.project.id, d: v.d.id, item: x.id }; if (!has) by.set(id, a); return a }))
+  for (const v of versions) rows.set(v.d.id, (took.get(v.d.id) ?? []).map((x) => { const id = keyOf(v, x), y = current(v, x, versions, name), has = by.get(id), a: Asked = { id, n: has?.n ?? by.size + 1, label: y.text, parts: y.parts, ...(y.at ? { at: y.at } : {}), project: v.project.id, d: v.d.id, item: x.id }; if (!has) by.set(id, a); return a }))
   return { pins: [...by.values()], rows }
 }
 export const goTo = (a: Asked): void => { leaving(a.d); openAt(a.project, a.d, a.item) }

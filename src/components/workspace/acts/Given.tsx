@@ -44,8 +44,8 @@ function useKnow(e: Entry, all: All, open: boolean): Know {
   }, [i, w, papers, project, rule, all.extras, e.projectId])
 }
 
-export default function Given({ e, all }: { e: Entry; all: All }) {
-  const y = useY(), h = holdOf(e.given), handed = isOpen(e) ? h?.handed ?? null : null, [asked, setOpen] = useState(false), open = asked || !!handed || (!!h?.back && isOpen(e))
+export default function Given({ e, all, asked: first = false }: { e: Entry; all: All; /** Somebody asked for it just now. */ asked?: boolean }) {
+  const y = useY(), h = holdOf(e.given), handed = isOpen(e) ? h?.handed ?? null : null, [asked, setOpen] = useState(first), open = asked || !!handed || (!!h?.back && isOpen(e))
   return <section className="mt-3" data-testid="given">
     <button type="button" aria-expanded={open} onClick={() => setOpen(!asked)} className="w-full min-h-[44px] sm:min-h-[28px] flex items-center gap-1.5 text-left text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronRight aria-hidden size={14} className={`shrink-0 ${open ? 'rotate-90' : ''}`} /><span className="min-w-0 [overflow-wrap:anywhere]">{y('To give it to somebody')} · {shortly(y, e)}</span></button>
     {open && <Inside e={e} all={all} />}

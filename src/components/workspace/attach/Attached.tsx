@@ -22,6 +22,7 @@ import { page } from '../page'
 import { downloadCovered, downloadFile, openFile } from './open'
 import { useCovers } from '../../../lib/evidence/covered'
 import { atText, looksHere } from './look-here'
+import { CameBack } from '../together/TookBack'
 import SameAsk from './SameAsk'
 import { useF, type Ft } from './strings'
 
@@ -123,6 +124,7 @@ export default function Attached({ projectId, spot, level = 3, quiet = false, on
             </div>
             {newer && !here && <p data-testid="attached-newer" className="mt-1 ml-[50px] text-[13px] flex flex-wrap items-center gap-x-3 gap-y-1"><span>{f('There is a newer one:')} <button type="button" className={link} onClick={() => open(newer)}>{newer.name}</button></span><Quiet onClick={() => void swap(p, newer)}>{f('Put the new one here')}</Quiet></p>}
             {newer && here && <p data-testid="attached-older" className={`mt-0.5 ml-[50px] text-[12.5px] ${dim}`}>{f('Older version')} · {f('There is a newer one:')} {newer.name}</p>}
+            <CameBack id={p.id} className="mt-0.5 ml-[50px]" />
             <SameAsk projectId={projectId} every={every} p={p} act={act} className="mt-1 ml-[50px]" />
           </li>
         )
