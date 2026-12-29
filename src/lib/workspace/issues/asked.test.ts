@@ -17,3 +17,9 @@ it('gone from the rules it is told, and one that is still asked for is not', asy
   const de: Parameters<typeof L.askedText>[1] = (t, v) => T.sendT('de', t, v), told = L.asTold(issue(REQ('Tag')), null, de, 'de', null, L.askedText(gone, de)).description
   expect(told).toBe('Put the tag\n\nDie Anforderungen von v2 verlangen das nicht mehr. Es ist nicht behoben: Entscheiden Sie, ob es noch nötig ist.'); expect(L.askedText(null, de)).toBe('')
 })
+
+it('whoever gets the message reads it beside the issue, and not only how many were left', async () => {
+  const M = await import('../round-send/message'), i = issue(REQ('Tag')), gone = await A.askedOf(i, project('now')), p = project('now'), es: Parameters<typeof L.askedText>[1] = (t, v) => T.sendT('es', t, v)
+  const say = (asked?: Map<string, { how: 'gone' | 'other'; label: string }>): string => M.messageText(M.messageParts({ who: 'Jon', issues: [i], fresh: 0, back: 0 } as never, { project: p, delivery: p.deliveries[0], known: { models: new Map(), asks: new Map(), ...(asked ? { asked } : {}) } }), es, 'es')
+  expect(say(new Map([[i.guid, gone!]]))).toContain('Los requisitos de v2 ya no piden esto.'); expect(say()).not.toContain('Los requisitos')
+})

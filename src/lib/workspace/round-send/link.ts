@@ -14,7 +14,7 @@ import { mustBeCurrent } from '../round/stale'
 import { endsOf } from '../round-clash/pairs'
 import { numbersHold, shortName, type Asked, type Known, type KnownElement } from './known'
 import { sampleOf } from './examples'
-import { clashText, leftOf, toldOf, type Left } from './left'
+import { askedText, clashText, leftOf, toldOf, type Left } from './left'
 import { partText, refOf } from './name'
 import { passedWith, repliesTo, saidBy } from './talk'
 import { MAX, MAX_NOTE, line, lines, pipe } from './link-open'
@@ -77,7 +77,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     const cross = pairs.length > 1 && pairs.length <= MAX_CROSS && els.length <= 36 && !els.some((_, k) => pairs.every((x) => x.includes(k))) && pairs.every((x) => x[0] >= 0 && x[1] >= 0) && els.every((_, k) => pairs.some((x) => x.includes(k)))
     const title = i.title, passed = passedWith(i, parcel.who), its = o.files?.get(i.guid)
     return {
-      n: i.n, title: line(title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...withText(lines([i.description.trim(), clashText(i, p, known, tr, o.lang ?? 'en')].filter(Boolean).join(' '), MAX.text)),
+      n: i.n, title: line(title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...withText(lines([i.description.trim(), askedText(known?.asked?.get(i.guid), tr), clashText(i, p, known, tr, o.lang ?? 'en')].filter(Boolean).join(' '), MAX.text)),
       els: els.map(({ e, k }): [string, string, string, string] => [line(bareName(k ? k.n : e.n ?? ''), MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
       ...(its && its[0] + its[1] > 0 ? { files: [its[0], its[1]] as [number, number] } : {}), ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.facts) ? { facts: els.map((x) => lines(x.facts, 400)) } : {}),

@@ -245,13 +245,17 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
     // The client wrote them, not the person: there is nobody here to approve them.
     return { ...s, versions: s.versions.map((v) => ({ ...v, status: 'approved' as const })) }
   }
+  /** Saved for later, or over the ones that a project had: one press more, and said. */
+  async function useIn(s: RuleSet, to: string): Promise<boolean> {
+    const p = projects.find((x) => x.id === to), check = p && await ruleSetCheck(s)
+    return !!p && !!check && changeProjects((l) => updateProject(l, p.id, { check }))
+  }
   async function save(): Promise<void> {
     const s = build()
     if (JSON.stringify(s).length > MAX_KEPT) { setNote(r('That is more than this browser can keep. Tick fewer, or save them as an IDS file and choose it in the project.')); return }
     if (!addSet(s)) { setNote(r('Not saved: this browser has no storage left.')); return }
-    const p = projects.find((x) => x.id === into), check = p && await ruleSetCheck(s)
-    const used = !!p && !!check && changeProjects((l) => updateProject(l, p.id, { check }))
-    setNote(null); setAsking(null); void dropReading(id); setSaved({ set: s, ...(used ? { project: p.id } : {}) })
+    const used = await useIn(s, into)
+    setNote(null); setAsking(null); void dropReading(id); setSaved({ set: s, ...(used ? { project: into } : {}) })
   }
   function download(): void {
     const s = build(), url = URL.createObjectURL(new Blob([exportSetIds(s, s.versions[0])], { type: 'application/xml' })), a = document.createElement('a')
@@ -351,7 +355,7 @@ export default function AskTab({ model, bar, onModelFile, addSet, author, onLibr
       {saved?.project && <div className="mt-4"><OtherRulesOf ids={[saved.project]} /></div>}
       <div className="sticky bottom-[calc(60px+var(--dock,0px)+env(safe-area-inset-bottom))] md:bottom-0 z-10 pb-2 pt-4 bg-[linear-gradient(to_top,var(--bg)_82%,transparent)]">
         <Panel className="px-4 py-3">
-          {saved ? <Saved s={saved.set} project={projects.find((p) => p.id === saved.project)} onLibrary={onLibrary} r={r} /> : (
+          {saved ? <Saved s={saved.set} project={projects.find((p) => p.id === saved.project)} others={round ? projects : []} onUse={(to) => void useIn(saved.set, to).then((ok) => { if (ok) setSaved({ set: saved.set, project: to }) })} onLibrary={onLibrary} r={r} /> : (
             <div className="flex items-center gap-x-3 gap-y-2 md:flex-wrap">
               <p aria-live="polite" className="min-w-0 flex-1 text-[13px] md:basis-[200px]">
                 <span className="font-semibold">{r('{{n}} ticked', { n: total })}</span>{made > total && <span> · {r('they make {{n}} rules, each one checked apart', { n: made })}</span>}
@@ -555,12 +559,14 @@ function Credit({ s }: { s: Source }) {
 
 // ── Saved: straight to a project ─────────────────────────────────────────────
 
-function Saved({ s, project, onLibrary, r }: { s: RuleSet; project?: { id: string; name: string }; onLibrary: () => void; r: R }) {
+function Saved({ s, project, others, onUse, onLibrary, r }: { s: RuleSet; project?: { id: string; name: string }; /** Where they could be used. */ others: ReadonlyArray<{ id: string; name: string }>; onUse: (id: string) => void; onLibrary: () => void; r: R }) {
   const go = (path: string): void => { history.pushState(null, '', `${import.meta.env.BASE_URL}workspace/${path}`); notifyNav() }
   return (
     <div className="flex flex-wrap items-center gap-3" role="status">
-      <p className="basis-[220px] flex-1 text-[13px] font-semibold">{project ? r('{{project}} is now checked against “{{name}}”', { project: project.name, name: s.name }) : r('Saved: “{{name}}”', { name: s.name })}</p>
+      <p className="basis-[220px] flex-1 text-[13px] font-semibold">{project ? r('{{project}} is now checked against “{{name}}”', { project: project.name, name: s.name }) : r('Saved: “{{name}}”', { name: s.name })}{!project && others.length > 0 && <span className="block font-normal text-[var(--text-dim)]">{others.length === 1 ? r('{{name}} goes on with the rules it had.', { name: others[0].name }) : r('No project has changed its rules.')}</span>}</p>
       <Quiet onClick={onLibrary}>{r('See my rules')}</Quiet>
+      {!project && others.length === 1 && <Primary onClick={() => onUse(others[0].id)}>{r('Check {{name}} with them', { name: others[0].name })}</Primary>}
+      {!project && others.length > 1 && <select aria-label={r('Check this project with them')} className={`${inputClass} !w-auto max-w-[260px]`} value="" onChange={(e) => onUse(e.target.value)}><option value="" disabled>{r('Check this project with them')}</option>{others.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
       {project && <Primary onClick={() => go(`projects/${project.id}`)}>{r('Open the project')}</Primary>}
     </div>
   )
