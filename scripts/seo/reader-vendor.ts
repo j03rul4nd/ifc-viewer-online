@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
 // What the blog's bundle (src/reader-main.tsx) may bring from node_modules. These
 // packages go in the `vendor-core` file, which the app loads too; everything else stays
 // out of an article. scripts/reader-entry.test.ts fails when the two stop matching.
@@ -21,3 +24,26 @@ export const READER_VENDOR: readonly string[] = [
 
 /** English texts in the blog's bundle (src/i18n/reader.ts). */
 export const READER_LOCALES: readonly string[] = ['common', 'errors', 'toolbar', 'blog', 'pro']
+
+/** `CalendarDays` is kept in `calendar-days.js`, and `Clock3` in `clock-3.js`. */
+export const iconFile = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/([a-zA-Z])(\d)/g, '$1-$2').toLowerCase()
+
+/**
+ * The files of the icons that only the workspace draws. Each icon used anywhere
+ * went into `vendor-core`, and every article of the blog carried the fifty of the
+ * workspace. One that is not found by its name stays where it was: nothing breaks.
+ */
+export function workspaceIcons(srcDir: string): Set<string> {
+  const mine = new Set<string>(), others = new Set<string>()
+  const walk = (dir: string): void => {
+    for (const f of readdirSync(dir, { withFileTypes: true })) {
+      const at = path.join(dir, f.name)
+      if (f.isDirectory()) { walk(at); continue }
+      if (!/\.tsx?$/.test(f.name) || /\.test\.tsx?$/.test(f.name)) continue
+      const set = at.split(path.sep).join('/').includes('/components/workspace/') ? mine : others
+      for (const m of readFileSync(at, 'utf-8').matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]lucide-react['"]/g)) for (const x of m[1].split(',')) { const name = x.replace(/^\s*type\s+/, '').trim().split(/\s+as\s+/)[0]; if (name) set.add(iconFile(name)) }
+    }
+  }
+  walk(srcDir)
+  return new Set([...mine].filter((x) => !others.has(x)))
+}

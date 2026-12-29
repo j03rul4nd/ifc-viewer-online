@@ -66,6 +66,7 @@ import type { RenderStats } from './loading/controller'
 import { ifcClassNameFromUpper } from './ifc-type-names'
 import { glide, glideToBoxOblique } from './camera-glide'
 import { createAggregateExpander } from './aggregate-parts'
+import { isRoundOn } from './workspace/round/flag'
 
 const log = createLogger('Viewer')
 
@@ -3567,8 +3568,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     try {
       const run = hoverRun
-      const hit = await getBestHit()
+      const under = await getBestHit()
       if (run !== hoverRun) return
+      // In the workspace, with something lit on purpose, the faded rest does not light up over it.
+      const hit = under && spotlight && isRoundOn() && !spotlight.get(under.modelId)?.has(under.localId) ? null : under
 
       hoveredLocalId = hit?.localId ?? null
       hoveredModelId = hit?.modelId ?? null

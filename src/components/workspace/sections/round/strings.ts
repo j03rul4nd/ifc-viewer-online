@@ -222,6 +222,7 @@ The project you have open|El proyecto abierto|El projecte que tens obert|Le proj
 Name of the project|Nombre del proyecto|Nom del projecte|Nom du projet|Name des Projekts|Nome del progetto|Nome do projeto|プロジェクト名|项目名称|ชื่อโครงการ
 A new project|Un proyecto nuevo|Un projecte nou|Un nouveau projet|Ein neues Projekt|Un progetto nuovo|Um projeto novo|新しいプロジェクト|一个新项目|โครงการใหม่
 Another project|Otro proyecto|Un altre projecte|Un autre projet|Ein anderes Projekt|Un altro progetto|Outro projeto|別のプロジェクト|其他项目|โครงการอื่น
+made on {{day}}|hecho el {{day}}|fet el {{day}}|fait le {{day}}|erstellt am {{day}}|creato il {{day}}|feito em {{day}}|作成日 {{day}}|制作于 {{day}}|สร้างเมื่อ {{day}}
 Where each file goes|Dónde va cada archivo|On va cada fitxer|Où va chaque fichier|Wohin jede Datei gehört|Dove va ogni file|Para onde vai cada ficheiro|各ファイルの行き先|每个文件归到哪里|แต่ละไฟล์ไปอยู่ที่ไหน
 Where {{name}} goes|Dónde va {{name}}|On va {{name}}|Où va {{name}}|Wohin {{name}} gehört|Dove va {{name}}|Para onde vai {{name}}|{{name}} の行き先|{{name}} 归到哪里|{{name}} ไปอยู่ที่ไหน
 A project of its own|Un proyecto aparte|Un projecte a part|Un projet à part|Ein eigenes Projekt|Un progetto a parte|Um projeto à parte|別のプロジェクトにする|单独一个项目|แยกเป็นโครงการของตัวเอง

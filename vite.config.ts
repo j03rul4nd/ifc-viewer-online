@@ -6,7 +6,7 @@ import path from 'path'
 import { copyFileSync, mkdirSync, existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { generateFixPages } from './scripts/seo/generate-fix-pages'
 import { generateBlogPages } from './scripts/seo/generate-blog-pages'
-import { READER_LOCALES, READER_VENDOR } from './scripts/seo/reader-vendor'
+import { READER_LOCALES, READER_VENDOR, workspaceIcons } from './scripts/seo/reader-vendor'
 import { generateLegalPages } from './scripts/seo/generate-legal-pages'
 import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
@@ -378,6 +378,9 @@ function copyThreeDecoders() {
   }
 }
 
+/** Read once, and only by a build. */
+let ownIcons: Set<string> | undefined
+
 export default defineConfig({
   // generateLanguageShells() runs BEFORE injectLandingContent(): it uses
   // dist/index.html as its template, and injectLandingContent() appends an
@@ -501,6 +504,8 @@ export default defineConfig({
           if (!id.includes('node_modules')) return
           // What the blog and the app both use: React, motion, translations, analytics.
           const pkg = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(id)?.[1]
+          const icon = pkg === 'lucide-react' && /\/icons\/([\w-]+)\.js$/.exec(id)?.[1]
+          if (icon && (ownIcons ??= workspaceIcons(path.resolve(__dirname, 'src'))).has(icon)) return 'workspace-icons'
           if (pkg && READER_VENDOR.includes(pkg)) return 'vendor-core'
           // GIS-only deps must ride with the LAZY geo chunks: 3d-tiles-renderer
           // contains '/three/' in its internal layout (would land in the eager

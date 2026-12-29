@@ -55,6 +55,8 @@ export async function detail(g: Stage, job: Job, given: Map<number, Painted>, at
   const lost = new Set(g.subject.lost), apart = mine.every((i) => lost.has(i)), looked = !stance ? mine : stance.free ? mine : blocked, focus = stance?.climb !== undefined ? boxOf([items[stance.climb].box, overOf(items[stance.climb].box, boxOf(inFront.map((i) => items[i].box)))]) : boxOf(looked.map((i) => items[i].box)), room = mine.some((i) => g.flags[i] & SPACE)
   // Two pipes of thirty metres meet in one place, and that place is the picture.
   const thin = meet ? clamp(Math.min(...mine.map((i) => sizeOf(items[i].box).sort((x, y) => x - y)[1])) * 2 + 0.1, 0.3, 3) : 0
+  /** Seen as somebody who comes to it, the place where the two touch still has its ring: the door is whole, and it says where the column is. */
+  const spot = face && at ? { at, r: clamp(Math.min(...inFront.map((i) => sizeOf(items[i].box).sort((x, y) => x - y)[1])) * 1.24 + 0.06, 0.2, 1.2) } : null
   if (meet) for (let k = 0; k < 3; k++) { focus.min[k] = meet[k] - thin; focus.max[k] = meet[k] + thin }
   const size = sizeOf(focus), big = Math.max(...size), widest = Math.max(...mine.map((i) => diagonal(items[i].box))), scattered = !meet && !face && mine.length > 1 && diagonal(focus) > Math.max(12, widest * 2.5)
   // Near enough to know what it is, with enough around to know what it is next to. Where in the building, the little one says it.
@@ -178,7 +180,8 @@ export async function detail(g: Stage, job: Job, given: Map<number, Painted>, at
     // ── The little one: the building from the same side, and where in it ─────
     const all = trunk(), wide = reachOf(pose, aspect), afar = (azimuth: number): Pose => fit(all, { azimuth, up: LOW }, aspect, { air: 0.08 }), little = !job.quick && !apart && wide < reachOf(afar(way.azimuth), aspect) * (p.how === 'cut' && p.hidden.size > air.size + 2 ? 1.4 : 0.6) && g.subject.keep.length > 5
     const w = Math.round(job.photo.width * LITTLE.w), h = Math.round(w / aspect)
-    const rings = (at: Pose, least: number, most = 1): NonNullable<Marks['rings']> => (meet ? [{ box: { min: meet, max: meet } as Box, color: job.theme === 'dark' ? [1, 1, 1] as V3 : [0.12, 0.11, 0.1] as V3, r: thin * 0.62 }] : (scattered && mine.length <= 12 ? mine : mine.slice(0, 1)).map((i) => ({ box: mine.length > 1 && !scattered ? focus : items[i].box, color: painted.get(i)!.color, r: 0 }))).flatMap(({ box, color, r }) => {
+    const place = meet ? { at: meet, r: thin * 0.62 } : null, ink = (job.theme === 'dark' ? [1, 1, 1] : [0.12, 0.11, 0.1]) as V3
+    const rings = (at: Pose, least: number, most = 1, only = place): NonNullable<Marks['rings']> => (only ? [{ box: { min: only.at, max: only.at } as Box, color: ink, r: only.r }] : (scattered && mine.length <= 12 ? mine : mine.slice(0, 1)).map((i) => ({ box: mine.length > 1 && !scattered ? focus : items[i].box, color: painted.get(i)!.color, r: 0 }))).flatMap(({ box, color, r }) => {
       const f = falls(at, centreOf(box), aspect); if (!f || f.x < 0 || f.x > 1 || f.y < 0 || f.y > 1) return []
       const half = r || diagonal(box) / 2; return half * f.metre > most ? [] : [{ x: f.x, y: f.y, r: Math.max(least, half * f.metre * (r ? 1 : 1.25)), color }]
     })
@@ -203,13 +206,13 @@ export async function detail(g: Stage, job: Job, given: Map<number, Painted>, at
     const inset: Inset | null = corner && { x: Math.round(corner.x * job.photo.width), y: Math.round(corner.y * job.photo.height), w, h }
     // Of a pipe there is only its edge: its colour goes a little past it. Of two hundred, the line around each one would be all that is seen.
     const crowd = !meet && mine.length > 24
-    const unit = job.photo.height / 600, tiny = share < 0.012 || slim(alone), marks: Marks = { how: clear ? 'through' : 'seen', rim: (crowd ? 0.7 : 2.6) * unit, grow: tiny ? 2.6 * unit : crowd ? 1.6 * unit : 0, veil: p.how === 'through' ? 0.3 : 0, behind: room ? 0.12 : p.under ? 0.66 : 0.85, rings: meet ? rings(pose, 0.05) : p.how === 'through' && share < 0.02 ? rings(pose, 0.06, 0.12) : [] }
+    const unit = job.photo.height / 600, tiny = share < 0.012 || slim(alone), marks: Marks = { how: clear ? 'through' : 'seen', rim: (crowd ? 0.7 : 2.6) * unit, grow: tiny ? 2.6 * unit : crowd ? 1.6 * unit : 0, veil: p.how === 'through' ? 0.3 : 0, behind: room ? 0.12 : p.under ? 0.66 : 0.85, rings: meet ? rings(pose, 0.05) : spot ? rings(pose, 0.05, 1, spot) : p.how === 'through' && share < 0.02 ? rings(pose, 0.06, 0.12) : [] }
     const shot: Shot = { width: job.photo.width, height: job.photo.height, shape: 'block', cut: p.how === 'cut', lost: 0, seen: 1, how: p.how, ...(little ? { little: true } : {}), ...(apart ? { apart: true } : {}), ...(p.under ? { under: true } : {}), ...(out.size ? { taken: out.size } : {}), chosen: { way, hand, how: p.how, arc }, ms: { choose: chosen - started, photo: 0, clip: 0 } }
     if (!job.noPhoto) {
       studio.shoot(pose, job.photo.width, job.photo.height, job.quick ? 2 : 3, marks, inset)
       const rgba = studio.small(NOTE.w, NOTE.h), hide = (l: Uint32Array): Uint32Array => { if (!inset) return l; const c = l.slice(); for (let y = 0; y < NOTE.h; y++) for (let x = 0; x < NOTE.w; x++) if (x >= corner!.x * NOTE.w && x < (corner!.x + w / job.photo.width) * NOTE.w && y >= corner!.y * NOTE.h && y < (corner!.y + h / job.photo.height) * NOTE.h) c[y * NOTE.w + x] = 0; return c }
       const colours = [...new Set([...painted.values()].map((x) => `${x.color}`))], see2: Pose = { ...pose, fov: (2 * Math.atan(2 * Math.tan((pose.fov * RAD) / 2))) / RAD }; studio.trim(null, null, p.about); const far = studio.try(see2, NOTE.w, NOTE.h, false, 'asked').ids; trim(p)
-      const note: Note = judge({ w: NOTE.w, h: NOTE.h, rgba, ids: hide(ids), alone, wide: meet ? undefined : far, group: (i) => { const q = painted.get(i); return q ? colours.indexOf(`${q.color}`) : -1 }, line: rimOfTheme(job.theme), circled: !!marks.rings?.length && !meet, place: little ? 1 : wide > reachOf(afar(way.azimuth), aspect) * 0.5 ? 1 : new Set(ids).size > 4 ? 0.5 : 0 })
+      const note: Note = judge({ w: NOTE.w, h: NOTE.h, rgba, ids: hide(ids), alone, wide: meet ? undefined : far, group: (i) => { const q = painted.get(i); return q ? colours.indexOf(`${q.color}`) : -1 }, line: rimOfTheme(job.theme), circled: !!marks.rings?.length && !meet && !spot, place: little ? 1 : wide > reachOf(afar(way.azimuth), aspect) * 0.5 ? 1 : new Set(ids).size > 4 ? 0.5 : 0 })
       shot.note = note; shot.seen = note.open
       if (kept?.note && note.mark <= kept.note.mark + (p.how === 'through' ? 1.5 : 0)) continue
       const image = t.photo(studio)
@@ -222,7 +225,7 @@ export async function detail(g: Stage, job: Job, given: Map<number, Painted>, at
       if (note.mark < GOOD && !job.quick && turn < 2) continue
       if (!job.clip) break
     } else kept = shot
-    if (job.clip && !t.stopped?.()) { const c = job.clip, q = c.height / 600, s = inset && { x: inset.x * (c.width / job.photo.width), y: inset.y * (c.height / job.photo.height), w: inset.w * (c.width / job.photo.width), h: inset.h * (c.height / job.photo.height) }, at = now(); kept.clip = await t.record(studio, c, (x) => studio.shoot(path(x), c.width, c.height, 2, { ...marks, rim: (crowd ? 0.7 : 2.6) * q, grow: tiny ? 2.6 * q : crowd ? 1.6 * q : 0, rings: meet ? rings(path(x), 0.05) : marks.rings?.length ? rings(path(x), 0.06, 0.12) : [] }, s)); kept.ms.clip = now() - at }
+    if (job.clip && !t.stopped?.()) { const c = job.clip, q = c.height / 600, s = inset && { x: inset.x * (c.width / job.photo.width), y: inset.y * (c.height / job.photo.height), w: inset.w * (c.width / job.photo.width), h: inset.h * (c.height / job.photo.height) }, at = now(); kept.clip = await t.record(studio, c, (x) => studio.shoot(path(x), c.width, c.height, 2, { ...marks, rim: (crowd ? 0.7 : 2.6) * q, grow: tiny ? 2.6 * q : crowd ? 1.6 * q : 0, rings: meet ? rings(path(x), 0.05) : spot ? rings(path(x), 0.05, 1, spot) : marks.rings?.length ? rings(path(x), 0.06, 0.12) : [] }, s)); kept.ms.clip = now() - at }
     break
   }
   studio.near(null)

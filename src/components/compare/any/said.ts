@@ -40,19 +40,11 @@ export function truths(a: At, m: ModelComparison, num: (n: number, d?: number) =
   }
 }
 
-/** On the plan, that is how it is looked at: nobody has checked that the north of the file is the real one. The same words as in the rounds. */
+/** Only up and down are said. On the plan the picture shows where to, and "towards the top of the plan" was read as higher up. The same words as in the rounds. */
 export function wayText(a: At, dir: string): string {
   switch (dir) {
     case 'up': return a('upwards')
     case 'down': return a('downwards')
-    case 'N': return a('towards the top of the plan')
-    case 'NE': return a('towards the top right of the plan')
-    case 'E': return a('towards the right of the plan')
-    case 'SE': return a('towards the bottom right of the plan')
-    case 'S': return a('towards the bottom of the plan')
-    case 'SW': return a('towards the bottom left of the plan')
-    case 'W': return a('towards the left of the plan')
-    case 'NW': return a('towards the top left of the plan')
     default: return ''
   }
 }

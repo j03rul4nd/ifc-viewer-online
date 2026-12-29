@@ -2,7 +2,7 @@
 // The same file twice is one picture; another version of it is another one. Pure.
 
 /** Goes up when the drawing changes: the ones made before are made again. */
-export const COVER_LOOK = 10
+export const COVER_LOOK = 11
 
 /** The hour of the day of a project, from its id: the same one for ever. */
 export const hourOf = (id: string): 0 | 1 | 2 | 3 => { let n = 7; for (let i = 0; i < id.length; i++) n = (n * 31 + id.charCodeAt(i)) % 9973; return (n % 4) as 0 | 1 | 2 | 3 }

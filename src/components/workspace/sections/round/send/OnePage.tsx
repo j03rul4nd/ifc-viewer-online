@@ -105,7 +105,7 @@ export default function OnePage({ project }: { project: Project }) {
     today, goal, open: open.length, seriousLate: open.filter((e) => e.high && isLate(e, today)).length, late: open.filter((e) => isLate(e, today)).length, asked: asks.length,
     undecided: new Set([...(now?.values() ?? [])].flatMap((x) => x.undecided ?? [])).size, ...(last.length ? {} : { bare: { work: entries.some((e) => e.projectId === project.id && counts(e)) } }), unread: blind || last.some((d) => { const x = now?.get(d.id); return !x || !x.found || !x.undecided }),
   })
-  const solved = useMemo(() => solvedOf(issues ?? [], project.id, Date.now()), [issues, project.id]), told = solved.filter((x) => kept.solved.includes(x.key)).map((x) => x.title)
+  const solved = useMemo(() => solvedOf(issues ?? [], project.id, Date.now()), [issues, project.id]), told = solved.filter((x) => kept.solved.includes(x.key)).map((x) => tr('“{{what}}”: solved on {{day}}.', { what: x.title, day: day(x.at, lang) }))
   const priced = !!project.prices, cost = useMemo((): CostSaid | null => {
     if (!kept.cost || !project.prices || !now) return null
     const done = parts.filter((p) => !p.first).map((p) => { const round = now.get(p.id)?.round; return round ? roundCost(round, project.prices).cost : null }), known = done.flatMap((c) => (c && c.total !== null ? [c] : [])), total = known.reduce((n, c) => n + c.total!, 0)
