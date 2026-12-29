@@ -57,6 +57,8 @@ export interface SearchItem {
   face?: string
   /** To come: found by its name, and not listed before anybody asks. */
   later?: boolean
+  /** With La Ronda on: only for who writes its name, and after what there is. */
+  waits?: boolean
   /** There is a newer one: it goes after it. */
   older?: boolean
 }
@@ -137,7 +139,8 @@ function build(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
     { id: 'contact', label: tx('Report a problem'), hint: tx('Help & support'), keywords: [tx('Contact support'), tx('Bug')] },
   ]
   for (const a of actions) {
-    if (a.needs && !can(a.needs)) continue
+    // An action of a page that is to come does nothing yet.
+    if (a.needs && (!can(a.needs) || (opts.round && later.get(a.needs)))) continue
     items.push({ key: `action:${a.id}`, kind: 'action', label: a.label, hint: a.hint, keywords: a.keywords, target: { type: 'action', id: a.id } })
   }
 
@@ -146,7 +149,7 @@ function build(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
     items.push({
       key: `section:${s.id}`, kind: 'section', label: tx(named.get(s.id) ?? s.label), hint: later.get(s.id) ?? s.soon ? tx('Coming soon') : undefined,
       keywords: [s.label, ...(named.get(s.id) && named.get(s.id) !== s.label ? [tx(s.label)] : []), ...(s.short ? [tx(s.short)] : []), ...(s.pitch ? [tx(s.pitch)] : []), ...(s.id === 'settings' ? ['Language', tx('Language')] : []), ...(opts.round ? NAMES_OF.get(s.id) ?? [] : [])],
-      target: { type: 'section', id: s.id }, starrable: true, ...(later.get(s.id) ? { later: true } : {}),
+      target: { type: 'section', id: s.id }, starrable: true, ...(later.get(s.id) ? { later: true, ...(opts.round ? { waits: true } : {}) } : {}),
     })
   }
 
@@ -209,8 +212,8 @@ function build(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
 
   for (const f of PAID_FEATURE_DEFS) {
     const section = f.section as SectionId | undefined
-    // What needs our server and is not on: whoever looks for it would be sent to a page that says so.
-    if (!section || !can(section) || (opts.round && f.server && f.status !== 'live')) continue
+    // What is not on: whoever looks for it would be sent to a page that says so.
+    if (!section || !can(section) || (opts.round && ((f.server && f.status !== 'live') || f.status === 'soon' || f.status === 'planned' || later.get(section)))) continue
     items.push({ key: `feature:${f.id}`, kind: 'feature', label: tx(f.title), hint: tx(SECTIONS.find((s) => s.id === section)!.label), keywords: [f.title, f.code], target: { type: 'section', id: section } })
   }
 
@@ -229,20 +232,21 @@ export interface ResultGroup { kind: SearchKind; items: SearchItem[] }
 
 /** Matches, best first inside each kind; kinds in KIND_ORDER; at most `perKind` each. `near`: with mistakes of typing, when nothing else is found. */
 export function searchItems(items: SearchItem[], query: string, perKind = 6, near = false): ResultGroup[] {
-  const exact = items
+  // What is to come is for who looks for it by its name, and never before what there is.
+  const asked = query.trim().length > 2, exact = items.filter((item) => asked || !item.waits)
     .map((item) => ({ item, score: bestScore(query, item.label, [...(item.keywords ?? []), ...(item.hint ? [item.hint] : [])]) }))
     .filter((x): x is { item: SearchItem; score: number } => x.score !== null)
   // Nothing is written like that: what is almost like it.
   const scored = exact.length || !near ? exact : items.map((item) => ({ item, score: nearScore(query, item.label, [...(item.keywords ?? []), ...(item.hint ? [item.hint] : [])]) })).filter((x): x is { item: SearchItem; score: number } => x.score !== null)
   const groups: ResultGroup[] = []
   for (const kind of KIND_ORDER) {
-    const inKind = scored.filter((x) => x.item.kind === kind).sort((a, b) => Number(!!a.item.older) - Number(!!b.item.older) || b.score - a.score).slice(0, perKind).map((x) => x.item)
+    const inKind = scored.filter((x) => x.item.kind === kind).sort((a, b) => Number(!!a.item.waits) - Number(!!b.item.waits) || Number(!!a.item.older) - Number(!!b.item.older) || b.score - a.score).slice(0, perKind).map((x) => x.item)
     if (inKind.length) groups.push({ kind, items: inKind })
   }
   // The kind holding the single best match goes first, so Enter takes it.
   if (query.trim() && groups.length > 1) {
     let bestKind: SearchKind | null = null, best = -Infinity
-    for (const x of scored) if (x.score > best) { best = x.score; bestKind = x.item.kind }
+    for (const x of scored) if (!x.item.waits && x.score > best) { best = x.score; bestKind = x.item.kind }
     groups.sort((a, b) => (a.kind === bestKind ? -1 : b.kind === bestKind ? 1 : 0))
   }
   return groups

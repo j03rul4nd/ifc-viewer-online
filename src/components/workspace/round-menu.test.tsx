@@ -46,6 +46,10 @@ describe('the short menu', () => {
     // With their own work: what is not a tool yet is found too, by who looks for it, and it says so.
     const mine = visible.flatMap((s) => forOwn(s, false)), found = buildItems(scenarioData('active'), tx, { visible: forSearch(mine, SECTIONS) })
     for (const s of SECTIONS) expect(found.some((i) => i.key === `section:${s.id}`), s.id).toBe(true)
+    // Two letters do not bring what is to come, its name does, and what there is goes first; nothing is offered to be done with it.
+    const live = buildItems(scenarioData('active'), tx, { visible: forSearch(mine, SECTIONS), round: true }), keys = (q: string): string[] => searchItems(live, q).flatMap((g) => g.items).map((i) => i.key), soon = new Set(live.filter((i) => i.later).map((i) => i.key))
+    expect(soon.size).toBeGreaterThan(2); for (const q of ['ag', 'pa', 'in']) expect(keys(q).filter((k) => soon.has(k)), q).toEqual([])
+    expect(keys('Integrations')).toContain('section:integrations'); expect(live.some((i) => i.key === 'action:newPage' || i.key === 'action:delivery' || i.key === 'feature:cloud_storage_pickers')).toBe(false)
     expect(found.find((i) => i.key === 'section:integrations')).toMatchObject({ later: true, hint: 'Coming soon' }); expect(found.find((i) => i.key === 'section:certificates')?.later).toBeUndefined()
   })
   it('with the round off, the menu is the one of always', () => {
