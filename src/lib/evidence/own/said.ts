@@ -4,6 +4,7 @@
 // room for goes beside, in a row; and a drawing on the ground is a row whole.
 // One is taken away by saying it, so that it can be taken back.
 
+import { dayIn } from '../revisions'
 import { layPairs, type Laid, type Pair } from '../place'
 import { valueOf, type Row } from '../rows'
 import type { Frame } from '../frame'
@@ -44,7 +45,8 @@ export function drawingsOf(rows: readonly Row[]): Drawing[] {
     const corners = Array.isArray(v.corners) && v.corners.length === 4 && v.corners.every(isWorld) ? v.corners : null, pins = Array.isArray(v.pins) ? v.pins.filter((p) => p && isWorld(p.to) && Number.isFinite(p.from?.x) && Number.isFinite(p.from?.y)) : []
     if (!corners && pins.length < 2) return []
     const first = row.said[0]
-    return [{ id, name: v.name ?? '', proof: v.proof, page: v.page ?? 1, on: v.on !== false, opacity: v.opacity ?? 1, corners, pins, system: v.system ?? '', guessed: !!v.guessed, cut: v.cut ?? null, up: v.up ?? 0, day: v.day ?? '', dayBy: v.dayBy === 'name' ? 'name' : '', source: v.source ?? '', licence: v.licence ?? '', when: first?.at ?? '', by: first?.by ?? '' }]
+    const named = dayIn(v.name ?? '')
+    return [{ id, name: v.name ?? '', proof: v.proof, page: v.page ?? 1, on: v.on !== false, opacity: v.opacity ?? 1, corners, pins, system: v.system ?? '', guessed: !!v.guessed, cut: v.cut ?? null, up: v.up ?? 0, day: v.day ?? named ?? '', dayBy: v.dayBy === 'name' || (v.day === undefined && named) ? 'name' : '', source: v.source ?? '', licence: v.licence ?? '', when: first?.at ?? '', by: first?.by ?? '' }]
   }).sort((a, b) => a.up - b.up || (a.when < b.when ? -1 : 1))
 }
 /** What is said beside a map or some data, by its id. */
