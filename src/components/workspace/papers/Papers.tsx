@@ -45,7 +45,7 @@ import { savePapers } from './save'
 import { useY } from './strings'
 import { groupName, sortName, wayName } from './words'
 
-const GoneFiles = page(() => import('../attach/GoneFiles')), Reader = page(() => import('./Reader')), Attach = page(() => import('../attach/Place')), Names = page(() => import('./Names'))
+const GoneFiles = page(() => import('../attach/GoneFiles')), Reader = page(() => import('./Reader')), Attach = page(() => import('../attach/Place')), Names = page(() => import('./Names')), Same = page(() => import('../attach/heap/Same'))
 const STEP = 120, ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]', TAP = '!h-[44px] sm:!h-[34px]', icon = `grid h-[44px] w-[34px] sm:h-[28px] sm:w-[28px] shrink-0 place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`
 /** How this person likes to see them. It says nothing of the job. */
 const SEEN = 'ifc-ws-papers-seen'
@@ -166,6 +166,7 @@ export default function Papers({ project }: { project: Project }) {
           {got && got.ids.length > 0 && <p data-testid="documents-done" className="mb-2 flex flex-wrap items-center gap-x-3">{[got.documents > 0 && f('Documents kept: {{n}}', { n: got.documents }), got.photos > 0 && f('Photos, in the page of the site: {{n}}', { n: got.photos })].filter(Boolean).join(' · ')}<button type="button" className={`rounded-[6px] text-[var(--accent-text)] hover:underline min-h-[44px] sm:min-h-[28px] ${ring}`} onClick={() => void attach().then((q) => q.undoBrought(project.id, got)).then((ok) => { if (ok) forget(project.id, null); else acts.wrong(f('It could not be saved, and nothing changed. Try again.')) })}>{f('Undo')}</button></p>}
           {m.full && <p className="mb-2 text-[var(--text-dim)]">{y('This browser has no room to keep the faces of the papers: they are made again each time.')}</p>}
         </div>
+        {got && got.documents > 0 && !going?.busy && <Suspense fallback={null}><Same projectId={project.id} ids={got.ids} className="mb-3" /></Suspense>}
         {(wrong.length > 0 || going?.failed) && <div role="alert" className="mb-2 text-[13px] text-[var(--danger)] [overflow-wrap:anywhere]">{going?.failed && <p>{f('Something failed while keeping them. Attach them again: nothing is kept twice.')}</p>}{wrong.map((t) => <p key={t}>{t}</p>)}</div>}
         <div className="lg:grid lg:grid-cols-[212px_minmax(0,1fr)] lg:gap-6">
           <div className="hidden lg:block"><div className="sticky top-[64px] max-h-[calc(100dvh-80px)] overflow-y-auto pb-4 px-0.5">{rail}</div></div>

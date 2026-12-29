@@ -79,7 +79,7 @@ export default function HeapCard({ project, heap }: { project: Project; heap: He
             </li>
           ))}
         </ul>
-        <Suspense fallback={null}><Same projectId={id} heap={heap} /></Suspense>
+        <Suspense fallback={null}><Same projectId={id} ids={heap.rows.flatMap((r) => (r.put?.fresh && r.place === 'document' ? [r.put.id] : []))} /></Suspense>
         {bad.map((s) => <p key={s} data-testid="heap-amiss" className="mt-1 text-[13px] [overflow-wrap:anywhere]">{s}</p>)}
         {rest && <p data-testid="heap-rest" className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{rest}</p>}
       </div>

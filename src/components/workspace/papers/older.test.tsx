@@ -24,3 +24,13 @@ it('the one before is said on the card, and is not counted as if it were seen', 
   expect(cards().filter((t) => t.includes('The valid one. Older: 1'))).toHaveLength(1); expect(box.querySelector(`[data-paper="${b.id}"]`)?.textContent).toContain('Older: 1')
   await act(async () => root.unmount())
 })
+
+it('a P02 dropped here asks at once if it takes the place of the P01, without opening it', async () => {
+  localStorage.clear(); changeProjects((l) => createProject(l, { name: 'Flat', check: { kind: 'profile', id: 'quality' } })[0]); const p = loadProjects()[0], { bring } = await import('../attach/bring'); await import('../attach/heap/Same')
+  await attachFiles(p.id, [new File(['a'], 'CASA-PL-010-P01.pdf')], null, 'M'); const box = document.body.appendChild(document.createElement('div')), root = createRoot(box)
+  await act(async () => root.render(<Papers project={p} />)); await until(() => box.querySelectorAll('[data-paper]').length === 1); expect(box.querySelector('[data-testid="attached-same"]')).toBeNull()
+  act(() => bring(p.id, null, [new File(['bb'], 'CASA-PL-010-P02.pdf')])); await until(() => box.querySelector('[data-testid="attached-same"]'))
+  expect(box.querySelector('[data-testid="attached-same"]')?.textContent).toContain('CASA-PL-010-P01.pdf'); await act(async () => { [...box.querySelectorAll('button')].find((b) => b.textContent === 'Yes, it is')!.click() })
+  await until(() => box.querySelectorAll('[data-paper]').length === 1); expect(box.querySelector('[data-paper]')?.textContent).toContain('CASA-PL-010-P02.pdf')
+  await act(async () => root.unmount())
+})
