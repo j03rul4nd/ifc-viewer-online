@@ -30,7 +30,7 @@ const found = async (b: Blob): Promise<string[]> => { const z = new Uint8Array(a
 
 describe('the key of a paid map', () => {
   it('is in no copy, of everything or of one project, and the map is', async () => {
-    const { id } = await fullHouse(h)
+    const { id } = await fullHouse()
     const maps = [`https://maps.example/{z}/{x}/{y}.png?apikey=${KEY}`, `https://tiles.example/${PATH_KEY}/{z}/{x}/{y}.png`].map((address, i) => {
       const { url, keys } = ground.hideKeys(address); expect(keys).toHaveLength(1); expect(ground.keepKeys(url, keys)).toBe(true)
       return { id: `own-${i}`, name: `Paid ${i}`, url, attribution: '© Example', maxZoom: 20, side: 256, at: '2026-12-02T10:00:00.000Z', by: 'Nuria' }
@@ -40,7 +40,7 @@ describe('the key of a paid map', () => {
     expect(ground.ownProvider(maps[0])!.urlTemplate).toContain(KEY); expect(ground.ownProvider(maps[1])!.urlTemplate).toContain(PATH_KEY)
     expect(storage.dump().filter(([, v]) => v.includes(KEY) || v.includes(PATH_KEY)).map(([k]) => k)).toEqual(['ifc-ws-map-keys'])
     for (const one of [undefined, id]) {
-      const { blob } = await full.makeFullBackup(undefined, one)
+      const { blob } = (await full.makeFullBackup(undefined, one))!
       expect(await found(blob), one ?? 'everything').toEqual([])
       expect([...inside(new Uint8Array(await blob.arrayBuffer()))].some(([, s]) => s.includes('maps.example/{z}/{x}/{y}.png?apikey={key}')), one ?? 'everything').toBe(true)
     }
