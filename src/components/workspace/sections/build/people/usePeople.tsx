@@ -18,6 +18,10 @@ import { Undo } from '../../all-work/AllWork'
 import { useAll } from '../../all-work/data'
 import type { Undo as Back } from '../../../../../lib/workspace/work/write'
 import { NOTHING, type Here, type Pin, type Theirs, type UseTheirs } from '../lanes'
+import { isSiteOn } from '../../../../../lib/evidence/flag'
+import { openWorkspace } from '../../MyChecklist'
+import { ownPath } from '../../site/path'
+import { groundLane } from './ground'
 import { issueLane, notesLane, openIn, pinsOf, stagesLane, type Drawing } from './lines'
 import Rest, { openText, piecesText } from './Rest'
 import { Rows } from './Rows'
@@ -54,7 +58,8 @@ const usePeopleOn: UseTheirs = (here: Here): Theirs => {
   const act = all.act, draw = useMemo((): Drawing => ({ p, all: { me: all.me, today: all.today, by: all.by, name: all.name }, thing, moved }), [p, all.me, all.today, all.by, all.name, thing, moved])
   const week = useCallback((monday: string): void => setOpen({ k: 'list', title: t('Open that week'), keys: openIn(issues, monday, all.today) }), [setOpen, issues, all.today, t])
   const shift = useCallback((e: Entry, from: string, to: string): void => { void act([[e, { start: from, due: to }]]) }, [act])
-  const lanes = useMemo(() => (first ? [issueLane(draw, issues, first, last, week), stagesLane(draw, stages, mine, looks ? undefined : shift), notesLane(draw, work, first, last)].flatMap((l) => l ?? []) : []), [draw, issues, stages, mine, work, first, last, week, shift, looks])
+  const ground = useMemo(() => (first && isSiteOn() && places !== 'loading' ? groundLane(p, places.rows, first, last, (x) => openWorkspace(ownPath(projectId, x))) : null), [p, places, first, last, projectId])
+  const lanes = useMemo(() => (first ? [issueLane(draw, issues, first, last, week), stagesLane(draw, stages, mine, looks ? undefined : shift), notesLane(draw, work, first, last), ground].flatMap((l) => l ?? []) : []), [draw, issues, stages, mine, work, first, last, week, shift, looks, ground])
   const pins = useMemo((): Pin[] => (day ? pinsOf(draw, issues, work, day, has) : []), [draw, issues, work, day, has])
   const faces = useFaces(here)
 

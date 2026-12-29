@@ -13,6 +13,6 @@ export const isDoneView = (): boolean => new URLSearchParams(location.search).ge
 export const daysPath = (projectId: string, d = '', day = '', on = ''): string => `${sitePath(projectId)}?view=days${d ? `&d=${encodeURIComponent(d)}` : ''}${day ? `&day=${day}` : ''}${on ? `&on=${encodeURIComponent(on)}` : ''}`
 export const isDaysView = (): boolean => new URLSearchParams(location.search).get('view') === 'days'
 /** What somebody brings: maps, data and drawings (../own). */
-export const ownPath = (projectId: string): string => `${sitePath(projectId)}?view=own`
+export const ownPath = (projectId: string, day = ''): string => `${sitePath(projectId)}?view=own${day ? `&day=${day}` : ''}`
 export const isOwnView = (): boolean => new URLSearchParams(location.search).get('view') === 'own'
 export const isSitePath = (pathname: string): boolean => /\/workspace\/projects\/[^/]+\/site\/?$/.test(pathname) && isSiteOn()

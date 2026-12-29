@@ -32,7 +32,7 @@ const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined, 
 const aim = (s: Sheet): { x: number; y: number; wide: number } => { const p = s.placement, c = Math.cos(p.rotation) * p.scale, n = Math.sin(p.rotation) * p.scale, q = s.seat; return q ? { x: q.o.x + (q.a.x + q.d.x) / 2, y: q.o.y + (q.a.y + q.d.y) / 2, wide: Math.hypot(q.a.x, q.a.y) * 1.6 } : { x: p.x + c / 2 + (n * s.tall) / 2, y: p.y + n / 2 - (c * s.tall) / 2, wide: p.scale * 1.6 } }
 
 export default function OwnPage({ project }: { project: Project }) {
-  const [day, setDay] = useState(''), o = useOwn(project, day), { t, lang } = useO(), [here, setHere] = useState<{ x: number; y: number; id: string | null } | null>(null), [trial, setTrial] = useState<Trial | null>(null), [put, setPut] = useState<(Putting & { id: string | null }) | null>(null), [dropped, setDropped] = useState<Dropped | null>(null), [over, setOver] = useState(false), [moving, setMoving] = useState(false), [go, setGo] = useState<{ x: number; y: number; wide?: number } | null>(null), depth = useRef(0), { frame, plan, box } = o
+  const [day, setDay] = useState(() => { const d = new URLSearchParams(location.search).get('day') ?? ''; return /^\d{4}-\d\d-\d\d$/.test(d) ? d : '' }), o = useOwn(project, day), { t, lang } = useO(), [here, setHere] = useState<{ x: number; y: number; id: string | null } | null>(null), [trial, setTrial] = useState<Trial | null>(null), [put, setPut] = useState<(Putting & { id: string | null }) | null>(null), [dropped, setDropped] = useState<Dropped | null>(null), [over, setOver] = useState(false), [moving, setMoving] = useState(false), [go, setGo] = useState<{ x: number; y: number; wide?: number } | null>(null), depth = useRef(0), { frame, plan, box } = o
   useEffect(() => { const on = (e: ClipboardEvent): void => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length && !e.defaultPrevented && !document.querySelector('[role=dialog]')) { e.preventDefault(); setDropped({ files: f }) } }; addEventListener('paste', on); return () => removeEventListener('paste', on) }, [])
 
   // While it is being placed what is under it shows; once kept it covers it, or two days of the ground would be seen mixed.
@@ -44,7 +44,7 @@ export default function OwnPage({ project }: { project: Project }) {
 
   // Photos of the ground, one over another: of which day, and which one is seen where it is pressed.
   const days = useMemo(() => daysHere(o.drawings), [o.drawings]), photos = o.sheets.some((s) => s.url && !s.ink), asked = useRef(0), under = here?.id ? o.drawings.find((d) => d.id === here.id) : null
-  useEffect(() => { if (day && !days.includes(day)) setDay('') }, [day, days]); useEffect(() => { asked.current++; setHere(null) }, [o.sheets])
+  useEffect(() => { if (o.ready && day && !days.includes(day)) setDay('') }, [o.ready, day, days]); useEffect(() => { asked.current++; setHere(null) }, [o.sheets])
   const which = (p: { x: number; y: number }): void => { const n = ++asked.current; void whichAt(o.sheets, p).then((id) => { if (n === asked.current) setHere({ ...p, id }) }) }
   const keep = (x: Trial, name: string, rest: boolean): Promise<boolean> => {
     const text = t('{{name}} is on the map', { name })
