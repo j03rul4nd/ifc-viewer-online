@@ -143,13 +143,13 @@ describe('the list', () => {
     await act(async () => { await sayHandover('p', 'Marta Vidal', 'b', { by: 'Marta Vidal', what: 'The wall moved', why: '', type: 'fixes', who: ['Iván'], due: '', fixes: [], state: 'ready' }) }); await press(/^Copy the message: Iván$/); await until(() => !!said)
     expect(said).toMatch(/Look at Casa.* v2 and say if it is right\nThe wall moved/); expect(lastTaken([lookKey('b')], 'Iván')).not.toBe(''); act(() => changeProjects(() => []))
   })
-  it('the message of a question about the options has the link it speaks of', async () => {
+  it('the message of a question about the options has no link where it would open nothing for whoever gets it', async () => {
     let said = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { said = t } } })
     const id = `p_${Date.parse('2026-12-01T10:00:00Z').toString(36)}abc`, of = '0b9f3c1e-6a1d-4c57-9c2e-3f6a2b1d4e5f', v = (x: string, label: string, stream: string): unknown => ({ id: x, label, stream, at: '2026-12-01T10:00:00.000Z', fileName: 'casa.ifc', checkKey: 'k', score: 80, total: 1 })
     changeProjects(() => [{ id, name: 'Casa', discipline: '', created: '2026-12-01', updated: '2026-12-02', deliveries: [v('a', 'v1', 'A'), v(of, 'B1', 'A~oB')] }] as never)
     saveWork(createWork([], { title: 'Which one?', body: 'Look at them side by side', author: 'm1', assignees: ['Iván'], projectId: id, ask: true, links: [{ type: 'options', id: of, parent: id, label: 'See them side by side' }] })[0])
     await show(createElement(TeamPage)); await until(() => !!document.querySelector('button[aria-label^="Write to them: Iván"]')); await press(/^Write to them: Iván$/); await see('Message for Iván'); await act(async () => { [...document.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent === 'Copy the message')!.click() }); await until(() => !!said)
-    expect(said).toMatch(new RegExp(`See them side by side: https?://\\S+/workspace/go/o/${id}/${of}`)); act(() => changeProjects(() => []))
+    expect(said).toContain('Look at them side by side'); expect(said).not.toMatch(/https?:/); act(() => changeProjects(() => []))
   })
   it('two who write the same text at once: the second one is asked, and nothing is lost', async () => {
     const saved: string[] = [], at = (text: string) => createElement(Body, { id: 'x', text, className: '', onSave: async (t: string) => { saved.push(t); return true } }), box = (): HTMLTextAreaElement => document.querySelector('textarea')!

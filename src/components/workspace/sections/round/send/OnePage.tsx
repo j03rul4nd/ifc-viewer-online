@@ -13,6 +13,7 @@ import { draft, keepDraft } from '../../../../../lib/workspace/keep/draft'
 import { newest } from '../../../../../lib/workspace/projects/lines'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { moneyText, roundCost } from '../../../../../lib/workspace/round/cost'
+import { choicesSaid } from '../../../../../lib/workspace/round-send/options-said'
 import { chosenOf, clientBlocks, howText, MOST, reasonText, seenOf, solvedOf, seenText, seenTitle, untold, type Ask, type CostSaid, type PartChanges, type Seen } from '../../../../../lib/workspace/round-send/client-page'
 import { textOf } from '../../../../../lib/workspace/round-send/minutes'
 import { day } from '../../../../../lib/workspace/round-send/strings'
@@ -106,6 +107,7 @@ export default function OnePage({ project }: { project: Project }) {
     undecided: new Set([...(now?.values() ?? [])].flatMap((x) => x.undecided ?? [])).size, ...(last.length ? {} : { bare: { work: entries.some((e) => e.projectId === project.id && counts(e)) } }), unread: blind || last.some((d) => { const x = now?.get(d.id); return !x || !x.found || !x.undecided }),
   })
   const solved = useMemo(() => solvedOf(issues ?? [], project.id, Date.now()), [issues, project.id]), told = solved.filter((x) => kept.solved.includes(x.key)).map((x) => tr('“{{what}}”: solved on {{day}}.', { what: x.title, day: day(x.at, lang) }))
+  const choices = useMemo(() => choicesSaid(project, tr, lang), [project, tr, lang]), decided = choices.filter((x) => kept.solved.includes(x.key)).map((x) => x.text)
   const priced = !!project.prices, cost = useMemo((): CostSaid | null => {
     if (!kept.cost || !project.prices || !now) return null
     const done = parts.filter((p) => !p.first).map((p) => { const round = now.get(p.id)?.round; return round ? roundCost(round, project.prices).cost : null }), known = done.flatMap((c) => (c && c.total !== null ? [c] : [])), total = known.reduce((n, c) => n + c.total!, 0)
@@ -116,9 +118,9 @@ export default function OnePage({ project }: { project: Project }) {
   const look = useBrandPaper({ doc: 'client', project, names: false })
   const paper = useMemo(() => {
     if (!now) return null
-    const blocks = clientBlocks({ project: project.name, client: project.client, today: localDate(), how, own: kept.own, parts, seen, chosen, pictures, asks, solved: told, photos: photos.ready, next: kept.next, goal: kept.goal ? ends : '', cost }, tr, lang, word)
+    const blocks = clientBlocks({ project: project.name, client: project.client, today: localDate(), how, own: kept.own, parts, seen, chosen, pictures, asks, choices: decided, solved: told, photos: photos.ready, next: kept.next, goal: kept.goal ? ends : '', cost }, tr, lang, word)
     return { html: paperHtml(blocks, project.name, look.brand, lang), text: textOf(blocks, lang) }
-  }, [now, project, JSON.stringify([how, asks, told, kept.next, kept.goal && ends, photos.ready.length, kept.photos, Object.keys(pictures)]), kept.own, parts, seen, chosen, cost, tr, lang, word, look.brand]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [now, project, JSON.stringify([how, asks, told, decided, kept.next, kept.goal && ends, photos.ready.length, kept.photos, Object.keys(pictures)]), kept.own, parts, seen, chosen, cost, tr, lang, word, look.brand]) // eslint-disable-line react-hooks/exhaustive-deps
   const old = !!kept.own.trim() && !!now && kept.of !== versions, rule = howText(how, tr)
   const put = (key: string, on: boolean): void => { const l = chosen.map((x) => x.key); set({ seen: on ? [...l, key].slice(-MOST) : l.filter((k) => k !== key) }) }
   const row = (x: Seen): ReactNode => { const on = chosen.some((c) => c.key === x.key); return <li key={x.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13.5px]"><input type="checkbox" checked={on} disabled={!on && chosen.length >= MOST} onChange={(e) => put(x.key, e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{seenTitle(x, tr, lang, word)}<span className="block text-[12.5px] text-[var(--text-dim)]">{seenText(x, tr, lang)}</span></span></label></li> }
@@ -160,6 +162,10 @@ export default function OnePage({ project }: { project: Project }) {
               <ul>{kept.next.map((a, k) => <Line key={`${k}|${a.text}`} text={a.due ? `${day(a.due, lang)}: ${a.text}` : a.text} onOff={() => set({ next: kept.next.filter((_, n) => n !== k) })} />)}</ul>
               <AddAsk key={kept.next.length} box={`${box}|next`} label={s('What comes next')} hint={s('The windows go in')} by={s('Day')} onAdd={(a) => set({ next: [...kept.next, a] })} />
             </Part>
+            {choices.length > 0 && <Part title={s('What has been decided')}>
+              <p className="text-[13px] text-[var(--text-dim)]">{s('Only what you tick goes in the page.')}</p>
+              <ul className="max-h-[260px] overflow-y-auto">{choices.map((x) => <li key={x.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13px]"><input type="checkbox" checked={kept.solved.includes(x.key)} onChange={(e) => set({ solved: e.target.checked ? [...kept.solved, x.key] : kept.solved.filter((k) => k !== x.key) })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{x.text}</span></label></li>)}</ul>
+            </Part>}
             {solved.length > 0 && <Part title={s('What has been solved')}>
               <p className="text-[13px] text-[var(--text-dim)]">{s('Only what you tick goes in the page.')}</p>
               <ul className="max-h-[260px] overflow-y-auto">{solved.map((x) => <li key={x.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13px]"><input type="checkbox" checked={kept.solved.includes(x.key)} onChange={(e) => set({ solved: e.target.checked ? [...kept.solved, x.key] : kept.solved.filter((k) => k !== x.key) })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{x.title}</span></label></li>)}</ul>

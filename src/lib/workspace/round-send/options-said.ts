@@ -87,6 +87,10 @@ export function optionsSaid(p: Project, o: { as?: Delivery; since?: (at: string)
     }
   })
 }
+/** Each choice between options in a sentence for the client, the last one first, with its reason unless it says an amount: that one is for whoever sends the page to write. */
+export function choicesSaid(p: Project, tr: Tr, lang: string): Array<{ key: string; text: string }> {
+  return optionsSaid(p).filter((x) => x.what === 'chosen').reverse().map((x) => ({ key: `choice:${x.of}|${x.at}`, text: [tr('{{what}} was chosen on {{day}}.', { what: modelText(tr, x.ref), day: day(x.at.slice(0, 10), lang) }), x.why && !saysMoney(x.why) && tr('Why: “{{why}}”', { why: x.why })].filter(Boolean).join(' ') }))
+}
 /** Pieces by their name, of each kind: in a paper for the client the rest are counted. */
 const MOST_NAMED = 8
 const COIN = /[€$£¥฿₣]|(?:^|[^\p{L}])(?:EUR|USD|GBP|CHF|JPY|CNY|RMB|THB|euros?|dollars?|dólar(?:es)?|dòlars?|dollari?|yen(?:es)?|yuan(?:es)?)(?![\p{L}])|ユーロ|欧元|円|ยูโร|บาท/iu

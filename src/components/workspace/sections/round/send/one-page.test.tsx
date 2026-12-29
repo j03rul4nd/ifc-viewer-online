@@ -18,7 +18,7 @@ vi.mock('./ProjectMinutes', () => ({ readNow: async () => ({ now: new Map() }) }
 vi.mock('./ClientPhotos', () => ({ default: () => null, useSitePhotos: () => ({ list: [], ready: [], making: false }) }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const project = { id: 'p', name: 'Corner house', client: '', deliveries: [], disciplines: [], check: { kind: 'profile', id: 'quality' } } as unknown as Project
+const project = { id: 'p', name: 'Corner house', client: '', deliveries: [], lines: [{ id: '~oB', end: { what: 'chosen', at: ago(3), by: 'Ana', why: 'more light' } }, { id: '~oC', end: { what: 'chosen', at: ago(2), by: 'Ana', why: 'it costs 400 € less' } }], disciplines: [], check: { kind: 'profile', id: 'quality' } } as unknown as Project
 const paper = (): string => new DOMParser().parseFromString(document.querySelector('iframe')!.getAttribute('srcdoc')!, 'text/html').body.textContent!
 const tick = (text: string): HTMLInputElement => [...document.querySelectorAll('label')].find((l) => l.textContent!.includes(text))!.querySelector('input')!
 const type = (el: HTMLInputElement, v: string): void => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })) }
@@ -47,4 +47,10 @@ it('what comes next is written with its day, seen beside with it, and taken off'
   expect(line.textContent).toContain('2027')
   await act(async () => { line.querySelector('button')!.click() })
   expect(paper()).not.toContain('windows')
+})
+
+it('what was chosen between options is offered as a sentence, goes only when it is ticked, and never with an amount in its reason', async () => {
+  const side = [...document.querySelectorAll('label')].map((l) => l.textContent!).filter((t) => t.includes('was chosen on')); expect(side).toHaveLength(2)
+  expect(side[0]).toMatch(/Option C/); expect(side[0]).not.toContain('400'); expect(side[1]).toContain('Why: “more light”'); expect(paper()).not.toContain('was chosen on')
+  await act(async () => { tick('more light').click() }); expect(paper()).toMatch(/What has been decided.*Option B.*was chosen on.*more light/s); expect(paper()).not.toContain('Option C')
 })

@@ -70,7 +70,7 @@ function Waiting({ project, stream, all, onHeard }: { project: Project; stream: 
   return (
     <section className="mt-5" data-testid="opinions-waiting">
       <h3 className="text-[14px] font-medium">{o('Waiting for an answer')}</h3>
-      {!opens && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{o('Whoever gets it can only open the link if they have the project in their browser, so the message says all that is needed to answer.')}</p>}
+      {!opens && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{o('The message goes without a link, because it would open only where the project is: it says all that is needed to answer.')}</p>}
       <ul className="mt-1">{list.map(({ who, item }) => { const name = work.name(who); return (
         <li key={who} className="py-3 border-b border-[var(--border)] last:border-b-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2"><span className="min-w-0 flex-1 text-[14px] font-medium [overflow-wrap:anywhere]">{name}</span><Tell who={who} list={entry(item.n)} all={{ ...work, say: (t) => setSaid(t) }} main className="!h-[44px] sm:!h-[34px]" /></div>
@@ -95,7 +95,7 @@ function AskDialog({ project, all, title, tell, onClose }: { project: Project; a
         <p className="text-[14px]">{title}</p>
         <div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{o('Who')}</p><WhoPick wide label={o('Who')} value={who} onChange={setWho} all={work} />{lacks[0] && <p className="mt-1 text-[12px]"><Lacks>{o('Choose who you ask.')}</Lacks></p>}</div>
         <div><p className="mb-1 text-[12px] text-[var(--text-dim)]">{o('For when (optional)')}</p><DayPick wide label={o('For when (optional)')} value={due} onChange={setDue} all={work} /></div>
-        <p className="text-[13px] text-[var(--text-dim)]">{o('No message is sent: afterwards you copy it and send it yourself.')}{!opens && ` ${o('Whoever gets it can only open the link if they have the project in their browser, so the message says all that is needed to answer.')}`}</p>
+        <p className="text-[13px] text-[var(--text-dim)]">{o('No message is sent: afterwards you copy it and send it yourself.')}{!opens && ` ${o('The message goes without a link, because it would open only where the project is: it says all that is needed to answer.')}`}</p>
       </div>
     </Dialog>
   )

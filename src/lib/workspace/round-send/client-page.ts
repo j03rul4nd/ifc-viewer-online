@@ -78,6 +78,8 @@ export interface ClientPage {
   /** By the key of what was chosen, as data. */
   pictures: Readonly<Record<string, string>>
   asks: readonly Ask[]
+  /** What was chosen between options, as a sentence each, when the person has ticked it. */
+  choices?: readonly string[]
   /** Titles of what was closed and the person has ticked: a problem of the team never goes out by itself. */
   solved?: readonly string[]
   /** Photos of the site that were ticked, covered and without what the camera wrote. `at`: on the clock of the camera. */
@@ -136,6 +138,8 @@ export function clientBlocks(p: ClientPage, tr: Tr, lang: string, word: Word): B
   // Of one that is new or could not be read, "nothing" would be false.
   else if (!p.seen.length && p.parts.length && p.parts.every((x) => x.noticed)) changes.push({ is: 'line', text: tr('Nothing that you would notice.') })
   if (changes.length) out.push({ is: 'head', text: tr('Changes in the plans') }, ...changes)
+
+  if (p.choices?.length) out.push({ is: 'head', text: tr('What has been decided') }, { is: 'list', items: [...p.choices] })
 
   if (p.solved?.length) out.push({ is: 'head', text: tr('Found and solved') }, { is: 'list', items: [...p.solved] })
 

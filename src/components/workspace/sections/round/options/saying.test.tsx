@@ -59,7 +59,7 @@ it('what somebody answered by mail is written down in two presses: signed by the
 })
 it('what is asked can be answered without opening the link, and that it will not open is said before anything is copied', async () => {
   let copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t: string) => { copied = t } } })
-  await open(); await press('Ask somebody'); expect(document.querySelector('[role=dialog]')!.textContent).toContain('can only open the link if they have the project in their browser'); await press('Cancel')
+  await open(); await press('Ask somebody'); expect(document.querySelector('[role=dialog]')!.textContent).toContain('The message goes without a link'); await press('Cancel')
   saveWork(createWork([], { title: 'Which one?', body: told(), author: 'm1', assignees: ['Pau Costa'], projectId: 'p', ask: true, links: [{ type: 'options', id: 'a2', parent: 'p', label: 'See' }] })[0]); await reload()
   expect(document.querySelector('[data-testid=opinions-waiting]')!.textContent).toContain('can only open the link if'); await press(/^Copy the message for Pau Costa$/)
   // By hand: every option with its name, what it tries and the figures of the page, and how to answer.

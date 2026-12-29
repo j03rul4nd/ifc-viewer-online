@@ -23,7 +23,7 @@ export const wordsOf = (a: At): MessageWords => ({ hello: (x) => a('Hello, {{who
 /** The words, with the links of what is asked about, and who can open them: '' when there are none or everybody who has to can. */
 export function useWords(a: At): { words: MessageWords; reach: (list: readonly Entry[]) => string } {
   const l = useL(), { linkOf, live } = useLinker()
-  const of = (e: Entry): Array<{ text: string; reach: Reach }> => (workIn(e)?.links ?? []).flatMap((x) => { if (x.type !== 'options' || !x.parent) return []; const { url, reach } = linkOf({ kind: 'options', project: x.parent, id: x.id }); return url ? [{ text: `${x.label}: ${url}`, reach }] : [] })
+  const of = (e: Entry): Array<{ text: string; reach: Reach }> => (workIn(e)?.links ?? []).flatMap((x) => { if (x.type !== 'options' || !x.parent) return []; const { url, reach } = linkOf({ kind: 'options', project: x.parent, id: x.id }); /* For somebody who has not the project it opens nothing: the message says it all in words. */ return url && (reach === 'company' || reach === 'soon') ? [{ text: `${x.label}: ${url}`, reach }] : [] })
   return {
     words: { ...wordsOf(a), links: (e) => of(e).map((x) => x.text) },
     reach: (list) => { const bad = list.flatMap(of).find((x) => x.reach !== 'company'); return bad ? `${l('The link')}: ${reachText(l, bad.reach, live, 'options')}` : '' },
