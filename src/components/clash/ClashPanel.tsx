@@ -25,6 +25,7 @@ import {
 } from '../../lib/clash/model'
 import { runMatrix, type RunProgress } from '../../lib/clash/run'
 import type { CollectModel } from '../../lib/clash/collect'
+import { isRoundOn } from '../../lib/workspace/round/flag'
 import { clashTitle, clashesToBcfTopics, coordinationReportHtml } from '../../lib/clash/export'
 import { applySuppression, parseRuleList, type SuppressRule } from '../../lib/clash/suppress'
 import { estimateCost, sortByCost, totalCost } from '../../lib/clash/cost'
@@ -141,6 +142,8 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
   }, [team, getToken, pKey, paidSource])
 
   const [brandLogo, setBrandLogo] = useState<string | null>(() => loadBrandLogo())
+  /** In the workspace the report is in sentences, and money is there only when it is asked for. */
+  const words = isRoundOn(), [costs, setCosts] = useState(false)
   const [panel, setPanel] = useState<'none' | 'matrix' | 'rules'>('none')
   const [progress, setProgress] = useState<RunProgress | null>(null)
   const [shotProgress, setShotProgress] = useState<{ done: number; total: number } | null>(null)
@@ -243,23 +246,23 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
     // Pictures first, window after: a new tab takes focus, and a tab in the
     // background stops drawing, so every picture would be the same frame.
     const shots: Record<string, string> = {}
-    const viewer = viewerApiRef.current
+    const viewer = viewerApiRef.current, plain = words ? await import('./words-report') : null
     if (withShots && viewer?.takeSnapshot) {
       const open = shown.filter((r) => { const s = records[r.key]?.status ?? 'new'; return s === 'new' || s === 'active' })
-      const top = sortByCost(open).slice(0, SHOTS)
+      const top = (plain ? plain.deepestFirst(open) : sortByCost(open)).slice(0, SHOTS)
       const cam = viewer.getCameraViewpoint?.() ?? null
       setShotProgress({ done: 0, total: top.length })
       for (const [i, r] of top.entries()) {
-        await focusClash(viewer, r, false, false)
+        if (plain) await paintPair(viewer, r, plain.PAIR); else await focusClash(viewer, r, false, false)
         await settle(450)
         try { const img = viewer.takeSnapshot(0.6); if (img) shots[r.key] = await toJpeg(img) } catch { /* no image for this one */ }
         setShotProgress({ done: i + 1, total: top.length })
       }
-      try { clearFocus(viewer); if (cam) viewer.setCameraLookAt(cam.position, cam.target, false) } catch { /* fine */ }
+      try { if (plain) await viewer.setSpotlight(null); clearFocus(viewer); if (cam) viewer.setCameraLookAt(cam.position, cam.target, false) } catch { /* fine */ }
       setShotProgress(null)
     }
     trackClashExported({ format: 'report' })
-    const html = coordinationReportHtml({ lang, project: models.map((m) => m.fileName).join(', '), results: shown, records, testName, shots, trend, suppressed, brandLogo })
+    const html = plain ? plain.clashReportHtml({ lang, files: models.map((m) => m.fileName), results: shown, records, shots, logo: brandLogo, costs }) : coordinationReportHtml({ lang, project: models.map((m) => m.fileName).join(', '), results: shown, records, testName, shots, trend, suppressed, brandLogo })
     const w = window.open('', '_blank')
     if (!w) {
       // Pop-up blocked (we are no longer inside the click): hand over the file.
@@ -302,7 +305,7 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
               {results.length > 0 && <button type="button" className={btn} onClick={() => exportBcf('3.0')} title={t('exportBcfHint')}>{t('exportBcf3')}</button>}
               {results.length > 0 && <button type="button" className={btn} onClick={exportCsv} data-testid="clash-csv">{t('exportCsv')}</button>}
               {results.length > 0 && <button type="button" className={btn} onClick={() => void openReport(true)} data-testid="clash-report">{t('exportReport')}</button>}
-              {results.length > 0 && <div className="basis-full"><BrandLogoField logo={brandLogo} onChange={setBrandLogo} /></div>}
+              {results.length > 0 && <div className="basis-full"><BrandLogoField logo={brandLogo} onChange={setBrandLogo} />{words && <CostsToo on={costs} onChange={setCosts} lang={lang} />}</div>}
             </>
           )}
         </div>
@@ -484,6 +487,24 @@ function clearFocus(viewer: ViewerAPI | null): void {
   try { viewer.isolateElements([], false) } catch { /* viewer gone */ }
   try { viewer.setIdsHighlights([], false) } catch { /* viewer gone */ }
   clearBox(viewer)
+}
+
+/** Each of the two in its colour and the rest pale, framed: the picture of the report in words. */
+async function paintPair(viewer: ViewerAPI, r: ClashResult, colours: readonly [string, string]): Promise<void> {
+  try {
+    const groups = await Promise.all([r.a, r.b].map(async (e, k) => {
+      const fm = viewer.getFragmentsModel(e.modelId) as { getItemsChildren?: (ids: number[]) => Promise<number[]> } | null
+      return { modelId: e.modelId, ids: [e.localId, ...(await fm?.getItemsChildren?.([e.localId]).catch(() => [] as number[]) ?? []).slice(0, 2000)], color: colours[k] }
+    }))
+    await viewer.setSpotlight(groups)
+    const [ba, bb] = await Promise.all([r.a, r.b].map((e) => viewer.getElementsBox([e.localId], e.modelId).catch(() => null))), shot = clashShot(r.point, ba, bb)
+    viewer.setCameraLookAt(shot.position, shot.target, false)
+  } catch { /* viewer busy: this one goes without its picture */ }
+}
+function CostsToo({ on, onChange, lang }: { on: boolean; onChange: (on: boolean) => void; lang: string }) {
+  const [text, setText] = useState('')
+  useEffect(() => { let live = true; void import('./words-report').then((m) => { if (live) setText(m.reportText(lang, 'With what it costs, estimated')) }); return () => { live = false } }, [lang])
+  return text ? <label className="mt-1.5 flex items-center gap-2 min-h-[28px] text-[12px]"><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="accent-[var(--accent)]" />{text}</label> : null
 }
 
 async function focusClash(viewer: ViewerAPI | null, r: ClashResult, animate = true, shoot = true): Promise<void> {
