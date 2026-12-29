@@ -11,13 +11,14 @@ import type { Frame } from '../frame'
 import type { PlanPoint } from '../types'
 import type { World } from '../world'
 import type { Corners } from './seat'
+import type { Limits } from '../weather/days'
 
 /** What is taken from each side, in parts of the drawing: left, top, right, bottom. */
 export type Cut = [number, number, number, number]
 /** The same point on the drawing, in widths of it from its top left corner with y up, and in the world. */
 export interface Pin { from: PlanPoint; to: World }
 export interface BroughtSaid {
-  of: 'drawing' | 'map' | 'land' | /** Where the project is, when no model says it. */ 'place'
+  of: 'drawing' | 'map' | 'land' | /** Where the project is, when no model says it. */ 'place' | /** What somebody does not want to go over. */ 'weather'
   name: string; on: boolean; opacity: number
   /** Of a drawing: its file, its page, and what puts it in its place: its corners, or what somebody pressed. */
   proof: string; page: number; corners: Corners | null; pins: Pin[]
@@ -28,9 +29,11 @@ export interface BroughtSaid {
   /** A map that is drawn over the ground, and is not the ground. */ over: boolean
   day: string; /** 'name': nobody said it, it was read in the name of its file. */ dayBy: 'name' | ''; source: string; licence: string
   at: World; gone: boolean
+  limits: Limits
 }
 export interface Drawing { id: string; name: string; proof: string; page: number; on: boolean; opacity: number; corners: Corners | null; pins: Pin[]; system: string; guessed: boolean; cut: Cut | null; up: number; day: string; dayBy: 'name' | ''; source: string; licence: string; /** When and who. */ when: string; by: string }
 
+export const WEATHER_ID = 'brought:the-weather'
 export const broughtId = (id: string): string => `brought:${id}`
 const PLACE = 'the-place'
 export const PLACE_ID = broughtId(PLACE)

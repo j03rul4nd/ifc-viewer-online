@@ -21,7 +21,7 @@ import { NOTHING, type Here, type Pin, type Theirs, type UseTheirs } from '../la
 import { isSiteOn } from '../../../../../lib/evidence/flag'
 import { openWorkspace } from '../../MyChecklist'
 import { ownPath } from '../../site/path'
-import { besideOf } from '../../../../../lib/evidence/own/said'
+import { besideOf, WEATHER_ID } from '../../../../../lib/evidence/own/said'
 import { datedOf } from '../../../../../lib/evidence/own/then'
 import { allGrounds } from '../../../../../lib/evidence/own-ground'
 import { useMap } from '../../../../../lib/evidence/store'
@@ -32,10 +32,11 @@ import { Rows } from './Rows'
 import { spanDays, useP } from './strings'
 import Thing from './Thing'
 import { useFaces } from './useFaces'
+import { useWeather, weatherLane } from './useWeather'
 import Write from './Write'
 
-const Files = page(() => import('../../all-work/Files')), Changed = page(() => import('./Changed'))
-type Open = { k: 'thing'; key: string; from?: Open } | { k: 'list'; title: string; keys: string[] } | { k: 'moved' } | { k: 'changed' } | null
+const Files = page(() => import('../../all-work/Files')), Changed = page(() => import('./Changed')), Weather = page(() => import('./Weather'))
+type Open = { k: 'thing'; key: string; from?: Open } | { k: 'list'; title: string; keys: string[] } | { k: 'moved' } | { k: 'changed' } | { k: 'weather' } | null
 const asked = (k: string): string => new URLSearchParams(location.search).get(k) ?? ''
 const NONE: Beginning[] = []
 
@@ -64,7 +65,8 @@ const usePeopleOn: UseTheirs = (here: Here): Theirs => {
   const shift = useCallback((e: Entry, from: string, to: string): void => { void act([[e, { start: from, due: to }]]) }, [act])
   const ground = useMemo(() => (first && isSiteOn() && places !== 'loading' ? groundLane(p, places.rows, first, last, (x) => openWorkspace(ownPath(projectId, x))) : null), [p, places, first, last, projectId])
   const map = useMap(projectId), maps = useMemo(() => (first && isSiteOn() && places !== 'loading' && map && map !== 'loading' ? mapsLane(p, datedOf(allGrounds(map.own), besideOf(places.rows), map.base?.id ?? null), first, last, (x) => openWorkspace(ownPath(projectId, x))) : null), [p, places, map, first, last, projectId])
-  const lanes = useMemo(() => (first ? [issueLane(draw, issues, first, last, week), stagesLane(draw, stages, mine, looks ? undefined : shift), notesLane(draw, work, first, last), ground, maps].flatMap((l) => l ?? []) : []), [draw, issues, stages, mine, work, first, last, week, shift, looks, ground, maps])
+  const said = places === 'loading' || !isSiteOn() ? null : places.rows, sky = useWeather(all.projects.find((x) => x.id === projectId), said, open?.k === 'weather'), rain = useMemo(() => (first ? weatherLane(p, sky.forecast, sky.limits, first, last, () => setOpen({ k: 'weather' })) : null), [p, sky.forecast, sky.limits, first, last, setOpen])
+  const lanes = useMemo(() => (first ? [issueLane(draw, issues, first, last, week), stagesLane(draw, stages, mine, looks ? undefined : shift), notesLane(draw, work, first, last), ground, maps, rain].flatMap((l) => l ?? []) : []), [draw, issues, stages, mine, work, first, last, week, shift, looks, ground, maps, rain])
   const pins = useMemo((): Pin[] => (day ? pinsOf(draw, issues, work, day, has) : []), [draw, issues, work, day, has])
   const faces = useFaces(here)
 
@@ -82,17 +84,19 @@ const usePeopleOn: UseTheirs = (here: Here): Theirs => {
     if (o.k === 'thing') { const e = all.by.get(o.key); return e ? { title: e.title, body: <Thing key={e.key} e={e} all={all} here={here} begins={begins} stages={stages} looks={looks} names={names} onOpen={thing} onStage={stage} /> } : null }
     if (o.k === 'list') return { title: o.title, body: <Rows looks={looks} list={o.keys.flatMap((k) => all.by.get(k) ?? [])} all={all} onOpen={thing} moved={(e) => moved.get(e.key) ?? null} /> }
     if (o.k === 'moved') return { title: t('What the plan has moved'), body: <Rows looks={looks} list={told} all={all} onOpen={thing} moved={(e) => moved.get(e.key) ?? null} more={(e) => { const m = moved.get(e.key); return !m ? '' : m.is === 'gone' ? t('Its piece is not there any more') : `${spanDays(m.was, m.was, lang)} → ${spanDays(m.now, m.now, lang)}` }} /> }
+    if (o.k === 'weather') return { title: t('The weather here'), body: <Suspense fallback={null}><Weather w={sky} looks={looks} onPlace={() => openWorkspace(ownPath(projectId))} onLimits={async (limits) => (await tellRows(projectId, all.me, 'person', [{ id: WEATHER_ID, kind: 'brought', set: { of: 'weather', limits } }])) !== null} /></Suspense> }
     const project = all.projects.find((x) => x.id === projectId)
     return { title: t('What has changed'), body: <Suspense fallback={null}><Changed list={changesOf(places === 'loading' ? [] : places.rows, mine)} rows={places === 'loading' ? [] : places.rows} all={all} projectId={projectId} looks={looks} onOpen={thing} versions={(project?.deliveries ?? []).map((d) => ({ at: d.at, name: `${d.fileName} ${d.label}`.trim() }))} /></Suspense> }
   }
-  const said = open && sideOf(open)
+  const beside = open && sideOf(open)
   return {
     lanes, pins, ...faces,
-    side: said ? { ...said, close: () => setOpenNow(null) } : null,
+    side: beside ? { ...beside, close: () => setOpenNow(null) } : null,
     rest: day && (near.length > 0 || told.length > 0) ? <Rest way={way} moved={told.length} all={all} day={day} onOpen={intoWay} onMoved={() => setOpen({ k: 'moved' })} /> : undefined,
     write: day && !looks && all.ready ? (at) => <Write key={at.pieces[0]?.guid ?? 'bar'} moved={moved} all={all} here={here} at={at} entries={mine} onOpen={thing} begins={at.pieces.length ? ask(first, last).find((b) => b.guid === at.pieces[0].guid && b.model === at.pieces[0].model)?.day ?? '' : ''} /> : undefined,
     menu: (close) => <>
       <MenuItem onClick={() => { close(); setOpen({ k: 'changed' }) }}>{t('What has changed')}</MenuItem>
+      {said && <MenuItem onClick={() => { close(); setOpen({ k: 'weather' }) }}>{t('The weather here')}</MenuItem>}
       {!looks && <MenuItem onClick={() => { close(); setFiles('bring') }}>{t('Bring issues from a BCF file')}</MenuItem>}
       {issues.length > 0 && <MenuItem onClick={() => { close(); setFiles('bcf') }}>{t('Take the issues in a BCF file')}</MenuItem>}
     </>,
