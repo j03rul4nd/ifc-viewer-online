@@ -147,8 +147,8 @@ function mark(l: Look, how: How): number {
   return 2 * sat(got[0], need) + 2 * sat(got[1], need) + (least < LEAST_SHARE ? -3 : 0) + (how !== 'solid' ? 0.6 : l.clear ? 1.5 : 0) + 0.8 * sat(l.line, 10) - (how === 'solid' ? 4 * Math.max(0, fills - 0.5) : 2 * Math.max(0, fills - 0.7)) - (how === 'solid' ? 0 : 0.4)
 }
 
-/** How to draw two that do not touch: solid, or it would look as if one still went into the other. Only when one hides the other, see-through. */
-export function howFrom(l: Look): How { return Math.min(...l.seen) >= (ENOUGH / 2) * l.of ? 'solid' : mark(l, 0) >= mark(l, 1) ? 0 : 1 }
+/** How to draw two that do not touch: solid, or it would look as if one still went into the other. Only when one hides the other, see-through: a thin pipe takes few dots and nobody hides it. */
+export function howFrom(l: Look): How { return [0, 1].every((k) => l.seen[k] >= (ENOUGH / 2) * l.of || (l.whole[k] > 0 && l.seen[k] >= 0.6 * l.whole[k])) ? 'solid' : mark(l, 0) >= mark(l, 1) ? 0 : 1 }
 
 /** From here, is the air between them seen? The way from one to the other with nothing on it, and one beside the other rather than behind. A duct that goes round a post is partly behind it from anywhere: what tells is the empty place. 0 to 2. */
 function air(l: Look): number {

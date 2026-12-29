@@ -75,3 +75,10 @@ it('mended by going round: from the chosen place the empty way between the post 
     expect(Math.min(...c.share)).toBeGreaterThan(0.01)
   }
 })
+it('mended: a thin pipe that nothing hides is not taken for a hidden one, and what hides it is', () => {
+  const stairs = box([-2, 0, -0.6], [0, 1.4, 0.6]), pipe = box([1.4, 1.9, -0.02], [3.4, 1.94, 0.02]), at: V3 = [0, 1.2, 0], from = { p: [0.6, 2.4, 7] as V3, t: at }, l = lookFrom(stairs, pipe, from, at, { ...lens, w: 160 })
+  expect(l.seen[1] / l.of).toBeLessThan(ENOUGH / 2)
+  expect(howFrom(l)).toBe('solid')
+  const behind = lookFrom(stairs, box([-1.6, 0.9, -1.6], [-0.4, 0.94, -1.56]), from, at, { ...lens, w: 160 })
+  expect(howFrom(behind)).toBe(0)
+})

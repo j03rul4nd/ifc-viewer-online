@@ -76,7 +76,7 @@ async function planOf(finder: AcrossFinder, q: AcrossModels, cam: { fovDeg: numb
   const colors = q.models.map((m, i) => m.color ?? COLORS[i] ?? COLORS[1]) as [string, string]
   // Mended: only what is said to be so and measured is drawn as such. See-through would look as if one still went into the other.
   const gap = led ? gapOf(...tris) : null, seen = best ? lookFrom(tris[0], tris[1], best, at, { fovDeg: cam.fovDeg, aspect, veil, w: 160 }) : null, how: How = twin || !best || !seen ? 'solid' : gap ? howFrom(seen) : best.how
-  const group = buildPair({ tris, colors: [colors[0], colors[1] ?? COLORS[1]], how, ...(gap && how === 'solid' ? { gap: [...gap.from, ...gap.to] } : {}), small: twin ? 1 : small, twin, more: [veil[0], veil[1]], cut: best && !twin ? cutLines(tris[0], tris[1], at, r * 1.6) : none, at, room: r * 1.3 })
+  const group = buildPair({ tris, colors: [colors[0], colors[1] ?? COLORS[1]], how, ...(gap ? { gap: [...gap.from, ...gap.to] } : {}), small: twin ? 1 : small, twin, more: [veil[0], veil[1]], cut: best && !twin ? cutLines(tris[0], tris[1], at, r * 1.6) : none, at, room: r * 1.3 })
   if (best && seen) {
     const got = twin ? seen.whole : shown(seen, how)
     return { models, group, pose: { p: best.p, t: best.t }, how, best, ...(gap ? { gap: gap.d } : {}), share: [got[0] / seen.of, got[1] / seen.of], ...(!twin && !led && apart(tris[0], tris[1], at) ? { apart: true } : {}) }
