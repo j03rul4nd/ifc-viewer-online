@@ -4,7 +4,7 @@
 // Pure. A name we have no word for is said as the file says it.
 
 import { exactOf, examplesOf } from './pattern-examples'
-import { ifcClassNameFromUpper } from '../ifc-type-names'
+import { ifcClassNameFromUpper } from '../ifc-class-names'
 import { isSubtypeOf } from './ifc-hierarchy'
 import type { IdsExceptCondition, IdsFacet, IdsRestriction, IdsSpecification, IdsValue } from './ids-types'
 import { ELEMENTS, PHRASES, PROPERTIES, SAY_LANGS } from './ids-say-words'

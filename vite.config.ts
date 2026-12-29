@@ -1,4 +1,4 @@
-import { opensWithoutViewer } from './src/lib/plain-home'
+import { opensWithoutViewer, opensWorkspace } from './src/lib/plain-home'
 import { VIEWER_ENGINE_TAG } from './scripts/seo/reader-assets'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -54,17 +54,24 @@ function announceViewerEngine(): import('vite').Plugin {
         const engine = find((id) => id.endsWith('/src/lib/viewer.ts'))
         if (!engine) throw new Error('[viewer-engine] the build has no chunk with src/lib/viewer.ts')
         const at = new Map(chunks.map((c) => [c.fileName, c]))
-        const files = new Set<string>()
-        const add = (name: string): void => {
-          if (files.has(name) || html.includes(name) || !at.has(name)) return
-          files.add(name)
-          at.get(name)!.imports.forEach(add)
-        }
-        add(engine.fileName)
         const base = process.env.BASE_PATH || '/'
-        const list = JSON.stringify([...files].map((f) => base + f))
-        return html.replace('</head>', () => `${VIEWER_ENGINE_TAG}(function(){var plain=(${opensWithoutViewer.toString()})(location),files=${list};
+        const listOf = (ids: string[], from = 0): string => {
+          const files = new Set<string>()
+          const add = (name: string): void => {
+            if (files.has(name) || html.includes(name) || !at.has(name)) return
+            files.add(name)
+            at.get(name)!.imports.forEach(add)
+          }
+          for (const id of ids) { const c = find((m) => m.endsWith(id)); if (c) add(c.fileName) }
+          return JSON.stringify([...files].filter((f) => at.get(f)!.code.length >= from).map((f) => base + f))
+        }
+        const list = listOf(['/src/lib/viewer.ts'])
+        // The workspace comes in three steps, each asking for the next: the big ones named
+        // here come at once. Only the big ones: this list travels in every page.
+        const work = listOf(['/src/components/workspace/Door.tsx', '/src/components/workspace/WorkspacePreview.tsx'], 60_000)
+        return html.replace('</head>', () => `${VIEWER_ENGINE_TAG}(function(){var work=(${opensWorkspace.toString()})(location),plain=work||(${opensWithoutViewer.toString()})(location),files=${list};
 function link(rel){files.forEach(function(f){var l=document.createElement('link');l.rel=rel;l.crossOrigin='';if(rel==='prefetch')l.as='script';l.href=f;document.head.appendChild(l)})}
+if(work){var engine=files;files=${work};link('modulepreload');files=engine}
 if(!plain){link('modulepreload');return}
 var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
 addEventListener('load',function(){setTimeout(function(){link(document.createElement('link').relList.supports('prefetch')?'prefetch':'modulepreload')},2500)})})()</script>

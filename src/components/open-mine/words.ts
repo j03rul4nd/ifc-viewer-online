@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ELEMENT_KINDS } from '../../lib/command-search/ifc-words'
-import { ifcClassNameFromUpper } from '../../lib/ifc-type-names'
+import { ifcClassNameFromUpper } from '../../lib/ifc-class-names'
 import { classOf } from '../../lib/open-mine/see'
 import type { Told } from '../../lib/open-mine/state'
 import { many, useA } from './strings'

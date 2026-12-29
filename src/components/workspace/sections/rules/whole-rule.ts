@@ -10,7 +10,7 @@
 import type { EirRule, EirSeverity } from '../../../../lib/eir/eir-types'
 import { ruleToSpec } from '../../../../lib/eir/eir-compiler'
 import type { IdsSpecification } from '../../../../lib/ids/ids-types'
-import { ifcClassNameFromUpper } from '../../../../lib/ifc-type-names'
+import { ifcClassNameFromUpper } from '../../../../lib/ifc-class-names'
 
 interface WholeRule { id: string; type: 'ids'; entity: string; severity: EirSeverity; spec: IdsSpecification }
 

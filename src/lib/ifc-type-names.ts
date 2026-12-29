@@ -29,13 +29,5 @@ export function ifcClassNameFromCode(code: number): string | undefined {
   return cache.get(code)
 }
 
-let byUpper: Map<string, string> | null = null
-
-/** 'IFCDISTRIBUTIONCHAMBERELEMENT' → 'IfcDistributionChamberElement', or undefined. */
-export function ifcClassNameFromUpper(upper: string): string | undefined {
-  if (!byUpper) {
-    cache ??= build()
-    byUpper = new Map([...cache.values()].map((n) => [n.toUpperCase(), n]))
-  }
-  return byUpper.get(upper.toUpperCase())
-}
+/** The names alone live apart: they do not need web-ifc. */
+export { ifcClassNameFromUpper } from './ifc-class-names'

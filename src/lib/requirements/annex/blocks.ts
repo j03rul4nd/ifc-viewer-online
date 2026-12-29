@@ -6,7 +6,7 @@
 //
 // Pure.
 
-import { ifcClassNameFromUpper } from '../../ifc-type-names'
+import { ifcClassNameFromUpper } from '../../ifc-class-names'
 
 type Pages = Array<{ name: string; rows: string[][] }>
 /** One set of one object. `entity` '' = every element. */

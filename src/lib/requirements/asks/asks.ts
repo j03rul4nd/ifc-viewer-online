@@ -8,7 +8,7 @@
 // element" is written as the list of classes, because an IDS has no word for it.
 
 import type { IdsFacet, IdsRequirement, IdsSpecification, IdsValue } from '../../ids/ids-types'
-import { ifcClassNameFromUpper } from '../../ifc-type-names'
+import { ifcClassNameFromUpper } from '../../ifc-class-names'
 
 export const ASK_VERSIONS = ['IFC4', 'IFC4X3_ADD2', 'IFC2X3'] as const
 export type AskVersion = (typeof ASK_VERSIONS)[number]

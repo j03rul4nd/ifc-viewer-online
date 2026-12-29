@@ -8,7 +8,7 @@
 // Pure: rows of text in, what was found out, always with the sheet and the row
 // it came from. What is not understood is counted, never guessed.
 
-import { ifcClassNameFromUpper } from '../../ifc-type-names'
+import { ifcClassNameFromUpper } from '../../ifc-class-names'
 import { isSubtypeOf, type IfcSchemaKey } from '../../ids/ifc-hierarchy'
 
 export interface FoundRule {

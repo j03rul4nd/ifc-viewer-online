@@ -66,7 +66,7 @@ export async function checkFile(
     const { doc, result } = await withRetry(signal, () => runIds(check.xml, file.bytes, { signal, fullList: true, anyVersion: true, onProgress: (n) => onPhase?.('ids', n) }))
     const failed = result.specs.filter((s) => s.status === 'fail').slice(0, 50)
     // The names come with the whole IFC schema: loaded here, not with the screens.
-    const { ifcClassNameFromUpper } = await import('../../ifc-type-names')
+    const { ifcClassNameFromUpper } = await import('../../ifc-class-names')
     // Every element that fails, not only the first 200 of each rule.
     requirements = fromSpecs(failed.map((s) => ({ name: s.name, failures: [...listedFailures(s)] })), ifcClassNameFromUpper)
     lines = Math.max(lines, result.unreadableEntities ?? 0)
