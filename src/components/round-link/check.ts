@@ -119,8 +119,8 @@ export async function showCheck(root: HTMLElement, packed: string, { lang, gone,
   // ── The answer ──
   function result(c: Checked, r: RulesSheet, words: Awaited<ReturnType<typeof wordsIn>>): void {
     const n = c.main + c.more, status = el('p', { role: 'status', class: 'status' }), manual = el('textarea', { class: 'manual', readonly: true, rows: '8', hidden: true })
-    const title = c.says === 'meets' ? say('Yes, it passes') : c.says === 'clean' ? say('Yes, nothing comes up') : c.says === 'unsure' ? say('It cannot be said yet: a part was not checked')
-      : c.says === 'below' ? many('It does not pass yet: 1 thing', 'It does not pass yet: {{n}} things', n) : many('Not clean yet: 1 thing comes up', 'Not clean yet: {{n}} things come up', n)
+    const title = c.says === 'meets' ? say('Yes, it passes') : c.says === 'clean' ? say('Nothing to correct was found') : c.says === 'unsure' ? say('It cannot be said yet: a part was not checked')
+      : c.says === 'below' ? many('It does not pass yet: 1 thing', 'It does not pass yet: {{n}} things', n) : many('There is 1 thing to correct', 'There are {{n}} things to correct', n)
     const facts = [`${say('Score: {{score}} of 100', { score: c.score })}${c.min === undefined ? '' : `, ${say('the least accepted is {{min}}', { min: c.min })}`}`, c.ids && say('Requirements not met: {{n}} of {{of}}', { n: num(c.ids.failed), of: num(c.ids.total) })].filter((x): x is string => !!x)
     const free = c.min === undefined && !c.ids && !c.blind.ids ? say('The project sets no minimum: whoever sent you the link decides.') : ''
     // An IDS for walls says nothing against a file without one: whoever chose the wrong file reads it here.

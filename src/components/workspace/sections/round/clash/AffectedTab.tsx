@@ -70,7 +70,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     </div>
   )
 
-  const old = run.sides.length, name = (k: number): string => `${sideText(run, k === old ? a.d : k, tr)} ${told.run.sides[k].label}`, m = (v: number): string => metres(v, tr.lang)
+  const old = run.sides.length, by = sideText(run, a.d, tr), name = (k: number): string => `${k !== old ? sideText(run, k, tr) : /* Known by its file: the version before had another one. */ by === run.sides[a.d].fileName ? a.from.fileName : by} ${told.run.sides[k].label}`, m = (v: number): string => metres(v, tr.lang)
   const n = who.reduce((x, w) => x + w.n, 0), solved = a.counts.reduce((x, k) => x + k.solved, 0), finish = a.counts.reduce((x, k) => x + (k.finish ?? 0), 0), loose = looseSides(run, a.d), doubt = !!run.notChecked.length || loose.out.length + loose.unsure.length > 0
   /** It moved, and today they all fit, or somebody who looked said so: there is nothing to warn of. */
   const seated = !!run.seats?.length && run.seats.every((s) => s.ok)

@@ -42,6 +42,7 @@ export default function ClashCell({ project: p, d, current, onSeen }: { project:
       : <p>{c.verdict === 'none' ? o('None was found.') : c.unseen ? o('It is not known: its model could not be measured.') : c.verdict === 'apart' ? o('It is not known: the models do not meet in space.') : c.verdict === 'loose' ? o('It is not known: nobody has said if the models are well placed.') : o('It is not known: no model could be measured.')}</p>}
     {c.withs.length > 0 && !c.unseen && <Dim>{o('With {{list}}', { list: names(c.withs) })}</Dim>}
     {c.verdict === 'found' && c.loose && <Dim>{c.loose === 'out' ? o('To be confirmed: one of the models is out of its place.') : o('To be confirmed: nobody has said if the models are well placed.')}</Dim>}
+    {isSiteOn() && (c.verdict === 'loose' || (c.verdict === 'found' && c.loose)) && <Link onClick={() => openWorkspace(fitsPath(p.id))}>{o('See how they fit')}</Link>}
     {c.out.length > 0 && <Dim>{o('Not looked at: {{list}}', { list: names(c.out) })}</Dim>}
   </>, t && <>{t.watch.map((x) => <p key={x} data-testid="rests" className="font-medium text-[var(--warn)]">{x}</p>)}{t.watch.length > 0 && isSiteOn() && <Link onClick={() => openWorkspace(`${roundPath(p.id, d.id)}?view=affected`)}>{o('See which')}</Link>}{t.lines.map((x) => <p key={x}>{x}</p>)}{t.notes.map((x) => <Dim key={x}>{x}</Dim>)}{t.again && look(o('Look again'))}</>)
 }
