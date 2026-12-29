@@ -31,6 +31,13 @@ it('cut in half it is told by its folder, the others come in, and nothing of it 
   expect((await read({ [path]: strToU8(F.MARKUP21.slice(0, 600)) })).c).toMatchObject({ topics: [], broken: [F.T1] })
 })
 
+it('badly closed inside it is damaged, and one without a title does not change the title of here', async () => {
+  await comes(F.FILE21); const was = await one()
+  for (const bad of [F.MARKUP21.replace('</Title>', '</Titl>'), F.MARKUP21.replace('</Description>', '')]) expect((await read({ ...F.FILE21, [path]: strToU8(bad) })).c).toMatchObject({ topics: [], broken: [F.T1] })
+  await comes(edited(28, 'Ana', [`<Title>${TITLE[0]}</Title>`, ''])); expect((await one()).title).toBe(was.title)
+  const { p } = await read(edited(29, 'Ana', [`<Title>${TITLE[0]}</Title>`, ''])); expect(p.returned).toHaveLength(1); expect(JSON.stringify(p.returned[0].back)).not.toContain('title')
+})
+
 it('deleted here, it is not new: it comes in only if somebody says so, whole and with its number', async () => {
   await comes(F.FILE21); await I.changeIssue(F.T1, (i) => M.patchIssue(i, { assignee: 'Iván' }, 'Gael')); const was = await one(); await R.removeIssue(was, 'Marta')
   const { p } = await read(F.FILE21); expect([p.fresh.length, p.returned.length, p.gone.length]).toEqual([0, 0, 1]); expect(p.gone[0].gone).toMatchObject({ by: 'Marta', at: expect.any(String) })

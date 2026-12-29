@@ -20,11 +20,12 @@ export interface Tie { text: string; issue?: string; day?: string; paper?: strin
 /** Of a kind or a document that was not chosen, not even its name shows in the others. */
 export function tiesOf(p: Proof, job: Job, c: Pick<Choice, 'lang' | 'kinds' | 'docs'>): Tie[] {
   const { project, issues } = job, t: Tr = (x, v) => endT(c.lang, x, v), tr = trFor(c.lang), out: Tie[] = [], issue = (i: Issue): Tie => ({ text: bare(t('Issue {{n}}: {{title}}', { n: numOf(i), title: i.title })), issue: i.guid })
+  // What is not in the project any more was deleted by somebody: the client does not read its name.
   for (const s of spotsOf(p)) {
     // The tasks of whoever keeps the project are not of the folder: here nothing is told of them.
     if (s.to === 'task' || (s.to === 'issue' && !c.kinds.has('issues')) || (s.to === 'version' && !c.kinds.has('models'))) continue
-    if (s.to === 'issue') { if (job.quiet?.has(s.id)) continue; const i = issues.find((x) => x.guid === s.id); if (i) out.push(issue(i)); else if (s.name) out.push({ text: s.name }) }
-    else if (s.to === 'version') { const d = project.deliveries.find((x) => x.id === s.id); if (d && isOption(streamOf(d))) continue; if (d || s.name) out.push({ text: d ? versionName(tr, project, d) : s.name! }) }
+    if (s.to === 'issue') { if (job.quiet?.has(s.id)) continue; const i = issues.find((x) => x.guid === s.id); if (i) out.push(issue(i)) }
+    else if (s.to === 'version') { const d = project.deliveries.find((x) => x.id === s.id); if (d && isOption(streamOf(d))) continue; if (d) out.push({ text: versionName(tr, project, d) }) }
     else if (s.to === 'day') out.push({ text: dayText(s.id, c.lang), day: s.id }); else if (s.to === 'element') out.push({ text: s.name || t('A piece of the model') })
   }
   // To how many pieces is not said: it is known only by opening the table and the model.

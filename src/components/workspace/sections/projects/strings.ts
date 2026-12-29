@@ -118,6 +118,8 @@ Issues by rule|Problemas por regla|Problemes per regla|Problèmes par règle|Pro
 No issues found.|No se han encontrado problemas.|No s’han trobat problemes.|Aucun problème trouvé.|Keine Probleme gefunden.|Nessun problema trovato.|Nenhum problema encontrado.|問題は見つかりませんでした。|未发现问题。|ไม่พบปัญหา
 Show the elements|Ver los elementos|Veure els elements|Voir les éléments|Elemente anzeigen|Mostra gli elementi|Ver os elementos|要素を表示|显示构件|แสดงองค์ประกอบ
 and {{n}} more|y {{n}} más|i {{n}} més|et {{n}} de plus|und {{n}} weitere|e altri {{n}}|e mais {{n}}|ほか {{n}} 件|另有 {{n}} 个|และอีก {{n}}
+Comments before these ones, that are not here: {{n}}|Comentarios anteriores que no están aquí: {{n}}|Comentaris anteriors que no són aquí: {{n}}|Commentaires précédents qui ne sont pas ici : {{n}}|Frühere Kommentare, die hier nicht stehen: {{n}}|Commenti precedenti che non sono qui: {{n}}|Comentários anteriores que não estão aqui: {{n}}|ここにない以前のコメント：{{n}}|此处未列出的更早评论：{{n}}|ความคิดเห็นก่อนหน้าที่ไม่ได้อยู่ที่นี่: {{n}}
+Attached to it, and not in this document: {{list}}|Tiene adjunto, y no va en este documento: {{list}}|Té adjunt, i no va en aquest document: {{list}}|En pièce jointe, et pas dans ce document : {{list}}|Angehängt, aber nicht in diesem Dokument: {{list}}|Allegati, non inclusi in questo documento: {{list}}|Tem em anexo, e não vai neste documento: {{list}}|添付があり、この文書には含まれていません：{{list}}|附有以下文件，未包含在本文档中：{{list}}|มีไฟล์แนบ ซึ่งไม่ได้อยู่ในเอกสารนี้: {{list}}
 Whole file|Todo el archivo|Tot el fitxer|Fichier entier|Gesamte Datei|Intero file|Ficheiro inteiro|ファイル全体|整个文件|ทั้งไฟล์
 Compare|Comparar|Comparar|Comparer|Vergleichen|Confronta|Comparar|比較|比较|เปรียบเทียบ
 From|De|De|De|Von|Da|De|比較元|从|จาก

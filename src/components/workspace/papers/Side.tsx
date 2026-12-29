@@ -4,7 +4,8 @@
 import { Suspense, useEffect, useState } from 'react'
 import { MapPin, Pencil, TriangleAlert } from 'lucide-react'
 import { fmtBytes } from '../../../lib/workspace/cde/model'
-import { olderSaid } from '../../../lib/evidence/spots'
+import { newestOf, olderSaid } from '../../../lib/evidence/spots'
+import type { Proof } from '../../../lib/evidence/types'
 import type { Datum } from '../../../lib/workspace/papers/items'
 import type { Found } from '../../../lib/workspace/papers/note'
 import { sayLabel, sayMessage, sayPaper, type NoteSaid, type Tint } from '../../../lib/workspace/papers/order'
@@ -15,6 +16,7 @@ import type { Message } from '../../../lib/workspace/threads/model'
 import Places from '../attach/Places'
 import { CameBack } from '../together/TookBack'
 import SameAsk from '../attach/SameAsk'
+import { page } from '../page'
 import { folderOf } from '../attach/find'
 import { longDay, shortDay } from '../dates'
 import { wsLocale } from '../i18n'
@@ -33,6 +35,8 @@ import { kindOfPaper, money } from './words'
 import { paperThing } from '../../../lib/workspace/theirs/fields'
 import { isRoundOn } from '../../../lib/workspace/round/flag'
 import { page } from '../page'
+
+const PickPaper = page(() => import('../attach/PickPaper'))
 
 const OwnBlock = page(() => import('../theirs/OwnBlock'))
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]', link = `text-left text-[var(--accent-text)] hover:underline underline-offset-2 rounded-[6px] [overflow-wrap:anywhere] min-h-[44px] sm:min-h-[28px] ${ring}`
@@ -68,6 +72,7 @@ export function Write({ x, half, onSay, onEnd }: { x: Paper; half: string; onSay
 interface Props { project: Project; m: Model; x: Paper; acts: Acts; onFrom: (f: Found<unknown>) => void; onOpen: (id: string) => void; onAttach: () => void; onNewLabel: (ids: string[], name: string, tint: Tint) => void }
 export default function Side({ project, m, x, acts, onFrom, onOpen, onAttach, onNewLabel }: Props) {
   const y = useY(), { p, i, k, at, newest } = x, d = i.data, half = halfKey(project.id, p.id), [writing, setWriting] = useState(() => draft(half) !== null), scan = k?.note?.is === 'scan', isNote = k?.note?.is === 'note', any = !!(d.supplier || d.number || d.day || d.total || d.net), me = loadPerson(), { on: together, people, me: mine } = useTogether(), older = olderSaid(p), before = older ? m.by.get(older) : undefined, talk = m.order.talk(p.id)
+  const [picking, setPicking] = useState(false), [after, setAfter] = useState<{ p: string; old: Proof } | null>(null)
   // What was left half written is here again, open.
   useEffect(() => setWriting(draft(half) !== null), [half])
   const say = (set: Partial<NoteSaid>): Promise<boolean> => acts.tell(sayPaper([p.id], set), y('What {{name}} says is changed.', { name: i.name }))
@@ -91,10 +96,12 @@ export default function Side({ project, m, x, acts, onFrom, onOpen, onAttach, on
       {isRoundOn() && <Suspense fallback={null}><OwnBlock on="document" projectId={project.id} thing={paperThing(p.id)} name={i.name} people={together ? people.map((q) => nameOf(q.id, people)).filter(Boolean) : me ? [me] : []} /></Suspense>}
       <section>{head(y('What it is attached to'))}{at.length ? <Places project={project} at={at} /> : <p className="text-[var(--text-dim)]">{y('Nothing yet.')}</p>}<button type="button" onClick={onAttach} className={link}>{y('Attach it to something')}</button></section>
       <section>{head(y('Versions'))}
-        {newest ? <p><span className="font-medium">{y('This one is not the valid one.')}</span> <button type="button" onClick={() => onOpen(newest.id)} className={link}>{y('Open the newest: {{name}}', { name: m.by.get(newest.id)?.i.name ?? newest.name })}</button></p> : <p>{before ? y('This is the valid one.') : y('There is only this one.')}</p>}
+        {newest ? <p><span className="font-medium">{y('This one is not the valid one.')}</span> <button type="button" onClick={() => onOpen(newest.id)} className={link}>{y('Open the newest: {{name}}', { name: m.by.get(newest.id)?.i.name ?? newest.name })}</button></p> : <p>{before ? y('This is the valid one.') : y('Nobody has said that there is another one.')}</p>}
         {before && <p><button type="button" onClick={() => onOpen(before.p.id)} className={link}>{y('The one before: {{name}}', { name: before.i.name })}</button></p>}
         <CameBack id={p.id} className="mt-1.5" />
-        <SameAsk projectId={project.id} every={m.papers} p={p} act={(w) => acts.act(w)} className="mt-1.5" /></section>
+        {after?.p === p.id ? <SameAsk key={after.old.id} picked={after.old} projectId={project.id} every={m.papers} p={p} act={(w) => { setAfter(null); acts.act(w) }} className="mt-1.5" /> : <SameAsk projectId={project.id} every={m.papers} p={p} act={(w) => acts.act(w)} className="mt-1.5" />}
+        {!older && p.kind === 'document' && m.papers.length > 1 && <button type="button" onClick={() => setPicking(true)} className={link}>{y('It is a newer version of…')}</button>}
+        {picking && <Suspense fallback={null}><PickPaper title={y('Which one does it take the place of?')} papers={m.papers.filter((q) => q.kind === 'document' && olderSaid(q) !== p.id && newestOf(m.papers, p.id)?.id !== q.id)} here={[p]} onPick={(q) => { setPicking(false); setAfter({ p: p.id, old: q }) }} onClose={() => setPicking(false)} /></Suspense>}</section>
       {(me || talk.length > 0) && <Fold open={talk.length > 0} testid="paper-talk" label={talk.length ? y('What is said of it: {{n}}', { n: talk.length }) : y('Say something about it')}>
         <Threads messages={talk} me={me} people={together ? people.filter((q) => q.id !== mine).map((q) => nameOf(q.id, people)).filter(Boolean) : []} draftOf={`paper|${project.id}|${p.id}`} onChange={async (l: Message[]) => { const had = new Set(talk.map((t) => t.id)); let ok = true; for (const q of l) if (!had.has(q.id)) ok = (await import('../../../lib/evidence/rows').then((r) => r.tellRows(project.id, me, 'person', sayMessage(p.id, q)))) !== null && ok; return ok }} /></Fold>}
       <section>{head(y('The file'))}<p className="[overflow-wrap:anywhere]">{[fmtBytes(p.bytes, wsLocale()), sizeText(y, k), folderOf(p.from)].filter(Boolean).join(' · ')}</p><p className="text-[var(--text-dim)]">{p.by.trim() ? y('Brought by {{name}} on {{day}}', { name: p.by.trim(), day: shortDay(p.addedAt) }) : y('Brought on {{day}}', { day: shortDay(p.addedAt) })}</p>{i.name !== p.name && <p className="text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="name-came">{y('It came as {{name}}', { name: p.name })}</p>}</section>

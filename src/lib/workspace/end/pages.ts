@@ -14,6 +14,7 @@ import { howMany, rulesSaid } from '../round-send/rules-said'
 import { day as dayText, trFor } from '../round-send/strings'
 import { localDayOf } from '../../site/local-date'
 import { hasHour } from '../../evidence/facts'
+import { isAt } from '../../evidence/spots'
 import { esc as escXml } from '../bcf/xml'
 import { foundIn } from './found'
 import { chosenIn, issuesOf, talkOf } from './job'
@@ -96,9 +97,13 @@ export function issuePage(f: Folder, i: Issue, path: string): string {
   const { t } = f, of = optionIn(f, i), title = `${i.n} · ${i.title}`, facts: Array<[string, string]> = [[t('Who had it'), i.assignee || t('Nobody')], [t('Opened'), dotted([at(f, i.created), i.author])], ...(i.due ? [[t('It had to be done by'), dayText(i.due, f.lang)] as [string, string]] : [])]
   const pictures = i.viewpoints.flatMap((v) => { const u = f.pictures[v.guid]; return u && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u) ? [`<p class="v"><img src="${u}" alt="${esc(t('Picture of the issue: {{title}}', { title: i.title }))}"></p>`] : [] })
   const mine = (l: readonly Tie[]): boolean => l.some((x) => x.issue === i.guid), photos = f.days.flatMap((d) => d.photos.filter((p) => mine(p.ties)).map((p) => ({ p, d }))), papers = [...f.documents, ...f.plans].filter((x) => mine(x.ties))
+  // A file of the issue that has a newer one: the last one is here in its place. The ones that did not go are counted, without their names.
+  const its = [...f.job.photos, ...f.job.documents, ...f.job.plans].map((x) => x.p).filter((p) => isAt(p, 'issue', i.guid) || i.site?.proof === p.id), inn = new Map([...f.documents, ...f.plans].map((x) => [x.x.p.id, x])), went = new Set([...inn.keys(), ...photos.map((x) => x.p.x.p.id)])
+  const instead = [...new Set(its.filter((p) => !went.has(p.id)).flatMap((p) => inn.get(f.job.later.get(p.id)?.now.id ?? '') ?? []))].filter((x) => !papers.includes(x)), off = its.filter((p) => !went.has(p.id) && !inn.has(f.job.later.get(p.id)?.now.id ?? '')).length
   const tr = trFor(f.lang), pieces = i.elements.map((e) => e.n || `${t('A piece without a name')} (${dotted([e.c && classText(tr, e.c), e.g])})`)
   return page(f, title, `${back(f, path)}<h1>${esc(title)}</h1>${para(f.job.project.name, 'm')}`, `${of && para(t('It is of {{option}}, and it is not in the numbers of the job.', { option: of }), 'k')}${para(endOf(f, i), isOpen(i) ? 'k w' : 'k')}${quoted(f, lastWord(f, i))}<dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${i.description ? `<h2>${esc(t('What was wrong'))}</h2>${para(i.description, 'q')}` : ''}${pictures.join('')}`
-    + (photos.length || papers.length ? `<h2>${esc(t('Photos and documents'))}</h2>${photos.length ? `<div class="p">${photos.map(({ p, d }) => `<figure><a href="${href(path, p.path)}"><img src="${href(path, p.path)}" alt="${esc(altOf(f, p))}" loading="lazy"></a><figcaption>${para(p.note, 'k q')}${para(base(p.path), 'm')}<p class="m">${link(path, d.path, d.day ? t('Photos of {{date}}', { date: dayText(d.day, f.lang) }) : t('Photos without a date'))}</p></figcaption></figure>`).join('')}</div>` : ''}${papers.length ? `<ul>${papers.map((x) => `<li>${link(path, x.path, base(x.path))}${old(f, path, x)}</li>`).join('')}</ul>` : ''}` : '')
+    + (photos.length || papers.length || instead.length ? `<h2>${esc(t('Photos and documents'))}</h2>${photos.length ? `<div class="p">${photos.map(({ p, d }) => `<figure><a href="${href(path, p.path)}"><img src="${href(path, p.path)}" alt="${esc(altOf(f, p))}" loading="lazy"></a><figcaption>${para(p.note, 'k q')}${para(base(p.path), 'm')}<p class="m">${link(path, d.path, d.day ? t('Photos of {{date}}', { date: dayText(d.day, f.lang) }) : t('Photos without a date'))}</p></figcaption></figure>`).join('')}</div>` : ''}${papers.length ? `<ul>${papers.map((x) => `<li>${link(path, x.path, base(x.path))}${old(f, path, x)}</li>`).join('')}</ul>` : ''}` : '')
+    + (instead.length ? `<ul>${instead.map((x) => `<li>${link(path, x.path, base(x.path))}<p class="m">${esc(t('It is the newer version of a file of this issue.'))}</p></li>`).join('')}</ul>` : '') + (off ? para(t('Files of this issue that are not in this folder: {{n}}.', { n: num(f, off) }), 'm') : '')
     + (pieces.length ? `<h2>${esc(t('The pieces it is about'))}</h2><ul>${pieces.slice(0, PIECES).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${pieces.length > PIECES ? para(t('And others: {{n}}.', { n: num(f, pieces.length - PIECES) }), 'm') : ''}` : '')
     + saidIn(f, i) + historyOf(f, i) + back(f, path))
 }

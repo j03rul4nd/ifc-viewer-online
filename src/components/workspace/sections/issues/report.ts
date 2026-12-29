@@ -13,6 +13,8 @@ import { eventWords, withWord } from './event-strings'
 
 /** Elements named per issue; the rest are counted. They are all in the BCF and the CSV. */
 const MAX_ELEMENTS = 12
+/** The last ones that were said; the rest are counted. */
+const MAX_SAID = 3
 
 export interface ReportInput {
   issues: readonly Issue[]
@@ -26,9 +28,11 @@ export interface ReportInput {
   brand: Brand
   /** Its step, where the company gave them its names. Nothing: our state. */
   step?: (i: Issue) => string
+  /** Names of what is attached to it: the files themselves are not in here, and that is said. */
+  files?: (i: Issue) => readonly string[]
 }
 
-export function issuesReportHtml({ issues, pictures, projectName, scope, today, brand, aside = () => '', step }: ReportInput, j: Jt, tt: TeamTx, lang: string): string {
+export function issuesReportHtml({ issues, pictures, projectName, scope, today, brand, aside = () => '', step, files = () => [] }: ReportInput, j: Jt, tt: TeamTx, lang: string): string {
   const groups = new Map<string, Issue[]>(), e = eventWords(lang)
   const ours = issues.filter((i) => !aside(i)), apart = issues.filter((i) => aside(i))
   for (const i of [...ours].sort(byUrgency(today))) groups.set(i.assignee, [...(groups.get(i.assignee) ?? []), i])
@@ -37,13 +41,15 @@ export function issuesReportHtml({ issues, pictures, projectName, scope, today, 
   const late = ours.filter((i) => isOverdue(i, today)).length
 
   const one = (i: Issue, named = false): string => {
-    const view = i.viewpoints.find((v) => /^data:image\/(png|jpeg|webp);/.test(pictures[v.guid] ?? '')), last = spoken(i.comments).pop()
+    const view = i.viewpoints.find((v) => /^data:image\/(png|jpeg|webp);/.test(pictures[v.guid] ?? '')), talk = spoken(i.comments), said = talk.slice(-MAX_SAID), names = files(i)
     const due = i.due ? `<span${isOverdue(i, today) ? ' class="bad"' : ''}>${esc(dayText(i.due))}${isOverdue(i, today) ? ` · ${esc(tt('overdue'))}` : ''}</span>` : esc(tt('No date'))
     const facts = [withWord(e, step?.(i) || statusText(tt, i.status), i, 'status'), withWord(e, priorityText(tt, i.priority), i, 'priority'), scope ? '' : projectName(i.projectId), aside(i), named && (i.assignee || tt('Unassigned'))].filter((x): x is string => !!x).map(esc)
     const shown = i.elements.slice(0, MAX_ELEMENTS)
     return `<section class="issue"><div class="what"><h3>${tagOf(i)}${esc(i.title)}</h3><p class="muted">${[...facts, due].join(' · ')}</p>` +
       (i.description ? `<p class="text">${esc(i.description)}</p>` : '') +
-      (last ? `<p class="text"><strong>${esc(last.by)}</strong> ${esc(last.text)}</p>${isChanged(last) ? `<p class="text muted">${esc(changedText(lang, last))}</p>` : ''}` : '') +
+      (talk.length > said.length ? `<p class="muted">${esc(j('Comments before these ones, that are not here: {{n}}', { n: talk.length - said.length }))}</p>` : '') +
+      said.map((c) => `<p class="text"><strong>${esc(c.by)}</strong> ${esc(c.text)}</p>${isChanged(c) ? `<p class="text muted">${esc(changedText(lang, c))}</p>` : ''}`).join('') +
+      (names.length ? `<p class="muted">${esc(j('Attached to it, and not in this document: {{list}}', { list: names.join(', ') }))}</p>` : '') +
       (shown.length ? `<ul class="els">${shown.map((e) => `<li>${esc([e.n, e.c].filter(Boolean).join(' · '))} <span class="mono">${esc(e.g)}</span></li>`).join('')}</ul>${i.elements.length > shown.length ? `<p class="muted">${esc(j('and {{n}} more', { n: i.elements.length - shown.length }))}</p>` : ''}` : '') +
       `</div>${view ? `<img src="${esc(pictures[view.guid])}" alt="">` : ''}</section>`
   }

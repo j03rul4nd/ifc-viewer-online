@@ -28,6 +28,7 @@ import BulkBar from './BulkBar'
 import IssueDialog from './IssueDialog'
 import IssueView from './IssueView'
 import NewIssue from './NewIssue'
+import { filesOf } from './report-files'
 import { issuesReportHtml } from './report'
 import { openPrintable } from '../pro/pro-reports'
 import { useBrandPaper } from '../brand/useBrandPaper'
@@ -144,7 +145,7 @@ export default function RealIssues({ issues, projects, alone }: { issues: readon
   const report = async (): Promise<void> => {
     const list = await told(picked.length ? picked : rows)
     const pictures = await picturesToGive(list, true)
-    openPrintable(issuesReportHtml({ issues: list, aside: optionIn, pictures, projectName: nameOf, scope: nameOf(proj) || undefined, today, brand: look.brand }, j, tt, wsLocale()), `issues-${today}.html`)
+    openPrintable(issuesReportHtml({ issues: list, aside: optionIn, pictures, projectName: nameOf, scope: nameOf(proj) || undefined, today, brand: look.brand, ...(round ? { files: await filesOf(list) } : {}) }, j, tt, wsLocale()), `issues-${today}.html`)
   }
   const tabs = [{ id: 'open' as const, label: tt('Open'), count: count('open') }, ...(me ? [{ id: 'mine' as const, label: tt('Assigned to me'), count: count('mine') }] : []), { id: 'overdue' as const, label: tt('Overdue'), count: count('overdue') }, { id: 'done' as const, label: tt('Done'), count: count('done') }]
   const used = projects.filter((p) => issues.some((i) => i.projectId === p.id)), loose = issues.some((i) => !nameOf(i.projectId))

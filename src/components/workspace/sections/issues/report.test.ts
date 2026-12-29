@@ -18,6 +18,12 @@ it('never runs what somebody else wrote in a BCF', () => {
   expect(h).not.toMatch(/<script|<img|<b>|<i>|<u>|javascript:/)
   expect(html([make(1, { viewpoints: [view] })], { v: 'data:image/jpeg;base64,AA' })).toContain('<img src="data:image/jpeg;base64,AA"')
 })
+it('says the last comments and counts the ones before, and names what is attached', () => {
+  const said = ['one', 'two', 'three', 'four', 'five'].map((text, k) => ({ guid: `c${k}`, at: `2026-01-0${k + 1}T10:00:00Z`, by: 'Jon', text }))
+  const h = issuesReportHtml({ issues: [make(1, { comments: said }), make(2, {})], pictures: {}, projectName: () => '', today: '2026-01-10', brand: { studio: '' }, step: () => 'To review', files: (i) => (i.n === 1 ? ['P02 <b>.pdf', 'wall.jpg'] : []) }, same as never, same as never, 'en')
+  expect(h).toContain('Comments before these ones, that are not here: 2'); expect(h).toMatch(/three[\s\S]*four[\s\S]*five/); expect(h).not.toContain('</strong> two')
+  expect(h.match(/Attached to it/g)).toHaveLength(1); expect(h).toContain('P02 &lt;b&gt;.pdf, wall.jpg'); expect(h.match(/To review/g)).toHaveLength(2)
+})
 it('names some elements and counts the rest', () => {
   expect(html([make(1, { elements: Array.from({ length: 15 }, (_, g) => ({ g: `g${g}` })) })])).toContain('and 3 more')
 })

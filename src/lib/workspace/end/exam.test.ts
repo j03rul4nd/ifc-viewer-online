@@ -71,6 +71,17 @@ describe('an older version of a document', () => {
     await m.say(up.projectId, 'Laia', new Map([['2'.repeat(64), [{ what: 'link', value: { to: 'issue', id: up.issues[0].guid }, from: 'person' }]]]))
     const damp = (await folder({ docs: (n, s) => s || n === 'Guarantee.pdf' })).files['4 Issues/001 Damp in the slab.html']; expect(words(damp)).toMatch(/Guarantee\.pdf .*Guarantee \(older version\)\.pdf There is a newer version: Guarantee\.pdf/)
   })
+  it('the issue has the last one in the place of the old one that did not go, and counts what is missing', async () => {
+    const on = link('issue', up.issues[0].guid)
+    await bring({ id: '1', name: 'Walls.xlsx', at: '2026-12-01', said: [on] }, { id: '2', name: 'Walls B.xlsx', at: '2026-12-03', said: [of('1')] }, { id: '3', name: 'Prices.pdf', at: '2026-12-03', said: [on] })
+    const damp = async (off: string): Promise<string> => words((await folder({ docs: (n) => !off.split('|').includes(n) })).files['4 Issues/001 Damp in the slab.html'])
+    const before = await damp('Walls.xlsx'); expect(before).toMatch(/Walls B\.xlsx.*It is the newer version of a file of this issue\./); expect(before).not.toContain('Walls.xlsx'); expect(before).not.toContain('Files of this issue that are not')
+    const none = await damp('Walls.xlsx|Walls B.xlsx|Prices.pdf'); expect(none).toContain('Files of this issue that are not in this folder: 2.'); expect(none).not.toMatch(/Walls|Prices/)
+  })
+  it('of what was deleted, a paper that was on it does not say its name', async () => {
+    await bring({ id: '1', name: 'Contract B.pdf', at: '2026-12-01', said: [link('issue', 'gone-guid', 'Something I took out'), link('version', 'gone-version', 'A version I took out'), SLAB] })
+    const { files } = await folder({ docs: () => true }); expect(rows(files, '3 Documents/Contract B')).toHaveLength(1); expect(Object.values(files).join()).not.toContain('I took out')
+  })
   it('without the last one it says that there is one, and not its name', async () => {
     await bring({ id: '1', name: 'Old.pdf', at: '2026-12-01', said: [SLAB] }, { id: '2', name: 'Secret name.pdf', at: '2026-12-03', said: [of('1')] })
     const { files } = await folder({ docs: (n) => n === 'Old.pdf' }); expect(words(files['index.html'])).toContain('There is a newer version of this document. It is not in this folder.'); expect(Object.values(files).join()).not.toContain('Secret name')

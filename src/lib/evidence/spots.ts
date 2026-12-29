@@ -38,7 +38,16 @@ export function newestOf(all: readonly Proof[], id: string): Proof | null {
 }
 
 const REV = /(?:^|[\s_\-.(])(?:rev(?:isi[oó]n|ision)?|r|v(?:ersi[oó]n|er)?)[\s_.-]*(\d{1,3}|[a-z])(?=$|[\s_\-.)\]])/i
-const revIn = (name: string): number | null => { const m = REV.exec(name.replace(/\.[a-z0-9]{1,5}$/i, '')); return m ? (/\d/.test(m[1]) ? Number(m[1]) : m[1].toLowerCase().charCodeAt(0) - 96) : null }
+/** The revision of a sheet as offices number it, P01 or C02, only after something with a number: "A-101-P02" is one, and "Casa P02" is as likely the second floor. The letter and number before it that say what it is fit for (S2, A1) are of the revision too. */
+const SHEET = /^(.*\d[^\s_\-.]*)[\s_\-.]([pc])(\d{2})(?:\.(\d{1,2}))?$/i, FIT = /[\s_\-.](?:s\d|a\d{1,2}|b\d{1,2}|cr)$/i
+const sheetIn = (name: string): { stem: string; n: number } | null => {
+  const m = SHEET.exec(name.replace(/\.[a-z0-9]{1,5}$/i, '').trim()); if (!m) return null
+  const cut = m[1].replace(FIT, ''), stem = /\d/.test(cut) ? cut : m[1]
+  // What is contractual (C) comes after everything that was preliminary (P).
+  return { stem: stemOf(stem), n: (m[2].toLowerCase() === 'c' ? 1000 : 0) + Number(m[3]) + Number(m[4] ?? 0) / 100 }
+}
+const docStem = (name: string): string => sheetIn(name)?.stem ?? stemOf(name)
+const revIn = (name: string): number | null => { const x = sheetIn(name); if (x) return x.n; const m = REV.exec(name.replace(/\.[a-z0-9]{1,5}$/i, '')); return m ? (/\d/.test(m[1]) ? Number(m[1]) : m[1].toLowerCase().charCodeAt(0) - 96) : null }
 /** Which of two is later, by what their names say; without it, by the day they came. */
 export function isLater(a: Pick<Proof, 'name' | 'addedAt'>, b: Pick<Proof, 'name' | 'addedAt'>): boolean {
   const ra = revIn(a.name), rb = revIn(b.name); if (ra !== null && rb !== null && ra !== rb) return ra > rb
@@ -48,9 +57,9 @@ export function isLater(a: Pick<Proof, 'name' | 'addedAt'>, b: Pick<Proof, 'name
 
 /** One that has the same name but for its version: a name only proposes. `later` takes the place of `older`. */
 export function sameDocument(all: readonly Proof[], p: Proof): { older: Proof; later: Proof } | null {
-  if (p.kind !== 'document' || !stemOf(p.name)) return null
+  if (p.kind !== 'document' || !docStem(p.name)) return null
   const tied = new Set(all.flatMap((x) => { const o = olderSaid(x); return o ? [o] : [] }))
-  const like = all.filter((x) => x.id !== p.id && x.kind === 'document' && ext(x.name) === ext(p.name) && stemOf(x.name) === stemOf(p.name) && !apart(p, x) && olderSaid(p) !== x.id && olderSaid(x) !== p.id)
+  const like = all.filter((x) => x.id !== p.id && x.kind === 'document' && ext(x.name) === ext(p.name) && docStem(x.name) === docStem(p.name) && !apart(p, x) && olderSaid(p) !== x.id && olderSaid(x) !== p.id)
   // The end of the line before it: the ones that already have a later one are asked through it.
   const older = like.filter((x) => isLater(p, x) && !tied.has(x.id)).sort((a, b) => (isLater(a, b) ? -1 : 1))[0]
   if (older && !olderSaid(p)) return { older, later: p }

@@ -5,11 +5,13 @@
 import { strFromU8, unzipSync, zipSync } from 'fflate'
 import type { BcfTopic } from '../../../types'
 import { keepOf, type Kept, type Whole } from './kept'
+import { readXml } from './xml'
 
-const NAMED = /(^|\/)markup\.bcf$/i, ENDS = /<\/(?:[\w.-]+:)?Markup\s*>/, TOPIC = /<\/(?:[\w.-]+:)?Topic\s*>|<(?:[\w.-]+:)?Topic\b[^<>]*\/>/
-/** The folders of the issues whose text does not get to its end. One that is only badly closed inside is read as before. */
+const NAMED = /(^|\/)markup\.bcf$/i, ENDS = /<\/(?:[\w.-]+:)?Markup\s*>/, TOPIC = /<\/(?:[\w.-]+:)?Topic\s*>|<(?:[\w.-]+:)?Topic\b[^<>]*\/>/, ONE = /<((?:[\w.-]+:)?Topic)\b[^<>]*(?:\/>|>[\s\S]*?<\/\1\s*>)/
+const whole = (s: string): boolean => { if (readXml(s)) return true; const t = ONE.exec(s); return !!t && !!readXml(t[0]) }
+/** The folders of the issues whose text does not get to its end, or whose fields are badly closed: what is lost there would look like somebody had changed it. One that is only badly closed around them is read. */
 export function brokenIn(files: Readonly<Record<string, Uint8Array>>): string[] {
-  return Object.entries(files).flatMap(([p, b]) => { if (!NAMED.test(p) || !p.includes('/')) return []; const s = strFromU8(b); return ENDS.test(s) && TOPIC.test(s) ? [] : [p.slice(0, p.indexOf('/'))] })
+  return Object.entries(files).flatMap(([p, b]) => { if (!NAMED.test(p) || !p.includes('/')) return []; const s = strFromU8(b); return ENDS.test(s) && TOPIC.test(s) && whole(s) ? [] : [p.slice(0, p.indexOf('/'))] })
 }
 
 export interface Opened { topics: BcfTopic[]; version: string; kept: { kept: Kept[]; whole: Whole | null } | null; /** Folders of the ones that are damaged: nothing of them came in. */ broken: string[] }

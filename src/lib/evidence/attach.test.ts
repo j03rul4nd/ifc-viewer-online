@@ -60,6 +60,12 @@ describe('versions of a document', () => {
     expect(r?.older.name).toBe('Memoria estructura rev B.pdf'); expect(r?.later.name).toBe('Memoria estructura rev C.pdf')
     expect(sameDocument(all, by('Memoria instalaciones rev D.pdf'))).toBeNull(); expect(sameDocument(all, by('Memoria estructura rev C.docx'))).toBeNull()
   })
+  it('the revisions of a sheet as offices number them are proposed, and floors are not', async () => {
+    const all = await bring('CASA-PL-010-P01.pdf', 'CASA-PL-010-P02.pdf', 'A-101_S2_P03.pdf', 'A-101_S4_C01.pdf', 'B-7.P01.01.pdf', 'B-7.P01.02.pdf', 'Casa P01.pdf', 'Casa P02.pdf', 'CASA-PL-011-P01.pdf')
+    const by = (n: string): Proof => all.find((p) => p.name === n)!, before = (n: string): string | undefined => { const r = sameDocument(all, by(n)); return r?.later.name === n ? r.older.name : undefined }
+    expect([before('CASA-PL-010-P02.pdf'), before('A-101_S4_C01.pdf'), before('B-7.P01.02.pdf')]).toEqual(['CASA-PL-010-P01.pdf', 'A-101_S2_P03.pdf', 'B-7.P01.01.pdf'])
+    for (const n of ['Casa P01.pdf', 'Casa P02.pdf', 'CASA-PL-011-P01.pdf']) expect(sameDocument(all, by(n)), n).toBeNull()
+  })
   it('joined, the old one keeps its place and says which is the last', async () => {
     const [a, b] = await bring('Plan v1.pdf', 'Plan v2.pdf'); await link(P, 'Marta', [a.id], wall); await joinVersions(P, 'Marta', a, b)
     await bring('Plan v3.pdf'); let all = await papers(); const c = all.find((p) => p.name === 'Plan v3.pdf')!, r = sameDocument(all, c)

@@ -64,8 +64,8 @@ export function cameBack(i: Issue, theirs: BcfTopic, now: Kept | undefined, row:
   const take: FieldName[] = [], ask: Ask[] = []
   if (!old && !still) for (const k of FIELDS) {
     if (same(k, f[k], i[k]) || (last && same(k, f[k], last.f[k]))) continue
-    // A program that does not know a field leaves it out: that is not a change.
-    if ((k === 'type' && !theirs.topicType) || (k === 'status' && !theirs.status) || (k === 'priority' && !theirs.priority)) continue
+    // A program that does not know a field leaves it out: that is not a change. Without a title, its reader gives it one made of its number.
+    if ((k === 'title' && theirs.title === `Topic ${theirs.guid.slice(0, 8)}`) || (k === 'type' && !theirs.topicType) || (k === 'status' && !theirs.status) || (k === 'priority' && !theirs.priority)) continue
     const back = known.some((x) => same(k, f[k], x.f[k]))
     if (last && !back && !behind && said(k, f[k]) && same(k, i[k], last.f[k])) take.push(k); else ask.push({ field: k, ours: i[k], theirs: f[k] })
   }

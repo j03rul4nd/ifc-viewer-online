@@ -15,11 +15,11 @@ import { useF } from './strings'
 export type Told = { text: string; undo?: () => Promise<boolean> }
 const TAP = '!h-[44px] sm:!h-[32px]'
 
-export default function SameAsk({ projectId, every, p, act, named, className = '' }: { projectId: string; every: readonly Proof[]; /** Asked only of the later one of the two. */ p: Proof; act: (what: Promise<Told | null>) => unknown; /** Where its name is not seen beside it. */ named?: boolean; className?: string }) {
-  const f = useF(), found = sameDocument(every, p), [newer, setNewer] = useState('')
+export default function SameAsk({ projectId, every, p, act, named, picked, className = '' }: { /** The older one, chosen by whoever knows it: names say nothing here. */ picked?: Proof; projectId: string; every: readonly Proof[]; /** Asked only of the later one of the two. */ p: Proof; act: (what: Promise<Told | null>) => unknown; /** Where its name is not seen beside it. */ named?: boolean; className?: string }) {
+  const f = useF(), found = picked ? { older: picked, later: p } : sameDocument(every, p), [newer, setNewer] = useState('')
   if (!found || found.later.id !== p.id) return null
   // Both have the same name: nothing says which one is newer, and the day they were kept may be the other way round. Whoever knows says it.
-  const alike = found.older.name === found.later.name, turned = alike && newer === found.older.id, ask = turned ? { older: found.later, later: found.older } : found
+  const alike = !picked && found.older.name === found.later.name, turned = alike && newer === found.older.id, ask = turned ? { older: found.later, later: found.older } : found
   const say = (how: 'joinVersions' | 'keepApart', text: string) => () => void act((async () => {
     const id = await (await import('../../../lib/evidence/attach'))[how](projectId, loadPerson(), ask.older, ask.later)
     return id ? { text, undo: async () => (await import('../../../lib/evidence/store')).unsay(projectId, id) } : null
@@ -54,7 +54,7 @@ export default function SameAsk({ projectId, every, p, act, named, className = '
       <p className="mt-1 flex flex-wrap gap-2">
         {spots.length > 0 && <Quiet className={TAP} onClick={replace}>{f('Yes, and put it in its places')}</Quiet>}
         <Quiet className={TAP} onClick={say('joinVersions', f('It is said. Where the old one is, it says that there is a newer one.'))}>{f('Yes, it is')}</Quiet>
-        <Quiet className={TAP} onClick={say('keepApart', f('They are two different documents.'))}>{f('No, it is another one')}</Quiet>
+        {!picked && <Quiet className={TAP} onClick={say('keepApart', f('They are two different documents.'))}>{f('No, it is another one')}</Quiet>}
       </p>
     </div>
   )
