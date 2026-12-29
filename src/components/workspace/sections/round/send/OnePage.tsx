@@ -13,7 +13,7 @@ import { draft, keepDraft } from '../../../../../lib/workspace/keep/draft'
 import { newest } from '../../../../../lib/workspace/projects/lines'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { moneyText, roundCost } from '../../../../../lib/workspace/round/cost'
-import { chosenOf, clientBlocks, howText, MOST, reasonText, seenOf, seenText, seenTitle, type Ask, type CostSaid, type PartChanges, type Seen } from '../../../../../lib/workspace/round-send/client-page'
+import { chosenOf, clientBlocks, howText, MOST, reasonText, seenOf, solvedOf, seenText, seenTitle, type Ask, type CostSaid, type PartChanges, type Seen } from '../../../../../lib/workspace/round-send/client-page'
 import { textOf } from '../../../../../lib/workspace/round-send/minutes'
 import { howItGoes, noticed } from '../../../../../lib/workspace/round-send/one-page'
 import { personKey } from '../../../../../lib/workspace/round-send/person'
@@ -40,9 +40,11 @@ interface Kept {
   /** Keys of what is asked of the client and does not go in it. */
   off: string[]
   asks: Ask[]
+  /** Of what was closed, what they tell: nothing, until they say so. */
+  solved: string[]
   cost: boolean
 }
-const NONE: Kept = { own: '', of: '', seen: null, off: [], asks: [], cost: false }
+const NONE: Kept = { own: '', of: '', seen: null, off: [], asks: [], solved: [], cost: false }
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[34px]'
 const link = `min-h-[44px] sm:min-h-[26px] text-left text-[13px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`
 /** A picture that takes longer than this does not keep the paper waiting. */
@@ -95,6 +97,7 @@ export default function OnePage({ project }: { project: Project }) {
     today, goal: extras.goal.get(project.id) ?? '', open: open.length, seriousLate: open.filter((e) => e.high && isLate(e, today)).length, asked: asks.length,
     undecided: new Set([...(now?.values() ?? [])].flatMap((x) => x.undecided ?? [])).size, ...(last.length ? {} : { bare: { work: entries.some((e) => e.projectId === project.id && counts(e)) } }), unread: blind || last.some((d) => { const x = now?.get(d.id); return !x || !x.found || !x.undecided }),
   })
+  const solved = useMemo(() => solvedOf(issues ?? [], project.id, Date.now()), [issues, project.id]), told = solved.filter((x) => kept.solved.includes(x.key)).map((x) => x.title)
   const priced = !!project.prices, cost = useMemo((): CostSaid | null => {
     if (!kept.cost || !project.prices || !now) return null
     const done = parts.filter((p) => !p.first).map((p) => { const round = now.get(p.id)?.round; return round ? roundCost(round, project.prices).cost : null }), known = done.flatMap((c) => (c && c.total !== null ? [c] : [])), total = known.reduce((n, c) => n + c.total!, 0)
@@ -105,9 +108,9 @@ export default function OnePage({ project }: { project: Project }) {
   const look = useBrandPaper({ doc: 'client', project, names: false })
   const paper = useMemo(() => {
     if (!now) return null
-    const blocks = clientBlocks({ project: project.name, client: project.client, today: localDate(), how, own: kept.own, parts, seen, chosen, pictures, asks, cost }, tr, lang, word)
+    const blocks = clientBlocks({ project: project.name, client: project.client, today: localDate(), how, own: kept.own, parts, seen, chosen, pictures, asks, solved: told, cost }, tr, lang, word)
     return { html: paperHtml(blocks, project.name, look.brand, lang), text: textOf(blocks, lang) }
-  }, [now, project, JSON.stringify([how, asks, Object.keys(pictures)]), kept.own, parts, seen, chosen, cost, tr, lang, word, look.brand]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [now, project, JSON.stringify([how, asks, told, Object.keys(pictures)]), kept.own, parts, seen, chosen, cost, tr, lang, word, look.brand]) // eslint-disable-line react-hooks/exhaustive-deps
   const old = !!kept.own.trim() && !!now && kept.of !== versions, rule = howText(how, tr)
   const put = (key: string, on: boolean): void => { const l = chosen.map((x) => x.key); set({ seen: on ? [...l, key].slice(-MOST) : l.filter((k) => k !== key) }) }
   const row = (x: Seen): ReactNode => { const on = chosen.some((c) => c.key === x.key); return <li key={x.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13.5px]"><input type="checkbox" checked={on} disabled={!on && chosen.length >= MOST} onChange={(e) => put(x.key, e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{seenTitle(x, tr, lang, word)}<span className="block text-[12.5px] text-[var(--text-dim)]">{seenText(x, tr, lang)}</span></span></label></li> }
@@ -142,6 +145,10 @@ export default function OnePage({ project }: { project: Project }) {
                 {kept.asks.map((a, k) => <li key={`${k}|${a.text}`} className="flex items-start gap-1 py-1 text-[13.5px]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{a.text}</span><button type="button" aria-label={s('Take off “{{text}}”', { text: a.text })} onClick={() => set({ asks: kept.asks.filter((_, n) => n !== k) })} className={`w-11 h-11 -my-2.5 sm:w-7 sm:h-7 sm:my-0 shrink-0 grid place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={15} /></button></li>)}</ul>
               <AddAsk key={kept.asks.length} box={`${box}|ask`} onAdd={(a) => set({ asks: [...kept.asks, a] })} />
             </Part>
+            {solved.length > 0 && <Part title={s('What has been solved')}>
+              <p className="text-[13px] text-[var(--text-dim)]">{s('Only what you tick goes in the page.')}</p>
+              <ul className="max-h-[260px] overflow-y-auto">{solved.map((x) => <li key={x.key}><label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer text-[13px]"><input type="checkbox" checked={kept.solved.includes(x.key)} onChange={(e) => set({ solved: e.target.checked ? [...kept.solved, x.key] : kept.solved.filter((k) => k !== x.key) })} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{x.title}</span></label></li>)}</ul>
+            </Part>}
             <Part title={s('What the change costs')}>
               {priced ? <label className="flex items-center gap-3 py-[11px] sm:py-1 cursor-pointer"><Toggle checked={kept.cost} onChange={(v) => set({ cost: v })} label={s('Put the estimate in it')} /><span aria-hidden className="text-[13.5px]">{s('Put the estimate in it')}</span></label> : <p className="text-[13px] text-[var(--text-dim)]">{s('It needs the prices of the project: they are written in the page of a version.')}</p>}
             </Part>

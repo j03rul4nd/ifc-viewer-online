@@ -3,6 +3,7 @@
 // blocks, that are the paper. No name, code, file or comment goes in it: only
 // what the person who sends it has chosen.
 
+import type { Issue } from '../issues/model'
 import { NOTICED_M, weigh, type HowItGoes, type Notice, type Noticed, type Reason } from './one-page'
 import { textOf, type Block } from './minutes'
 import { and, day, many, type Tr } from './strings'
@@ -77,11 +78,22 @@ export interface ClientPage {
   /** By the key of what was chosen, as data. */
   pictures: Readonly<Record<string, string>>
   asks: readonly Ask[]
+  /** Titles of what was closed and the person has ticked: a problem of the team never goes out by itself. */
+  solved?: readonly string[]
   /** Null: it is not in it. */
   cost: CostSaid | null
 }
 /** `amount` null: nothing of it could be worked out. */
 export interface CostSaid { amount: string | null; /** Something is left out of it. */ part: boolean }
+
+/** Closed in these days, the last one first: what can be told to the client as solved. */
+export const SOLVED_DAYS = 14
+export function solvedOf(issues: ReadonlyArray<Pick<Issue, 'guid' | 'title' | 'status' | 'projectId' | 'events'>>, project: string, now: number): Array<{ key: string; title: string; at: string }> {
+  return issues.flatMap((i) => {
+    const at = i.projectId === project && i.status === 'closed' ? i.events.filter((e) => e.what === 'status').pop()?.at : undefined
+    return at && now - Date.parse(at) < SOLVED_DAYS * 864e5 ? [{ key: i.guid, title: i.title, at }] : []
+  }).sort((a, b) => (a.at < b.at ? 1 : -1))
+}
 
 export function clientBlocks(p: ClientPage, tr: Tr, lang: string, word: Word): Block[] {
   const out: Block[] = [{ is: 'title', text: p.project, sub: [tr('How the project goes'), p.client, day(p.today, lang)].filter(Boolean).join(' · ') }]
@@ -107,6 +119,8 @@ export function clientBlocks(p: ClientPage, tr: Tr, lang: string, word: Word): B
   const first = p.parts.filter((x) => !x.noticed && x.first), not = p.parts.filter((x) => !x.noticed && !x.first), names = (l: readonly PartChanges[]): string => and(l.map((x) => x.name).filter(Boolean), lang)
   if (first.length) out.push({ is: 'note', text: names(first) ? tr('{{names}}: it is the first version, so there is nothing to compare it with.', { names: names(first) }) : tr('It is the first version, so there is nothing to compare it with.') })
   if (not.length) out.push({ is: 'note', text: names(not) ? tr('{{names}}: it could not be compared with the version before.', { names: names(not) }) : tr('It could not be compared with the version before.') })
+
+  if (p.solved?.length) out.push({ is: 'head', text: tr('Found and solved') }, { is: 'list', items: [...p.solved] })
 
   if (p.cost) {
     out.push({ is: 'head', text: tr('What the change costs') })
