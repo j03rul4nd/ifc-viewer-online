@@ -84,7 +84,12 @@ addEventListener('load',function(){setTimeout(function(){link(document.createEle
 
 // The home is written in the page for who comes to it: who opens the workspace, or the
 // models of a project, would see it first, and in English. React draws neither of these.
+// Until it draws, a thin bar and no words: an empty page looks broken. Only after half a
+// second, and it goes away with the home itself.
 const HIDE_HOME = '#root>.static-home,#root>header[data-landing-chrome]{display:none}'
+  + '#root:has(>.static-home)::before{content:"";position:fixed;top:0;left:0;height:3px;width:30%;background:var(--accent,#0a8583);opacity:0;animation:opening 1.4s .5s ease-in-out infinite}'
+  + '@keyframes opening{0%{opacity:1;transform:translateX(-100%)}100%{opacity:1;transform:translateX(340%)}}'
+  + '@media (prefers-reduced-motion:reduce){#root:has(>.static-home)::before{width:100%;opacity:.6;animation:none}}'
 
 // ── Static landing content injection ─────────────────────────────────────────
 // Reads src/locales/en/landing.json after the build and injects the FAQ and
