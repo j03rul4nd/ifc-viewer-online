@@ -345,6 +345,7 @@ There is no open work.|No hay trabajo abierto.|No hi ha feina oberta.|Il n’y a
 Report of {{project}}|Informe de {{project}}|Informe de {{project}}|Rapport : {{project}}|Bericht: {{project}}|Relazione: {{project}}|Relatório de {{project}}|{{project}} のレポート|{{project}} 报告|รายงานโครงการ {{project}}
 Minutes of {{version}}|Acta de {{version}}|Acta de {{version}}|Compte rendu : {{version}}|Protokoll: {{version}}|Verbale: {{version}}|Ata de {{version}}|{{version}} の報告書|{{version}} 的报告|รายงานของ {{version}}
 Somebody|Alguien|Algú|Quelqu’un|Jemand|Qualcuno|Alguém|だれか|有人|มีคน
+Done|Hecho|Fet|Fait|Erledigt|Fatto|Feito|完了|已完成|เสร็จแล้ว
 Not mine|No es mío|No és meu|Pas pour moi|Nicht meins|Non è mio|Não é meu|担当外|不归我|ไม่ใช่ของฉัน
 We need to talk|Necesito hablarlo|N’hem de parlar|Il faut en parler|Muss besprochen werden|Dobbiamo parlarne|Preciso conversar|相談したい|需要讨论|ต้องคุยกัน
 This version came in on {{date}}.|Esta versión llegó el {{date}}.|Aquesta versió va arribar el {{date}}.|Cette version est arrivée le {{date}}.|Diese Version ist am {{date}} eingegangen.|Questa versione è arrivata il {{date}}.|Esta versão chegou em {{date}}.|この版は{{date}}に届きました。|本版于{{date}}收到。|เวอร์ชันนี้ได้รับเมื่อ {{date}}

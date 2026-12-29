@@ -103,5 +103,6 @@ export const askedText = (a: { how: 'gone' | 'other'; label: string } | null | u
 export function asTold(i: Issue, left: Left | null, tr: Tr, lang: string, sample: Sample | null = null, /** Of depthText(). */ depth = ''): Issue {
   const said = leftText(toldOf(i, left), tr, lang)
   const add = [depth, said && `${said[0].toLocaleUpperCase(lang)}${said.slice(1)}.`, ...(left?.is === 'none' || left?.is === 'gone' ? [] : sampleText(sample, tr, lang, 50))].filter((x) => x && !i.description.includes(x))
-  return !add.length ? i : { ...i, description: [i.description, ...add].filter(Boolean).join('\n\n') }
+  const words = i.said?.length ? { said: i.said.map((s) => ({ ...s, word: s.what === 'done' ? tr('Done') : s.what === 'not-mine' ? tr('Not mine') : tr('We need to talk') })) } : null
+  return !add.length ? (words ? { ...i, ...words } : i) : { ...i, ...words, description: [i.description, ...add].filter(Boolean).join('\n\n') }
 }

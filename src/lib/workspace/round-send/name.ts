@@ -63,3 +63,5 @@ export const modelNow = (tr: Tr, r: ModelRef): string => withNow(tr, r, modelTex
 /** Its parts, for what leaves with the model and the version apart. */
 export const partText = (tr: Tr, r: ModelRef): string => withNow(tr, r, linesText(tr, r))
 export const versionName = (tr: Tr, p: Project, d: Its): string => plainText(tr, refOf(p, d))
+/** A word of the screen at the beginning of the name of a file. */
+export const fileWord = (word: string): string => word.toLocaleLowerCase().trim().replace(/\s+/g, '-')

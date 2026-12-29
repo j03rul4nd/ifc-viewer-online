@@ -52,7 +52,7 @@ export function DayField({ label, value, onChange, from, autoFocus, onDone }: { 
   const short = new Intl.DateTimeFormat(wsLocale(), { day: 'numeric', month: 'numeric' }).format(new Date(`${addDays(today, 7)}T00:00:00`))
   return (
     <div className="relative max-w-[190px]">
-      <TextField label={label} size="day" value={text} onChange={setText} autoFocus={autoFocus} autoComplete="off" onFocus={(e) => e.currentTarget.select()} onBlur={() => { keep() }}
+      <TextField label={label} size="day" value={text} onChange={setText} autoFocus={autoFocus} autoComplete="off" spellCheck={false} onFocus={(e) => e.currentTarget.select()} onBlur={() => { keep() }}
         onKeyDown={(e) => { if (e.key === 'Enter' && text.trim()) { e.preventDefault(); if (keep()) onDone?.(); else e.currentTarget.blur() } }}
         check={(s) => (read(s) === null ? k('This is not a day. Write “{{one}}” or “{{two}}”.', { one: namedDay(addDays(today, 1)), two: short }) : '')} />
       {/* The calendar of the system is one press away, for who thinks in weeks. */}

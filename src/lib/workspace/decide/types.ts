@@ -252,4 +252,6 @@ export interface Said {
   note?: string
   /** When it was pasted here, by the clock of this computer. `at` is of theirs and has no seconds. */
   kept?: string
+  /** Only in what leaves, never kept: `what` in the language of who sends it. */
+  word?: string
 }

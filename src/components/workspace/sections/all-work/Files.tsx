@@ -1,6 +1,7 @@
 // What goes out of the list and what comes into it: BCF, a table and a report on
 // paper. A piece of its own, because most days nobody asks for it.
 
+import { fileWord } from '../../../../lib/workspace/round-send/name'
 import { inCompany } from '../../../../lib/workspace/share/number'
 import { useCallback, useEffect, useRef } from 'react'
 import { useBrandPaper } from '../brand/useBrandPaper'
@@ -55,7 +56,7 @@ export default function Files({ doing, list, all, narrow, onEnd }: { doing: Doin
   useEffect(() => {
     if (once.current || (doing !== 'csv' && doing !== 'paper')) return
     once.current = true
-    if (doing === 'csv') { saveBlob(`work-${localDay()}.csv`, new Blob([tableOf(list, a, all.name, wsLocale(), all.entries, (e) => { const p = all.projects.find((x) => x.id === e.projectId); return p && e.aside ? asideText(r, p, e.aside) : '' }, { fields: exportFields(list), step: (e) => laneOf(e, lanesAt(e.projectId)).name ?? '' })], { type: 'text/csv' })); onEnd(); return }
+    if (doing === 'csv') { saveBlob(`${fileWord(a('Work'))}-${localDay()}.csv`, new Blob([tableOf(list, a, all.name, wsLocale(), all.entries, (e) => { const p = all.projects.find((x) => x.id === e.projectId); return p && e.aside ? asideText(r, p, e.aside) : '' }, { fields: exportFields(list), step: (e) => laneOf(e, lanesAt(e.projectId)).name ?? '' })], { type: 'text/csv' })); onEnd(); return }
     void (async () => {
       const l = await told(issues), pictures = await picturesToGive(l, true), of = new Set(l.map((i) => i.projectId)), nameOf = (id?: string): string => all.projects.find((p) => p.id === id)?.name ?? ''
       openPrintable(issuesReportHtml({ issues: l, aside: (i) => asideOfIssue(r, all.projects.find((p) => p.id === i.projectId), i), pictures, projectName: nameOf, scope: of.size === 1 ? nameOf([...of][0]) || undefined : undefined, today: localDay(), brand: look.brand, step: (i) => { const e = all.entries.find((x) => issueIn(x)?.guid === i.guid); return e ? laneOf(e, lanesAt(e.projectId)).name || (isRoundOn() ? colText(a, e.col) : '') : '' }, files: await filesOf(l) }, j, tt, wsLocale()), `issues-${localDay()}.html`)

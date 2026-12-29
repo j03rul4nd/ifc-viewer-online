@@ -34,7 +34,6 @@ import Named from './Named'
 import { kindOfPaper, money } from './words'
 import { paperThing } from '../../../lib/workspace/theirs/fields'
 import { isRoundOn } from '../../../lib/workspace/round/flag'
-import { page } from '../page'
 
 const PickPaper = page(() => import('../attach/PickPaper'))
 

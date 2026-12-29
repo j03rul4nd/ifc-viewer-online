@@ -96,8 +96,11 @@ describe('BCF', () => {
     const said = [{ id: 'k1', at: '2026-12-23T18:00:00Z', by: 'Luis', what: 'done' as const, label: 'v1', deliveryId: 'd', note: 'Stitched with staples' }]
     const i = { ...patchIssue(make(), { status: 'closed' }, 'Marta', '2026-12-24T09:00:00Z'), said }, t = toTopic(i)
     expect(t.comments.map((c) => [c.author, c.text])).toEqual([['Luis', 'Stitched with staples']]); expect(t.status).toBe('Closed'); expect(toTopic(i).comments).toEqual(t.comments)
+    const { cameBack: again } = await import('../bcf/back'), cameBackOf = (x: Issue, y: typeof t): unknown[] => again(x, y, undefined, undefined).comments
     // A button pressed, with nothing written, is told by the app.
     const pressed = toTopic({ ...i, said: [{ ...said[0], note: undefined }, { ...said[0], id: 'k2', what: 'not-mine' as const, note: 'It is of Ivo' }] } as Issue).comments; expect(pressed.map((c) => [c.author, c.text])).toEqual([['IFC Viewer Online', 'Luis: Done'], ['Luis', 'It is of Ivo'], ['IFC Viewer Online', 'Luis: Not mine']]); expect(new Set(pressed.map((c) => c.guid)).size).toBe(3)
+    // It leaves in the language of who sends it, and it is the same comment: coming back it is not new.
+    const { asTold } = await import('../round-send/left'), { trFor } = await import('../round-send/strings'), mine = { ...i, said: [{ ...said[0], note: undefined }] } as Issue, out = toTopic(asTold(mine, null, trFor('es'), 'es')); expect(out.comments.map((c) => c.text)).toEqual(['Luis: Hecho']); expect(cameBackOf(mine, out)).toEqual([])
     for (const c of t.comments) expect(c.guid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/)
     const { cameBack } = await import('../bcf/back'); expect(cameBack(i, t, undefined, undefined).comments).toEqual([])
     // The files of before had "Closed" as if Marta had said it: it does not come in as hers.

@@ -20,7 +20,7 @@ const WORD: Record<Said['what'], string> = { done: 'Done', question: 'Question',
 export const toldAsComments = (i: Issue): BcfTopic['comments'] => (i.said ?? []).flatMap((s) => [
   ...(s.note ? [{ guid: guidOf(s.id), date: s.at, author: s.by, text: s.note }] : []),
   // Of a question, or of something done and explained, the words say it already.
-  ...(!s.note || s.what === 'not-mine' ? [{ guid: guidOf(s.note ? `${s.id}|${s.what}` : s.id), date: s.at, author: APP, text: s.by.trim() ? `${s.by.trim()}: ${WORD[s.what]}` : WORD[s.what] }] : []),
+  ...(!s.note || s.what === 'not-mine' ? [{ guid: guidOf(s.note ? `${s.id}|${s.what}` : s.id), date: s.at, author: APP, text: `${s.by.trim() ? `${s.by.trim()}: ` : ''}${s.word ?? WORD[s.what]}` }] : []),
 ])
 
 /** A comment as it is today for the others: what its author corrected here afterwards wins over what somebody changed outside before. */

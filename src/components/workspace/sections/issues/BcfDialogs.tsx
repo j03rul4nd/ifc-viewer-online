@@ -12,6 +12,9 @@ import { chainName } from '../projects/chain-name'
 import { official } from '../../../../lib/workspace/projects/lines'
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { localDay, type Issue } from '../../../../lib/workspace/issues/model'
+import { fileWord } from '../../../../lib/workspace/round-send/name'
+import { trFor } from '../../../../lib/workspace/round-send/strings'
+import { wsLocale } from '../../i18n'
 import { NO_PROJECT } from '../../../../lib/workspace/work/extra'
 import { issueCol, issueKeyOf } from '../../../../lib/workspace/work/work-all'
 import { beforeWriting, papersInIt, readBcf, writeBcf, type Going } from '../../../../lib/workspace/issues/bcf-file'
@@ -80,7 +83,7 @@ export function ExportBcf({ shown, all, narrow = true, tell, onClose }: { shown:
   useEffect(() => { if (!some || !easy) return; let on = true; void papersInIt(list, ver).then((x) => { if (on) setCounted({ of: list, v: ver, ...x }) }).catch(() => undefined); return () => { on = false } }, [list, ver, some, easy])
   const go = async (): Promise<void> => {
     setState('busy')
-    try { const made = await writeBcf(await tell(list), ver, take); saveBlob(`issues-${localDay()}.bcfzip`, made.blob); await made.given(); if (made.missing.length) { setMissing(made.missing); setState('idle') } else onClose() } catch { setState('failed') }
+    try { const made = await writeBcf(await tell(list), ver, take); saveBlob(`${fileWord(trFor(wsLocale())('Issues'))}-${localDay()}.bcfzip`, made.blob); await made.given(); if (made.missing.length) { setMissing(made.missing); setState('idle') } else onClose() } catch { setState('failed') }
   }
   const out = lost?.v === ver ? (Object.entries(lost.l) as Array<[Lost, number]>).filter(([k]) => !PUT.includes(k)) : [], put = lost?.v === ver ? PUT.filter((k) => lost.l[k]) : []
   const versions = [...(going?.two ? [{ id: '2.0' as const, label: 'BCF 2.0' }] : []), { id: '2.1' as const, label: 'BCF 2.1' }, { id: '3.0' as const, label: 'BCF 3.0' }]
