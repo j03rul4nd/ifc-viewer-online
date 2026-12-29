@@ -9,6 +9,7 @@ import type { GpuBackend } from '../stores/uiStore'
 import { useCobieStore } from '../stores/cobieStore'
 import { useLaneStore, selectOverlayReservePx } from '../stores/laneStore'
 import type { FmTier } from '../lib/cobie/fm-readiness'
+import { isRoundOn } from '../lib/workspace/round/flag'
 
 interface ModelInfoPanelProps {
   modelInfo:    ModelInfo
@@ -156,7 +157,8 @@ export default function ModelInfoPanel({ modelInfo, modelId, memoryStats, isFrom
             FM {fm.score}
           </span>
         )}
-        {gpuBackend && gpuBackend !== 'detecting' && (
+        {/* Which part of the graphics card draws it says nothing to who works with projects. */}
+        {!isRoundOn() && gpuBackend && gpuBackend !== 'detecting' && (
           <span
             className="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-semibold border leading-none"
             style={

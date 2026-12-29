@@ -575,6 +575,7 @@ interface GroupHeaderRowProps {
 function GroupHeaderRow({
   groupKey, groupIssues, isOpen, onToggle, groupBy, language,
 }: GroupHeaderRowProps) {
+  const { t } = useTranslation('validation')
   const label  = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
   const meta   = groupBy === 'rule' ? RULE_METADATA[groupKey] : undefined
   const sev    = meta?.defaultSeverity
@@ -618,9 +619,9 @@ function GroupHeaderRow({
 
       {/* Per-severity counts inside the group */}
       <div className="flex items-center gap-1 shrink-0">
-        {eCount > 0 && <span className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
-        {wCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
-        {iCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
+        {eCount > 0 && <span role="img" title={t('results.errors', { count: eCount })} aria-label={t('results.errors', { count: eCount })} className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
+        {wCount > 0 && <span role="img" title={t('results.warnings', { count: wCount })} aria-label={t('results.warnings', { count: wCount })} className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
+        {iCount > 0 && <span role="img" title={t('results.info', { count: iCount })} aria-label={t('results.info', { count: iCount })} className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
       </div>
 
       {/* Total count */}
