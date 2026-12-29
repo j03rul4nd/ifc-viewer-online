@@ -191,7 +191,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     if (!done) { setFailed(old && l[0].about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return null }
     for (const i of l) keepDraft(d.id, i.id, '')
     const lines = 'lines' in done.back ? done.back.lines : [], was = new Map(l.map((i) => [i.id, i.done]))
-    setLast({ ...done, was, said: l.length === 1 ? sentenceOf(l[0], input, w.lang) : w.n('{{n}} decision/{{n}} decisions', l.length) })
+    setLast({ ...done, was, said: l.length === 1 ? (/* “Closed: it looks fixed: …” says two things of the same. */ l[0].issue?.title ?? sentenceOf(l[0], input, w.lang)) : w.n('{{n}} decision/{{n}} decisions', l.length) })
     setMark({ of: review, done: new Map([...(mark?.of === review ? mark.done : []), ...l.map((i, k) => [i.id, { what: a, at: at_, by, ...(lines[k] ? { decision: lines[k].log } : {}) }] as const)]) })
     return done
   }
@@ -250,6 +250,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const alone = !saves && size <= (wide ? SELF_3D : SELF_3D_PHONE) && (wide || proves)
   // That two pieces do not cross any more is seen from where they did: no picture is taken from there.
   const pictured = !!shot && !!item && !three && !blind.has(item.id) && !(scene?.stand && known && !none && alone)
+  // The way back to the picture, only where there is one to go back to, and under both versions: without it one of the two would be drawn taller.
+  const pictures = useMemo(() => { const now = item ? sceneOf(item, input, false) : null; return now && momentOf(item!, input, now, '', signs) ? { fixed: !!now.stand } : null }, [item, input, signs]), toPicture = !!pictures && !!item && !blind.has(item.id) && !(pictures.fixed && alone)
   const [mounted, setMounted] = useState(false)
   // The words are on the screen first: the 3D starts once they are.
   useEffect(() => {
@@ -357,7 +359,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
               </div>
             )}
             {pictured && <Moment key={item!.id} of={shot!} next={after} w={w} onNone={() => setBlind((b) => new Set([...b, item!.id]))} on3d={() => { setThree(true); setAsk3d(true); setMounted(true) }} />}
-            {mounted ? <div className={pictured ? 'hidden' : 'relative flex-1 min-h-0 flex flex-col'}>{shot && !pictured && !blind.has(item!.id) && seen3d !== scene?.key && <Opening key={item!.id} of={shot} w={w} />}<Suspense fallback={<div className="flex-1 rounded-[8px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={pictured ? null : scene} next={pictured ? null : coming} files={files} name={name} signs={signs} onShown={setSeen3d} /></Suspense>{shot && !blind.has(item!.id) && <Quiet className="mt-1 self-start !h-[44px] md:!h-[34px]" onClick={() => { setThree(false); setBefore(false) }}>{w.t('See the picture')}</Quiet>}</div>
+            {mounted ? <div className={pictured ? 'hidden' : 'relative flex-1 min-h-0 flex flex-col'}>{shot && !pictured && !blind.has(item!.id) && seen3d !== scene?.key && <Opening key={item!.id} of={shot} w={w} />}<Suspense fallback={<div className="flex-1 rounded-[8px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={pictured ? null : scene} next={pictured ? null : coming} files={files} name={name} signs={signs} onShown={setSeen3d} /></Suspense>{toPicture && <Quiet className="mt-1 self-start !h-[44px] md:!h-[34px]" onClick={() => { setThree(false); setBefore(false) }}>{w.t('See the picture')}</Quiet>}</div>
               : !pictured && <div className="flex-1 grid place-items-center rounded-[8px] border border-[var(--border)] p-6 text-center text-[13px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
           </div>
         </div>
