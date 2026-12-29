@@ -21,7 +21,8 @@ it('the report has the changes of the screen, neither one more nor one less, and
   expect(of('moved').summary).toEqual(model.changes.find((c) => c.kind === 'moved')!.summary)
 })
 it('a direction is said as in the rounds', () => {
-  const round = readFileSync(join(__dirname, '../../../components/workspace/sections/round/clash/strings.ts'), 'utf8').split('\n').filter((l) => /^(up|down)wards\||^towards the [a-z ]+ of the plan\|/.test(l))
-  expect(round).toHaveLength(10)
+  const round = readFileSync(join(__dirname, '../../../components/workspace/sections/round/clash/strings.ts'), 'utf8').split('\n').filter((l) => /^(up|down)wards\|/.test(l))
+  // Only these two: of the ones on the plan, the picture shows where to.
+  expect(round).toHaveLength(2)
   for (const l of round) { const [en, ...rest] = l.split('|'); expect(DICT[en]).toEqual(rest) }
 })
