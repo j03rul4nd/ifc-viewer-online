@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Les comprovacions s’executen localment al navegador: el fitxer IFC no es puja per comprovar-lo.',
           'Allotjament a la UE i analítica sense galetes que prioritza l’RGPD.',
           'Contracte d’encàrrec de tractament a petició per als pilots.',
-          'Sense targeta per entrar al pilot; podeu sortir quan vulgueu i conservar l’historial 30 dies.',
+          'Sense targeta per entrar al pilot; podeu sortir quan vulgueu i conservar l’historial 90 dies.',
           'IDS 1.0 i BCF, estàndards oberts de buildingSMART, sense dependència.',
         ],
       },

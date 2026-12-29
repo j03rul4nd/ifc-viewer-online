@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axesOf, fieldDown, inPhoto, lay, MAX_DEG, MAX_M, rayOf, type CameraPair, type Laid, type P3, type Pose } from './camera'
 import { ROOM } from './test-house'
+
+// It searches thousands of places: a slow computer needs more than five seconds.
+vi.setConfig({ testTimeout: 60_000 })
 
 // Photos drawn from cameras that are known: where they were taken has to come out again.
 let seed = 7

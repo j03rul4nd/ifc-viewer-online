@@ -427,7 +427,7 @@ describe('BCF import (parseBcfZip)', () => {
   })
 
   it('a text inside a CDATA is read as it is, and beside it the rest is decoded', () => {
-    const { topics } = parseBcfZip(zipOf({ 'bcf.version': '<Version VersionId="2.1" />', 'a/markup.bcf': '<Markup><Topic Guid="a" TopicType="Issue" TopicStatus="Open"><Title><![CDATA[a < b &amp; c]]></Title><Description>x &amp; <![CDATA[<y>]]> &lt; z</Description></Topic></Markup>' }))
+    const { topics } = parseBcfZip(zipOf({ 'bcf.version': '<Version VersionId="2.1" />', 'topic-with-cdata/markup.bcf': '<Markup><Topic Guid="topic-with-cdata" TopicType="Issue" TopicStatus="Open"><Title><![CDATA[a < b &amp; c]]></Title><Description>x &amp; <![CDATA[<y>]]> &lt; z</Description></Topic></Markup>' }))
     expect([topics[0].title, topics[0].description]).toEqual(['a < b &amp; c', 'x & <y> < z'])
   })
   it('3.0: takes the viewpoint Guid from the markup <ViewPoint>, the one comments point at', () => {

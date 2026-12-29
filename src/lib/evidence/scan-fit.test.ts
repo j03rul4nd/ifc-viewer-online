@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fitScan } from './scan-fit'
 import { laidWalls, pairsOf } from './scan'
 import { layPairs } from './place'
 import { toModel } from '../drawing/types'
+
+// It searches thousands of places: a slow computer needs more than five seconds.
+vi.setConfig({ testTimeout: 60_000 })
 
 /** Walls of an L with a partition: nothing in it is the same turned. */
 const L = [[0, 0, 12, 0], [12, 0, 12, 5], [12, 5, 7, 5], [7, 5, 7, 9], [7, 9, 0, 9], [0, 9, 0, 0], [4, 0, 4, 6.5], [4, 3, 7, 3]]

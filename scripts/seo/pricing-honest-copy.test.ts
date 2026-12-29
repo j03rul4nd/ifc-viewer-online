@@ -9,6 +9,7 @@ import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { STORY } from './pricing/pricing-story-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { WORKSPACE_COPY } from './pricing/workspace-features-copy'
+import { SITEMAP_START as OFFERS_START, SITEMAP_END as OFFERS_END, updateSitemap } from './generate-offer-landings'
 import { inclusions } from './generate-pricing-pages'
 import { FOUNDER_COPY } from '../../src/lib/founder/founder-list'
 
@@ -116,10 +117,12 @@ describe('what we decided about money is said the same way everywhere', () => {
   })
 })
 
-it('the site map names each page once, also when a join left an empty block', () => {
-  const xml = `<urlset>\n${OFFERS_START}\n${OFFERS_END}\n  <!-- other:start -->\n  <!-- other:end -->\n${OFFERS_START}\n<url><loc>old</loc></url>\n${OFFERS_END}\n</urlset>\n`
+it('the site map names each page once, and a block left twice by a join is not regenerated in silence', () => {
+  const block = (inside: string) => `${OFFERS_START}\n${inside}${OFFERS_END}\n`
+  const xml = `<urlset>\n  <!-- other:start -->\n  <!-- other:end -->\n${block('<url><loc>old</loc></url>\n')}</urlset>\n`
   const once = updateSitemap(xml), urls = once.match(/<loc>[^<]+/g) ?? []
   expect(new Set(urls).size).toBe(urls.length)
   expect(once).not.toContain('old')
   expect(updateSitemap(once)).toBe(once)
+  expect(() => updateSitemap(xml.replace('<urlset>\n', `<urlset>\n${block('')}`))).toThrow('two blocks')
 })

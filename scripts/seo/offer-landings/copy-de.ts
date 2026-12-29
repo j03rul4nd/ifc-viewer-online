@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Prüfungen laufen lokal im Browser: Die IFC-Datei wird dafür nicht hochgeladen.',
           'Hosting in der EU und DSGVO-konforme Analyse ohne Cookies.',
           'Auftragsverarbeitungsvertrag für Pilotprojekte auf Anfrage.',
-          'Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 30 Tage behalten.',
+          'Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 90 Tage behalten.',
           'IDS 1.0 und BCF, offene Standards von buildingSMART, also kein Lock-in.',
         ],
       },

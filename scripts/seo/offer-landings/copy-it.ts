@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           "Le verifiche avvengono in locale nel browser: il file IFC non viene caricato per essere verificato.",
           "Hosting nell'UE e analisi senza cookie, nel rispetto del GDPR.",
           "Accordo sul trattamento dei dati su richiesta per i pilota.",
-          "Nessuna carta per entrare nel pilota; puoi uscire quando vuoi e conservare lo storico per 30 giorni.",
+          "Nessuna carta per entrare nel pilota; puoi uscire quando vuoi e conservare lo storico per 90 giorni.",
           "IDS 1.0 e BCF, standard aperti di buildingSMART, quindi nessun vincolo.",
         ],
       },

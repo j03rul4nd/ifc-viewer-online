@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           "As verificações correm localmente no navegador: o ficheiro IFC não é carregado para ser verificado.",
           "Alojamento na UE e analítica sem cookies, pensada para o RGPD.",
           "Acordo de tratamento de dados a pedido para os pilotos.",
-          "Sem cartão para entrar no piloto; pode sair a qualquer momento e manter o histórico durante 30 dias.",
+          "Sem cartão para entrar no piloto; pode sair a qualquer momento e manter o histórico durante 90 dias.",
           "IDS 1.0 e BCF, normas abertas da buildingSMART, por isso nada fica preso.",
         ],
       },

@@ -23,6 +23,7 @@ const KNOWN: Record<string, string> = {
   'components/workspace/LockedSection.tsx': 'below',
   'components/workspace/WorkspacePreview.tsx': 'passes on what the sections ask for',
   'components/workspace/sections/Billing.tsx': 'below',
+  'components/workspace/sections/BillingNone.tsx': 'the plan table, monthly: PlanComparison passes the plan and the page asks for the month',
   'lib/billing/buy.ts': 'the functions', 'lib/billing/billing-paths.ts': 'the functions',
   'lib/pricing/checkout-provider.ts': 'remembers the order',
 }

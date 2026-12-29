@@ -599,6 +599,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: ['./scripts/vitest-node22.setup.ts'],
     globals: true,
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'mcp/test/**/*.test.ts', 'server/**/*.test.ts'],
   },

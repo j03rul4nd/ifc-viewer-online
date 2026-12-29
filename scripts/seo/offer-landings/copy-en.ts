@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Checks run locally in the browser: the IFC file is not uploaded to check it.',
           'Hosting in the EU and GDPR-first analytics without cookies.',
           'A data processing agreement on request for pilots.',
-          'No card to join the pilot; you can leave at any time and keep your history for 30 days.',
+          'No card to join the pilot; you can leave at any time and keep your history for 90 days.',
           'IDS 1.0 and BCF, open buildingSMART standards, so nothing is locked in.',
         ],
       },
