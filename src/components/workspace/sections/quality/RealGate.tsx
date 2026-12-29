@@ -14,6 +14,7 @@ import { newest } from '../../../../lib/workspace/projects/lines'
 import { chainName } from '../projects/chain-name'
 import { except, HOUSE, houseRules, judge, loadPerson, publish, publishedIn, removeException, saveHouseRules, savePerson, useGateLog, withdraw, type ActionResult, type GateEvent, type GateEventType } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
+import { excelText } from '../../../../lib/evidence/excel'
 import { countedIn, isOpen, isOverdue, localDay } from '../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { useJ, type Jt } from '../projects/strings'
@@ -158,8 +159,9 @@ function Rules({ onChange }: { onChange: () => void }) {
   )
 }
 
-export function logCsv(log: readonly GateEvent[], head: string[], name: (t: GateEventType) => string): string {
-  return `\uFEFF${[head, ...log.map((e) => [e.at, name(e.type), e.by, e.project ?? '', e.label ?? '', e.file ?? '', e.note ?? ''])].map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
+export function logCsv(log: readonly GateEvent[], head: string[], name: (t: GateEventType) => string, lang?: string): string {
+  const rows = [head, ...log.map((e) => [e.at, name(e.type), e.by, e.project ?? '', e.label ?? '', e.file ?? '', e.note ?? ''])]
+  return lang ? excelText(rows, lang) : `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
 }
 
 /** What is looked at from time to time, folded: only with the round on. */
@@ -184,7 +186,7 @@ export default function RealGate({ projects, online }: { projects: Project[]; /*
   const first = (rows.find(({ d }) => results[d.id]?.outcome === 'rejected') ?? rows.find(({ d }) => results[d.id]?.outcome === 'pending_review') ?? rows[0])?.d.id
   const counts = rows.reduce((m, { d }) => { const o = results[d.id]?.outcome; if (o === 'rejected') m.stopped++; else if (o === 'pending_review') m.review++; return m }, { stopped: 0, review: 0 })
   const exportLog = (): void => {
-    const url = URL.createObjectURL(new Blob([logCsv(log, [tx('When'), tx('Event'), tx('Who'), tx('Project'), tx('Delivery'), 'IFC', j('Note')], (t) => j(EVENT[t]))], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a')
+    const url = URL.createObjectURL(new Blob([logCsv(log, [tx('When'), tx('Event'), tx('Who'), tx('Project'), tx('Delivery'), 'IFC', j('Note')], (t) => j(EVENT[t]), round ? wsLocale() : undefined)], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a')
     a.href = url; a.download = 'quality-gate-log.csv'; a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }

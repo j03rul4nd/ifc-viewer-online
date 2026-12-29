@@ -5,7 +5,7 @@
 // go in every part, and not only in the first one: whichever of them is lost, the
 // work that is written is not.
 
-import { csvCell } from '../../../meeting/minutes'
+import { excelText } from '../../../evidence/excel'
 import { newId } from '../../cde/model'
 import { localCdeStore, type CdeStore } from '../../cde/store'
 import type { Lacking } from '../backup'
@@ -54,14 +54,14 @@ export function share(things: readonly Thing[], most: number, base: number): { p
 const ORDER: Record<Sort, number> = { rest: 0, model: 1, document: 2, photo: 3, heavy: 4 }
 
 export interface Options { store?: CdeStore; /** One project alone, to give it to somebody. */ one?: string; /** Bytes of each part. */ most?: number; /** Without the originals of the photos: their working picture always goes. */ light?: boolean; /** The words of `left.csv`, in the language of whoever makes it. */ words?: Words }
-export interface Words { head: readonly [name: string, kind: string, size: string, why: string]; sort: Record<Sort, string>; why: Record<Why, string>; lacking: Record<Lacking, string> }
+export interface Words { head: readonly [name: string, kind: string, size: string, why: string]; sort: Record<Sort, string>; why: Record<Why, string>; lacking: Record<Lacking, string>; /** Of who opens it: Excel cuts the columns where their language says. */ lang?: string }
 const PLAIN: Words = {
   head: ['Name', 'Kind', 'Size (bytes)', 'Why it is not in the copy'],
   sort: { model: 'Model', photo: 'Photo', document: 'Document', heavy: 'Video or scan', rest: 'Other' },
   why: { asked: 'The original was left out. The picture you see in the app is in the copy.', 'not-here': 'Its file is not in the browser where the copy was made.', 'too-big': 'It is too big for a ZIP.', unread: 'The browser did not let it be read.' },
   lacking: { projects: 'All the projects', issues: 'Issues', work: 'Tasks and conversations', problems: 'Problems of each version', rounds: 'Comparisons', decisions: 'Decisions', clashes: 'Clashes', files: 'Files', photos: 'Photos and documents' },
 }
-export const leftCsv = (left: readonly Left[], w: Words = PLAIN): string => `\uFEFF${[w.head, ...left.map((l) => [l.all ? w.lacking[l.all] : l.name, w.sort[l.sort], l.all ? '' : String(l.size), w.why[l.why]])].map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
+export const leftCsv = (left: readonly Left[], w: Words = PLAIN): string => excelText([w.head, ...left.map((l) => [l.all ? w.lacking[l.all] : l.name, w.sort[l.sort], l.all ? '' : String(l.size), w.why[l.why]])], w.lang ?? 'en')
 
 export interface Copy {
   id: string; at: string

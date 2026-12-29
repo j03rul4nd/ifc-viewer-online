@@ -17,3 +17,7 @@ it('each version with its discipline and, of an option, which one and how it end
 it('without options there is no column for them, and with the switch off the table is the one of always', () => {
   expect(rows(PLAIN)[0]).toEqual(['Discipline', 'Delivery', 'Date']); expect(historyCsv(HOUSE, ['Delivery']).split('\r\n').map((l) => l.replace('\uFEFF', '').split(',')[0])).toEqual(['Delivery', 'v1', 'v2', 'v3', ''])
 })
+it('who writes 2,5 gets their columns cut where their Excel cuts them', () => {
+  const of = (lang?: string): string => historyCsv(PLAIN, ['Delivery', 'Date'], csvMore(PLAIN, plain, ['Discipline', 'Option']), lang).split('\r\n')[0].replace('\uFEFF', '')
+  expect([of('es'), of('de'), of('en'), of()]).toEqual(['Discipline;Delivery;Date', 'Discipline;Delivery;Date', 'Discipline,Delivery,Date', 'Discipline,Delivery,Date'])
+})

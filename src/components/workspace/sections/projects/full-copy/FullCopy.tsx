@@ -39,7 +39,7 @@ export default function FullCopy({ title, children, one, file, after, onClose }:
   const words = useMemo<Words>(() => ({
     head: [c('Name'), c('Kind'), c('Size (bytes)'), c('Why it is not in the copy')], sort: Object.fromEntries(SORTS.map((s) => [s, sortText(c, s)])) as Words['sort'],
     why: { asked: whyText(c, 'asked'), 'not-here': whyText(c, 'not-here'), 'too-big': whyText(c, 'too-big'), unread: whyText(c, 'unread') },
-    lacking: Object.fromEntries((['projects', 'issues', 'work', 'problems', 'rounds', 'decisions', 'clashes', 'files', 'photos'] as Lacking[]).map((l) => [l, lacksText(j, [l])])) as Words['lacking'],
+    lacking: Object.fromEntries((['projects', 'issues', 'work', 'problems', 'rounds', 'decisions', 'clashes', 'files', 'photos'] as Lacking[]).map((l) => [l, lacksText(j, [l])])) as Words['lacking'], lang: wsLocale(),
   }), [c, j])
   const plan = useMemo(() => copy ?? (got && planOf(got.all, { most, light, words })), [copy, got, most, light, words])
 

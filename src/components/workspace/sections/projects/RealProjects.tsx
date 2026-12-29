@@ -17,6 +17,7 @@ import { draft, keepDraft } from '../../../../lib/workspace/keep/draft'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { loadPerson, publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
+import { excelText } from '../../../../lib/evidence/excel'
 import { FullViewer } from '../FilePreview'
 import { makeBackup } from '../../../../lib/workspace/projects/backup'
 import { makeFullBackup } from '../../../../lib/workspace/projects/full-backup'
@@ -225,10 +226,10 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
 
 /** Of which discipline each version is and, of an option, which one and how it ended: without them, three «v1» are three lines that nobody can tell apart. */
 export interface CsvMore { head: [string, string]; discipline: (d: Delivery) => string; option: (d: Delivery) => string }
-export function historyCsv(p: Project, head: string[], more?: CsvMore): string {
+export function historyCsv(p: Project, head: string[], more?: CsvMore, /** Of who opens it: Excel cuts the columns where their language says. */ lang?: string): string {
   const some = !!more && p.deliveries.some((d) => isOption(streamOf(d))), own = (d: Delivery): string[] => (more ? [more.discipline(d), ...(some ? [more.option(d)] : [])] : [])
   const rows = [more ? [more.head[0], ...(some ? [more.head[1]] : []), ...head] : head, ...(more ? p.deliveries : official(p)).map((d) => [...own(d), d.label, d.at, d.fileName, String(d.score), String(d.errors), String(d.warnings), String(d.newIssues), String(d.fixedIssues), d.sha256, d.note ?? ''])]
-  return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
+  return lang ? excelText(rows, lang) : `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
 }
 
 const TABS = ['deliveries', 'tasks', 'activity', 'settings'] as const
@@ -238,7 +239,7 @@ const tabFromUrl = (): TabId => TABS.find((t) => t === new URLSearchParams(locat
 /** The history of a project, one line per delivery, to a spreadsheet. */
 export function exportHistory(project: Project, tx: (t: string) => string, j: (t: string) => string, more?: CsvMore): void {
   const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), j('New ones'), j('Fixed ones'), 'SHA-256', j('Note')]
-  save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head, more), 'text/csv')
+  save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head, more, more && wsLocale()), 'text/csv')
 }
 
 /** With the round, the page of a project is another one: it answers for each discipline. */
