@@ -47,7 +47,8 @@ export function staleOf(r: ClashRun, now: readonly ClashSide[], signs: ReadonlyM
 
 // ── The issue of a cause ──────────────────────────────────────────────────────
 
-export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])), ...placedOf(r) })
+export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])), ...placedOf(r), ...atOf(r, cause) })
+const atOf = (r: ClashRun, cause: ClashCause): Pick<ClashOrigin, 'at'> => { const c = r.clashes[cause.clashes[0]]; return c?.at?.every(Number.isFinite) ? { at: [c.at[0], c.at[1], c.at[2]] } : {} }
 function placedOf(r: ClashRun): Pick<ClashOrigin, 'placed'> { const l = r.sides.flatMap((s) => { const at = signIn(r, s.deliveryId); return at ? [[s.stream, at] as const] : [] }); return l.length ? { placed: Object.fromEntries(l) } : {} }
 
 /** Every element of both sides, once each, in the order the sentence names them: the first one is the first colour. */

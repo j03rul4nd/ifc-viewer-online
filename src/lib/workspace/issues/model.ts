@@ -47,7 +47,7 @@ export interface Origin { deliveryId: string; label: string; rule: string; check
  * The clashes it was made from. Not a rule: only another search says whether they
  * are still there (round-clash/follow). `pairs`: "discipline|element~discipline|element".
  */
-export interface ClashOrigin { cause: string; pairs: string[]; /** The delivery of each discipline that was crossed. Absent in the ones made before it was kept. */ versions?: Record<string, string>; /** The disciplines that were moved to their place before crossing them, and where. */ placed?: Record<string, string> }
+export interface ClashOrigin { cause: string; pairs: string[]; /** The delivery of each discipline that was crossed. Absent in the ones made before it was kept. */ versions?: Record<string, string>; /** The disciplines that were moved to their place before crossing them, and where. */ placed?: Record<string, string>; /** Where the first pair crosses, metres, IFC axes, in those versions. Absent in the ones made before it was kept. */ at?: [number, number, number] }
 
 export interface Issue {
   guid: string
@@ -428,7 +428,7 @@ export function readIssue(v: unknown): Issue | null {
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
   const { clash, said, site, lost: gone, home, ...rest } = i, lost = Array.isArray(gone) ? gone.filter((x) => str(x?.pair) && ['hole', 'touch', 'same'].includes(x.had)) : [], answers = readSaid(said)
   return {
-    ...rest, ...readHome(home), ...(answers ? { said: answers } : {}), ...(site && str(site.proof) ? { site } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...readHome(home), ...(answers ? { said: answers } : {}), ...(site && str(site.proof) ? { site } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}), ...(clash.placed && typeof clash.placed === 'object' ? { placed: Object.fromEntries(Object.entries(clash.placed).filter(([, d]) => str(d))) } : {}), ...(Array.isArray(clash.at) && clash.at.length === 3 && clash.at.every(Number.isFinite) ? { at: clash.at } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)).map(({ changed: x, stays: y, ...c }) => ({ ...c, ...(x && [x.at, x.by, x.text].every(str) ? { changed: x } : {}), ...(y && [y.of, y.at, y.by].every(str) ? { stays: y } : {}) })), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }

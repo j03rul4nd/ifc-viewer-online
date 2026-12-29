@@ -233,6 +233,16 @@ describe('what proves it', () => {
     expect(sceneOf(item({ group: 'close' }), input(), false)?.parts.map((p) => [p.d, p.color])[0]).toEqual(['v2', '#28b36a'])
     expect(sceneOf(item({ els: [], proof: { kind: 'views', now: [], before: [] } }), input(), false)).toBeNull()
   })
+  it('what looks fixed is looked at from where it was seen to cross, and the version before too', () => {
+    const base = input(), own = base.delivery.stream ?? '', of = (at?: number[], shift?: number[]): ReviewInput => ({ ...base, round: { ...base.round, model: { ...base.round.model, originShift: shift } }, issues: [{ guid: 'k', clash: { cause: 'c', pairs: [[`${own}|w`, 'S|b'].sort().join('~')], versions: { [own]: 'v1', S: 's1' }, at }, elements: [{ g: 'w' }, { g: 'b' }] }], clashes: { sides: [{ stream: own, deliveryId: base.delivery.id }, { stream: 'S', deliveryId: 's1' }], clashes: [], causes: [] } } as unknown as ReviewInput)
+    const one = item({ about: 'issue', group: 'close', issue: { guid: 'k', n: 1, title: 't', assignee: '', priority: 'normal' } }), now = sceneOf(one, of([1, 2, 3]), false)!, was = sceneOf(one, of([1, 2, 3]), true)!
+    expect([now.at, now.stand?.slice().sort(), was.at, was.stand]).toEqual([[1, 2, 3], ['s1', 'v1'], [1, 2, 3], undefined])
+    // This version is written ten metres away: the place goes with it.
+    expect(sceneOf(one, of([1, 2, 3], [10, 0, 0]), false)!.at).toEqual([11, 2, 3])
+    // Made before the place was kept: as always.
+    expect(sceneOf(one, of(), false)).not.toHaveProperty('at')
+    expect(momentOf(one, of([1, 2, 3]), now, 't', new Map())).toMatchObject({ scene: { at: undefined } })
+  })
   it('the first name of an issue is the first colour, whatever way its pair was written, and its picture is of the version there is', () => {
     const base = input(), own = base.delivery.stream ?? '', pair = [`${own}|w`, 'S|b'].sort().join('~'), one = item({ about: 'issue', issue: { guid: 'k', n: 1, title: 't', assignee: '', priority: 'normal' }, els: [{ g: 'w', n: '', c: 'IfcDoor' }, { g: 'b', n: '', c: 'IfcColumn' }] })
     const of = (elements: string[]): ReviewInput => ({ ...base, issues: [{ guid: 'k', clash: { cause: 'c', pairs: [pair], versions: { [own]: 'v1', S: 's1' } }, elements: elements.map((g) => ({ g })) }], clashes: { sides: [{ stream: own, deliveryId: base.delivery.id }, { stream: 'S', deliveryId: 's2' }], clashes: [], causes: [] } } as unknown as ReviewInput)

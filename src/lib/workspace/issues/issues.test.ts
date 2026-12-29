@@ -116,6 +116,10 @@ describe('BCF', () => {
 describe('restoring', () => {
   it('leaves out what cannot be read and never repeats a number', () => {
     expect(readIssue({ ...make(), status: 'x' })).toBeNull()
+    // Where two pieces crossed, and which model had been moved to its place, stay after reading it again.
+    const clash = { cause: 'c', pairs: ['a|1~b|2'], versions: { a: 'v1' }, placed: { a: 's' }, at: [1, 2, 3] as [number, number, number] }
+    expect(readIssue({ ...make(), clash })?.clash).toEqual(clash)
+    expect(readIssue({ ...make(), clash: { ...clash, at: [1, null, 3], placed: 7 } })?.clash).toEqual({ cause: 'c', pairs: clash.pairs, versions: clash.versions })
     expect(readIssue({ ...make(), elements: [null, { g: 1 }, { g: 'a' }], comments: 3 })).toMatchObject({ elements: [{ g: 'a' }], comments: [] })
     const a = make(), b = make({ n: 1 }), newer = { ...a, title: 'New', updated: '2027', n: 7 }
     let n = 1

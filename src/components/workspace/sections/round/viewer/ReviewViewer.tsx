@@ -29,6 +29,8 @@ export interface ReviewScene {
   show: string[]
   /** Metres, IFC axes: where two elements cross. */
   at?: readonly [number, number, number]
+  /** With `at`: the deliveries where they did cross. It is looked at from where that was seen, and not touching any more is the good news. */
+  stand?: string[]
 }
 export interface ReviewViewerHandle { /** What is on the screen, a JPEG data URL. */ picture(): Promise<string | undefined>; /** Goes back to the elements. */ again(): void }
 export interface ReviewViewerProps {
@@ -51,8 +53,13 @@ type Load = 'loading' | 'ready' | 'failed' | 'missing'
 type Seen = { key: string; sig: string; found: Array<{ d: string; f: FoundInModel | null }>; dead: boolean; /** Of a crossing: which of the two is see-through, and how much of the picture each one has. */ how?: 'solid' | 0 | 1; share?: [number, number]; /** Drawn, but not touching where they were measured. */ apart?: boolean }
 const sigOf = (s: ReviewScene | null, theme: SceneTheme): string => (s ? `${s.key}|${s.show.join()}|${theme}` : '')
 
+/** Of a crossing only the two on show are drawn: the ones of the other version are somewhere else. */
+const asked = (c: ReviewScene): ScenePart[] => (c.at ? c.parts.filter((x) => c.show.includes(x.d)) : c.parts)
+/** Bytes: a version before bigger than this is not waited for, and it is looked at from where it can. */
+const STAND_MOST = 40e6
+
 /** Everything the picture promises is in it: of a crossing, the two. */
-const whole = (g: Seen, c: ReviewScene): boolean => (c.at ? g.found.length === c.parts.length && g.found.every((x) => x.f?.drawn && !x.f.away) : g.found.some((x) => x.f?.drawn))
+const whole = (g: Seen, c: ReviewScene): boolean => (c.at && !c.stand ? g.found.length === asked(c).length && g.found.every((x) => x.f?.drawn && !x.f.away) : g.found.some((x) => x.f?.drawn))
 
 const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () => void }>(function Scene(p, ref) {
   const v = useV(), { t } = useW(), [src] = useState(sceneSrc), { frame, ready, send } = useViewer(PATIENCE_MS)
@@ -112,10 +119,13 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     return true
   }, [s, send, mark, dress, see])
 
-  const askOf = useCallback((c: ReviewScene): AcrossModels => ({
-    models: c.parts.filter((x) => s.model.has(x.d)).map((x) => ({ modelId: s.model.get(x.d)!, globalIds: x.ids, color: x.color ?? hotOf(props.current.theme), ...(x.more ? { more: x.more } : {}), ...(x.shift ? { shift: x.shift } : {}) })), look: s.model.get(c.show.find((d) => s.model.has(d)) ?? '') ?? '',
+  const askOf = useCallback((c: ReviewScene): AcrossModels => {
+    const to = (l: readonly ScenePart[]): AcrossModels['models'] => l.filter((x) => s.model.has(x.d)).map((x) => ({ modelId: s.model.get(x.d)!, globalIds: x.ids, color: x.color ?? hotOf(props.current.theme), ...(x.more ? { more: x.more } : {}), ...(x.shift ? { shift: x.shift } : {}) }))
+    const was = c.stand ? c.parts.filter((x) => c.stand!.includes(x.d)) : [], stand = was.length === 2 && was.every((x) => s.model.has(x.d)), other = !c.at ? [] : to(stand ? was : c.parts.filter((x) => !c.show.includes(x.d)))
+    return {
+    models: to(asked(c)), ...(other.length ? { other: { models: other, stand } } : {}), look: s.model.get(c.show.find((d) => s.model.has(d)) ?? '') ?? '',
     theme: props.current.theme, ...(c.at ? { around: { at: c.at, reach: REACH } } : {}),
-  }), [s])
+  } }, [s])
   const paint = useCallback(async (c: ReviewScene, go: boolean): Promise<Seen> => {
     const here = c.parts.filter((x) => s.model.has(x.d)), look = c.show.find((d) => s.model.has(d))
     const none = c.parts.map((x) => ({ d: x.d, f: null }))
@@ -127,7 +137,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     const r = await send('set-viewpoint', { across }), data = r.data as { models: FoundInModel[] } & Pick<Seen, 'how' | 'share' | 'apart'> | undefined, got = data?.models ?? []
     s.key = c.key; s.look = look
     let k = 0
-    return { key: c.key, sig: sigOf(c, props.current.theme), found: c.parts.map((x) => ({ d: x.d, f: s.model.has(x.d) ? got[k++] ?? null : null })), dead: !r.ok, how: data?.how, share: data?.share, apart: data?.apart }
+    return { key: c.key, sig: sigOf(c, props.current.theme), found: asked(c).map((x) => ({ d: x.d, f: s.model.has(x.d) ? got[k++] ?? null : null })), dead: !r.ok, how: data?.how, share: data?.share, apart: data?.apart }
   }, [s, send, askOf, dress, see])
 
   const sync = useCallback(async (force = false): Promise<void> => {
@@ -136,6 +146,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     // What is painted is of the decision before: it goes at once, and the building stays while the new one is looked for.
     if (s.key !== null && c.key !== s.key && !s.made.has(c.key)) { s.key = null; const r = await send('set-viewpoint', { across: { models: [], look: '', wipe: true } satisfies AcrossModels }); if (!s.alive) return; if (r.ok) setWiped(c.key) }
     for (const d of c.show) await open(d)
+    if (c.key !== s.key) for (const d of c.stand ?? []) if ((file(d)?.size ?? Infinity) <= STAND_MOST) await open(d, true)
     // The decision changed while a big model was being read: the queue has another turn for it.
     if (!s.alive || props.current.scene?.key !== c.key || props.current.scene.show.join() !== c.show.join()) return
     const go = force || c.key !== s.key, got = await paint(c, go)
@@ -188,12 +199,12 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
   const c = p.scene, here = seen && seen.sig === sig ? seen : null, reading = c?.show.find((d) => load[d] === 'loading' || (!load[d] && p.files[d] !== null))
   const missing = c?.show.filter((d) => p.files[d] === null || load[d] === 'missing') ?? [], failed = c?.show.filter((d) => load[d] === 'failed') ?? []
   const wait = reading && !here ? v('Opening {{name}}…', { name: p.name(reading) }) : c && !here && !missing.length && !failed.length ? v('Looking for the element…') : ''
-  const parts = here?.found.filter((x) => c?.show.includes(x.d)) ?? [], drawn = parts.some((x) => x.f?.drawn), asked = c?.parts.some((x) => x.ids.length)
+  const parts = here?.found.filter((x) => c?.show.includes(x.d)) ?? [], drawn = parts.some((x) => x.f?.drawn), some = c?.parts.some((x) => x.ids.length)
   const trouble = [
     ...missing.map((d) => v('The file of {{name}} is not on this device.', { name: p.name(d) })), ...failed.map((d) => v('{{name}} could not be opened.', { name: p.name(d) })),
-    ...(parts.some((x) => x.f?.away) ? [v('The 3D draws {{name}} out of its place, so this clash cannot be shown. It was measured with the coordinates of the file.', { name: p.name(parts.find((x) => x.f?.away)!.d) })] : []),
+    ...(!c?.stand && parts.some((x) => x.f?.away) ? [v('The 3D draws {{name}} out of its place, so this clash cannot be shown. It was measured with the coordinates of the file.', { name: p.name(parts.find((x) => x.f?.away)!.d) })] : []),
     ...(here && c?.at && drawn ? parts.filter((x) => !x.f?.drawn).map((x) => v(x.f?.found ? 'Only one of the two can be seen: the one of {{name}} has no 3D shape.' : 'Only one of the two can be seen: the other is not in {{name}}.', { name: p.name(x.d) })) : []),
-    ...(here && asked && !here.dead && parts.length > 0 && !drawn ? [parts.some((x) => x.f?.found) ? v('It is in this version, but it has no 3D shape to show.') : v('This element is not in this version.')] : []),
+    ...(here && some && !here.dead && parts.length > 0 && !drawn ? [parts.some((x) => x.f?.found) ? v('It is in this version, but it has no 3D shape to show.') : v('This element is not in this version.')] : []),
   ]
   const dead = lost || !!here?.dead, cover = dead ? t('The 3D has stopped. What you decide is saved all the same.') : missing.length + failed.length >= (c?.show.length ?? 1) ? [...new Set(trouble)].join(' ') : old && stale ? wait || [...new Set(trouble)].join(' ') : ''
   // The building is there without anything painted: nothing false to cover.
@@ -201,7 +212,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
   const says = here?.how === 0 || here?.how === 1 ? c?.parts[here.how] : undefined
 
   return (
-    <section data-testid="review-viewer" data-key={here ? c?.key : ''} data-how={here?.how} data-apart={here?.apart || undefined} data-share={here?.share?.map((x) => x.toFixed(4)).join()} data-state={!c ? 'empty' : dead ? 'dead' : here ? (c.at && !s.whole ? 'part' : 'ready') : trouble.length ? 'nothing' : 'busy'} className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`}>
+    <section data-testid="review-viewer" data-key={here ? c?.key : ''} data-how={here?.how} data-apart={here?.apart || undefined} data-share={here?.share?.map((x) => x.toFixed(4)).join()} data-state={!c ? 'empty' : dead ? 'dead' : here ? (c.at && !c.stand && !s.whole ? 'part' : 'ready') : trouble.length ? 'nothing' : 'busy'} className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`}>
       <div className="relative flex-1 min-h-0 scroll-mt-[80px] scroll-mb-[calc(var(--bar,0px)+72px)] lg:scroll-mb-4 overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
         <iframe ref={frame} title={t('The model')} src={src} className="absolute inset-0 w-full h-full border-0" />
         {ring && <span aria-hidden className={`${FOCUS_RING} z-[1]`} />}
@@ -213,7 +224,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
         )}
         {here && !hides && moved && <button type="button" onClick={() => void enqueue(() => sync(true), undefined)} className="absolute right-2 bottom-2 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)] text-[12.5px] text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{t('Back to the element')}</button>}
       </div>
-      <p role="status" className="m-0 pt-1.5 min-h-[24px] text-[12.5px] leading-[18px] text-[var(--text-dim)]">{hides ? '' : [...new Set(trouble)].join(' ') || wait || (here?.apart ? v('As they are drawn here, the two do not touch at this point: look at it before you decide.') : says ? v('The one of {{name}} is see-through here: it would hide the other.', { name: p.name(says.d) }) : '')}</p>
+      <p role="status" className="m-0 pt-1.5 min-h-[24px] text-[12.5px] leading-[18px] text-[var(--text-dim)]">{hides ? '' : [...new Set(trouble)].join(' ') || wait || (here?.apart && !c?.stand ? v('As they are drawn here, the two do not touch at this point: look at it before you decide.') : says ? v('The one of {{name}} is see-through here: it would hide the other.', { name: p.name(says.d) }) : '')}</p>
     </section>
   )
 })

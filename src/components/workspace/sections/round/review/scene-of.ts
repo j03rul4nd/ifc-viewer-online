@@ -35,7 +35,8 @@ export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): Rev
     return from ? { key: i.id, parts: [...(ids.length ? [{ d: now, ids }] : []), { d: from, ids: its.map((x) => x.built.g), ...(then ? { shift: then } : {}) }], show: [before || !ids.length ? from : now] } : null
   }
   const both = crossed(i, input)
-  if (both) return { key: i.id, parts: both.parts, show: before ? both.was : both.now }
+  // Now it is looked at from where it was seen to cross: from anywhere else, a pipe that has moved looks the same.
+  if (both) return { key: i.id, parts: both.parts, show: before ? both.was : both.now, ...(both.at ? { at: both.at, ...(!before && both.was.join() !== both.now.join() ? { stand: both.was } : {}) } : {}) }
   const p = i.proof, holds = new Set(i.els.flatMap((e) => (HOLDS.has(e.c.toLowerCase()) ? [e.g, e.was ?? e.g] : []))), few = (l: readonly string[]): string[] => l.filter((g) => g && !holds.has(g)).slice(0, MOST)
   const here = p.kind === 'views' ? few(p.now) : p.kind === 'gone' ? [] : few(i.els.map((e) => e.g)), then = p.kind === 'gone' || hasBefore(i, input) ? few((p as { before: string[] }).before) : []
   if (!here.length && !(was && then.length)) return null
@@ -49,7 +50,7 @@ export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): Rev
  * another model: both, as they were when it was made and as they are now. With
  * one alone nobody can see whether they still cross.
  */
-function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: string[]; now: string[]; /** The version of this discipline it was made in. */ label: string | null } | null {
+function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: string[]; now: string[]; /** The version of this discipline it was made in. */ label: string | null; at?: [number, number, number] } | null {
   const issue = i.about === 'issue' ? input.issues.find((x) => x.guid === i.issue?.guid) : undefined, of = issue?.clash, own = streamOf(input.delivery)
   const all = (of?.pairs ?? []).slice(0, MOST).flatMap((p) => { const e = endsOf(p); return e && e[0].g && e[1].g ? [e] : [] })
   if (!issue || !of?.versions || !all.length) return null
@@ -62,7 +63,9 @@ function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: 
     for (const d of new Set([then, today])) parts.push({ d, ids, color: CLASH_COLORS[k], ...(more.length ? { more } : {}), ...(d !== today && d === input.round.fromId && input.round.model.originShift ? { shift: input.round.model.originShift } : {}) })
     was.push(then); now.push(today)
   }
-  return { parts, was: [...new Set(was)], now: [...new Set(now)], label: input.project.deliveries.find((d) => d.id === of.versions![own])?.label ?? null }
+  // Metres of the files it was found in. This version can be written around another zero, and from an older one nobody knows how far.
+  const shift = input.round.model.originShift, made = of.versions[own], moved = shift && made !== input.delivery.id, at = of.at && (!moved || made === input.round.fromId) ? of.at.map((x, k) => x + (moved ? shift[k] : 0)) as [number, number, number] : undefined
+  return { parts, was: [...new Set(was)], now: [...new Set(now)], ...(at ? { at } : {}), label: input.project.deliveries.find((d) => d.id === of.versions![own])?.label ?? null }
 }
 /** The same, as a picture: of this version, and of what was already built, also where it was. The version before is seen in the 3D, from the same place. */
 export function momentOf(i: ReviewItem, input: ReviewInput, scene: ReviewScene, says: string, signs: ReadonlyMap<string, string>): CoverOf | null {
@@ -74,7 +77,8 @@ export function momentOf(i: ReviewItem, input: ReviewInput, scene: ReviewScene, 
   }
   const run = input.clashes, seen = scene.parts.filter((x) => scene.show.includes(x.d)), c = i.about === 'cause' && run ? run.clashes[i.proof.kind === 'clash' ? i.proof.clash : run.causes[i.cause!].show] : undefined
   const of = (g: string | undefined): { c: string; g: string } | undefined => i.els.find((e) => e.g === g), pair = c ? (c.kind === 'hard' ? [c.a, c.b] as const : undefined) : seen.length > 1 ? [of(seen[0].ids[0]), of(seen[1].ids[0])] as const : undefined
-  return { kind: 'moment', project: input.project, says, scene, signs, ...(pair?.[0] && pair[1] ? { pair: [pair[0], pair[1]] } : {}) }
+  // The place where they crossed is of the version before: the picture of this one is of the two pieces.
+  return { kind: 'moment', project: input.project, says, scene: i.about === 'issue' ? { ...scene, at: undefined } : scene, signs, ...(pair?.[0] && pair[1] ? { pair: [pair[0], pair[1]] } : {}) }
 }
 /** Where each model was when it was crossed: the picture is of there. The version before goes with this one, when both are written around the same zero. */
 export function signsOf(input: ReviewInput): ReadonlyMap<string, string> {

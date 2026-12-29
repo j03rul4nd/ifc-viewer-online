@@ -69,3 +69,14 @@ it('something else on the screen takes the crossing away', async () => {
   await s.show('wall', 'pipe', { wipe: true, models: [], look: '', around: undefined })
   expect(s.drawn()).toEqual([])
 })
+it('mended, it is seen from where it crossed: the camera is the same in both versions, and nobody says it is out of place', async () => {
+  const was = [{ modelId: 'x', globalIds: ['wall'], color: AMBER, more: [] }, { modelId: 'y', globalIds: ['pipe'], color: BLUE, more: [] }]
+  const a = stage(); await a.show('wall', 'pipe')
+  const b = stage(), r = await b.show('wall', 'faraway', { other: { models: was, stand: true } }) as { models: Array<{ away?: boolean }>; apart?: boolean }
+  expect(b.f.setCameraLookAt.mock.calls).toEqual(a.f.setCameraLookAt.mock.calls)
+  expect([r.models.some((m) => m.away), r.apart]).toEqual([false, undefined])
+  // Only what there is now is drawn, and pressing the version before does not move the camera.
+  expect(b.scene.children.filter((x) => x.name === 'crossing-pair')).toHaveLength(1)
+  await b.show('wall', 'pipe', { from: 'x', other: { models: [{ modelId: 'y', globalIds: ['faraway'], color: BLUE, more: [] }] } })
+  expect(b.f.setCameraLookAt).toHaveBeenCalledTimes(1)
+})

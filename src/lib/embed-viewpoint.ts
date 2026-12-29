@@ -118,6 +118,11 @@ export interface AcrossModels {
    * own coordinates; `reach`: further from it than this, metres, it is not where it was measured.
    */
   around?: { at: readonly [number, number, number]; reach: number }
+  /**
+   * With `around`: the same two as they are in another version, open and not on show. `stand`: the place to
+   * look from is chosen with them, where they do cross, so that both versions are seen from the same one.
+   */
+  other?: { models: ModelTarget[]; stand?: boolean }
   /** With `around`: only makes it ready, nothing moves. */
   prepare?: boolean
   /** The rest of the building for a light page or for a dark one. Without it, as always. */
