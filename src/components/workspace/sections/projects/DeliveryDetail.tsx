@@ -46,7 +46,8 @@ export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   const a = round && project.check.kind === 'ids' && d.ids ? answerOf(project, d, j, wsLocale()) : null
   if (a?.blind) return <p className="text-[13px] text-[var(--text-dim)]">{a.title}</p>
   if (v === 'unset') return null
-  if (v === 'meets') return <p className="text-[13px] text-[var(--ok)]">{j('Meets the requirements')}{a && a.lines.length > 1 && <span className="text-[var(--text-dim)]"> · {a.lines[1]}</span>}</p>
+  // Some rules found nothing to look at: the ones that are met are said by their number, and "it meets the requirements" is not.
+  if (v === 'meets') return a?.title && a.lines.length > 1 ? <p className="text-[13px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{a.title}</span> · {a.lines[1]}</p> : <p className="text-[13px] text-[var(--ok)]">{j('Meets the requirements')}</p>
   const why = [
     project.minScore !== null && d.score < project.minScore && j('Score below {{min}}', { min: project.minScore }),
     d.ids && d.ids.failed > 0 && j('Rules not met: {{count}}', { count: d.ids.failed }),

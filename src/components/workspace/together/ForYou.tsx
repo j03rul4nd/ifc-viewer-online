@@ -96,10 +96,10 @@ function Panel({ both, onClose }: { both: Both[]; onClose: () => void }) {
       </div>
       {undo && <p role="status" className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-1 text-[13px]">{g('Done')}<button type="button" className={`${small} !text-[var(--accent-text)] font-medium`} onClick={() => { const u = undo; setUndo(null); void u.more?.(); void markDone(u.ids, false) }}>{g('Undo')}</button></p>}
       {both.length > 0 && <ul className="divide-y divide-[var(--border)] border-b border-[var(--border)]">{both.map((b) => <li key={b.thing} data-notice="both" className="px-4 py-3 text-[13px]"><p className="[overflow-wrap:anywhere]">{b.by ? g('{{who}} and you changed “{{what}}” at once', { who: firstName(b.by), what: b.title }) : g('Somebody and you changed “{{what}}” at once', { what: b.title })}</p><Quiet className="mt-1.5" onClick={() => { if (openThing(b.thing[0] === 'i' ? { kind: 'issue', project: b.project, id: b.thing.slice(2) } : { kind: 'task', project: b.project, id: `t-${b.thing.slice(2)}` })) onClose() }}>{g('Choose which one stays')}</Quiet></li>)}</ul>}
-      <MovedRows l={moved} name={place} onClose={onClose} />
-      <BackRows l={backs} people={people} />
       {waits.length ? <ul className="divide-y divide-[var(--border)]">{groupsOf(waits).map(({ l, same }) => (l.length > 1 ? <Group key={l[0].id} l={l} onDone={() => done(same)} onClose={onClose} /> : <One key={l[0].id} n={l[0]} onDone={(more) => done(same, more)} onTalk={setTalk} onClose={onClose} />))}</ul>
         : !both.length && !moved.length && !backs.length && <p className="px-4 py-8 text-center text-[13px] text-[var(--text-dim)]">{g('Nothing is waiting for you.')}</p>}
+      {/* What has gone somewhere else asks for nothing: under what does. */}
+      {(moved.length > 0 || backs.length > 0) && <div className="border-t border-[var(--border)]"><MovedRows l={moved} name={place} onClose={onClose} /><BackRows l={backs} people={people} /></div>}
       <div className="border-t border-[var(--border)] px-4 pt-2.5 pb-3">
         <h3 className="text-[13px] text-[var(--text-dim)]">{g('Talk to')}</h3>
         <ul className="mt-1.5 flex gap-1 overflow-x-auto -mx-1">{likely(people, me, { last: lastOnes() }).map((p) => (

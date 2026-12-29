@@ -26,6 +26,8 @@ export interface CellProps {
   kept: string
   /** The day has not come. */
   off?: boolean
+  /** Of a project where this person only looks: it is read, and not written. */
+  still?: boolean
   /** '' when it was saved; if not, why. */
   onSave: (hours: number) => Promise<string>
   /** What is wrong with it, or '' when it is right again. */
@@ -33,7 +35,7 @@ export interface CellProps {
   onFocus: () => void
   className?: string
 }
-export default function Cell({ value, at, label, kept, off, onSave, onBad, onFocus, className = '' }: CellProps) {
+export default function Cell({ value, at, label, kept, off, still, onSave, onBad, onFocus, className = '' }: CellProps) {
   const h = useH(), [text, setText] = useState<string | null>(() => draft<string>(kept)), [bad, setBad] = useState(false)
   // What was typed stays until what is saved comes back.
   const first = useRef(true), sent = useRef<number | null>(null)
@@ -65,8 +67,8 @@ export default function Cell({ value, at, label, kept, off, onSave, onBad, onFoc
     else if (e.key === 'Escape' && text !== null) { e.preventDefault(); setText(null); say(''); keepDraft(kept, null) }
   }
   return (
-    <input data-cell={at} data-typing={text !== null || undefined} type="text" inputMode="decimal" autoComplete="off" aria-label={label} aria-invalid={bad || undefined} disabled={off} maxLength={12}
+    <input data-cell={at} data-typing={text !== null || undefined} type="text" inputMode="decimal" autoComplete="off" aria-label={label} aria-invalid={bad || undefined} disabled={off || still} maxLength={12}
       value={text ?? (value ? plain(value) : '')} onChange={(e) => { setText(e.target.value); keepDraft(kept, e.target.value) }} onFocus={(e) => { e.currentTarget.select(); onFocus() }} onBlur={() => void save()} onKeyDown={onKey}
-      className={`h-[44px] sm:h-[34px] rounded-[6px] border bg-transparent px-1.5 text-center text-[14px] tabular-nums text-[var(--text)] hover:border-[var(--border-control)] focus:border-[var(--accent)] focus:outline focus:outline-2 focus:outline-[var(--accent)] disabled:opacity-40 disabled:hover:border-transparent ${bad ? 'border-[var(--danger)]' : value ? 'border-transparent bg-[var(--surface-2)] font-medium' : 'border-[var(--border)]'} ${className}`} />
+      className={`h-[44px] sm:h-[34px] rounded-[6px] border bg-transparent px-1.5 text-center text-[14px] tabular-nums text-[var(--text)] hover:border-[var(--border-control)] focus:border-[var(--accent)] focus:outline focus:outline-2 focus:outline-[var(--accent)] disabled:hover:border-transparent ${still ? 'disabled:opacity-100' : 'disabled:opacity-40'} ${bad ? 'border-[var(--danger)]' : value ? 'border-transparent bg-[var(--surface-2)] font-medium' : 'border-[var(--border)]'} ${className}`} />
   )
 }

@@ -8,6 +8,8 @@ import { readHours } from '../../../lib/workspace/hours/period'
 import { booked, choicesFor, ignored, stillAsks } from '../../../lib/workspace/hours/took'
 import { personKey } from '../../../lib/workspace/round-send/person'
 import { extrasProject, ME, type Entry } from '../../../lib/workspace/work/work-all'
+import { mayChange } from '../../../lib/workspace/live/together'
+import { NO_PROJECT } from '../../../lib/workspace/work/extra'
 import type { All } from '../sections/all-work/data'
 import { openWorkspace } from '../sections/MyChecklist'
 import { hoursText, noText, ring, useHours, writeHoursPlace } from './data'
@@ -26,7 +28,7 @@ export interface TookProps {
 export default function Took({ entry, all, onHold }: TookProps) {
   const h = useH(), hours = useHours(all), [asks] = useState(stillAsks), [open, setOpen] = useState(false), [text, setText] = useState(''), [why, setWhy] = useState(''), [far, setFar] = useState(false), answered = useRef(false)
   // Of one alone: with two, whose hours they are is not known. In a small company who closes it is often who writes the hours of the others.
-  const mine = !entry.who.length || entry.who.includes(ME), who = mine ? all.me : entry.who.length === 1 ? all.name(entry.who[0]) : '', show = asks && hours.ready && !hours.failed && !!all.me && !!who
+  const mine = !entry.who.length || entry.who.includes(ME), who = mine ? all.me : entry.who.length === 1 ? all.name(entry.who[0]) : '', show = asks && mayChange(entry.projectId || NO_PROJECT) && hours.ready && !hours.failed && !!all.me && !!who
   useEffect(() => {
     if (!show) return
     const k = entry.key; clearTimeout(waiting.get(k)); waiting.delete(k)

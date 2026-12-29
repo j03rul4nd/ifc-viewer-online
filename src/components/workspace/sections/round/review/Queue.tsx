@@ -34,7 +34,7 @@ function kindOf(i: ReviewItem, input: ReviewInput): string {
   return `~${sides.find((s) => s !== mine) ?? mine}`
 }
 
-function Decisions({ rows, w, busy, onUndo }: { rows: readonly Row[]; w: Words; busy: boolean; onUndo: (x: Row) => void }) {
+function Decisions({ rows, w, busy, may, onUndo }: { rows: readonly Row[]; w: Words; busy: boolean; may: boolean; onUndo: (x: Row) => void }) {
   const [shown, setShown] = useState(PAGE)
   return (
     <>
@@ -46,7 +46,7 @@ function Decisions({ rows, w, busy, onUndo }: { rows: readonly Row[]; w: Words; 
               <p className="mt-0.5 text-[13px] leading-[1.45]">{x.what}{x.why && <span>{x.what && ': '}“{x.why}”</span>}</p>
               <p className="text-[12.5px] leading-[1.45] text-[var(--text-dim)]">{x.by}</p>
             </div>
-            {(x.line || x.item) && <button type="button" disabled={busy} aria-label={`${w.t('Undo')}: ${x.what}, ${x.text}`} onClick={() => onUndo(x)} className={undoLook}>{w.t('Undo')}</button>}
+            {may && (x.line || x.item) && <button type="button" disabled={busy} aria-label={`${w.t('Undo')}: ${x.what}, ${x.text}`} onClick={() => onUndo(x)} className={undoLook}>{w.t('Undo')}</button>}
           </li>
         ))}
       </ul>
@@ -55,7 +55,8 @@ function Decisions({ rows, w, busy, onUndo }: { rows: readonly Row[]; w: Words; 
   )
 }
 
-export default function Queue({ start, bar, saved, items, at, input, held, w, busy, failed, tab, onTab, names, suggest, reasons, onGo, onUndo, onDo }: {
+export default function Queue({ may, start, bar, saved, items, at, input, held, w, busy, failed, tab, onTab, names, suggest, reasons, onGo, onUndo, onDo }: {
+  /** They decide in this project. If not, nothing here is chosen, given or taken back. */ may: boolean
   /** Opened to decide these together: they are chosen already, and only they are seen. */ start?: ReadonlySet<string>
   bar: RefObject<ActionsHandle>; /** What was just done, and the way back: in sight, however long the list is. */ saved: ReactNode
   items: readonly ReviewItem[]; at: number; input: ReviewInput; held: readonly Held[]; w: Words; busy: boolean; failed: string; tab: Tab; onTab: (t: Tab) => void
@@ -73,7 +74,7 @@ export default function Queue({ start, bar, saved, items, at, input, held, w, bu
   // The ones that wait since another version: not asked here, and it is said that they are there.
   const older = decided.before.filter((x) => x.later), part = decided.part, here = decided.here.filter((x) => !x.later), before = decided.before.filter((x) => !x.later)
   const kinds = useMemo(() => { const n = new Map<string, number>(); for (const x of list) { const k = kindOf(x, input); n.set(k, (n.get(k) ?? 0) + 1) } return [...n] }, [list, input]), alike = tab === 'open' && start ? list.filter((x) => start.has(x.id)) : [], on = kind === '=' ? (alike.length ? '=' : '') : kinds.some(([k]) => k === kind) ? kind : ''
-  const seen = on === '=' ? alike : on ? list.filter((x) => kindOf(x, input) === on) : list, can = (x: ReviewItem): boolean => x.actions.includes('assign'), choose = seen.filter(can), chosen = choose.filter((x) => picked.has(x.id))
+  const seen = on === '=' ? alike : on ? list.filter((x) => kindOf(x, input) === on) : list, can = (x: ReviewItem): boolean => may && x.actions.includes('assign'), choose = seen.filter(can), chosen = choose.filter((x) => picked.has(x.id))
   const kindText = (k: string): string => (k === 'data' ? w.t('Data') : k === 'issue' ? w.t('Issues') : k === `~${streamOf(input.delivery)}` ? w.t('Inside {{name}}', { name: name(k.slice(1)) }) : w.t('With {{name}}', { name: name(k.slice(1)) }))
   // What had the focus is not there any more: the sentence, when it was opened with its key, or the button that was just pressed.
   useEffect(() => { if (document.activeElement === document.body) box.current?.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }) }, [tab, items])
@@ -112,18 +113,18 @@ export default function Queue({ start, bar, saved, items, at, input, held, w, bu
                       <span className="block text-[14px] leading-[1.45] [overflow-wrap:anywhere]">{text}</span>
                       <span className="block text-[12.5px] font-normal leading-[1.45] text-[var(--text-dim)] [overflow-wrap:anywhere]">{(row ? [row.what, row.by] : [groupText(x, w), ...whichOne(x, input, w)]).filter(Boolean).join(' · ')}</span>
                     </button>
-                    {row && <button type="button" disabled={busy} aria-label={`${w.t('Undo')}: ${row.what}, ${text}`} onClick={() => onUndo(row)} className={undoLook}>{w.t('Undo')}</button>}
+                    {may && row && <button type="button" disabled={busy} aria-label={`${w.t('Undo')}: ${row.what}, ${text}`} onClick={() => onUndo(row)} className={undoLook}>{w.t('Undo')}</button>}
                   </li>
                 )
               })}
             </ol>
           ) : (tab === 'open' || !older.length) && <div className="py-3 flex flex-wrap items-center gap-x-4 gap-y-3"><p className="text-[14px] text-[var(--text-dim)]">{tab === 'open' ? w.t('Nothing is left without a decision.') : w.t('Nothing waits for later.')}</p>{tab === 'open' && items.length > 0 && <Primary className="!h-[44px] sm:!h-[36px]" onClick={() => onGo(items.length)}>{w.t('Next')}</Primary>}</div>}
-          {tab === 'later' && older.length > 0 && <section className="mt-6"><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{w.t('Put off in other versions, and not asked here · {{n}}', { n: fmtInt(older.length) })}</h3><Decisions rows={older} w={w} busy={busy} onUndo={onUndo} /></section>}
+          {tab === 'later' && older.length > 0 && <section className="mt-6"><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{w.t('Put off in other versions, and not asked here · {{n}}', { n: fmtInt(older.length) })}</h3><Decisions may={may} rows={older} w={w} busy={busy} onUndo={onUndo} /></section>}
         </>
       )}
       {tab === 'decided' && (here.length + part.length + before.length + decided.elsewhere.length + decided.itself.length === 0 ? <p className="py-3 text-[14px] text-[var(--text-dim)]">{w.t('Nothing has been decided yet.')}</p> : (
         <div className="space-y-7">
-          {([[w.t('In {{label}} · {{n}}', { label: input.delivery.label, n: fmtInt(here.length) }), here], [w.t('Also decided, and now it is part of something else in the list · {{n}}', { n: fmtInt(part.length) }), part], [w.t('In other versions, and it still counts · {{n}}', { n: fmtInt(before.length) }), before], [w.t('Issues made in another screen · {{n}}', { n: fmtInt(decided.elsewhere.length) }), decided.elsewhere], [w.t('Settled by the comparison itself · {{n}}', { n: fmtInt(decided.itself.length) }), decided.itself]] as const).map(([head, rows]) => (rows.length ? <section key={head}><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{head}</h3><Decisions rows={rows} w={w} busy={busy} onUndo={onUndo} /></section> : null))}
+          {([[w.t('In {{label}} · {{n}}', { label: input.delivery.label, n: fmtInt(here.length) }), here], [w.t('Also decided, and now it is part of something else in the list · {{n}}', { n: fmtInt(part.length) }), part], [w.t('In other versions, and it still counts · {{n}}', { n: fmtInt(before.length) }), before], [w.t('Issues made in another screen · {{n}}', { n: fmtInt(decided.elsewhere.length) }), decided.elsewhere], [w.t('Settled by the comparison itself · {{n}}', { n: fmtInt(decided.itself.length) }), decided.itself]] as const).map(([head, rows]) => (rows.length ? <section key={head}><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{head}</h3><Decisions may={may} rows={rows} w={w} busy={busy} onUndo={onUndo} /></section> : null))}
         </div>
       ))}
       {/* On a phone it rests on the menu, and is as high as what it asks for. */}

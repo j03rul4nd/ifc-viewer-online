@@ -14,6 +14,7 @@ import { CLASH_COLORS } from '../viewer/colors'
 import { sceneOf } from './scene-of'
 import { endsInOrder } from '../viewer/ends'
 import { useTranslation } from 'react-i18next'
+import { ABSENT } from '../../../../../lib/workspace/projects/model'
 import { issueMessage } from '../../../../../lib/issue-message'
 import { askedText, builtOfItem, builtText, goneText, noun, shortName, unknownText, type Words } from './say'
 import { lengthText } from '../../../../../lib/workspace/round/length'
@@ -120,7 +121,7 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
   if (d?.what === 'more') return d.lost ? null : <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
   // Of the file and of no element: what the checker found is all there is to see, in the language of the person.
   if (raw && !i.els.length) {
-    const said = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' && x.m ? [issueMessage(x.m, t, (k, s) => own(w.lang, k, s))] : [])))]
+    const said = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' && x.m && x.m !== ABSENT ? [issueMessage(x.m, t, (k, s) => own(w.lang, k, s))] : [])))]
     return said.length ? <div className="max-w-[58ch] space-y-1 text-[14px] leading-relaxed [overflow-wrap:anywhere]" data-testid="proof-file">{said.slice(0, 3).map((x) => <p key={x}>{x}</p>)}</div> : null
   }
   // "It has no type" is all there is to say: "it says nothing" under it proves nothing.

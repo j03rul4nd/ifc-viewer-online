@@ -6,7 +6,7 @@ import { issueMessage } from '../../../../lib/issue-message'
 import { useEffect, useState } from 'react'
 import { Banner, DataList, Dialog, Field, Panel, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
-import { diffIssues, ruleChanges, groupOf, isRequirement, ownName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { ABSENT, diffIssues, ruleChanges, groupOf, isRequirement, ownName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getIssues } from '../../../../lib/workspace/projects/store'
 import { useJ } from './strings'
 import { useRoundOn } from '../round/on'
@@ -22,7 +22,7 @@ const specific = (i: StoredIssue): boolean => isRequirement(i.r) || /["\d]/.test
 export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: StoredIssue[]; max?: number; /** Under its own rule: no need to name it on every line. */ oneRule?: boolean }) {
   const j = useJ(), round = useRoundOn(), ruleTitle = useRuleTitle(), { t, i18n } = useTranslation('validation', { useSuspense: false })
   // What is wrong with each one. The same for all of them: said once, above.
-  const said = rows.slice(0, max).map((i) => issueMessage(i.m, t, (k, s) => own(i18n.language ?? 'en', k, s))), all = oneRule && rows.length > 1 && rows.every((i) => i.m === rows[0].m)
+  const said = rows.slice(0, max).map((i) => (i.m === ABSENT ? j('At least one is required, and the model has none.') : issueMessage(i.m, t, (k, s) => own(i18n.language ?? 'en', k, s)))), all = oneRule && rows.length > 1 && rows.every((i) => i.m === rows[0].m)
   return (
     <>
     {all && said[0] && <p className="py-1 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{said[0]}</p>}

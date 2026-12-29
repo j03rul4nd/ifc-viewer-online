@@ -62,6 +62,8 @@ export function givenOf(issues: readonly Issue[], work: readonly WorkItem[], peo
   }
   return out
 }
+/** The hours that were there when this person changed them: the last that somebody else said, however lately, or what this person had already told. */
+export const wasBefore = (b: Pick<Booking, 'turns'>, since: string, own: (s: string) => boolean): number => b.turns.filter((t, i) => i < b.turns.length - 1 && (t.at <= since || (!!t.by && !own(t.by)))).pop()?.hours ?? 0
 type Word = Omit<Message, 'does'> & { does?: string }
 /** `name`: how this browser calls whoever has the work ('' is nobody of the company). Pure. */
 export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], since: string, people: People, me: string, mine: string, all?: { project: string; name: string; said: readonly Message[] }, hours: readonly Booking[] = [], /** The last time that this was looked at with everything sent: what was written before it did not wait for any net. */ ran = ''): ApiTell[] {
@@ -104,7 +106,7 @@ export function tellOf(issues: readonly Issue[], work: readonly WorkItem[], sinc
   }
   if (all?.said.length) talk({ kind: 'project', project: all.project, id: TALK }, all.name.slice(0, 200), all.said, [], own)
   for (const b of hours) {
-    const last = b.turns[b.turns.length - 1], was = b.turns.filter((t) => t.at <= since).pop()?.hours ?? 0, home = b.home === NO_PROJECT ? '' : b.home
+    const last = b.turns[b.turns.length - 1], was = wasBefore(b, since, own), home = b.home === NO_PROJECT ? '' : b.home
     if (!last || last.at <= since || !home || own(b.who) || !own(b.by) || last.hours === was) continue
     say(b.who, { kind: 'hours', key: `hours|${last.at}|${b.day}|${b.thing}`.slice(0, 150), thing: b.thing.startsWith('i-') ? { kind: 'issue', project: home, id: b.thing.slice(2) } : b.thing ? { kind: 'task', project: home, id: b.thing } : { kind: 'project', project: home }, title: (b.title || all?.name || '').slice(0, 200), body: hoursSaid(b.day, was, last.hours) })
   }

@@ -5,7 +5,7 @@ import { addComment, newIssue, patchIssue, type Issue } from '../issues/model'
 import type { WorkItem } from '../work/model'
 import type { ApiNotice } from '../../cloud/together-api'
 import type { Booking } from '../hours/book'
-import { hoursOf, overOf, tellOf } from './tell'
+import { hoursOf, overOf, tellOf, wasBefore } from './tell'
 
 const people = [{ id: 'user_ana', name: 'Ana Ferrer' }, { id: 'user_bruno', name: 'Bruno Costa' }, { id: 'user_carla', name: 'Carla Puig' }], OLD = '2026-01-01T00:00:00.000Z', SOON = '2099-01-01T00:00:00.000Z'
 const issue = (more: Partial<Issue> = {}): Issue => ({ ...newIssue({ title: 'Losa A4', projectId: 'p_1' }, 1, 'Bruno Costa')!, ...more })
@@ -69,6 +69,16 @@ describe('what one person did that is for another', () => {
     expect(said(b({}))).toMatchObject([{ to: 'user_ana', kind: 'hours', title: 'Pedir muestras', body: '2026-12-22|2|5', thing: { kind: 'task', project: 'p_1', id: 't-1' } }]); expect(hoursOf('2026-12-22|2|5')).toEqual({ day: '2026-12-22', was: 2, now: 5 })
     // Theirs by themselves, mine, put back as it was, or of no project: nothing.
     for (const x of [{ by: 'Ana Ferrer' }, { who: 'Bruno Costa' }, { turns: [{ at: at(1), hours: 5 }, { at: at(3), hours: 5 }] }, { home: '-' }]) expect(said(b(x))).toEqual([])
+  })
+  it('what somebody else had put a moment ago is what it was, and not nothing', () => {
+    // Ana puts 3.5 after the last time that Bruno told anything, and Bruno makes it 1.
+    const at = (n: number): string => `2026-12-27T10:0${n}:00.000Z`, own = (s: string): boolean => s === 'Bruno Costa', ana = { at: at(3), hours: 3.5, by: 'Ana Ferrer' }, bruno = (n: number, hours: number) => ({ at: at(n), hours, by: 'Bruno Costa' })
+    expect(wasBefore({ turns: [ana, bruno(4, 1)] }, at(2), own)).toBe(3.5)
+    // Twice before it was told: from what Ana had. Told between the two: from what Ana was told.
+    expect(wasBefore({ turns: [ana, bruno(4, 1), bruno(5, 2)] }, at(2), own)).toBe(3.5); expect(wasBefore({ turns: [ana, bruno(4, 1), bruno(6, 2)] }, at(5), own)).toBe(1)
+    expect(wasBefore({ turns: [bruno(4, 1)] }, at(2), own)).toBe(0)
+    const b: Booking = { who: 'Ana Ferrer', day: '2026-12-22', thing: 't-1', home: 'p_1', hours: 1, note: '', title: 'Pedir muestras', by: 'Bruno Costa', turns: [ana, bruno(4, 1)] }
+    expect(tellOf([], [], at(2), people, 'user_bruno', 'Bruno Costa', undefined, [b])).toMatchObject([{ body: '2026-12-22|3.5|1' }])
   })
   it('what is done, or of somebody else now, does not wait any more', () => {
     const i = issue({ assignee: 'Ana Ferrer' }), n = { id: 'n1', kind: 'given', from: 'user_bruno', project: 'p_1', thing: { kind: 'issue', project: 'p_1', id: i.guid }, title: '', body: '', key: '', times: 1, at: '' } as ApiNotice

@@ -30,7 +30,7 @@ export interface Booking {
   /** Who wrote it last. */
   by: string
   /** Every time its hours were said, in order: on the day a thing comes back they tell what was before. */
-  turns: Array<{ at: string; hours: number }>
+  turns: Array<{ at: string; hours: number; /** Who said it. */ by?: string }>
 }
 
 export const STEP = 0.25, DAY = 24
@@ -56,7 +56,7 @@ export function bookingsOf(rows: readonly Row[]): Booking[] {
       for (const [k, c] of Object.entries(l.set.cells)) {
         const day = k.slice(0, 10); if (!isDay(day) || k[10] !== '|' || !c || typeof c !== 'object') continue
         const b = cells.get(k) ?? { who, day, thing: k.slice(11), home: r.projectId, hours: 0, note: '', title: '', by: l.by, turns: [] }
-        if (typeof c.h === 'number' && Number.isFinite(c.h) && c.h >= 0) { b.hours = c.h; b.by = l.by; b.turns = [...b.turns, { at: l.at, hours: c.h }] }
+        if (typeof c.h === 'number' && Number.isFinite(c.h) && c.h >= 0) { b.hours = c.h; b.by = l.by; b.turns = [...b.turns, { at: l.at, hours: c.h, by: l.by }] }
         if (typeof c.note === 'string') b.note = c.note
         if (typeof c.title === 'string' && c.title) b.title = c.title
         cells.set(k, b); const ids = from.get(b); if (ids) ids.add(l.id); else from.set(b, new Set([l.id]))

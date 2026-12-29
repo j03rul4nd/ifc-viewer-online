@@ -216,7 +216,7 @@ function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: bool
         <p className={`text-[13px] sm:pt-[2px] ${hot ? 'font-medium text-[var(--danger)]' : 'text-[var(--text-dim)]'} ${again ? 'sr-only sm:not-sr-only sm:invisible' : ''}`}>{reason(r, j, f, o, w.why)}</p>
         <div className="min-w-0 flex gap-4">{pid ? <button type="button" aria-label={projectOf(w)!.name} title={projectOf(w)!.name} onClick={() => openWorkspace(`projects/${pid}`)} className={`relative z-[1] self-start rounded-[6px] empty:hidden ${ring}`}><Seen of={coverOf(w)} className="" /></button> : <Seen of={coverOf(w)} className="" />}<div className="min-w-0 flex-1">
           <h2 title={line.short && line.title} className="[overflow-wrap:anywhere] text-[15px] font-medium">{line.short ?? line.title}</h2>
-          {line.why && <p title={line.why} className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere] line-clamp-2 sm:line-clamp-1">{line.why}</p>}
+          {line.why && <p title={line.why} className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere] line-clamp-3 sm:line-clamp-2">{line.why}</p>}
         </div></div>
         {/* The whole line can be pressed; the button is what it is called. */}
         <button type="button" {...out(w, line)} className={`justify-self-start self-center inline-flex items-center gap-1.5 min-h-[28px] text-[13px] font-medium text-[var(--accent-text)] whitespace-nowrap rounded-[6px] group-hover:underline underline-offset-2 before:absolute before:inset-0 before:content-[''] before:rounded-[8px] focus-visible:outline-none focus-visible:before:outline focus-visible:before:outline-2 focus-visible:before:outline-[var(--focus-ring)]`}>{line.action}<ArrowRight aria-hidden size={15} /></button>
