@@ -42,6 +42,7 @@ import { tellWork } from '../all-work/tell-work'
 import { changeIssue, changeIssues } from '../../../../lib/workspace/issues/store'
 import StatusSelect from './StatusSelect'
 import { useB } from './bcf-strings'
+import Addresses from './Addresses'
 import OfModels from './OfModels'
 import { eventWho, textChange, useE } from './event-strings'
 import PutBack from './PutBack'
@@ -176,6 +177,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
       <Suspense fallback={null}><Notes issue={i} me={me} onSay={(t) => save((x) => addComment(x, t, me))} /></Suspense>
       <div className="flex flex-col gap-1">
         {project && <div className="mb-1 empty:hidden"><OfModels issue={i} project={project} /></div>}
+        {round && <Addresses guid={i.guid} />}
         {i.elements.length > 0 && <Fold label={j('Elements ({{n}})', { n: i.elements.length })}>
           <ul className="m-0 mb-2 p-0 list-none text-[13px]">
             {i.elements.slice(0, SHOWN).map((e) => { const thing = thingOfIssue(project, i, e)

@@ -94,6 +94,7 @@ Cancel|Cancelar|Cancel·lar|Annuler|Abbrechen|Annulla|Cancelar|キャンセル|�
 These are left without it:|Se quedan sin él:|Es queden sense ell:|Ils n’auront plus ce fichier :|Diese verlieren sie:|Restano senza:|Ficam sem ele:|このファイルがなくなる場所：|以下各处将失去此文件：|รายการที่จะไม่มีไฟล์นี้:
 Attach {{name}}|Adjuntar {{name}}|Adjuntar {{name}}|Joindre {{name}}|{{name}} anhängen|Allega {{name}}|Anexar {{name}}|{{name}} を添付|附加 {{name}}|แนบ {{name}}
 Choose several|Elegir varios|Triar-ne diversos|En choisir plusieurs|Mehrere wählen|Scegline diversi|Escolher vários|複数選ぶ|选择多个|เลือกหลายรายการ
+Choose one|Elige una opción|Tria’n una|Faites un choix|Bitte auswählen|Scegli una voce|Escolhe uma opção|選んでください|请选择|เลือกหนึ่งรายการ
 Choose all of these: {{n}}|Elegir todos estos: {{n}}|Tria tots aquests: {{n}}|Tous les choisir : {{n}}|Alle diese wählen: {{n}}|Scegli tutti questi: {{n}}|Escolher todos estes: {{n}}|これらをすべて選ぶ：{{n}}|全选这些：{{n}}|เลือกทั้งหมดนี้: {{n}}
 {{n}} documents are now in: {{place}}|{{n}} documentos están ahora en: {{place}}|{{n}} documents són ara a: {{place}}|{{n}} documents sont maintenant dans : {{place}}|{{n}} Dokumente sind jetzt hier: {{place}}|{{n}} documenti sono ora in: {{place}}|{{n}} documentos estão agora em: {{place}}|文書{{n}}件の添付先：{{place}}|{{n}} 个文档现在位于：{{place}}|เอกสาร {{n}} รายการอยู่ใน: {{place}} แล้ว
 Attach {{n}} documents|Adjuntar {{n}} documentos|Adjuntar {{n}} documents|Joindre {{n}} documents|{{n}} Dokumente anhängen|Allega {{n}} documenti|Anexar {{n}} documentos|文書{{n}}件を添付|附加 {{n}} 个文档|แนบเอกสาร {{n}} รายการ

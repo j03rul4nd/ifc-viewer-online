@@ -6,7 +6,7 @@ import { DICT } from './bcf-strings'
 import { changedWords, DICT as CHANGED } from './changed-strings'
 import { DICT as EVENTS, eventWho, eventWords, withWord } from './event-strings'
 
-const read = (f: string): string => readFileSync(join(__dirname, `${f}.tsx`), 'utf8'), src = ['BcfDialogs', 'BcfChoice', 'Went', 'IssueView', 'IssueDialog', 'BcfCame', 'UndoImport', 'OfModels', 'BcfModels'].map(read).join('\n')
+const read = (f: string): string => readFileSync(join(__dirname, `${f}.tsx`), 'utf8'), src = ['BcfDialogs', 'BcfChoice', 'Went', 'IssueView', 'IssueDialog', 'BcfCame', 'UndoImport', 'OfModels', 'BcfModels', 'Addresses'].map(read).join('\n')
 const inside = (s: string): Set<string> => new Set([...s.matchAll(/\b(?:b|many)\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1])), asked = inside(src), holes = (s: string): string => [...new Set([...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))].sort().join()
 
 describe('words of a BCF in and out', () => {

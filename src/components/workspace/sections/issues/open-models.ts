@@ -7,12 +7,13 @@ import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import { homeOf, type Home } from '../../../../lib/workspace/bcf/home'
 import type { Ids } from '../../../../lib/workspace/bcf/where'
 import type { Issue } from '../../../../lib/workspace/issues/model'
-import type { Project } from '../../../../lib/workspace/projects/model'
+import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
 import { keptFile } from '../../../../lib/workspace/projects/store'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { placingOf } from '../../../../lib/evidence/positions'
 import type { Send } from '../../studio/useViewer'
-import { extraOpen } from '../round/viewer/scene'
+import { extraOpen, MANY, roomNow } from '../round/viewer/scene'
 
 export interface Need { file: CdeFile; /** Its version, when it is known. */ d?: string }
 
@@ -20,6 +21,15 @@ export interface Need { file: CdeFile; /** Its version, when it is known. */ d?:
 export async function needOf(i: Issue, p: Project | undefined, usual: CdeFile, ids: Ids): Promise<{ need: Need[]; home: Home | null }> {
   const home = p ? await homeOf(i, p, ids).catch(() => null) : null, need: Need[] = []
   for (const d of home?.in ?? []) { const file = await keptFile(d.fileId); if (file) need.push({ file, d: d.id }) }
+  // It names no piece: it is of the models that somebody said, or of all of them, as they are now, while they fit.
+  if (!need.length && p && !i.elements.length) {
+    const of = i.models?.length ? i.models : officialStreams(p), l: Need[] = []
+    for (const s of of) { const d = latestIn(p, s), f = d && await keptFile(d.fileId); if (f) l.push({ file: f, d: d.id }) }
+    l.sort((a, b) => Number(b.file.id === usual.id) - Number(a.file.id === usual.id))
+    const room = roomNow(); let sum = 0
+    const fit = l.filter((n, k) => { if (k && (k >= MANY || sum + n.file.size > room)) return false; sum += n.file.size; return true })
+    if (fit.length) return { need: fit, home }
+  }
   return { need: need.length ? need : [{ file: usual, d: p?.deliveries.find((d) => d.fileId === usual.id)?.id }], home }
 }
 

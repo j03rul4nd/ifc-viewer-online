@@ -18,20 +18,22 @@ import { chainText } from './words'
 import { useFiles } from './review/files'
 import { useR } from './strings'
 import { CLASH_COLORS } from './viewer/colors'
+import { inOrder } from './viewer/ends'
 import ReviewViewer, { type ReviewScene, type ScenePart } from './viewer/ReviewViewer'
 
 const iconBtn = 'w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
-/** The first of its clashes, whole, and the other elements of it, in the last version of each discipline. */
+/** The first of its clashes, whole, and the other elements of it, in the last version of each discipline: with the colours of its picture, and as close as it while the two models are the ones it was made with. */
 export function sceneOfIssue(i: Issue, p: Project): ReviewScene | null {
-  const all = (i.clash?.pairs ?? []).slice(0, 400).flatMap((x) => { const e = endsOf(x); return e && e[0].g && e[1].g ? [e] : [] }), first = all[0]
-  if (!first) return null
+  const all = (i.clash?.pairs ?? []).slice(0, 400).flatMap((x) => { const e = endsOf(x); return e && e[0].g && e[1].g ? [e] : [] })
+  if (!all.length) return null
+  const first = all[0] = inOrder(all[0], null, i.elements), v = i.clash?.versions, same = !!v && first.every((e) => !!v[e.stream] && v[e.stream] === latestIn(p, e.stream)?.id)
   const parts = first.map(({ stream, g }, k): ScenePart | null => {
     const d = latestIn(p, stream)?.id, more = [...new Set(all.slice(1).flatMap((e) => e.filter((x) => x.stream === stream && !first.some((y) => y.g === x.g)).map((x) => x.g)))]
     // Of one discipline alone, the rest go once.
     return d ? { d, ids: [g], color: CLASH_COLORS[k], ...(more.length && !(k && first[0].stream === stream) ? { more } : {}) } : null
   })
-  return parts[0] && parts[1] ? { key: i.guid, parts: parts as ScenePart[], show: [...new Set((parts as ScenePart[]).map((x) => x.d))] } : null
+  return parts[0] && parts[1] ? { key: i.guid, parts: parts as ScenePart[], show: [...new Set((parts as ScenePart[]).map((x) => x.d))], ...(same && i.clash?.at ? { at: i.clash.at } : {}) } : null
 }
 
 export default function ClashIssueView({ issues, start, project, me, onClose }: { issues: readonly Issue[]; start: string; project: Project; me: string; onClose: (guid: string) => void }) {

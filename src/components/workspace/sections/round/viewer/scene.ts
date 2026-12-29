@@ -60,11 +60,14 @@ export function useFrameKeys(frame: RefObject<HTMLIFrameElement>, ready: boolean
 /** On top of the 3D, which draws over any outline of its own frame. */
 export const FOCUS_RING = 'pointer-events-none absolute inset-0 rounded-[10px] border-2 border-[var(--accent)]'
 
+/** Models open at once, and bytes of all of them. */
+export const MANY = 6
+export const roomNow = (): number => (((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 8 ? 120e6 : 40e6)
 /** Opening a model takes seconds and keeping it open takes memory: small ones all stay, of big ones only the last. */
 export function extraOpen(open: ReadonlyArray<readonly [string, unknown]>, sizeOf: (id: string) => number): string[] {
-  const room = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 8 ? 120e6 : 40e6, out: string[] = []
+  const room = roomNow(), out: string[] = []
   let sum = open.reduce((n, [id]) => n + sizeOf(id), 0)
-  for (const [id] of open.slice(0, -2)) { if (open.length - out.length <= 6 && sum <= room) break; out.push(id); sum -= sizeOf(id) }
+  for (const [id] of open.slice(0, -2)) { if (open.length - out.length <= MANY && sum <= room) break; out.push(id); sum -= sizeOf(id) }
   return out
 }
 

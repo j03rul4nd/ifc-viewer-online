@@ -12,6 +12,7 @@ import { addComment, putBack, wordOf, type Event, type Issue } from '../../../..
 import { changeIssue } from '../../../../lib/workspace/issues/store'
 import { eventWho, textChange, useE, type Say } from '../issues/event-strings'
 import PutBack from '../issues/PutBack'
+import Addresses from '../issues/Addresses'
 import OfModels from '../issues/OfModels'
 import type { Message } from '../../../../lib/workspace/threads/model'
 import { dayUsually, hoursUsually, whoUsually } from '../../../../lib/workspace/suggest/history'
@@ -206,6 +207,7 @@ function About({ i, all }: { i: Issue; all: All }) {
     <div className="mt-2 text-[13px] space-y-1.5">
       {i.origin && <p className="text-[var(--text-dim)]">{i.origin.label} · {rule(i.origin.rule)}{p && <What of={aboutCheck(i.origin.rule, p, p.deliveries.find((x) => x.id === i.origin!.deliveryId))} mark={rule(i.origin.rule)} className="ml-1.5" />}</p>}
       {p ? <OfModels issue={i} project={p} otherwise={pieces} /> : pieces}
+      <Addresses guid={i.guid} />
       {check && <p><CheckLine c={check} i={i} p={p} /></p>}
       <button type="button" onClick={() => openWorkspace(`issues/${i.guid}${seen ? `?${SEE}=1` : ''}`)} className={link}>{seen ? a('See it in the model') : a('Its full page')}<ArrowUpRight aria-hidden size={14} /></button>
     </div>

@@ -1,7 +1,7 @@
 // The scene of the issues: it opens the models of each one, hides the ones of the one before and opens none twice.
 import { expect, it, vi } from 'vitest'
 vi.mock('../../../../lib/workspace/cde/store', () => ({ localCdeStore: { getBlob: async (id: string) => (id === 'gone' ? null : new Blob([id])) } }))
-vi.mock('../../../../lib/workspace/projects/store', () => ({ keptFile: async (id?: string) => (id && id !== 'gone' ? { id, name: `${id}.ifc`, size: 1 } : null) }))
+vi.mock('../../../../lib/workspace/projects/store', () => ({ keptFile: async (id?: string) => (id && id !== 'gone' ? { id, name: `${id}.ifc`, size: id.startsWith('big') ? 130e6 : 1 } : null) }))
 import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import type { Issue } from '../../../../lib/workspace/issues/model'
 import type { Project } from '../../../../lib/workspace/projects/model'
@@ -14,7 +14,9 @@ const issue = (...g: string[]): Issue => ({ guid: 'i', elements: g.map((x) => ({
 
 it('an issue of two disciplines opens both, and not the newest file', async () => {
   const need = async (i: Issue, p: Project | undefined = house) => (await needOf(i, p, file('S'), ids)).need.map((n) => n.file.id)
-  expect(await need(issue('wall', 'pipe'))).toEqual(['A', 'F']); expect(await need(issue('nowhere'))).toEqual(['S']); expect(await need(issue())).toEqual(['S'])
+  expect(await need(issue('wall', 'pipe'))).toEqual(['A', 'F']); expect(await need(issue('nowhere'))).toEqual(['S']); expect(await need(issue())).toEqual(['S', 'A', 'F'])
+  expect(await need({ ...issue(), models: ['F', 'A'] } as Issue)).toEqual(['F', 'A'])
+  const heavy = { ...house, deliveries: house.deliveries.map((d) => (d.stream === 'S' ? d : { ...d, fileId: `big${d.stream}` })) }; expect(await need(issue(), heavy)).toEqual(['S'])
   expect((await needOf(issue('wall'), undefined, file('S'), ids)).need.map((n) => n.file.id)).toEqual(['S'])
 })
 it('what is seen is what the issue asks for, and each model is read once', async () => {

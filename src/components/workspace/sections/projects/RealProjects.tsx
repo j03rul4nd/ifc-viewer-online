@@ -203,7 +203,7 @@ export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
     } catch { onNote(j('The copy could not be made. Nothing changed.')) }
     setBusy(false)
   }
-  if (site) return <><Quiet onClick={() => { onNote(null); setAsk(true) }}>{j('Full copy, with files')}</Quiet>{ask && <Suspense fallback={null}><FullCopy title={j('Full copy, with files')} file="ifc-workspace" onClose={() => setAsk(false)}><p className="mb-4 text-[13px] text-[var(--text-dim)]">{c('Everything in this browser, files included, to keep it safe or take it to another computer.')}</p></FullCopy></Suspense>}</>
+  if (site) return <><Quiet onClick={() => { onNote(null); setAsk(true) }}>{j('Full copy, with files')}</Quiet>{ask && <Suspense fallback={null}><FullCopy title={j('Full copy, with files')} file="ifc-workspace" onClose={() => setAsk(false)}><p className="mb-4 text-[13px] text-[var(--text-dim)]">{c('Everything in this browser, files included, to keep it safe or take it to another computer. What is in the bin does not go.')}</p></FullCopy></Suspense>}</>
   return <Quiet disabled={busy} onClick={() => void run()}>{busy ? j('Preparing the copy…') : j('Full copy, with files')}</Quiet>
 }
 
