@@ -9,7 +9,7 @@ import { personOf } from '../../work/useWork'
 import type { WorkItem } from '../../../../lib/workspace/work/model'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { bringsOf, canBeLike, dayFrom, type Brings } from '../../../../lib/workspace/projects/like'
-import { blankForm, checkName, type FormState } from './ProjectForm'
+import { blankForm, type FormState } from './ProjectForm'
 import { followText } from './FromAnother'
 import { useJ } from './strings'
 
@@ -42,7 +42,8 @@ export default function Like({ value: f, onChange, projects, items, today }: { v
       </Field>
       {b && from && (
         <div className="mt-3" data-testid="like-brings">
-          <p className="text-[13px] mb-1">{j('Rules: {{name}}', { name: checkName(b.check, j) })}{b.minScore !== null && <> · {j('Lowest score accepted')}: {b.minScore}</>}</p>
+          {/* Its rules are said by the form, under this. */}
+          {b.minScore !== null && <p className="text-[13px] mb-1">{j('Lowest score accepted')}: {b.minScore}</p>}
           {b.follow && <Tick checked={!off.has('follow')} onChange={flip('follow')} why={followText(j, b.follow)}>{j('When a delivery arrives')}</Tick>}
           {b.prices && <Tick checked={!off.has('prices')} onChange={flip('prices')}>{j('Your prices: {{n}}', { n: Object.keys(b.prices.prices).length })}</Tick>}
           {b.tasks.length > 0 && (

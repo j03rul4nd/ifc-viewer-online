@@ -23,7 +23,6 @@ None|Ninguno|Cap|Aucun|Keine|Nessuno|Nenhum|なし|无|ไม่มี
 Nothing|Nada|Res|Rien|Nichts|Niente|Nada|何もしない|不做任何事|ไม่ทำอะไร
 Which one is it like?|¿A cuál se parece?|A quin s’assembla?|Auquel ressemble-t-il ?|Welchem ähnelt es?|A quale somiglia?|A qual se parece?|どれに似ていますか？|它和哪个项目相似？|คล้ายกับโครงการไหน
 None: it starts empty|A ninguno: empieza vacío|A cap: comença buit|Aucun : il commence vide|Keinem: Es beginnt leer|A nessuno: inizia vuoto|A nenhum: começa vazio|なし：空の状態で始める|都不像：从空白开始|ไม่มี: เริ่มจากว่างเปล่า
-Rules: {{name}}|Reglas: {{name}}|Regles: {{name}}|Règles : {{name}}|Regeln: {{name}}|Regole: {{name}}|Regras: {{name}}|ルール：{{name}}|规则：{{name}}|กฎ: {{name}}
 For {{who}}|Para {{who}}|Per a {{who}}|Pour {{who}}|Für {{who}}|Per {{who}}|Para {{who}}|{{who}}さん宛て|给 {{who}}|สำหรับ {{who}}
 Your prices: {{n}}|Tus precios: {{n}}|Els teus preus: {{n}}|Vos prix : {{n}}|Ihre Preise: {{n}}|I tuoi prezzi: {{n}}|Os seus preços: {{n}}|あなたの単価：{{n}}|你的单价：{{n}}|ราคาของคุณ: {{n}}
 Tasks, with their days from today: {{n}}|Tareas, con sus días desde hoy: {{n}}|Tasques, amb els seus dies des d’avui: {{n}}|Tâches, avec leurs jours à partir d’aujourd’hui : {{n}}|Aufgaben, mit ihren Tagen ab heute: {{n}}|Attività, con i giorni a partire da oggi: {{n}}|Tarefas, com os seus dias a partir de hoje: {{n}}|作業（日付は今日から数えます）：{{n}}|任务，日期从今天算起：{{n}}|งาน นับวันจากวันนี้: {{n}}
