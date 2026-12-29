@@ -35,6 +35,7 @@ export default function OwnPage({ project }: { project: Project }) {
   const [day, setDay] = useState(''), o = useOwn(project, day), { t, lang } = useO(), [here, setHere] = useState<{ x: number; y: number; id: string | null } | null>(null), [trial, setTrial] = useState<Trial | null>(null), [put, setPut] = useState<(Putting & { id: string | null }) | null>(null), [dropped, setDropped] = useState<Dropped | null>(null), [over, setOver] = useState(false), [moving, setMoving] = useState(false), [go, setGo] = useState<{ x: number; y: number; wide?: number } | null>(null), depth = useRef(0), { frame, plan, box } = o
   useEffect(() => { const on = (e: ClipboardEvent): void => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length && !e.defaultPrevented && !document.querySelector('[role=dialog]')) { e.preventDefault(); setDropped({ files: f }) } }; addEventListener('paste', on); return () => removeEventListener('paste', on) }, [])
 
+  // While it is being placed what is under it shows; once kept it covers it, or two days of the ground would be seen mixed.
   const tryingSheet = useMemo((): Sheet | null => (trial?.as === 'drawing' && frame ? sheetOf({ id: 'trial', corners: trial.seat.guesses[trial.at].corners, pins: [], opacity: trial.look.ink ? 1 : 0.85, cut: null }, trial.look, frame) : null), [trial, frame])
   const tryingLand = useMemo((): LandOn | null => (trial?.as === 'land' && frame && box ? { id: 'trial', ...drawLand(trial.data, frame, plan.origin, box) } : null), [trial, frame, plan, box])
   const tryingMap = useMemo((): OverMap | null => (trial?.as === 'map' ? { id: `trial|${trial.ground.url}`, opacity: 1, source: { id: `trial|${trial.name}|${trial.item.id}`, urlTemplate: trial.ground.url, maxZoom: trial.ground.maxZoom, tileDimension: trial.ground.side, attribution: trial.ground.attribution, ...(trial.ground.levels ? { levels: trial.ground.levels } : {}) } } : null), [trial])
@@ -48,7 +49,7 @@ export default function OwnPage({ project }: { project: Project }) {
   const keep = (x: Trial, name: string, rest: boolean): Promise<boolean> => {
     const text = t('{{name}} is on the map', { name })
     return x.as === 'map' ? o.keepMap({ ...x.ground, name }, x.clear, rest, x.s, text) : x.as === 'land' ? o.keepLand(x.file, name, x.host ? { host: x.host, ...(x.more ? { more: true } : {}) } : undefined, x.s, text)
-      : o.keepDrawing(x.file, { name, page: 1, corners: x.seat.guesses[x.at].corners, pins: [], system: x.seat.guesses[x.at].code, guessed: !x.seat.said && x.seat.guesses[x.at].code !== 'EPSG:4326', opacity: x.look.ink ? 1 : 0.85 }, text)
+      : o.keepDrawing(x.file, { name, page: 1, corners: x.seat.guesses[x.at].corners, pins: [], system: x.seat.guesses[x.at].code, guessed: !x.seat.said && x.seat.guesses[x.at].code !== 'EPSG:4326', opacity: 1 }, text)
   }
   const again = async (d: Drawing): Promise<void> => { const look = await lookOf(d.proof, d.name, d.page); if (typeof look === 'object') setPut({ id: d.id, name: d.name, file: null, proof: d.proof, page: d.page, look, lost: false, pins: d.pins }) }
   /** The file that says where a drawing goes can come after it. Anything else waits until this one is done. */
