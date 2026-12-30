@@ -10,7 +10,7 @@ vi.mock('posthog-js', () => ({
 import posthog from 'posthog-js'
 import {
   disableAnalytics, initAnalytics,
-  trackBatchFolderInterest, trackRequirementsLinkCreated, trackRequirementsLinkOpened, trackRequirementsVerdict,
+  noteCheckoutSource, trackCheckoutStarted, trackPaidNotice, trackRequirementsLinkCreated, trackRequirementsLinkOpened, trackRequirementsVerdict,
   trackServerProcessingInterest, trackServerProcessingOffered,
   trackRequirementsPackageCreated, trackSubmissionLinkCreated, trackSubmissionChecked, trackSubmissionReportDownloaded,
 } from './analytics'
@@ -25,7 +25,7 @@ function fireAll(): void {
   trackSubmissionLinkCreated({ has_score: true, has_ids: true, has_naming: false })
   trackSubmissionChecked({ pass: false, role: 'receiver', batch_size: 3, score_bucket: '60', ids_pass: true, demo: false })
   trackSubmissionReportDownloaded({ format: 'csv', scope: 'summary' })
-  trackBatchFolderInterest({ file_count: 4, step: 'clicked' })
+  trackPaidNotice('clicked', { moment: 'large_file', billing: true, plan: 'free' })
 }
 
 beforeAll(() => {
@@ -43,9 +43,16 @@ describe('measurement events', () => {
       'requirements_link_created', 'requirements_link_opened', 'requirements_verdict',
       'server_processing_offered', 'server_processing_interest',
       'requirements_package_created', 'submission_link_created', 'submission_checked', 'submission_report_downloaded',
-      'batch_folder_interest',
+      'paid_notice_clicked',
     ])
-    expect(posthog.capture).toHaveBeenLastCalledWith('batch_folder_interest', { file_count: 4, step: 'clicked' })
+    expect(posthog.capture).toHaveBeenLastCalledWith('paid_notice_clicked', { moment: 'large_file', billing: true, plan: 'free' })
+  })
+
+  it('a payment says which notice led to it; anything else in the URL is ignored', () => {
+    const started = () => { trackCheckoutStarted({ plan: 'pro', interval: 'month', guest: true }); return vi.mocked(posthog.capture).mock.lastCall![1] }
+    noteCheckoutSource('large_file')
+    expect(started()).toEqual({ plan: 'pro', interval: 'month', guest: true, source: 'notice_large_file' })
+    for (const x of [null, '', 'someone@example.com']) { noteCheckoutSource(x); expect(started()).toMatchObject({ source: 'notice_large_file' }) }
   })
 
   it('stop after an opt-out', () => {

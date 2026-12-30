@@ -4,6 +4,11 @@
   "sending": "Invio…",
   "uploadNote": "L'invio carica questi file sul nostro server. Chi ha il link può scaricarli fino alla scadenza.",
   "result": {
+    "uploadsOpen": "Ci sono già {{limit}} caricamenti in corso, il massimo alla volta. Attendi che uno finisca, eliminalo in I miei deliverable o riprova dal {{date}}.",
+    "dailyCap": "Hai raggiunto il limite di oggi ({{limit}}); contano anche quelli annullati. Potrai inviare di nuovo dal {{date}}.",
+    "dailyCapCompany": "La tua azienda ha raggiunto il limite di oggi ({{limit}}); contano anche quelli annullati. Potrete inviare di nuovo dal {{date}}.",
+    "storageFull": "I tuoi risultati salvati occupano {{used}} di {{limit}} MB. Elimina quelli che non ti servono più in I miei deliverable per fare spazio.",
+    "storageFullCompany": "I risultati salvati della tua azienda occupano {{used}} di {{limit}} MB. Ognuno può eliminare i propri in I miei deliverable per fare spazio.",
     "sent": "Inviato. Il tuo team riceve un link via email.",
     "signIn": "Accedi per inviarlo al tuo team.",
     "paused": "L'invio è in pausa. Iscriviti alla lista d'attesa e ti scriveremo.",
@@ -12,13 +17,19 @@
     "rate": "Troppi invii di fila. Riprova tra un minuto.",
     "upload": "Caricamento non riuscito. Riprova.",
     "network": "Impossibile raggiungere il server. Riprova.",
-    "failed": "Impossibile inviare questo file."
+    "failed": "Impossibile inviare questo file.",
+    "month": "La tua azienda ha già convertito {{limit}} file pesanti questo mese. Il conteggio riparte il {{date}}.",
+    "account": "Non siamo riusciti a leggere il piano della tua azienda. Riprova tra un minuto."
   },
   "convertResult": {
     "signIn": "Accedi per convertire questo file.",
     "paused": "La conversione è in pausa. Iscriviti alla lista d'attesa e ti scriveremo.",
     "upgrade": "Hai usato la tua conversione gratuita. Iscriviti alla lista d'attesa per averne altre.",
-    "failed": "Impossibile convertire questo file."
+    "failed": "Impossibile convertire questo file.",
+    "monthlyCap": "Hai usato le tue {{limit}} conversioni di questo mese. Il conteggio riparte il {{date}}.",
+    "monthlyCapCompany": "La tua azienda ha usato le sue {{limit}} conversioni di questo mese. Il conteggio riparte il {{date}}.",
+    "laterPaid": "In questo momento non possiamo accettare altri file. Le tue conversioni del mese non vengono consumate. Riprova tra qualche ora.",
+    "syncing": "Il tuo Pro è attivo, ma il nostro server di conversione non lo sa ancora. Riprova tra un minuto."
   },
   "panel": {
     "copy": "Copia link",
@@ -33,7 +44,8 @@
   "quota": {
     "left": "Ti restano {{left}} invii su {{limit}}",
     "none": "Nessun invio rimasto",
-    "paused": "L'invio è in pausa"
+    "paused": "L'invio è in pausa",
+    "company": "La tua azienda: {{used}} di {{limit}} file pesanti questo mese"
   },
   "list": {
     "title": "I miei deliverable",
@@ -45,9 +57,9 @@
     "sent": "Inviato il {{date}}",
     "expires": "Scade il {{date}}",
     "opens": "Aperto {{count}} volte",
-    "revoke": "Revoca",
-    "revokeConfirm": "Revocare questo link? Nessuno potrà più aprirlo.",
-    "revoked": "Link revocato"
+    "revoke": "Elimina",
+    "revokeConfirm": "Eliminarlo? I file vengono cancellati e il link smette di funzionare per tutti.",
+    "revoked": "Eliminato"
   },
   "kind": {
     "compare": "Report di revisione",
@@ -56,14 +68,15 @@
     "other": "Elaborato"
   },
   "status": {
+    "uploading": "Caricamento",
     "revoked": "Revocato",
     "failed": "Non riuscito",
     "pending": "In elaborazione",
     "expired": "Scaduto"
   },
   "large": {
-    "offer": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Accedi e lo convertiamo sul nostro server (file fino a {{max}} MB). Ricevi un'email quando è pronto.",
-    "offerSignedIn": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Possiamo convertirlo sul nostro server (file fino a {{max}} MB). Ricevi un'email quando è pronto.",
+    "offer": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Accedi e lo convertiamo sul nostro server (file fino a {{free}} MB). Ricevi un'email quando è pronto.",
+    "offerSignedIn": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Possiamo convertirlo sul nostro server (file fino a {{free}} MB). Ricevi un'email quando è pronto.",
     "convert": "Convertilo per me",
     "uploadNote": "Il file viene caricato sul nostro server. Eliminiamo il tuo IFC dopo la conversione e la copia convertita alla scadenza del link. Chi ha il link può aprirla.",
     "uploading": "Caricamento…",
@@ -75,12 +88,29 @@
     "failed": "La conversione non è riuscita. Riprova più tardi o contattaci.",
     "tooHeavy": "Abbiamo interrotto questa conversione: il file richiedeva più tempo o memoria di quanto consenta il nostro server. Potrebbe essere danneggiato o troppo complesso, quindi inviarlo di nuovo non servirà.",
     "counted": "È stata conteggiata tra le tue conversioni gratuite.",
-    "overLimit": "«{{name}}» pesa {{size}} MB. La conversione sul server accetta file fino a {{max}} MB. Lasciaci la tua email e ti avviseremo quando supporteremo file più grandi.",
+    "overLimit": "«{{name}}» pesa {{size}} MB. La conversione sul server accetta file fino a {{free}} MB. Lasciaci la tua email e ti avviseremo quando supporteremo file più grandi.",
     "opening": "Apertura del modello convertito…",
     "openFailed": "Impossibile aprire il modello convertito. Il link potrebbe essere scaduto.",
     "waitlistLabel": "La tua email",
     "waitlistSubmit": "Avvisami",
     "waitlistThanks": "Grazie, ti scriveremo.",
-    "waitlistError": "Impossibile salvare. Riprova."
+    "waitlistError": "Impossibile salvare. Riprova.",
+    "offerPro": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Il tuo piano include la conversione sul nostro server (file fino a {{max}} MB). Ricevi un'email quando è pronto.",
+    "checking": "Controllo del tuo piano…",
+    "buy": "«{{name}}» pesa {{size}} MB. Pro lo converte sul nostro server: file fino a {{max}} MB, {{perMonth}} al mese, per {{price}} al mese.",
+    "buyMore": "Hai usato le tue conversioni gratuite. Pro converte «{{name}}» ({{size}} MB) sul nostro server: file fino a {{max}} MB, {{perMonth}} al mese, per {{price}} al mese.",
+    "buyCta": "Passa a Pro",
+    "buyNote": "Il pagamento si apre in una nuova scheda. Tieni aperta questa: il file resta qui e continuiamo quando torni.",
+    "buyCheck": "Ho pagato",
+    "buySignIn": "Hai già pagato? Accedi con l'email del pagamento e continuiamo con questo file.",
+    "buyPending": "Non vediamo ancora il pagamento sul tuo account. Può richiedere un minuto.",
+    "unlocked": "Il tuo Pro è attivo. «{{name}}» ({{size}} MB) è pronto per la conversione.",
+    "soon": "«{{name}}» pesa {{size}} MB. La conversione gratuita accetta file fino a {{free}} MB. Pro coprirà file fino a {{max}} MB, {{perMonth}} al mese, e apre a gennaio. Lasciaci la tua email e ti avviseremo all'apertura.",
+    "tooBig": "«{{name}}» pesa {{size}} MB, troppo per il nostro server oggi. Esportalo per piano o per disciplina e apri le parti insieme.",
+    "tooBigPrecheck": "«{{name}}» ({{size}} MB) forse si apre su questo dispositivo, ma è troppo grande per il nostro server. Esportalo per piano o per disciplina e apri le parti insieme.",
+    "tooBigEmail": "Se vuoi sapere quando supporteremo file più grandi, lasciaci la tua email (facoltativo).",
+    "retrying": "La connessione si è interrotta. Nuovo tentativo…",
+    "cancel": "Annulla",
+    "keepOpen": "Tieni aperta questa scheda fino alla fine del caricamento. Puoi chiudere questa finestra; ti scriviamo quando il modello è pronto."
   }
 }

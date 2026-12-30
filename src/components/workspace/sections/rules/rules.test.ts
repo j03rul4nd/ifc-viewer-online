@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest'
+import { ASK_TEXTS } from './AskTab'
+import { FORM_TEXTS } from './RuleForm'
+import { SETS_TEXTS } from './SetsTab'
 import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
@@ -21,6 +24,14 @@ describe('rule preview (real engine)', () => {
   })
   it('writes a parseable IDS 1.0 rule', () => {
     expect(parseIds(ruleIdsXml(DEFAULT_RULE)).specifications).toHaveLength(1)
+  })
+})
+
+describe('a big model', () => {
+  it('counts every failure, not only the first 200', () => {
+    const many = Array.from({ length: 500 }, (_, i) => ({ expressId: i + 1, ifcClass: 'IFCWALL', attributes: {}, psets: {} }))
+    const p = previewRule(ruleOfKind('propertyNotEmpty', { id: 'x', entity: 'IfcWall', severity: 'error' }), many)
+    expect([p.failed.length, p.passed.length]).toEqual([500, 0])
   })
 })
 
@@ -81,7 +92,7 @@ describe('library governance', () => {
 
 describe('rules i18n', () => {
   const dir = __dirname
-  const used = new Set<string>(RULES_DYNAMIC_KEYS)
+  const used = new Set<string>([...RULES_DYNAMIC_KEYS, ...ASK_TEXTS, ...FORM_TEXTS, ...SETS_TEXTS])
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.tsx'))) {
     for (const m of readFileSync(resolve(dir, f), 'utf8').matchAll(/\br\((['"])((?:(?!\1).)*)\1/g)) used.add(m[2])
   }

@@ -1,0 +1,449 @@
+[
+ {
+  "guid": "open",
+  "n": 1,
+  "title": "Bearings without plate",
+  "description": "",
+  "status": "open",
+  "priority": "normal",
+  "assignee": "Marta",
+  "author": "Marta",
+  "created": "2027-03-02T09:00:00Z",
+  "updated": "2027-03-02T09:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "32vovMHOcWuE62I5B0gUzG",
+    "n": "Cimentación"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-02T09:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   }
+  ]
+ },
+ {
+  "guid": "closed",
+  "n": 2,
+  "title": "Slab opening in another place",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "Ana",
+  "author": "Marta",
+  "created": "2027-03-03T09:00:00Z",
+  "updated": "2027-03-15T10:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "2fi2q2WIeyAoi19tF67ZVl",
+    "n": "Forjado 0"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-03T09:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-03-15T10:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   }
+  ]
+ },
+ {
+  "guid": "again",
+  "n": 3,
+  "title": "Column out of line",
+  "description": "",
+  "status": "open",
+  "priority": "normal",
+  "assignee": "Marta",
+  "author": "Marta",
+  "created": "2027-03-04T08:00:00Z",
+  "updated": "2027-04-10T08:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "29xpDPasuSMTjUoEV6VGAJ",
+    "n": "Pilar 1.2"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-04T08:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-03-18T08:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   },
+   {
+    "at": "2027-04-10T08:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "open"
+   }
+  ]
+ },
+ {
+  "guid": "again-shut",
+  "n": 4,
+  "title": "Core without joint",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "Bruno",
+  "author": "Marta",
+  "created": "2027-03-01T08:00:00Z",
+  "updated": "2027-05-10T09:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "0AI3WMNYSfOoYdCSbvszhc",
+    "n": "Muro 1"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-01T08:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-03-08T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "in_progress"
+   },
+   {
+    "at": "2027-03-10T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "resolved"
+   },
+   {
+    "at": "2027-03-19T07:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "open"
+   },
+   {
+    "at": "2027-05-10T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   }
+  ]
+ },
+ {
+  "guid": "midnight",
+  "n": 5,
+  "title": "Wall over a drain",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "Ana",
+  "author": "Marta",
+  "created": "2027-03-07T23:30:00Z",
+  "updated": "2027-04-01T22:30:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "1lMxE8cWuc1kMWcosk$SHB",
+    "n": "Muro 0"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "architecture",
+  "events": [
+   {
+    "at": "2027-03-07T23:30:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-04-01T22:30:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   }
+  ]
+ },
+ {
+  "guid": "same-day",
+  "n": 6,
+  "title": "Duct through a beam",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "Marta",
+  "author": "Marta",
+  "created": "2027-03-19T06:00:00Z",
+  "updated": "2027-03-19T16:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "0orxGwwEF$ZUV33gzy8nnt",
+    "n": "Forjado 1"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-19T06:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-03-19T08:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   },
+   {
+    "at": "2027-03-19T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "open"
+   },
+   {
+    "at": "2027-03-19T16:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   }
+  ]
+ },
+ {
+  "guid": "late",
+  "n": 7,
+  "title": "Made after the last day",
+  "description": "",
+  "status": "open",
+  "priority": "normal",
+  "assignee": "Ana",
+  "author": "Marta",
+  "created": "2027-06-20T08:00:00Z",
+  "updated": "2027-06-20T08:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "3KlmTkar2ZWcRS8205p6WW",
+    "n": "Muro 8"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "architecture",
+  "events": [
+   {
+    "at": "2027-06-20T08:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   }
+  ]
+ },
+ {
+  "guid": "bcf-shut",
+  "n": 8,
+  "title": "Closed in another program",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "",
+  "author": "Marta",
+  "created": "2027-03-05T08:00:00Z",
+  "updated": "2027-04-20T08:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "1tAUpAgV8VbGgliqw0$zAA",
+    "n": "Forjado 2"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-04-20T08:00:00Z",
+    "by": "Marta",
+    "what": "imported"
+   }
+  ]
+ },
+ {
+  "guid": "bcf-open",
+  "n": 9,
+  "title": "Open in another program",
+  "description": "",
+  "status": "open",
+  "priority": "normal",
+  "assignee": "Bruno",
+  "author": "Marta",
+  "created": "2027-03-10T08:00:00Z",
+  "updated": "2027-04-20T08:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "0Y3unOaSQhC4rRJoOIBhoW",
+    "n": "Tubo 0"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "installations",
+  "events": [
+   {
+    "at": "2027-04-20T08:00:00Z",
+    "by": "Marta",
+    "what": "imported"
+   }
+  ]
+ },
+ {
+  "guid": "back-shut",
+  "n": 10,
+  "title": "Closed by the file that came back",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "Marta",
+  "author": "Marta",
+  "created": "2027-03-09T08:00:00Z",
+  "updated": "2027-04-20T09:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "1RUFzhWGlB6fW1IBvaI4Qk",
+    "n": "Pilar 2.0"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-09T08:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-04-20T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed",
+    "file": "back.bcf"
+   }
+  ]
+ },
+ {
+  "guid": "back-again",
+  "n": 11,
+  "title": "Closed by a file and opened here",
+  "description": "",
+  "status": "open",
+  "priority": "normal",
+  "assignee": "Marta",
+  "author": "Marta",
+  "created": "2027-03-09T08:00:00Z",
+  "updated": "2027-04-28T09:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [
+   {
+    "g": "2IuR1SlYEIW7g2WB4tvTBD",
+    "n": "Pilar 2.1"
+   }
+  ],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-09T08:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-04-12T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed",
+    "file": "back.bcf"
+   },
+   {
+    "at": "2027-04-28T09:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "open"
+   }
+  ]
+ },
+ {
+  "guid": "no-piece",
+  "n": 12,
+  "title": "The crane has no permit",
+  "description": "",
+  "status": "closed",
+  "priority": "normal",
+  "assignee": "Ana",
+  "author": "Marta",
+  "created": "2027-03-12T08:00:00Z",
+  "updated": "2027-06-08T08:00:00Z",
+  "due": null,
+  "projectId": "job",
+  "elements": [],
+  "viewpoints": [],
+  "comments": [],
+  "model": "structure",
+  "events": [
+   {
+    "at": "2027-03-12T08:00:00Z",
+    "by": "Marta",
+    "what": "created"
+   },
+   {
+    "at": "2027-06-08T08:00:00Z",
+    "by": "Marta",
+    "what": "status",
+    "to": "closed"
+   }
+  ]
+ }
+]

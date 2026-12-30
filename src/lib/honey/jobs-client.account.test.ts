@@ -13,7 +13,7 @@ const url = (f: ReturnType<typeof vi.fn>, i = 0) => (f.mock.calls[i] as unknown[
 const quotaBody = {
   plan: 'free', trial: { until: null, active: false, used: 0, limit: 3, days: 14 },
   taste: { compare: { used: 0, limit: 1, remaining: 1 }, fix: { used: 1, limit: 1, remaining: 0 }, frag: { used: 0, limit: 1, remaining: 1 } },
-  retentionDays: 7, maxIfcMb: 150, killed: { all: false, compare: false, fix: false, frag: false },
+  retentionDays: 7, killed: { all: false, compare: false, fix: false, frag: false },
 }
 
 describe('jobs-client account calls (T-412)', () => {
@@ -23,6 +23,17 @@ describe('jobs-client account calls (T-412)', () => {
     expect(url(f)).toBe(`${BASE}/v1/quota`)
     expect(init(f).headers).toEqual({ Authorization: 'Bearer tok' })
     expect(r).toEqual({ ok: true, value: quotaBody })
+  })
+
+  it('getQuota reads the limits of the newer server, and works without them', async () => {
+    const month = { used: 3, limit: 20, remaining: 17, resetsAt: 1_800_000_000_000 }
+    const r = await getQuota({ baseUrl: BASE, getToken: tok, fetchImpl: (async () => json({ ...quotaBody, plan: 'pro', maxBytes: { frag: 629_145_600 }, monthly: { frag: month } })) as never })
+    if (!r.ok) throw new Error('expected ok')
+    expect(r.value).toMatchObject({ maxBytes: { frag: 629_145_600 }, monthly: { frag: month } })
+    expect(sendsLeft(r.value, 'large_frag')).toEqual({ left: 17, limit: 20 })
+    expect(sendsLeft(r.value, 'honey_compare')).toBeNull()
+    const old = await getQuota({ baseUrl: BASE, getToken: tok, fetchImpl: (async () => json(quotaBody)) as never })
+    expect(old.ok && old.value.maxBytes).toBeUndefined()
   })
 
   it('getQuota without a token asks to sign in, without calling the server', async () => {

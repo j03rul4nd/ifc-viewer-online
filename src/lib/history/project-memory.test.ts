@@ -2,7 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest'
 import type { ValidationResult } from '../../types'
 import { buildSnapshot, projectIdentity, schemaFromHeader, trendOf, MAX_RULES_PER_SNAPSHOT } from './snapshot'
 import { appendSnapshot, localBackend, MAX_SNAPSHOTS_PER_PROJECT, HISTORY_SYNC_ENABLED } from './history-store'
-import { offerAllowed, OFFER_COOLDOWN_MS, daysBetween, takeReturnSession, readOfferState, markOfferShown, markOfferDismissed } from './signin-offer'
+import { daysBetween, takeReturnSession } from './return-session'
 
 function result(score: number, byRule: Record<string, number>): ValidationResult {
   const total = Object.values(byRule).reduce((a, b) => a + b, 0)
@@ -82,27 +82,6 @@ describe('history store', () => {
     expect(b.kind).toBe('local')
     expect(h.map((x) => x.score)).toEqual([40, 70])
     expect(await b.list('x')).toHaveLength(2)
-  })
-})
-
-describe('sign-in offer gate', () => {
-  const base = { surfaceOk: true, accountEnabled: true, signedIn: false, now: 1e12, shownThisSession: false, dismissedAt: null }
-  it('shows only on the full viewer, signed out, once per session', () => {
-    expect(offerAllowed(base)).toBe(true)
-    expect(offerAllowed({ ...base, surfaceOk: false })).toBe(false)
-    expect(offerAllowed({ ...base, signedIn: true })).toBe(false)
-    expect(offerAllowed({ ...base, accountEnabled: false })).toBe(false)
-    expect(offerAllowed({ ...base, shownThisSession: true })).toBe(false)
-  })
-  it('respects a 14-day cooldown after dismissal', () => {
-    expect(offerAllowed({ ...base, dismissedAt: base.now - OFFER_COOLDOWN_MS + 1 })).toBe(false)
-    expect(offerAllowed({ ...base, dismissedAt: base.now - OFFER_COOLDOWN_MS })).toBe(true)
-  })
-  it('persists session and dismissal state', () => {
-    sessionStorage.clear(); localStorage.clear()
-    expect(readOfferState()).toEqual({ shownThisSession: false, dismissedAt: null })
-    markOfferShown(); markOfferDismissed(123)
-    expect(readOfferState()).toEqual({ shownThisSession: true, dismissedAt: 123 })
   })
 })
 

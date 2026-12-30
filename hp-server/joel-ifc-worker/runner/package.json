@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@thatopen/fragments": "3.4.5",
+    "pako": "2.1.0",
     "three": "0.184.0",
     "web-ifc": "0.0.77"
   }

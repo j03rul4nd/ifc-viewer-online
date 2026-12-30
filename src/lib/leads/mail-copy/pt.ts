@@ -141,7 +141,7 @@ const pt: LangPack = {
       subject: 'Já está dentro. Isto é o que guarda.',
       pre: 'O que a sua conta faz hoje, sem rodeios, e por onde começar.',
       open: [
-        'Obrigado por entrar e reservar o Pro. É dos primeiros, e digo-o literalmente.',
+        'Obrigado por entrar e se inscrever na lista do Pro. É dos primeiros, e digo-o literalmente.',
         'Deixe-me ser claro sobre o que a conta faz hoje, porque quase nenhum email destes o é.',
         'Guarda o que escolher guardar: perfis de regras e certificados. E agora cada projeto tem o seu histórico de Health Score na sua conta, que o acompanha em qualquer dispositivo. O histórico guarda só as pontuações; os seus ficheiros não são carregados, a não ser que o escolha.',
       ],
@@ -150,12 +150,12 @@ const pt: LangPack = {
       steps: [
         { lead: 'Tire o seu ponto de partida.', text: 'Abra um modelo, deixe o validador terminar e anote o Health Score.', link: { label: 'Validar um modelo', path: '/' } },
         { lead: 'Escreva as suas regras uma vez.', text: 'Um pacote (IDS, pontuação mínima, nome de ficheiro) para a próxima entrega.', link: { label: 'Definir o pacote', path: '/delivery' } },
-        { lead: 'Ou vemos juntos.', text: '15 minutos, o seu modelo real, o meu ecrã.', link: { label: 'Marcar uma chamada', path: '/call' } },
+        { lead: 'Ou vemos juntos.', text: 'O seu modelo real, o meu ecrã.', link: { label: 'Marcar uma chamada', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Um IFC aberto no visualizador com o seu Health Score', caption: 'A primeira pontuação não é boa nem má. É a linha a partir da qual melhora.' },
       close: [
         'Tudo isto corre no seu navegador. Os seus ficheiros não são carregados, a não ser que o escolha.',
-        'O Pro fica reservado para si; os pagamentos não estão abertos. Escrevo uma vez quando estiverem[[founder:, com as condições de fundador]]. Mais nada até lá.',
+        'Os pagamentos do Pro ainda não estão abertos. Escrevo uma vez quando estiverem[[founder:, com as condições de fundador]]. Mais nada até lá.',
       ],
       ps: 'P.S. Para que verifica modelos? Responda com uma linha e digo-lhe o que configuraria primeiro.',
     },

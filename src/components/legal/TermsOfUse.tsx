@@ -1,10 +1,11 @@
 import React from 'react'
 import LegalLayout from './LegalLayout'
 import { SITE_URL } from '../../seo/config'
+import { withdrawalLabel, withdrawalPath } from '../../lib/withdrawal/withdrawal-paths'
 
 const CONTACT     = 'privacy@ifcvieweronline.eu'
 const DOMAIN      = SITE_URL
-const LAST_UPDATED = '2026-06-27'
+const LAST_UPDATED = '2026-12-30'
 
 // ── Prose helpers ─────────────────────────────────────────────────────────────
 
@@ -62,17 +63,35 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
 
       <H2 n={2}>The Service</H2>
       <P>
-        The Service is a free, browser-based IFC viewer and validation tool. Validation results,
+        The Service is a browser-based IFC viewer and validation tool. Most of it is free. Some
+        features belong to paid plans or are sold one by one, as shown on the pricing page. Validation results,
         issue lists, and health scores are provided for <strong>INFORMATIONAL purposes only</strong>.
         They are not, and must not be relied upon as, professional, engineering, surveying, or legal
         certification of a model's correctness, compliance, or fitness for any purpose. You remain
         solely responsible for verifying your IFC deliverables.
+      </P>
+      <P>
+        <strong>Paid plans.</strong> The price, what is included and how often it renews are shown
+        before you pay. Subscriptions renew for the same period until you cancel. You can cancel at
+        any time from your account; the plan keeps working until the end of the period you have paid
+        for. Payments are handled by Stripe: we never see your card number. If a price changes, we
+        tell you by email before your next renewal and you can cancel first. Your rights as a
+        consumer, including the 14-day right in section 11, are not affected by anything in these
+        terms.
       </P>
 
       <H2 n={3}>Third-party and demo content</H2>
       <P>
         The Service may load demo models and link to third-party resources we do not control. We are
         not responsible for third-party content or its accuracy.
+      </P>
+      <P>
+        Where a browser does not open iPhone photos by itself, the Service uses libheif and libde265,
+        by Dirk Farin and struktur AG, under the GNU Lesser General Public License version 3:{' '}
+        <a href="/decoders/heif/NOTICE.txt" className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>
+          version, source code and licence
+        </a>
+        .
       </P>
 
       <H2 n={4}>Acceptable use</H2>
@@ -114,8 +133,9 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
       <P>
         We may modify, suspend, or discontinue the Service or these Terms at any time. The "Last
         updated" date at the top reflects the latest version. The Service is a static site hosted on
-        third-party infrastructure (Vercel); its availability depends on that provider, and we do not
-        guarantee uninterrupted access.
+        third-party infrastructure (Cloudflare); its availability depends on that provider, and we do not
+        guarantee uninterrupted access. If we stop a paid feature you have already paid for, we
+        refund the unused part.
       </P>
 
       <H2 n={9}>Governing law</H2>
@@ -130,6 +150,34 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
           {CONTACT}
         </a>
       </P>
+
+      <H2 n={11}>Right of withdrawal</H2>
+      <P>
+        If you buy from us as a consumer, you can withdraw from the contract within 14 days of the
+        day you made the purchase, without giving any reason. To do so, use{' '}
+        <a href={withdrawalPath('en')} className="underline underline-offset-2" style={{ color: 'var(--accent)' }} data-withdrawal>
+          {withdrawalLabel('en')}
+        </a>
+        , which needs no account, or send any clear statement to the address above. You can use the
+        model form below, but you do not have to. It is enough to send it before the 14 days end.
+      </P>
+      <P>
+        We send you a receipt by email with the content, the date and the time of your statement. A
+        person may need to look at your case first. If you withdraw within that period, we pay back
+        what you paid for that purchase no later than 14 days from the day you told us, using the
+        same means of payment and at no cost to you.
+      </P>
+      <P><strong>Model withdrawal form</strong> (complete and return this form only if you wish to withdraw from the contract)</P>
+      <ul className="text-[13.5px] leading-relaxed mb-4 list-disc pl-5 flex flex-col gap-1.5" style={{ color: 'var(--text-dim)' }}>
+        <li>To IFC Viewer Online, {DOMAIN}, {CONTACT}:</li>
+        <li>I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract for the provision of the following service (*),</li>
+        <li>Ordered on (*),</li>
+        <li>Name of consumer(s),</li>
+        <li>Address of consumer(s),</li>
+        <li>Signature of consumer(s) (only if this form is notified on paper),</li>
+        <li>Date.</li>
+      </ul>
+      <P>(*) Delete as appropriate.</P>
     </LegalLayout>
   )
 }

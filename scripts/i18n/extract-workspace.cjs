@@ -62,6 +62,7 @@ function collectValue(n) {
   const s = strOf(n)
   if (s !== null) { if (looksLikeText(s)) keys.add(s); return }
   if (ts.isArrayLiteralExpression(n)) n.elements.forEach(collectValue)
+  if (ts.isConditionalExpression(n)) { collectValue(n.whenTrue); collectValue(n.whenFalse) }
 }
 
 // 1. tx('…') calls, plus property values / array elements of UI constants.
@@ -122,6 +123,7 @@ const ONE = {
   '{{count}} models': '{{count}} model',
   '{{count}} scans': '{{count}} scan',
   '{{count}} map layers': '{{count}} map layer',
+  '{{count}} open': '{{count}} open',
   '{{count}} open tasks': '{{count}} open task',
   '{{count}} projects': '{{count}} project',
   '{{count}} tasks without an owner': '{{count}} task without an owner',

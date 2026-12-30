@@ -1,3 +1,4 @@
+import { forgetBillingLang } from '../../lib/billing/billing-lang'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SUPPORTED_LOCALES, LOCALE_MAP, DEFAULT_LOCALE } from '../registry'
@@ -29,6 +30,7 @@ export function useLocale(): UseLocaleReturn {
     (next: SupportedLocale) => {
       // Persist + update direction/lang synchronously so the selector responds immediately.
       localStorage.setItem('ifc-locale', next)
+      forgetBillingLang()
       const def = LOCALE_MAP.get(next)
       document.documentElement.dir  = def?.dir ?? 'ltr'
       document.documentElement.lang = next

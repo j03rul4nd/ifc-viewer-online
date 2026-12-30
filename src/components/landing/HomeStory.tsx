@@ -13,14 +13,23 @@ import { Loop, isPhone } from './HomeFilm'
 import { SOON, WORKSPACE_COPY, bigFilm, filmLabel, seeAll, shorts, type Clip } from './home-workspace'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
-import { FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
+import { FOUNDER_BUY, FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
+import { founderOfferOpen } from '../../lib/pricing/founder-offer'
+import { proGoUrl } from '../../lib/billing/billing-paths'
+import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { subscribeEmail } from '../../lib/subscribe'
 import { trackEmailCaptured } from '../../lib/analytics'
 
-// ── 5c. Founder list: the January 2027 waitlist, under the workspace ─────────────
+// ── 5c. Founder list, under the workspace: the January 2027 waitlist, or the offer with its
+// button to pay (yearly, the only billing it is for) once billing is on ─────────────
 export function FounderListSection({ lang }: { lang: string }) {
+  return founderOfferOpen() ? <FounderList lang={lang} /> : null
+}
+
+function FounderList({ lang }: { lang: string }) {
   const l = founderLang(lang)
   const c = FOUNDER_COPY[l]
+  const buy = isBillingEnabled() ? FOUNDER_BUY[l] : null
   const [email, setEmail] = useState('')
   const [trap, setTrap] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
@@ -45,20 +54,25 @@ export function FounderListSection({ lang }: { lang: string }) {
     <section id="founder-list" {...{ [SECTION_ATTR]: 'founder' }} className="pb-9 sm:pb-[88px] px-4 sm:px-7" aria-labelledby="founder-heading" data-testid="home-founder">
       <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-12 lg:grid-cols-12 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-10">
         <div className="lg:col-span-6">
-          <div className={LABEL}>{c.label}</div>
-          <h2 id="founder-heading" className={H2} style={{ fontSize: 'clamp(22px, 5vw, 32px)' }}>{c.title}</h2>
-          <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-4">{fillFounder(c.body, l)}</p>
+          <div className={LABEL}>{(buy ?? c).label}</div>
+          <h2 id="founder-heading" className={H2} style={{ fontSize: 'clamp(22px, 5vw, 32px)' }}>{fillFounder((buy ?? c).title, l)}</h2>
+          <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-4">{fillFounder((buy ?? c).body, l)}</p>
           <ul className="list-none m-0 p-0 flex flex-col gap-2">
             {c.points.map((p) => (
               <li key={p} className="flex gap-2.5 text-[14px] leading-[1.5]">
                 <Icons.Check size={15} className="shrink-0 mt-[3px] text-[var(--accent-2)]" />
-                <span>{p}</span>
+                <span>{fillFounder(p, l)}</span>
               </li>
             ))}
           </ul>
         </div>
         <div className="lg:col-span-6 flex flex-col justify-center">
-          {status === 'done' ? (
+          {buy ? (
+            <a href={proGoUrl('year', l)} rel="nofollow" data-testid="home-founder-buy"
+              className="self-start inline-flex items-center h-11 px-5 rounded-[10px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[14px] font-semibold no-underline hover:brightness-90">
+              {buy.cta}
+            </a>
+          ) : status === 'done' ? (
             <p className="text-[15px] m-0" style={{ color: 'var(--ok)' }} role="status">{c.ok}</p>
           ) : (
             <form onSubmit={submit} className="flex flex-col gap-2" noValidate={false}>
@@ -92,7 +106,7 @@ export function FounderListSection({ lang }: { lang: string }) {
             </form>
           )}
           <p className="mt-4 mb-0">
-            <a href={founderPath(l)} className={LINK} data-testid="home-founder-more">{c.more}<Icons.ArrowRight size={14} /></a>
+            <a href={founderPath(l)} className={LINK} data-testid="home-founder-more">{buy ? buy.label : c.more}<Icons.ArrowRight size={14} /></a>
           </p>
         </div>
       </div>

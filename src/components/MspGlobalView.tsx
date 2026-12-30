@@ -544,7 +544,7 @@ export default function MspGlobalView() {
             ))}
           </div>
           <p className="mt-4 text-[11px] leading-snug text-[var(--text-faint)] md:text-[12px]">
-            Real screens. Map data © OpenStreetMap contributors, OpenFreeMap, Overture Maps; terrain ICGC and Mapzen; live data from Barcelona, HSL and FMI open data; climate ERA5 via Open-Meteo.
+            Real screens. Map data © OpenStreetMap contributors, OpenFreeMap, Overture Maps; terrain ICGC and Mapzen; live data from Barcelona, HSL and FMI open data; climate NASA POWER.
           </p>
           <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--text-dim)]" aria-label="Read more">
             {DEMO_PAGES.map(([href, label]) => <a key={href} href={href} className="underline-offset-2 hover:text-[var(--text)] hover:underline">{label}</a>)}

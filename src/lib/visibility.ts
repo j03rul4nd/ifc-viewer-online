@@ -35,6 +35,22 @@ export function makeHiddenKey(modelId: string, expressId: number): string {
  *
  * Visited set prevents infinite loops on circular aggregation graphs.
  */
+/**
+ * What an element is a part of, nearest first: the railing's stair. The tree
+ * lists what a storey contains, and parts are not in it by themselves.
+ */
+export function hostsOf(id: number, decompMap: Map<number, number[]> | undefined): number[] {
+  const out: number[] = []
+  if (!decompMap) return out
+  for (let at = id; out.length < 20;) {
+    let up: number | undefined
+    for (const [parent, parts] of decompMap) if (parent !== at && parts.includes(at)) { up = parent; break }
+    if (up === undefined || out.includes(up) || up === id) break
+    out.push(up); at = up
+  }
+  return out
+}
+
 export function expandWithDecomp(
   id: number,
   decompMap: Map<number, number[]> | undefined,

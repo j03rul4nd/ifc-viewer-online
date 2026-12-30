@@ -3,13 +3,14 @@
 // like the rest of the workspace; a missing key falls back to English.
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { own } from '../../../../lib/workspace/theirs/words'
 import { TEAM_LOCALES } from './locales'
 import { sampleTitle } from './sample-titles'
 
 export type TeamTx = (text: string, vars?: Record<string, string | number>) => string
 
 export function teamT(lng: string, text: string, vars?: Record<string, string | number>): string {
-  const s = TEAM_LOCALES[lng.slice(0, 2)]?.[text] ?? text
+  const s = own(lng, text, TEAM_LOCALES[lng.slice(0, 2)]?.[text] ?? text)
   return vars ? s.replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? '')) : s
 }
 

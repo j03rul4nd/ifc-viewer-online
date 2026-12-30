@@ -7,6 +7,7 @@
   "home": "Back to the home page",
   "account": "Go to your account",
   "openViewer": "Open the viewer",
+  "openProjects": "Open your projects",
   "pricing": "See plans and prices",
   "retry": "Try again",
   "manage": "Manage billing",
@@ -104,7 +105,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Buy {{plan}}",
     "intro": {
-      "pro": "For the person who sends models out: every revision checked and every report with your name on it.",
+      "pro": "For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report.",
       "project": "For a company receiving models on a project: suppliers check against your requirements before they send.",
       "report": "A certified report for a model you deliver, paid once. No subscription.",
       "api": "Check IFC files from your own software through the API."
@@ -119,14 +120,14 @@
       "pack5": "Pack of {{n}}",
       "single": "One report"
     },
-    "seats": "{{n}} seats and all your projects included",
+    "seats": "{{n}} seats and all your projects included. Invitations and roles are coming.",
     "saving": "Twelve monthly payments would be {{amount}}.",
     "apiChecks": "{{n}} checks a month included, then {{c}} per check.",
     "reportKept": "Each report is kept in your account for {{n}} months.",
     "founder": {
       "badge": "Founder offer",
+      "notApplied": "The founder offer does not apply to this payment. The price is {{amount}} a year.",
       "firstYear": "{{amount}} the first year, then {{list}} a year. VAT included.",
-      "line": "−{{pct}} % the first year · {{left}} of {{total}} places left · until {{date}}",
       "monthlyHint": "Pay yearly to get the founder offer: −{{pct}} % the first year."
     },
     "company": "Company name",
@@ -140,11 +141,67 @@
     "companyRequired": "Project is bought by a company: write its name above.",
     "orgsUnavailable": "Buying for a company is not open yet. Write to us and we will set it up for you.",
     "forbidden": "Only the owner of the company can buy a plan for it.",
-    "continue": "Continue to payment",
     "opening": "Opening the secure payment page…",
     "signIn": "Sign in to continue",
     "secure": "You pay on Stripe's secure page. Cancel any time from your account; the plan stays on until the end of the period you paid for.",
     "secureOnce": "You pay once on Stripe's secure page. The invoice goes to your email.",
-    "questions": "Questions before buying? Write to"
+    "questions": "Questions before buying? Write to",
+    "pay": "Buy and pay",
+    "renews": {"month": "It renews every month for {{amount}} until you cancel.", "year": "It renews every year for {{amount}} until you cancel.", "auto": "It renews by itself each period until you cancel."},
+    "withdraw": "If you buy as a consumer, you have 14 days to withdraw, without giving a reason.",
+    "limits": {
+      "soon": " (coming)",
+      "pro": "IFC files up to {{max}} MB converted on our servers{{soon}}: {{month}} a month. You can send files up to {{day}} times a day, cancelled ones included, and upload {{uploads}} at a time. Results are kept for {{days}} days and can take up to {{gb}} GB in total. If you reach the daily or monthly limit, you can send again when the next day or month starts. If the space is full, you can delete old results at any time in My deliverables.",
+      "project": "IFC files up to {{max}} MB converted on our servers{{soon}}: {{month}} a month for the whole company. Between all of you, you can send files up to {{day}} times a day, cancelled ones included, and upload {{uploads}} at a time. Results are kept for {{days}} days and can take up to {{gb}} GB in total. If you reach the daily or monthly limit, you can send again when the next day or month starts. If the space is full, each person can delete their own old results at any time in My deliverables."
+    },
+    "haveAccount": "I already have an account",
+    "guestHint": "No account needed to pay: you create it afterwards, in a minute.",
+    "notOpened": "The payment page did not open. Nothing has been charged: try again with the button below.",
+    "perMonth": "{{amount}} a month, billed yearly.",
+    "guestLimit": "Too many payments without an account from this connection today. Sign in and you can pay right now.",
+    "pending": {
+      "title": "You have a payment to finish",
+      "body": "You started a payment for this plan and it is not complete. Finish that one: a second one will not be opened.",
+      "cta": "Finish the payment",
+      "opened": "The payment opened in a new tab. When you have paid, come back here.",
+      "blocked": "Your browser did not open the new tab. Open the payment with this link, and come back here when you have paid.",
+      "paid": "I have paid",
+      "notYet": "We do not see the payment yet. Try again in a moment: you do not need to pay twice."
+    },
+    "processing": {
+      "title": "Your payment is being confirmed",
+      "body": "A card takes a few minutes and a bank debit a few days. You do not need to pay again."
+    },
+    "support": {
+      "title": "We could not complete the purchase",
+      "body": "Write to us and we will sort it out:"
+    },
+    "bought": {
+      "title": "You have already paid for Pro",
+      "body": "This browser has a Pro payment that is not on an account yet. Activate it: there is nothing more to pay.",
+      "activate": "Activate my purchase",
+      "maybe": "Have you already paid? Activate my purchase"
+    },
+    "otherTab": "Another tab is already opening the payment page. Continue there, or try again in a moment."
+  },
+  "guest": {
+    "checkingBody": "This usually takes a few seconds.",
+    "slowTitle": "The payment confirmation has not arrived yet",
+    "slowBody": "If you have just paid, nothing is lost: the confirmation can take a minute or two. Check again now, or use the link we send to the email you paid with.",
+    "receivedTitle": "Payment received. One step left",
+    "receivedBody": "You paid with {{email}}. Create your account or sign in with that address and Pro switches on.",
+    "receivedBodyLink": "Create your account or sign in, and Pro switches on.",
+    "cta": "Create account or sign in",
+    "claimingTitle": "Switching on Pro…",
+    "differentTitle": "You paid with another email",
+    "differentBody": "You are signed in as {{account}} and the payment was made with {{email}}. To have Pro on this account, open the link we sent to that address in this browser. Or sign in with that address.",
+    "switch": "Use another account",
+    "claimedTitle": "This purchase is already on an account",
+    "claimedBody": "Sign in with the account you added it to and Pro is there. If you do not know which one, write to us.",
+    "conflictTitle": "This account already had a subscription",
+    "conflictBody": "The one you had stays as it was, and the new payment has not been added to it. Write to us and we will refund the new one.",
+    "failedTitle": "We could not switch on Pro just now",
+    "failedBody": "Your payment is safe and nothing has changed. Try again in a moment.",
+    "write": "Write to us"
   }
 }

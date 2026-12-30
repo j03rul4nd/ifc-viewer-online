@@ -315,6 +315,8 @@
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts td strong { white-space: normal; }
+      .price-line div { flex-wrap: wrap; }
       table.facts tbody th { padding-bottom: 2px; }
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
@@ -732,12 +734,12 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Un precio, todos tus proyectos</h2>
         <div class="table-wrap"><table class="facts">
           <tbody>
-            <tr><th scope="row">Project</th><td><strong>149 € / mes (119 € con facturación anual)</strong></td><td>5 usuarios, enlaces ilimitados para subcontratas (no cuentan como usuarios), 150 comprobaciones al mes, historial del proyecto e informes compartidos</td></tr>
+            <tr><th scope="row">Project</th><td><strong>149 € / mes (119 € con facturación anual)</strong></td><td>5 usuarios, enlaces ilimitados para subcontratas (no cuentan como usuarios), comprobar en el navegador sin límite, historial del proyecto e informes compartidos</td></tr>
             <tr data-founder><th scope="row">Oferta de fundador</th><td><strong>−30 % el primer año de Pro o Proyecto.</strong></td><td>Solo con pago anual, para las primeras 50 compras o hasta el 31 de enero de 2027, lo que ocurra antes.</td></tr>
             <tr><th scope="row">Subcontratas</th><td><strong>0 €</strong></td><td>Comprueban en el navegador sin cuenta. De eso se trata.</td></tr>
           </tbody>
         </table></div>
-        <p class="after">Hoy no se cobra nada: el acceso anticipado es gratuito mientras duran los pilotos. Precios sin IVA. Consulta todos los planes en <a href="/es/precios/?role=receive">precios</a>.</p>
+        <p class="after">Hoy no se cobra nada: el acceso anticipado es gratuito mientras duran los pilotos. Los precios incluyen IVA. Consulta todos los planes en <a href="/es/precios/?role=receive">precios</a>.</p>
       </div>
     </section>
 
@@ -764,7 +766,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Procesado</th><td>Las comprobaciones se ejecutan en local en el navegador: el archivo IFC no se sube para comprobarlo.</td></tr>
             <tr><th scope="row">Alojamiento</th><td>Alojamiento en la UE y analítica respetuosa con el RGPD, sin cookies.</td></tr>
             <tr><th scope="row">Contrato</th><td>Contrato de encargo de tratamiento a petición para los pilotos.</td></tr>
-            <tr><th scope="row">Cuenta</th><td>Sin tarjeta para entrar en el piloto; puedes salir cuando quieras y conservar tu historial 30 días.</td></tr>
+            <tr><th scope="row">Cuenta</th><td>Sin tarjeta para entrar en el piloto; puedes salir cuando quieras y conservar tu historial 90 días.</td></tr>
             <tr><th scope="row">Estándares</th><td>IDS 1.0 y BCF, estándares abiertos de buildingSMART, así que nada queda cautivo.</td></tr>
             <tr><th scope="row">Licencia</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
           </tbody>
@@ -877,10 +879,11 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
 var sent=window.__offerEvents=[];
-function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
-  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local())return;
+function track(n,p){var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
+  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local()||bot())return;
   try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');track('landing_viewed',{});
 

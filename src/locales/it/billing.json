@@ -7,6 +7,7 @@
   "home": "Torna alla home",
   "account": "Vai al tuo account",
   "openViewer": "Apri il visualizzatore",
+  "openProjects": "Apri i tuoi progetti",
   "pricing": "Vedi piani e prezzi",
   "retry": "Riprova",
   "manage": "Gestisci la fatturazione",
@@ -104,7 +105,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Acquista {{plan}}",
     "intro": {
-      "pro": "Per chi invia modelli: ogni revisione verificata e ogni report con il tuo nome.",
+      "pro": "Per chi invia modelli: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report HTML.",
       "project": "Per l'azienda che riceve modelli in un progetto: i fornitori verificano i tuoi requisiti prima di inviare.",
       "report": "Un report certificato per un modello che consegni, pagato una volta. Nessun abbonamento.",
       "api": "Verifica file IFC dal tuo software tramite l'API."
@@ -119,14 +120,14 @@
       "pack5": "Pacchetto da {{n}}",
       "single": "Un report"
     },
-    "seats": "{{n}} utenti e tutti i progetti inclusi",
+    "seats": "{{n}} utenti e tutti i progetti inclusi. Inviti e ruoli in arrivo.",
     "saving": "Dodici pagamenti mensili sarebbero {{amount}}.",
     "apiChecks": "{{n}} verifiche al mese incluse, poi {{c}} per verifica.",
     "reportKept": "Ogni report resta nel tuo account per {{n}} mesi.",
     "founder": {
       "badge": "Offerta fondatori",
+      "notApplied": "L'offerta fondatori non si applica a questo pagamento. Il prezzo è {{amount}} all'anno.",
       "firstYear": "{{amount}} il primo anno, poi {{list}} all'anno. IVA inclusa.",
-      "line": "−{{pct}} % il primo anno · restano {{left}} posti su {{total}} · fino al {{date}}",
       "monthlyHint": "Paga annualmente per avere l'offerta fondatori: −{{pct}} % il primo anno."
     },
     "company": "Nome dell'azienda",
@@ -140,11 +141,67 @@
     "companyRequired": "Progetto lo acquista un'azienda: scrivi il suo nome qui sopra.",
     "orgsUnavailable": "L'acquisto per le aziende non è ancora aperto. Scrivici e lo prepariamo noi per te.",
     "forbidden": "Solo il titolare dell'azienda può acquistarle un piano.",
-    "continue": "Continua al pagamento",
     "opening": "Apertura della pagina di pagamento sicura…",
     "signIn": "Accedi per continuare",
     "secure": "Paghi sulla pagina sicura di Stripe. Disdici quando vuoi dal tuo account; il piano resta attivo fino alla fine del periodo pagato.",
     "secureOnce": "Paghi una volta sulla pagina sicura di Stripe. La fattura arriva via email.",
-    "questions": "Domande prima di acquistare? Scrivi a"
+    "questions": "Domande prima di acquistare? Scrivi a",
+    "pay": "Acquista e paga",
+    "renews": {"month": "Si rinnova ogni mese per {{amount}} finché non disdici.", "year": "Si rinnova ogni anno per {{amount}} finché non disdici.", "auto": "Si rinnova da solo a ogni periodo finché non disdici."},
+    "withdraw": "Se acquisti come consumatore, hai 14 giorni per recedere, senza dare motivi.",
+    "limits": {
+      "soon": " (in arrivo)",
+      "pro": "File IFC fino a {{max}} MB convertiti sui nostri server{{soon}}: {{month}} al mese. Puoi inviare file fino a {{day}} volte al giorno, compresi gli invii annullati, e caricarne {{uploads}} alla volta. I risultati restano salvati per {{days}} giorni e possono occupare fino a {{gb}} GB in totale. Se raggiungi il limite del giorno o del mese, potrai inviare di nuovo quando inizia il successivo. Se lo spazio è pieno, puoi eliminare i vecchi risultati in qualsiasi momento in I miei deliverable.",
+      "project": "File IFC fino a {{max}} MB convertiti sui nostri server{{soon}}: {{month}} al mese per tutta l’azienda. In tutto potete inviare file fino a {{day}} volte al giorno, compresi gli invii annullati, e caricarne {{uploads}} alla volta. I risultati restano salvati per {{days}} giorni e possono occupare fino a {{gb}} GB in totale. Se raggiungete il limite del giorno o del mese, potrete inviare di nuovo quando inizia il successivo. Se lo spazio è pieno, ognuno può eliminare i propri vecchi risultati in qualsiasi momento in I miei deliverable."
+    },
+    "haveAccount": "Ho già un account",
+    "guestHint": "Non serve un account per pagare: lo crei dopo, in un minuto.",
+    "notOpened": "La pagina di pagamento non si è aperta. Non è stato addebitato nulla: riprova con il pulsante qui sotto.",
+    "perMonth": "{{amount}} al mese, con pagamento annuale.",
+    "guestLimit": "Oggi ci sono stati troppi pagamenti senza account da questa connessione. Accedi e potrai pagare subito.",
+    "pending": {
+      "title": "Hai un pagamento da completare",
+      "body": "Hai iniziato un pagamento per questo piano e non è completo. Completa quello: non ne verrà aperto un altro.",
+      "cta": "Completa il pagamento",
+      "opened": "Il pagamento si è aperto in una nuova scheda. Quando hai pagato, torna qui.",
+      "blocked": "Il browser non ha aperto la nuova scheda. Apri il pagamento con questo link e torna qui quando hai pagato.",
+      "paid": "Ho pagato",
+      "notYet": "Non vediamo ancora il pagamento. Riprova tra poco: non serve pagare due volte."
+    },
+    "processing": {
+      "title": "Stiamo confermando il tuo pagamento",
+      "body": "Una carta richiede qualche minuto e un addebito bancario qualche giorno. Non serve pagare di nuovo."
+    },
+    "support": {
+      "title": "Non siamo riusciti a completare l'acquisto",
+      "body": "Scrivici e lo risolviamo:"
+    },
+    "bought": {
+      "title": "Hai già pagato Pro",
+      "body": "In questo browser c'è un pagamento di Pro che non è ancora su un account. Attivalo: non c'è altro da pagare.",
+      "activate": "Attiva il mio acquisto",
+      "maybe": "Hai già pagato? Attiva il mio acquisto"
+    },
+    "otherTab": "Un'altra scheda sta già aprendo la pagina di pagamento. Continua lì o riprova tra poco."
+  },
+  "guest": {
+    "checkingBody": "Di solito bastano pochi secondi.",
+    "slowTitle": "La conferma del pagamento non è ancora arrivata",
+    "slowBody": "Se hai appena pagato non si è perso nulla: la conferma può richiedere un minuto o due. Ricontrolla ora o usa il link che inviamo all'email con cui hai pagato.",
+    "receivedTitle": "Pagamento ricevuto. Manca un passaggio",
+    "receivedBody": "Hai pagato con {{email}}. Crea il tuo account o accedi con quell'indirizzo e Pro si attiva.",
+    "receivedBodyLink": "Crea il tuo account o accedi e Pro si attiva.",
+    "cta": "Crea un account o accedi",
+    "claimingTitle": "Attivazione di Pro…",
+    "differentTitle": "Hai pagato con un'altra email",
+    "differentBody": "Hai effettuato l'accesso come {{account}} e il pagamento è stato fatto con {{email}}. Per avere Pro su questo account, apri in questo browser il link inviato a quell'indirizzo. Oppure accedi con quell'indirizzo.",
+    "switch": "Usa un altro account",
+    "claimedTitle": "Questo acquisto è già su un account",
+    "claimedBody": "Accedi con l'account a cui l'hai aggiunto: Pro è lì. Se non sai quale sia, scrivici.",
+    "conflictTitle": "Questo account aveva già un abbonamento",
+    "conflictBody": "Quello che avevi resta com'era e il nuovo pagamento non è stato aggiunto. Scrivici e ti rimborsiamo il nuovo.",
+    "failedTitle": "Non siamo riusciti ad attivare Pro in questo momento",
+    "failedBody": "Il tuo pagamento è al sicuro e non è cambiato nulla. Riprova tra un momento.",
+    "write": "Scrivici"
   }
 }

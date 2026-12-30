@@ -4,6 +4,7 @@
 // `{q}` `{t}` `{n}` are filled with numbers already formatted for the language.
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
+import { whenReady } from '../workspace-ready'
 
 export type CardPlan = 'free' | 'report' | 'pro' | 'project'
 
@@ -19,24 +20,37 @@ export interface PageCopy {
   perMonth: string
   perCompany: string
   billedMonthly: string
+  /** Under the cards' heading: the buy page says it beside each price. */
+  vat: string
   billedYearly: string
-  outcome: Record<CardPlan, string>
+  /** The paid cards read the lead of their own page (plan-detail-copy.ts). */
+  freeOutcome: string
   freeInc: string[]
   reportInc: string[]
   proClash: string
+  /** Clash coordination (C2 in src/lib/plans/features.ts): live, and the Project plan opens it. */
+  projClash: string
+  /** What Pro and Project list once the workspace is open (workspace-ready-copy.ts). Without them, the cards list what works today and mark the rest as coming. */
+  proInc?: string[]
+  projectInc?: string[]
+  /** One case through the four plans, also on each plan's page. Illustrative: not the building of the captures. */
+  example: { heading: string; scenario: string; steps: Record<CardPlan, string> }
+  /** Pro against Project: task, Pro, Project. */
+  comparison: { heading: string; rows: string[][] }
   alt: Record<CardPlan, string>
   splitH2: string
   nowH: string
   nextH: string
   notifyH2: string
   planLegend: string
-  /** Commitment ladder (free sample, certified pack once, Pro) and the Solibri anchor. `{s}` = Solibri yearly price. */
+  /** Commitment ladder (free sample, certified pack once, Pro) and the Solibri anchor. `{s}` = Solibri Essential, yearly (always name the plan). */
   ladder: Record<'h2' | 'freeName' | 'freeBody' | 'packName' | 'packBody' | 'proName' | 'proBody' | 'perMonth' | 'once' | 'anchor' | 'reserveCta' | 'reserved' | 'noCharge', string>
 }
 
 const en: PageCopy = {
   now: 'Available now',
-  notifyCta: 'Tell me when it opens',
+  notifyCta: 'Notify me when available',
+  vat: 'The prices of these plans include VAT.',
   billing: 'Billing',
   monthly: 'Monthly',
   yearly: 'Yearly',
@@ -46,21 +60,32 @@ const en: PageCopy = {
   perCompany: 'a month for your company, all projects included',
   billedMonthly: 'billed monthly',
   billedYearly: 'billed yearly, {t} a year',
-  outcome: {
-    free: 'Open, measure and check any IFC in your browser. No account, no limit, and not uploaded unless you choose to.',
-    report: 'Send one model with proof that it passes: the fixed IFC, a report with every check, and a link your client can verify. Once, no subscription.',
-    pro: 'For the person who sends models out: every revision checked, every change marked, every report with your name on it.',
-    project: 'For whoever receives models: subcontractors check against your requirements before sending, and you only open what passes.',
-  },
+  freeOutcome: 'Open an IFC in your browser and find missing information before you send it. No account needed.',
   freeInc: [
-    'Viewer, sections and measuring for IFC2x3, IFC4 and IFC4.3',
-    'Health Score with 45 rules and fix guides',
-    'IDS 1.0 checks and BCF issues',
-    'Delivery check against your requirements',
-    'Files are not uploaded unless you choose to',
+    'Check your client’s requirements with an IDS file',
+    'Locate issues in 3D and compare two versions',
+    'Your file stays on your device unless you choose to upload it',
   ],
-  reportInc: ['One model checked in your browser', 'Report and verifiable link kept for {n} months', 'The original IFC is never stored', 'No subscription'],
+  reportInc: ['Apply the available automatic fixes', 'See the result of each check', 'Share a verifiable link for {n} months'],
   proClash: 'Clash detection across models',
+  projClash: 'Clashes with an owner and a due date',
+  example: {
+    heading: 'One model, four ways to work',
+    scenario: 'Your client needs a fire rating on every door. Eight doors are missing it.',
+    steps: {
+      free: 'Load your client’s IDS and find the eight doors in 3D. Add the ratings in your design software and check the new IFC.',
+      report: 'Once the ratings are in place, send the report. Your client can verify which file you checked and see the result of each check.',
+      pro: 'Compare the original and revised models. Six doors now have a rating. Find the two that still need attention.',
+      project: 'After the first revision, two doors still need a rating. Assign the two doors to the architect for Friday. Check the revised file before closing the issue.',
+    },
+  },
+  comparison: {
+    heading: 'Pro or Project?',
+    rows: [
+      ['Tasks', 'Plan reviews in a list, on a board or on a calendar.', 'Assign owners and due dates. Prepare for meetings with a list of open decisions.'],
+      ['Clients', 'Prepare a report with results and changes.', 'Prepare a summary of changes and decisions for your client.'],
+    ],
+  },
   alt: {
     free: 'Real capture: coordination check of the Hotel Vela federation, units and alignment of three files and 93 issues from 109 clashes',
     report: 'Real capture: delivery report of a passing file, with each check, the file SHA-256, the report fingerprint and how to verify it',
@@ -73,25 +98,26 @@ const en: PageCopy = {
   notifyH2: 'Hear when your plan opens',
   planLegend: 'Plan',
   ladder: {
-    h2: "From free to Pro, one step at a time",
-    freeName: "Free sample",
-    freeBody: "Check your model and see the first fixes, with a free account.",
-    packName: "Certified pack",
-    packBody: "Pay once, no subscription. One model fixed and certified, with a report you can hand over. On sale from January 2027; until then you can reserve it.",
-    proName: "Pro",
+    h2: 'One delivery or regular reviews?',
+    freeName: 'Free',
+    freeBody: 'Check an IFC in your browser without creating an account.',
+    packName: 'One-off report',
+    packBody: 'Pay once, no subscription. Deliver the corrected IFC and a verifiable report. On sale from January 2027. Leave your email and we write when it opens.',
+    proName: 'Pro',
     proBody: "For regular deliveries, cancel any time.",
     perMonth: "per month",
     once: "once",
-    anchor: "The same in Solibri: from {s} a year.",
-    reserveCta: "Reserve the pack",
-    reserved: "Reserved. We will write to you in January 2027, before anything is charged.",
-    noCharge: "Reserving does not charge anything.",
+    anchor: "In Solibri, model checking starts at Essential, {s} a year.",
+    reserveCta: "Tell me when it opens",
+    reserved: "Done. We will write to you when it opens.",
+    noCharge: "Leaving your email costs nothing.",
   },
 }
 
 const es: PageCopy = {
   now: 'Disponible ya',
-  notifyCta: 'Avísame cuando abra',
+  notifyCta: 'Avísame cuando esté disponible',
+  vat: 'Los precios de estos planes incluyen IVA.',
   billing: 'Facturación',
   monthly: 'Mensual',
   yearly: 'Anual',
@@ -101,21 +127,36 @@ const es: PageCopy = {
   perCompany: 'al mes para tu empresa, con todos tus proyectos',
   billedMonthly: 'facturado cada mes',
   billedYearly: 'facturado al año, {t} al año',
-  outcome: {
-    free: 'Abre, mide y revisa cualquier IFC en tu navegador. Sin cuenta, sin límite, y no se sube salvo que tú lo elijas.',
-    report: 'Envía un modelo con la prueba de que pasa: el IFC corregido, un informe con cada comprobación y un enlace que tu cliente puede verificar. Una vez, sin suscripción.',
-    pro: 'Para quien envía modelos: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre.',
-    project: 'Para quien recibe modelos: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
-  },
+  freeOutcome: 'Abre un IFC en el navegador y descubre qué información falta antes de enviarlo. Sin crear una cuenta.',
   freeInc: [
-    'Visor, secciones y medición para IFC2x3, IFC4 e IFC4.3',
-    'Health Score con 45 reglas y guías de corrección',
-    'Comprobación IDS 1.0 e incidencias BCF',
-    'Control de entregas contra tus requisitos',
-    'Los archivos no se suben salvo que tú lo elijas',
+    'Comprueba los requisitos de tu cliente con un archivo IDS',
+    'Localiza errores en 3D y compara dos versiones',
+    'Tu archivo se queda en tu dispositivo salvo que decidas subirlo',
   ],
-  reportInc: ['Un modelo revisado en tu navegador', 'Informe y enlace verificable guardados {n} meses', 'El IFC original nunca se guarda', 'Sin suscripción'],
+  reportInc: ['Aplica las correcciones automáticas disponibles', 'Consulta el resultado de cada comprobación', 'Comparte un enlace verificable durante {n} meses'],
   proClash: 'Detección de colisiones entre modelos',
+  projClash: 'Colisiones con responsable y fecha',
+  example: {
+    heading: 'Un mismo modelo, cuatro formas de trabajar',
+    scenario: 'Tu cliente pide que cada puerta indique su resistencia al fuego. En ocho puertas falta ese dato.',
+    steps: {
+      free: 'Carga el IDS del cliente y localiza las ocho puertas en 3D. Completa los datos en tu programa de diseño y vuelve a comprobar el IFC.',
+      report: 'Una vez añadidos los datos, envía el informe. Tu cliente puede verificar qué archivo revisaste y ver el resultado de cada comprobación.',
+      pro: 'Compara la primera versión con la nueva. Seis puertas ya tienen el dato. Localiza las dos pendientes para la próxima entrega.',
+      project: 'Tras la primera corrección quedan dos puertas sin el dato. Asigna la incidencia a la arquitecta para el viernes. Revisa el archivo corregido antes de cerrarla.',
+    },
+  },
+  comparison: {
+    heading: '¿Pro o Proyecto?',
+    rows: [
+      [
+        'Tareas',
+        'Planifica tus revisiones en una lista, un tablero o un calendario.',
+        'Asigna responsables y fechas. Prepara la reunión con las decisiones pendientes.',
+      ],
+      ['Clientes', 'Prepara un informe con los resultados y los cambios.', 'Prepara un resumen de cambios y decisiones para el cliente.'],
+    ],
+  },
   alt: {
     free: 'Captura real: comprobación de coordinación de la federación Hotel Vela, unidades y alineación de tres archivos y 93 incidencias de 109 colisiones',
     report: 'Captura real: informe de entrega de un archivo que cumple, con cada comprobación, el SHA-256 del archivo, la huella del informe y cómo verificarlo',
@@ -128,25 +169,26 @@ const es: PageCopy = {
   notifyH2: 'Te avisamos cuando abra tu plan',
   planLegend: 'Plan',
   ladder: {
-    h2: "De gratis a Pro, paso a paso",
-    freeName: "Muestra gratis",
-    freeBody: "Revisa tu modelo y ve los primeros arreglos, con una cuenta gratuita.",
-    packName: "Pack certificado",
-    packBody: "Pago único, sin suscripción. Un modelo arreglado y certificado, con un informe que puedes entregar. A la venta en enero de 2027; hasta entonces puedes reservarlo.",
-    proName: "Pro",
+    h2: '¿Una entrega o varias revisiones?',
+    freeName: 'Gratis',
+    freeBody: 'Revisa un IFC en el navegador sin crear una cuenta.',
+    packName: 'Informe puntual',
+    packBody: 'Pago único, sin suscripción. Entrega el IFC corregido y un informe verificable. A la venta en enero de 2027. Deja tu correo y te avisaremos cuando esté disponible.',
+    proName: 'Pro',
     proBody: "Para entregas habituales, cancela cuando quieras.",
     perMonth: "al mes",
     once: "una vez",
-    anchor: "Lo mismo en Solibri: desde {s} al año.",
-    reserveCta: "Reservar el pack",
-    reserved: "Reservado. Te escribiremos en enero de 2027, antes de cobrar nada.",
-    noCharge: "Reservar no cobra nada.",
+    anchor: "En Solibri, la verificación de modelos empieza en Essential, {s} al año.",
+    reserveCta: "Avisadme cuando abra",
+    reserved: "Hecho. Te escribiremos cuando abra.",
+    noCharge: "Dejar tu email no cuesta nada.",
   },
 }
 
 const de: PageCopy = {
   now: 'Jetzt verfügbar',
   notifyCta: 'Bei Start benachrichtigen',
+  vat: 'Die Preise dieser Pläne enthalten die MwSt.',
   billing: 'Abrechnung',
   monthly: 'Monatlich',
   yearly: 'Jährlich',
@@ -156,21 +198,32 @@ const de: PageCopy = {
   perCompany: 'im Monat für Ihr Unternehmen, alle Projekte inklusive',
   billedMonthly: 'monatliche Abrechnung',
   billedYearly: 'jährliche Abrechnung, {t} pro Jahr',
-  outcome: {
-    free: 'Jede IFC im Browser öffnen, messen und prüfen. Kein Konto, kein Limit; hochgeladen wird nur, wenn Sie es wollen.',
-    report: 'Ein Modell mit dem Nachweis senden, dass es besteht: das korrigierte IFC, ein Bericht mit jeder Prüfung und ein Link, den Ihr Kunde verifizieren kann. Einmalig, ohne Abo.',
-    pro: 'Für alle, die Modelle versenden: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen.',
-    project: 'Für alle, die Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
-  },
+  freeOutcome: 'Öffnen Sie ein IFC im Browser und finden Sie fehlende Angaben vor der Abgabe. Ohne Konto.',
   freeInc: [
-    'Viewer, Schnitte und Messen für IFC2x3, IFC4 und IFC4.3',
-    'Health Score mit 45 Regeln und Fehler-Anleitungen',
-    'IDS-1.0-Prüfung und BCF-Themen',
-    'Lieferprüfung gegen Ihre Anforderungen',
+    'Kundenanforderungen mit einer IDS-Datei prüfen',
+    'Fehler in 3D finden und zwei Versionen vergleichen',
     'Dateien werden nur hochgeladen, wenn Sie es wollen',
   ],
   reportInc: ['Ein Modell, in Ihrem Browser geprüft', 'Bericht und verifizierbarer Link für {n} Monate', 'Das Original-IFC wird nie gespeichert', 'Ohne Abo'],
   proClash: 'Kollisionsprüfung zwischen Modellen',
+  projClash: 'Kollisionen mit Verantwortlichem und Termin',
+  example: {
+    heading: 'Ein Modell, vier Arbeitsweisen',
+    scenario: 'Ihr Kunde verlangt für jede Tür eine Feuerwiderstandsklasse. Bei acht Türen fehlt sie.',
+    steps: {
+      free: 'Laden Sie die IDS und finden Sie die acht Türen in 3D. Ergänzen Sie die Werte im Planungsprogramm und prüfen Sie das IFC erneut.',
+      report: 'Senden Sie nach der Korrektur den Bericht. Ihr Kunde kann die geprüfte Datei und jedes Ergebnis nachvollziehen.',
+      pro: 'Vergleichen Sie beide Versionen. Bei sechs Türen ist der Wert eingetragen. Finden Sie die beiden übrigen Türen.',
+      project: 'Nach der ersten Korrektur fehlt der Wert noch bei zwei Türen. Weisen Sie die zwei Türen der Architektin bis Freitag zu. Prüfen Sie die Korrektur vor dem Abschluss.',
+    },
+  },
+  comparison: {
+    heading: 'Pro oder Projekt?',
+    rows: [
+      ['Aufgaben', 'Prüfungen in Liste, Board oder Kalender planen.', 'Aufgaben und Termine zuweisen und offene Entscheidungen besprechen.'],
+      ['Kunden', 'Ergebnisse und Änderungen im Bericht zusammenfassen.', 'Eine Zusammenfassung der Änderungen und Entscheidungen für den Kunden vorbereiten.'],
+    ],
+  },
   alt: {
     free: 'Echter Screenshot: Koordinationsprüfung der Föderation Hotel Vela, Einheiten und Ausrichtung von drei Dateien und 93 Befunde aus 109 Kollisionen',
     report: 'Echter Screenshot: Lieferbericht einer bestandenen Datei mit jeder Prüfung, SHA-256 der Datei, Fingerabdruck des Berichts und Prüfanleitung',
@@ -184,24 +237,25 @@ const de: PageCopy = {
   planLegend: 'Plan',
   ladder: {
     h2: "Von kostenlos bis Pro, Schritt für Schritt",
-    freeName: "Kostenlose Probe",
-    freeBody: "Prüfen Sie Ihr Modell und sehen Sie die ersten Korrekturen, mit einem kostenlosen Konto.",
-    packName: "Zertifiziertes Paket",
-    packBody: "Einmalzahlung, kein Abo. Ein Modell korrigiert und zertifiziert, mit einem Bericht zur Übergabe. Erhältlich ab Januar 2027; bis dahin können Sie es reservieren.",
-    proName: "Pro",
+    freeName: 'Kostenlos',
+    freeBody: "Prüfen Sie Ihr Modell und sehen Sie die ersten Korrekturen im Browser, ohne Konto.",
+    packName: 'Einzelbericht',
+    packBody: "Einmalzahlung, kein Abo. Ein Modell korrigiert und zertifiziert, mit einem Bericht zur Übergabe. Erhältlich ab Januar 2027; hinterlassen Sie Ihre E-Mail, wir schreiben Ihnen zum Start.",
+    proName: 'Pro',
     proBody: "Für regelmäßige Lieferungen, jederzeit kündbar.",
     perMonth: "pro Monat",
     once: "einmalig",
-    anchor: "Dasselbe in Solibri: ab {s} pro Jahr.",
-    reserveCta: "Paket reservieren",
-    reserved: "Reserviert. Wir schreiben Ihnen im Januar 2027, bevor etwas berechnet wird.",
-    noCharge: "Reservieren kostet nichts.",
+    anchor: "In Solibri beginnt die Modellprüfung bei Essential, {s} pro Jahr.",
+    reserveCta: "Zum Start benachrichtigen",
+    reserved: "Erledigt. Wir schreiben Ihnen zum Start.",
+    noCharge: "Ihre E-Mail zu hinterlassen kostet nichts.",
   },
 }
 
 const fr: PageCopy = {
   now: 'Disponible maintenant',
   notifyCta: 'Me prévenir à l’ouverture',
+  vat: 'Les prix de ces offres incluent la TVA.',
   billing: 'Facturation',
   monthly: 'Mensuel',
   yearly: 'Annuel',
@@ -211,21 +265,36 @@ const fr: PageCopy = {
   perCompany: 'par mois pour votre entreprise, tous vos projets inclus',
   billedMonthly: 'facturé chaque mois',
   billedYearly: 'facturé à l’année, {t} par an',
-  outcome: {
-    free: 'Ouvrez, mesurez et vérifiez n’importe quel IFC dans votre navigateur. Sans compte, sans limite, et sans envoi, sauf si vous le choisissez.',
-    report: 'Envoyez un modèle avec la preuve qu’il passe : l’IFC corrigé, un rapport avec chaque vérification et un lien que votre client peut vérifier. Une fois, sans abonnement.',
-    pro: 'Pour qui envoie des modèles : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom.',
-    project: 'Pour qui reçoit des modèles : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
-  },
+  freeOutcome: 'Ouvrez un IFC dans votre navigateur et repérez les données manquantes avant l’envoi. Sans compte.',
   freeInc: [
-    'Visionneuse, coupes et mesures pour IFC2x3, IFC4 et IFC4.3',
-    'Health Score avec 45 règles et guides de correction',
-    'Contrôle IDS 1.0 et sujets BCF',
-    'Contrôle des livrables selon vos exigences',
+    'Vérifiez les exigences du client avec un fichier IDS',
+    'Repérez les erreurs en 3D et comparez deux versions',
     'Les fichiers ne sont pas envoyés, sauf si vous le choisissez',
   ],
   reportInc: ['Un modèle vérifié dans votre navigateur', 'Rapport et lien vérifiable conservés {n} mois', 'L’IFC original n’est jamais stocké', 'Sans abonnement'],
   proClash: 'Détection de conflits entre maquettes',
+  projClash: 'Conflits avec un responsable et une échéance',
+  example: {
+    heading: 'Une maquette, quatre façons de travailler',
+    scenario: 'Le client exige la résistance au feu de chaque porte. Il manque cette donnée sur huit portes.',
+    steps: {
+      free: 'Chargez l’IDS et repérez les huit portes en 3D. Complétez les données dans votre logiciel de conception et vérifiez à nouveau l’IFC.',
+      report: 'Après correction, envoyez le rapport. Le client peut vérifier quel fichier a été contrôlé et consulter chaque résultat.',
+      pro: 'Comparez les deux versions. Six portes sont renseignées. Repérez les deux autres.',
+      project: 'Après la première correction, la valeur manque encore sur deux portes. Confiez les deux portes à l’architecte pour vendredi. Vérifiez le fichier corrigé avant de clore le sujet.',
+    },
+  },
+  comparison: {
+    heading: 'Pro ou Projet ?',
+    rows: [
+      [
+        'Tâches',
+        'Planifiez les vérifications dans une liste, un tableau ou un calendrier.',
+        'Attribuez les tâches, fixez les échéances et préparez les décisions à prendre en réunion.',
+      ],
+      ['Clients', 'Préparez un rapport des résultats et des changements.', 'Préparez un résumé des changements et des décisions pour le client.'],
+    ],
+  },
   alt: {
     free: 'Capture réelle : contrôle de coordination de la fédération Hotel Vela, unités et alignement de trois fichiers et 93 problèmes issus de 109 conflits',
     report: 'Capture réelle : rapport de livraison d’un fichier conforme, avec chaque contrôle, le SHA-256 du fichier, l’empreinte du rapport et comment le vérifier',
@@ -239,24 +308,25 @@ const fr: PageCopy = {
   planLegend: 'Offre',
   ladder: {
     h2: "Du gratuit à Pro, étape par étape",
-    freeName: "Échantillon gratuit",
-    freeBody: "Vérifiez votre modèle et voyez les premières corrections, avec un compte gratuit.",
-    packName: "Pack certifié",
-    packBody: "Paiement unique, sans abonnement. Un modèle corrigé et certifié, avec un rapport à remettre. En vente à partir de janvier 2027 ; d’ici là, vous pouvez le réserver.",
-    proName: "Pro",
+    freeName: 'Gratuit',
+    freeBody: "Vérifiez votre modèle et voyez les premières corrections dans votre navigateur, sans compte.",
+    packName: 'Rapport ponctuel',
+    packBody: "Paiement unique, sans abonnement. Un modèle corrigé et certifié, avec un rapport à remettre. En vente à partir de janvier 2027 ; laissez votre email et nous vous écrivons à l’ouverture.",
+    proName: 'Pro',
     proBody: "Pour des livraisons régulières, résiliable à tout moment.",
     perMonth: "par mois",
     once: "une fois",
-    anchor: "La même chose dans Solibri : à partir de {s} par an.",
-    reserveCta: "Réserver le pack",
-    reserved: "Réservé. Nous vous écrirons en janvier 2027, avant tout paiement.",
-    noCharge: "Réserver ne coûte rien.",
+    anchor: "Dans Solibri, la vérification de modèles commence avec Essential, {s} par an.",
+    reserveCta: "Me prévenir à l’ouverture",
+    reserved: "C’est fait. Nous vous écrirons à l’ouverture.",
+    noCharge: "Laisser votre email ne coûte rien.",
   },
 }
 
 const pt: PageCopy = {
   now: 'Disponível já',
   notifyCta: 'Avisar-me quando abrir',
+  vat: 'Os preços destes planos incluem IVA.',
   billing: 'Faturação',
   monthly: 'Mensal',
   yearly: 'Anual',
@@ -266,21 +336,36 @@ const pt: PageCopy = {
   perCompany: 'por mês para a sua empresa, com todos os projetos',
   billedMonthly: 'faturado mensalmente',
   billedYearly: 'faturado anualmente, {t} por ano',
-  outcome: {
-    free: 'Abra, meça e verifique qualquer IFC no seu navegador. Sem conta, sem limite, e não é enviado, a menos que o escolha.',
-    report: 'Envie um modelo com a prova de que passa: o IFC corrigido, um relatório com cada verificação e um link que o seu cliente pode verificar. Uma vez, sem assinatura.',
-    pro: 'Para quem envia modelos: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome.',
-    project: 'Para quem recebe modelos: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
-  },
+  freeOutcome: 'Abra um IFC no navegador e veja que dados faltam antes de o enviar. Sem criar conta.',
   freeInc: [
-    'Visualizador, cortes e medição para IFC2x3, IFC4 e IFC4.3',
-    'Health Score com 45 regras e guias de correção',
-    'Verificação IDS 1.0 e questões BCF',
-    'Controlo de entregas face aos seus requisitos',
+    'Verifique os requisitos do cliente com um ficheiro IDS',
+    'Localize erros em 3D e compare duas versões',
     'Os ficheiros não são enviados, a menos que o escolha',
   ],
   reportInc: ['Um modelo verificado no seu navegador', 'Relatório e link verificável guardados {n} meses', 'O IFC original nunca é guardado', 'Sem assinatura'],
   proClash: 'Deteção de colisões entre modelos',
+  projClash: 'Colisões com responsável e prazo',
+  example: {
+    heading: 'Um modelo, quatro formas de trabalhar',
+    scenario: 'O cliente pede a resistência ao fogo de cada porta. Falta esse dado em oito portas.',
+    steps: {
+      free: 'Carregue o IDS e localize as oito portas em 3D. Complete os dados no seu programa de desenho e volte a verificar o IFC.',
+      report: 'Após a correção, envie o relatório. O cliente pode confirmar qual o ficheiro verificado e consultar cada resultado.',
+      pro: 'Compare as duas versões. Seis portas já têm o valor. Localize as outras duas.',
+      project: 'Após a primeira correção, ainda falta o valor em duas portas. Atribua as duas portas à arquiteta até sexta-feira. Verifique a correção antes de fechar a tarefa.',
+    },
+  },
+  comparison: {
+    heading: 'Pro ou Projeto?',
+    rows: [
+      [
+        'Tarefas',
+        'Planeie as revisões numa lista, num quadro ou no calendário.',
+        'Atribua responsáveis e prazos. Prepare a reunião com as decisões pendentes.',
+      ],
+      ['Clientes', 'Prepare um relatório com os resultados e alterações.', 'Prepare um resumo das alterações e decisões para o cliente.'],
+    ],
+  },
   alt: {
     free: 'Captura real: verificação de coordenação da federação Hotel Vela, unidades e alinhamento de três ficheiros e 93 problemas de 109 colisões',
     report: 'Captura real: relatório de entrega de um ficheiro conforme, com cada verificação, o SHA-256 do ficheiro, a impressão digital do relatório e como verificá-lo',
@@ -294,24 +379,25 @@ const pt: PageCopy = {
   planLegend: 'Plano',
   ladder: {
     h2: "Do gratuito ao Pro, passo a passo",
-    freeName: "Amostra gratuita",
-    freeBody: "Verifique o seu modelo e veja as primeiras correções, com uma conta gratuita.",
-    packName: "Pacote certificado",
-    packBody: "Pagamento único, sem subscrição. Um modelo corrigido e certificado, com um relatório para entregar. À venda a partir de janeiro de 2027; até lá pode reservá-lo.",
-    proName: "Pro",
+    freeName: 'Gratuito',
+    freeBody: "Verifique o seu modelo e veja as primeiras correções no navegador, sem conta.",
+    packName: 'Relatório avulso',
+    packBody: "Pagamento único, sem subscrição. Um modelo corrigido e certificado, com um relatório para entregar. À venda a partir de janeiro de 2027; deixe o seu email e escrevemos-lhe quando abrir.",
+    proName: 'Pro',
     proBody: "Para entregas regulares, cancele quando quiser.",
     perMonth: "por mês",
     once: "uma vez",
-    anchor: "O mesmo no Solibri: a partir de {s} por ano.",
-    reserveCta: "Reservar o pacote",
-    reserved: "Reservado. Escrevemos-lhe em janeiro de 2027, antes de cobrar o que quer que seja.",
-    noCharge: "Reservar não cobra nada.",
+    anchor: "No Solibri, a verificação de modelos começa no Essential, {s} por ano.",
+    reserveCta: "Avisem-me quando abrir",
+    reserved: "Feito. Escrevemos-lhe quando abrir.",
+    noCharge: "Deixar o seu email não custa nada.",
   },
 }
 
 const it: PageCopy = {
   now: 'Disponibile ora',
   notifyCta: 'Avvisami all’apertura',
+  vat: 'I prezzi di questi piani includono l’IVA.',
   billing: 'Fatturazione',
   monthly: 'Mensile',
   yearly: 'Annuale',
@@ -321,21 +407,36 @@ const it: PageCopy = {
   perCompany: 'al mese per la tua azienda, con tutti i progetti',
   billedMonthly: 'fatturato mensilmente',
   billedYearly: 'fatturato annualmente, {t} all’anno',
-  outcome: {
-    free: 'Apri, misura e verifica qualsiasi IFC nel tuo browser. Senza account, senza limiti, e non viene caricato, a meno che non lo scelga tu.',
-    report: 'Invia un modello con la prova che passa: l’IFC corretto, un report con ogni verifica e un link che il tuo cliente può verificare. Una volta, senza abbonamento.',
-    pro: 'Per chi invia modelli: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome.',
-    project: 'Per chi riceve modelli: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
-  },
+  freeOutcome: 'Apri un IFC nel browser e scopri quali dati mancano prima di inviarlo. Senza account.',
   freeInc: [
-    'Visualizzatore, sezioni e misure per IFC2x3, IFC4 e IFC4.3',
-    'Health Score con 45 regole e guide alle correzioni',
-    'Controllo IDS 1.0 e issue BCF',
-    'Controllo delle consegne rispetto ai tuoi requisiti',
+    'Verifica i requisiti del cliente con un file IDS',
+    'Individua gli errori in 3D e confronta due versioni',
     'I file non vengono caricati, a meno che non lo scelga tu',
   ],
   reportInc: ['Un modello verificato nel tuo browser', 'Report e link verificabile per {n} mesi', 'L’IFC originale non viene mai conservato', 'Senza abbonamento'],
   proClash: 'Rilevamento delle interferenze tra modelli',
+  projClash: 'Interferenze con un responsabile e una scadenza',
+  example: {
+    heading: 'Un modello, quattro modi di lavorare',
+    scenario: 'Il cliente richiede la resistenza al fuoco di ogni porta. Il dato manca per otto porte.',
+    steps: {
+      free: 'Carica l’IDS e individua le otto porte in 3D. Aggiungi i dati nel software di progettazione e verifica di nuovo l’IFC.',
+      report: 'Dopo la correzione, invia il report. Il cliente può verificare quale file hai controllato e vedere ogni risultato.',
+      pro: 'Confronta le versioni. Sei porte hanno il dato richiesto. Individua le due rimanenti.',
+      project: 'Dopo la prima correzione, due porte sono ancora senza il dato. Assegna le due porte all’architetta per venerdì. Verifica la correzione prima di chiudere la segnalazione.',
+    },
+  },
+  comparison: {
+    heading: 'Pro o Progetto?',
+    rows: [
+      [
+        'Attività',
+        'Pianifica le revisioni in un elenco, una bacheca o un calendario.',
+        'Assegna compiti e scadenze. Prepara le decisioni da prendere in riunione.',
+      ],
+      ['Clienti', 'Prepara un report con risultati e modifiche.', 'Prepara un riepilogo di modifiche e decisioni per il cliente.'],
+    ],
+  },
   alt: {
     free: 'Cattura reale: controllo di coordinamento della federazione Hotel Vela, unità e allineamento di tre file e 93 problemi da 109 interferenze',
     report: 'Cattura reale: rapporto di consegna di un file conforme, con ogni controllo, lo SHA-256 del file, l’impronta del rapporto e come verificarlo',
@@ -349,24 +450,25 @@ const it: PageCopy = {
   planLegend: 'Piano',
   ladder: {
     h2: "Dal gratuito a Pro, un passo alla volta",
-    freeName: "Campione gratuito",
-    freeBody: "Controlla il tuo modello e vedi le prime correzioni, con un account gratuito.",
-    packName: "Pacchetto certificato",
-    packBody: "Pagamento unico, nessun abbonamento. Un modello corretto e certificato, con un report da consegnare. In vendita da gennaio 2027; fino ad allora puoi prenotarlo.",
-    proName: "Pro",
+    freeName: 'Gratis',
+    freeBody: "Controlla il tuo modello e vedi le prime correzioni nel browser, senza account.",
+    packName: 'Report singolo',
+    packBody: "Pagamento unico, nessun abbonamento. Un modello corretto e certificato, con un report da consegnare. In vendita da gennaio 2027; lascia la tua email e ti scriviamo all’apertura.",
+    proName: 'Pro',
     proBody: "Per consegne regolari, disdici quando vuoi.",
     perMonth: "al mese",
     once: "una volta",
-    anchor: "Lo stesso in Solibri: da {s} all’anno.",
-    reserveCta: "Prenota il pacchetto",
-    reserved: "Prenotato. Ti scriveremo a gennaio 2027, prima di addebitare qualsiasi cosa.",
-    noCharge: "Prenotare non costa nulla.",
+    anchor: "In Solibri la verifica dei modelli parte da Essential, {s} all’anno.",
+    reserveCta: "Avvisatemi all’apertura",
+    reserved: "Fatto. Ti scriveremo all’apertura.",
+    noCharge: "Lasciare la tua email non costa nulla.",
   },
 }
 
 const ca: PageCopy = {
   now: 'Disponible ja',
   notifyCta: 'Avisa’m quan obri',
+  vat: 'Els preus d’aquests plans inclouen l’IVA.',
   billing: 'Facturació',
   monthly: 'Mensual',
   yearly: 'Anual',
@@ -376,21 +478,36 @@ const ca: PageCopy = {
   perCompany: 'al mes per a la teva empresa, amb tots els projectes',
   billedMonthly: 'facturat cada mes',
   billedYearly: 'facturat anualment, {t} l’any',
-  outcome: {
-    free: 'Obre, mesura i revisa qualsevol IFC al teu navegador. Sense compte, sense límit, i no es puja si tu no ho decideixes.',
-    report: 'Envia un model amb la prova que passa: l’IFC corregit, un informe amb cada comprovació i un enllaç que el teu client pot verificar. Un cop, sense subscripció.',
-    pro: 'Per a qui envia models: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom.',
-    project: 'Per a qui rep models: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
-  },
+  freeOutcome: 'Obre un IFC al navegador i descobreix quina informació falta abans d’enviar-lo. Sense crear cap compte.',
   freeInc: [
-    'Visor, seccions i mesura per a IFC2x3, IFC4 i IFC4.3',
-    'Health Score amb 45 regles i guies de correcció',
-    'Comprovació IDS 1.0 i incidències BCF',
-    'Control de lliuraments contra els teus requisits',
+    'Comprova els requisits del client amb un fitxer IDS',
+    'Localitza errors en 3D i compara dues versions',
     'Els fitxers no es pugen si tu no ho decideixes',
   ],
   reportInc: ['Un model revisat al teu navegador', 'Informe i enllaç verificable desats {n} mesos', 'L’IFC original no es desa mai', 'Sense subscripció'],
   proClash: 'Detecció de col·lisions entre models',
+  projClash: 'Col·lisions amb responsable i data',
+  example: {
+    heading: 'Un model, quatre maneres de treballar',
+    scenario: 'El client demana que cada porta indiqui la resistència al foc. En vuit portes falta aquesta dada.',
+    steps: {
+      free: 'Carrega l’IDS i localitza les vuit portes en 3D. Afegeix les dades al programa de disseny i torna a comprovar l’IFC.',
+      report: 'Després de corregir les dades, envia l’informe. El client pot verificar quin fitxer has revisat i consultar cada resultat.',
+      pro: 'Compara les versions. Sis portes ja tenen la dada. Localitza les dues que falten.',
+      project: 'Després de la primera correcció, encara falta la dada en dues portes. Assigna les dues portes a l’arquitecta per a divendres. Revisa la correcció abans de tancar la incidència.',
+    },
+  },
+  comparison: {
+    heading: 'Pro o Projecte?',
+    rows: [
+      [
+        'Tasques',
+        'Planifica les revisions en una llista, un tauler o un calendari.',
+        'Assigna responsables i dates. Prepara la reunió amb les decisions pendents.',
+      ],
+      ['Clients', 'Prepara un informe amb els resultats i els canvis.', 'Prepara un resum dels canvis i les decisions per al client.'],
+    ],
+  },
   alt: {
     free: 'Captura real: comprovació de coordinació de la federació Hotel Vela, unitats i alineació de tres fitxers i 93 incidències de 109 col·lisions',
     report: 'Captura real: informe de lliurament d’un fitxer que compleix, amb cada comprovació, el SHA-256 del fitxer, l’empremta de l’informe i com verificar-lo',
@@ -404,24 +521,25 @@ const ca: PageCopy = {
   planLegend: 'Pla',
   ladder: {
     h2: "De gratis a Pro, pas a pas",
-    freeName: "Mostra gratuïta",
-    freeBody: "Revisa el teu model i veu els primers arranjaments, amb un compte gratuït.",
-    packName: "Paquet certificat",
-    packBody: "Pagament únic, sense subscripció. Un model arranjat i certificat, amb un informe que pots lliurar. A la venda el gener de 2027; fins aleshores el pots reservar.",
-    proName: "Pro",
+    freeName: 'Gratuït',
+    freeBody: "Revisa el teu model i veu els primers arranjaments al navegador, sense compte.",
+    packName: 'Informe puntual',
+    packBody: "Pagament únic, sense subscripció. Un model arranjat i certificat, amb un informe que pots lliurar. A la venda el gener de 2027; deixa el teu correu i t’escrivim quan obri.",
+    proName: 'Pro',
     proBody: "Per a lliuraments habituals, cancel·la quan vulguis.",
     perMonth: "al mes",
     once: "un cop",
-    anchor: "El mateix a Solibri: des de {s} l’any.",
-    reserveCta: "Reservar el paquet",
-    reserved: "Reservat. T’escriurem el gener de 2027, abans de cobrar res.",
-    noCharge: "Reservar no cobra res.",
+    anchor: "A Solibri, la verificació de models comença a Essential, {s} l’any.",
+    reserveCta: "Aviseu-me quan obri",
+    reserved: "Fet. T’escriurem quan obri.",
+    noCharge: "Deixar el teu correu no costa res.",
   },
 }
 
 const zh: PageCopy = {
   now: '现已可用',
   notifyCta: '开放时通知我',
+  vat: '这些方案的价格均含增值税。',
   billing: '计费方式',
   monthly: '按月',
   yearly: '按年',
@@ -431,21 +549,28 @@ const zh: PageCopy = {
   perCompany: '每家公司 / 月，含所有项目',
   billedMonthly: '按月计费',
   billedYearly: '按年计费，每年 {t}',
-  outcome: {
-    free: '在浏览器中打开、测量和检查任何 IFC。无需账户，没有限制；除非您选择上传，否则不会上传。',
-    report: '发送一个模型，并附上它通过检查的证明：修正后的 IFC、列出每项检查的报告，以及客户可验证的链接。一次付费，无需订阅。',
-    pro: '为对外发送模型的人：每次修订都检查，每处改动都标出，每份报告都署您的名字。',
-    project: '为接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
-  },
-  freeInc: [
-    '支持 IFC2x3、IFC4 和 IFC4.3 的查看、剖切和测量',
-    '45 条规则的健康评分及修复指南',
-    'IDS 1.0 检查和 BCF 问题',
-    '按您的要求检查交付',
-    '除非您选择上传，否则文件不会上传',
-  ],
+  freeOutcome: '在浏览器中打开 IFC，发送前找出缺失的信息。无需注册。',
+  freeInc: ['使用 IDS 文件核对客户要求', '在三维模型中定位问题并比较两个版本', '除非您选择上传，否则文件不会上传'],
   reportInc: ['在您的浏览器中检查一个模型', '报告和可验证链接保留 {n} 个月', '原始 IFC 从不保存', '无需订阅'],
   proClash: '跨模型碰撞检测',
+  projClash: '碰撞可指定负责人和截止日期',
+  example: {
+    heading: '同一个模型，四种工作方式',
+    scenario: '客户要求每扇门都标明耐火等级，但有八扇门缺少该数据。',
+    steps: {
+      free: '加载客户的 IDS 文件，在三维视图中找到这八扇门。在设计软件中补齐数据后重新检查 IFC。',
+      report: '补齐数据后发送报告。客户可以核实你检查的是哪个文件，并查看每项结果。',
+      pro: '比较两个版本。六扇门已有数据，找出剩下的两扇门。',
+      project: '第一次修改后，还有两扇门缺少数据。 请建筑师周五前补齐两扇门的数据，核对修改结果后再关闭问题。',
+    },
+  },
+  comparison: {
+    heading: '选 Pro 还是项目版？',
+    rows: [
+      ['任务', '用列表、看板或日历安排审核。', '分配负责人并设置截止日期，汇总会议上待决定的事项。'],
+      ['客户', '准备包含结果和变更的报告。', '为客户准备变更和决定的摘要。'],
+    ],
+  },
   alt: {
     free: '真实截图：Hotel Vela 联合模型的协调检查，三个文件的单位与对齐，109 处碰撞归为 93 个问题',
     report: '真实截图：合格文件的交付报告，含每项检查、文件 SHA-256、报告指纹及验证方法',
@@ -459,24 +584,25 @@ const zh: PageCopy = {
   planLegend: '方案',
   ladder: {
     h2: "从免费到 Pro，一步一步",
-    freeName: "免费试用",
-    freeBody: "用免费账户检查您的模型，查看首批修复。",
-    packName: "认证包",
-    packBody: "一次性付款，无需订阅。修复并认证一个模型，附可交付的报告。2027 年 1 月开售；在此之前可以预订。",
-    proName: "Pro",
+    freeName: '免费',
+    freeBody: "在浏览器中检查您的模型，查看首批修复，无需账户。",
+    packName: '单次报告',
+    packBody: "一次性付款，无需订阅。修复并认证一个模型，附可交付的报告。2027 年 1 月开售；留下邮箱，推出时我们会写信通知您。",
+    proName: 'Pro',
     proBody: "适合经常交付，随时可取消。",
     perMonth: "每月",
     once: "一次",
-    anchor: "Solibri 同等功能：每年 {s} 起。",
-    reserveCta: "预订认证包",
-    reserved: "已预订。我们会在 2027 年 1 月收费之前写信给您。",
-    noCharge: "预订不收取任何费用。",
+    anchor: "在 Solibri 中，模型检查从 Essential 版起，每年 {s}。",
+    reserveCta: "推出时通知我",
+    reserved: "完成。推出时我们会写信通知您。",
+    noCharge: "留下邮箱不收取任何费用。",
   },
 }
 
 const ja: PageCopy = {
   now: '今すぐ利用可能',
   notifyCta: '開始時に通知を受け取る',
+  vat: 'これらのプランの価格は税込です。',
   billing: '請求',
   monthly: '月払い',
   yearly: '年払い',
@@ -486,21 +612,28 @@ const ja: PageCopy = {
   perCompany: '1 社 / 月、全プロジェクト込み',
   billedMonthly: '毎月請求',
   billedYearly: '年額請求（年 {t}）',
-  outcome: {
-    free: 'どんな IFC もブラウザで開き、測り、チェック。アカウント不要、制限なし。ご自身で選ばない限りアップロードされません。',
-    report: '合格の証拠付きでモデルを送る：修正済み IFC、全チェックのレポート、顧客が検証できるリンク。1 回のみ、サブスクリプション不要。',
-    pro: 'モデルを送る人へ：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。',
-    project: 'モデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
-  },
-  freeInc: [
-    'IFC2x3・IFC4・IFC4.3 のビューア、断面、測定',
-    '45 ルールの Health Score と修正ガイド',
-    'IDS 1.0 チェックと BCF 課題',
-    '要件に対する納品チェック',
-    'ご自身で選ばない限り、ファイルはアップロードされません',
-  ],
+  freeOutcome: 'ブラウザで IFC を開き、送付前に不足している情報を確認。アカウントは不要です。',
+  freeInc: ['IDS ファイルで顧客の要件を確認', '3D で問題箇所を特定し、2 つの版を比較', 'ご自身で選ばない限り、ファイルはアップロードされません'],
   reportInc: ['ブラウザで 1 モデルをチェック', 'レポートと検証可能なリンクを {n} か月保管', '元の IFC は保存しません', 'サブスクリプション不要'],
   proClash: 'モデル間の干渉チェック',
+  projClash: '担当者と期限を付けられる干渉',
+  example: {
+    heading: '同じモデルで見る 4 つの使い方',
+    scenario: 'すべてのドアに耐火等級を記載するよう求められましたが、8 か所が未入力です。',
+    steps: {
+      free: '顧客の IDS を読み込み、3D で 8 か所を特定。設計ソフトで入力し、IFC を再確認します。',
+      report: '修正後にレポートを送付します。顧客は対象のファイルと各項目の結果を確認できます。',
+      pro: '2 つの版を比較します。6 か所は入力済みです。残りの 2 か所を特定します。',
+      project: '最初の修正後も 2 か所が未入力です。 残りの 2 か所を金曜までに建築担当者に修正してもらい、確認してから課題を閉じます。',
+    },
+  },
+  comparison: {
+    heading: 'Pro とプロジェクトの違い',
+    rows: [
+      ['タスク', 'リスト、ボード、カレンダーで確認作業を計画します。', '担当者と期限を設定し、会議で決める項目を整理します。'],
+      ['顧客', '結果と変更点をまとめた報告書を作成します。', '変更点と決定事項の要約を顧客向けに作成します。'],
+    ],
+  },
   alt: {
     free: '実際の画面：Hotel Vela 統合モデルの整合チェック、3 ファイルの単位と位置合わせ、109 件の干渉から 93 件の課題',
     report: '実際の画面：合格ファイルの納品レポート。各チェック、ファイルの SHA-256、レポートのフィンガープリントと検証方法',
@@ -514,24 +647,25 @@ const ja: PageCopy = {
   planLegend: 'プラン',
   ladder: {
     h2: "無料から Pro まで、一歩ずつ",
-    freeName: "無料サンプル",
-    freeBody: "無料アカウントでモデルをチェックし、最初の修正を確認できます。",
-    packName: "認証パック",
-    packBody: "一回払い、サブスクリプションなし。1 つのモデルを修正・認証し、提出できるレポート付き。2027 年 1 月発売。それまでは予約できます。",
-    proName: "Pro",
+    freeName: '無料',
+    freeBody: "アカウントなしで、ブラウザ上でモデルをチェックし、最初の修正を確認できます。",
+    packName: '単発レポート',
+    packBody: "一回払い、サブスクリプションなし。1 つのモデルを修正・認証し、提出できるレポート付き。2027 年 1 月発売。メールアドレスを残していただければ、開始時にご連絡します。",
+    proName: 'Pro',
     proBody: "定期的な納品向け。いつでも解約できます。",
     perMonth: "月額",
     once: "1 回",
-    anchor: "Solibri で同じことをすると：年 {s} から。",
-    reserveCta: "パックを予約",
-    reserved: "予約しました。請求の前に、2027 年 1 月にご連絡します。",
-    noCharge: "予約に料金はかかりません。",
+    anchor: "Solibri では、モデルチェックは Essential から、年 {s} です。",
+    reserveCta: "開始時に知らせる",
+    reserved: "完了しました。開始時にご連絡します。",
+    noCharge: "メールアドレスの登録に料金はかかりません。",
   },
 }
 
 const th: PageCopy = {
   now: 'ใช้ได้แล้ว',
   notifyCta: 'แจ้งฉันเมื่อเปิด',
+  vat: 'ราคาของแพ็กเกจเหล่านี้รวม VAT แล้ว',
   billing: 'การเรียกเก็บเงิน',
   monthly: 'รายเดือน',
   yearly: 'รายปี',
@@ -541,21 +675,28 @@ const th: PageCopy = {
   perCompany: 'ต่อบริษัท / เดือน รวมทุกโครงการ',
   billedMonthly: 'เรียกเก็บรายเดือน',
   billedYearly: 'เรียกเก็บรายปี ปีละ {t}',
-  outcome: {
-    free: 'เปิด วัด และตรวจ IFC ใดก็ได้ในเบราว์เซอร์ ไม่ต้องมีบัญชี ไม่จำกัด และไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
-    report: 'ส่งโมเดลพร้อมหลักฐานว่าผ่าน: IFC ที่แก้แล้ว รายงานทุกการตรวจ และลิงก์ที่ลูกค้าตรวจสอบได้ ครั้งเดียว ไม่ต้องสมัครสมาชิก',
-    pro: 'สำหรับคนที่ส่งโมเดลออกไป: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ',
-    project: 'สำหรับคนที่รับโมเดล: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',
-  },
-  freeInc: [
-    'ตัวดู ตัดหน้าตัด และวัดระยะ สำหรับ IFC2x3, IFC4 และ IFC4.3',
-    'Health Score 45 กฎ พร้อมคู่มือแก้ไข',
-    'ตรวจ IDS 1.0 และประเด็น BCF',
-    'ตรวจงานส่งมอบตามข้อกำหนดของคุณ',
-    'ไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
-  ],
+  freeOutcome: 'เปิด IFC ในเบราว์เซอร์แล้วดูว่าข้อมูลใดขาดหายก่อนส่งงาน โดยไม่ต้องสมัครบัญชี',
+  freeInc: ['ตรวจข้อกำหนดของลูกค้าด้วยไฟล์ IDS', 'หาจุดที่ผิดในภาพ 3 มิติและเปรียบเทียบสองรุ่น', 'ไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง'],
   reportInc: ['ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ', 'รายงานและลิงก์ที่ตรวจสอบได้เก็บไว้ {n} เดือน', 'ไม่เคยเก็บ IFC ต้นฉบับ', 'ไม่ต้องสมัครสมาชิก'],
   proClash: 'ตรวจการชนกันระหว่างโมเดล',
+  projClash: 'จุดชนที่กำหนดผู้รับผิดชอบและวันครบกำหนดได้',
+  example: {
+    heading: 'โมเดลเดียว ทำงานได้สี่แบบ',
+    scenario: 'ลูกค้าต้องการให้ประตูทุกบานระบุระดับการทนไฟ แต่ยังขาดข้อมูลนี้อยู่แปดบาน',
+    steps: {
+      free: 'โหลด IDS ของลูกค้าเพื่อหาประตูทั้งแปดบานในภาพ 3 มิติ เพิ่มข้อมูลในโปรแกรมออกแบบแล้วตรวจ IFC อีกครั้ง',
+      report: 'ส่งรายงานหลังแก้ไข ลูกค้าตรวจสอบได้ว่าเป็นไฟล์ใดและดูผลการตรวจแต่ละข้อได้',
+      pro: 'เปรียบเทียบสองรุ่น ประตูหกบานมีข้อมูลแล้ว ค้นหาอีกสองบานที่เหลือ',
+      project: 'หลังแก้ครั้งแรกยังขาดข้อมูลอีกสองบาน ให้สถาปนิกแก้ประตูสองบานภายในวันศุกร์ ตรวจไฟล์ใหม่ก่อนปิดงาน',
+    },
+  },
+  comparison: {
+    heading: 'Pro หรือโครงการดี',
+    rows: [
+      ['งาน', 'วางแผนการตรวจในรายการ บอร์ด หรือปฏิทิน', 'กำหนดผู้รับผิดชอบและวันครบกำหนด เตรียมเรื่องที่ต้องตัดสินใจในที่ประชุม'],
+      ['ลูกค้า', 'ทำรายงานผลและรายการเปลี่ยนแปลง', 'ทำสรุปการเปลี่ยนแปลงและการตัดสินใจให้ลูกค้า'],
+    ],
+  },
   alt: {
     free: 'ภาพจริง: การตรวจประสานงานของโมเดลรวม Hotel Vela หน่วยและการจัดแนวของสามไฟล์ และ 93 ปัญหาจาก 109 จุดชน',
     report: 'ภาพจริง: รายงานการส่งมอบของไฟล์ที่ผ่าน พร้อมทุกการตรวจ SHA-256 ของไฟล์ ลายนิ้วมือของรายงาน และวิธีตรวจสอบ',
@@ -569,19 +710,25 @@ const th: PageCopy = {
   planLegend: 'แพ็กเกจ',
   ladder: {
     h2: "จากฟรีสู่ Pro ทีละขั้น",
-    freeName: "ตัวอย่างฟรี",
-    freeBody: "ตรวจโมเดลของคุณและดูการแก้ไขชุดแรก ด้วยบัญชีฟรี",
-    packName: "แพ็กรับรอง",
-    packBody: "จ่ายครั้งเดียว ไม่มีการสมัครสมาชิก โมเดลหนึ่งรายการได้รับการแก้ไขและรับรอง พร้อมรายงานสำหรับส่งมอบ เปิดขายมกราคม 2027 ระหว่างนี้จองไว้ได้",
-    proName: "Pro",
+    freeName: 'ฟรี',
+    freeBody: "ตรวจโมเดลของคุณและดูการแก้ไขชุดแรกในเบราว์เซอร์ โดยไม่ต้องมีบัญชี",
+    packName: 'รายงานครั้งเดียว',
+    packBody: "จ่ายครั้งเดียว ไม่มีการสมัครสมาชิก โมเดลหนึ่งรายการได้รับการแก้ไขและรับรอง พร้อมรายงานสำหรับส่งมอบ เปิดขายมกราคม 2027 ฝากอีเมลไว้ แล้วเราจะเขียนถึงคุณเมื่อเปิด",
+    proName: 'Pro',
     proBody: "สำหรับการส่งมอบเป็นประจำ ยกเลิกได้ทุกเมื่อ",
     perMonth: "ต่อเดือน",
     once: "ครั้งเดียว",
-    anchor: "แบบเดียวกันใน Solibri: เริ่มต้น {s} ต่อปี",
-    reserveCta: "จองแพ็ก",
-    reserved: "จองแล้ว เราจะเขียนถึงคุณในมกราคม 2027 ก่อนเรียกเก็บเงินใดๆ",
-    noCharge: "การจองไม่มีค่าใช้จ่าย",
+    anchor: "ใน Solibri การตรวจโมเดลเริ่มที่แพ็กเกจ Essential {s} ต่อปี",
+    reserveCta: "แจ้งฉันเมื่อเปิด",
+    reserved: "เรียบร้อย เราจะเขียนถึงคุณเมื่อเปิด",
+    noCharge: "การฝากอีเมลไม่มีค่าใช้จ่าย",
   },
 }
 
-export const PAGE_COPY: Record<PricingLang, PageCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
+export const PAGE_COPY: Record<PricingLang, PageCopy> = whenReady({ en, es, de, fr, pt, it, ca, zh, ja, th }, 'page')
+
+/** A line under the plan's name. The other languages use the heading of the plan's own page. */
+export const SHORT_TITLE: Partial<Record<PricingLang, Record<CardPlan, string>>> = {
+  en: { free: 'Check a model', report: 'Send a verifiable report', pro: 'Organise your projects and versions', project: 'Coordinate team submissions' },
+  es: { free: 'Revisa un modelo', report: 'Entrega un informe verificable', pro: 'Organiza tus proyectos y versiones', project: 'Coordina las entregas del equipo' },
+}

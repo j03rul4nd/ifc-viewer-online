@@ -104,6 +104,9 @@ export function useGeoEffects(
         // Before the enable, like the others: it is a stored preference, so the
         // map comes up already in the look (sun included) instead of switching.
         if (cmd.look) ctl.applyMapLook(cmd.look)
+        if (cmd.tone) ctl.setContextTone(cmd.tone)
+        if (cmd.tuning) ctl.tuneLook(cmd.tuning)
+        if (cmd.relief) ctl.setTerrainLook(cmd.relief)
         // A link never accepts a provider's terms on the visitor's behalf, nor
         // points the map at a source only its author has.
         const base = cmd.basemap ? resolveProvider(cmd.basemap) : null
@@ -119,6 +122,11 @@ export function useGeoEffects(
           if (off.length) ctl.setFeatureLayers(off, false)
         }
 
+        if (cmd.placement && useGeoStore.getState().mapMode === 'on') {
+          const place = { ...cmd.placement, source: 'manual' as const, confidence: 'approximate' as const }
+          useGeoStore.getState().setPlacement(place)
+          ;(await getGeo())?.setPlacement(place)
+        }
         if (useGeoStore.getState().mapMode !== 'on') {
           const activeModelId = useSceneStore.getState().activeModelId
           const viewer = viewerApiRef.current
@@ -150,7 +158,8 @@ export function useGeoEffects(
           }
           const g = await ensureGeorefExtracted(activeModelId)
           const key = modelRegistry.get(activeModelId)?.opfsCacheKey ?? null
-          const resolved = resolvePlacement(key, g, filedBounds(viewer, activeModelId))
+          // A saved scene brings its own place, and it is not written as the model's.
+          const resolved = cmd.placement ? { ok: true as const, value: { ...cmd.placement, source: 'manual' as const, confidence: 'approximate' as const } } : resolvePlacement(key, g, filedBounds(viewer, activeModelId))
           if (!resolved.ok) {
             throw new Error(resolved.error.message === 'unknownCrs'
               ? `Model CRS ${g.epsgCode ?? ''} is not recognised — place the model manually in Map mode first`.replace('  ', ' ')

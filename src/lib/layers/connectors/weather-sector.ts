@@ -40,11 +40,12 @@ export const DEMO_SCENE = 'grandvalira'
 
 /**
  * Pick the provider allowed in this context, or null when the feature is not
- * available. Never returns the free Open-Meteo path for a product user.
+ * available. The free Open-Meteo path is for non-commercial use,
+ * so never on a site that sells: only in a dev build.
  */
 export function resolveWeatherProvider(a: WeatherAccess, fetchImpl?: typeof fetch): WeatherProvider | null {
   if (a.provider && planIncludes(a.plan, 'pro')) return a.provider
-  if (a.dev || a.scene === DEMO_SCENE) return createOpenMeteoProvider({ fetchImpl })
+  if (a.dev) return createOpenMeteoProvider({ fetchImpl })
   return null
 }
 

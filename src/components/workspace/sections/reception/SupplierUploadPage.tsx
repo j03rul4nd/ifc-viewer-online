@@ -18,6 +18,7 @@ import { namingIssueText } from './format'
 import { namingOf } from './sample'
 import { originatorOf, supplierProjectFromApi } from './live'
 import { useRx } from './strings'
+import DeliverPage from '../inbox/DeliverPage'
 
 type Load = { state: 'loading' } | { state: 'no_token' } | { state: 'invalid' } | { state: 'error' } | { state: 'busy' } | { state: 'ok'; home: ApiSupplierHome }
 type Check = { state: 'idle' } | { state: 'checking'; pct: number } | { state: 'not_ifc' } | { state: 'damaged' } | { state: 'too_big' } | { state: 'done'; score: number; worst: { rule: string; count: number }[] }
@@ -33,7 +34,13 @@ export function projectFromHash(hash: string): string {
   return m ? m[1] : ''
 }
 
+/** The link of a project has its own page; this one is for a link made for one supplier. */
 export default function SupplierUploadPage() {
+  const link = typeof window === 'undefined' ? '' : (/(?:^#|&)t=(prj_[a-z0-9]{32})(?:&|$)/.exec(window.location.hash)?.[1] ?? '')
+  return link ? <DeliverPage link={link} /> : <OwnLinkPage />
+}
+
+function OwnLinkPage() {
   const { rx, lang } = useRx()
   const token = useMemo(() => (typeof window === 'undefined' ? '' : tokenFromHash(window.location.hash)), [])
   const linkProject = useMemo(() => (typeof window === 'undefined' ? '' : projectFromHash(window.location.hash)), [])
@@ -215,9 +222,9 @@ export default function SupplierUploadPage() {
 
                 {sent.state === 'sent' && file && (
                   <div className="space-y-2 border-t border-[var(--border)] pt-4" role="status">
-                    <p className="text-[15px] font-semibold">✓ {rx('Delivered. {{client}} has been told.', { client: project.client || home.receiver })}</p>
+                    <p className="text-[15px] font-semibold">✓ {rx('Delivered. {{client}} will see it in their inbox.', { client: project.client || home.receiver })}</p>
                     {sent.replayed && <p className="text-[12.5px] text-[var(--text-dim)]">{rx('Already delivered: same file, same receipt.')}</p>}
-                    <p className="text-[12.5px] text-[var(--text-dim)]">{rx('You will get an e-mail when it is accepted or returned. Keep this receipt:')}</p>
+                    <p className="text-[12.5px] text-[var(--text-dim)]">{rx('Open this link again to see if it was accepted or returned. Keep this receipt:')}</p>
                     <dl className="text-[12px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                       <dt className="text-[var(--text-faint)]">{rx('File')}</dt><dd className="font-mono [overflow-wrap:anywhere]">{file.name}</dd>
                       <dt className="text-[var(--text-faint)]">SHA-256</dt><dd className="font-mono [overflow-wrap:anywhere]">{sent.hash}</dd>

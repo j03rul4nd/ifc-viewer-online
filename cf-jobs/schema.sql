@@ -22,11 +22,14 @@ CREATE TABLE IF NOT EXISTS jobs (
   ref TEXT,
   locale TEXT,
   tier TEXT DEFAULT 'free',   -- plan at creation: free|trial|founder|pro (claim priority, retention)
-  charge TEXT,                -- what it consumed: taste|trial|NULL (refunded on failure); ':kept' added when a failed job counts
-  summary TEXT                -- optional JSON {elements,issues,changes} for the ready email (T-410b)
+  charge TEXT,                -- what it consumed: taste|trial|monthly|NULL (refunded on failure); ':kept' added when a failed job counts
+  summary TEXT,               -- optional JSON {elements,issues,changes} for the ready email (T-410b)
+  pressure INTEGER NOT NULL DEFAULT 0, -- times the home server was too busy for it (T-502, migration 0001)
+  org_id TEXT                 -- company whose plan applied: the job counts for it. NULL = for the person (T-503, migration 0001)
 );
 CREATE INDEX IF NOT EXISTS jobs_queue ON jobs(kind, status, created_at);
 CREATE INDEX IF NOT EXISTS jobs_user ON jobs(user_id, created_at);
+CREATE INDEX IF NOT EXISTS jobs_org ON jobs(org_id, created_at);
 
 -- Server jobs are a conversion tool, not a recurring free tier (D-386 rev, 2026-12-07).
 -- plan: free|trial|founder|pro. The trial window opens at the first taste.
@@ -36,6 +39,24 @@ CREATE TABLE IF NOT EXISTS accounts (
   trial_until INTEGER,
   trial_jobs INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER
+);
+
+-- Last answer of ifc-cloud-api /entitlement per user and company active in the session (T-502, migration 0001; entitlement.js).
+CREATE TABLE IF NOT EXISTS entitlements (
+  user_id TEXT NOT NULL,
+  org_id TEXT NOT NULL DEFAULT '', -- company active in the session, '' = none
+  paid INTEGER NOT NULL,
+  until INTEGER,                -- end of the grace period (ms), NULL while active
+  company TEXT,                 -- company whose shared allowance applies, NULL = the person's
+  checked_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, org_id)
+);
+CREATE TABLE IF NOT EXISTS entitlement_refusals (
+  user_id TEXT NOT NULL,
+  org_id TEXT NOT NULL DEFAULT '',
+  customer TEXT NOT NULL,       -- who pays: the company, or the person
+  at INTEGER NOT NULL,          -- last time the API refused a customer known as paid
+  PRIMARY KEY (user_id, org_id)
 );
 
 -- Lifetime taste credits: one row per consumed credit (limit TASTE_CREDITS per kind).

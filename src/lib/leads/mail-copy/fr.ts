@@ -141,7 +141,7 @@ const fr: LangPack = {
       subject: 'Vous y êtes. Voici ce qu’il retient.',
       pre: 'Ce que fait votre compte aujourd’hui, honnêtement, et par où commencer.',
       open: [
-        'Merci de vous être connecté et d’avoir réservé Pro. Vous êtes parmi les premiers, au sens propre.',
+        'Merci de vous être connecté et de vous être inscrit sur la liste de Pro. Vous êtes parmi les premiers, au sens propre.',
         'Je vais être direct sur ce que fait le compte aujourd’hui, parce que la plupart des e-mails de ce genre ne le sont pas.',
         'Il garde ce que vous choisissez de garder : profils de règles et certificats. Et chaque projet a maintenant son historique de Health Score dans votre compte, qui vous suit sur tous vos appareils. L’historique garde seulement les scores ; vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
       ],
@@ -150,12 +150,12 @@ const fr: LangPack = {
       steps: [
         { lead: 'Prenez votre point de départ.', text: 'Ouvrez une maquette, laissez le validateur finir et notez le Health Score.', link: { label: 'Valider une maquette', path: '/' } },
         { lead: 'Écrivez vos règles une fois.', text: 'Un paquet (IDS, score minimum, nom de fichier) pour votre prochaine livraison.', link: { label: 'Définir le paquet', path: '/delivery' } },
-        { lead: 'Ou regardons ensemble.', text: '15 minutes, votre vraie maquette, mon écran.', link: { label: 'Réserver un appel', path: '/call' } },
+        { lead: 'Ou regardons ensemble.', text: 'Votre vraie maquette, mon écran.', link: { label: 'Réserver un appel', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC ouvert dans la visionneuse avec son Health Score', caption: 'Votre premier score n’est ni bon ni mauvais. C’est la ligne d’où vous progressez.' },
       close: [
         'Tout cela tourne dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
-        'Pro vous est réservé ; les paiements ne sont pas ouverts. Je vous écrirai une fois à l’ouverture[[founder:, avec les conditions fondateur]]. Rien d’autre d’ici là.',
+        'Les paiements de Pro ne sont pas encore ouverts. Je vous écrirai une fois à l’ouverture[[founder:, avec les conditions fondateur]]. Rien d’autre d’ici là.',
       ],
       ps: 'P.-S. Pourquoi vérifiez-vous des maquettes ? Répondez en une ligne et je vous dis ce que je configurerais en premier.',
     },

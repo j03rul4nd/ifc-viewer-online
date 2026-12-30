@@ -354,6 +354,7 @@ function commitIfcModel(c: IfcCommit): void {
     modelId:         c.modelId,
     fileName:        c.fileName,
     ifcBuffer:       c.ifcBuffer,
+    ifcFile:         c.ifcFile ?? null,
     opfsCacheKey:    c.cacheKey,
     // Owned by viewer.ts; the validator reads buffers from here and resolves
     // types through the viewer.
@@ -781,11 +782,12 @@ function urlFileName(u: IfcUrlItem): string {
 }
 
 /** Raw IFC bytes from a host app (SDK `add()`). */
-export function submitIfcBytes(fileName: string, bytes: Uint8Array | ArrayBuffer, opts: { requestId?: string }): JobHandle {
+export function submitIfcBytes(fileName: string, bytes: Uint8Array | ArrayBuffer, opts: { requestId?: string; frame?: false }): JobHandle {
   const name = fileName.toLowerCase().endsWith('.ifc') ? fileName : `${fileName}.ifc`
   return submitSources([{ source: { type: 'bytes', bytes, fileName: name }, fileName: name }], {
     origin: 'sdk',
     requestId: opts.requestId,
+    frame: opts.frame,
   })[0]
 }
 

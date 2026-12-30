@@ -538,11 +538,13 @@
     "offer": "Check every subcontractor delivery against these requirements before you accept it.",
     "product": "IFC delivery control (early access)",
     "cta": "Set up delivery control",
-    "emailLabel": "Or leave your email for early access:",
-    "submit": "Request access",
-    "thanks": "Thanks — we'll email you about early access.",
+    "emailLabel": "Project opens in January. Leave your email and we tell you when it does:",
+    "submit": "Tell me",
+    "thanks": "Thanks. We'll email you when it opens.",
     "error": "Could not save it. Try again.",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "price": "Part of Project: {{price}} a month for your company, all its projects included.",
+    "call": "Book a call"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} since last run",
@@ -551,10 +553,7 @@
     "firstRun": "Run saved for {{project}}. Check the next version to see the trend.",
     "deviceOnly": "This device only",
     "deviceOnlyTitle": "Stored in this browser. Nothing is uploaded.",
-    "synced": "Synced",
-    "offer": "Keep this history on all your devices. Free.",
-    "offerCta": "Sign in",
-    "offerDismiss": "Not now"
+    "synced": "Synced"
   },
   "autoFix": {
     "headline_one": "This model has {{count}} problem they could send it back for",
@@ -565,26 +564,13 @@
     "fixAll": "Fix everything + certificate ready to send",
     "packTitle": "The fix-everything pack",
     "packBody": "A corrected IFC, a PDF certificate with your logo and a verifiable link your client can open. Opens in January 2027.",
-    "anchor": "The same in Solibri: from €1,428/year",
-    "reserve": "Notify me / reserve my pack",
+    "anchor": "In Solibri, model checking starts at Essential, €1,428/year",
+    "reserve": "Notify me",
     "emailPlaceholder": "you@company.com",
     "consent": "I agree to receive an email when the pack opens. I can unsubscribe at any time.",
     "done": "Done. We will email you when it opens.",
     "error": "Could not save it. Try again.",
     "dismiss": "Hide"
-  },
-  "founder": {
-    "title": "Founder price",
-    "offer": "Pro opens in January 2027. Leave your email and we keep −30 % on your first year for you.",
-    "placeholder": "you@company.com",
-    "emailLabel": "Email",
-    "submit": "Keep my price",
-    "thanks": "Done — your founder price is saved. We'll write when Pro opens.",
-    "already": "You're already on the list — your founder price is saved.",
-    "error": "Could not save it. Try again.",
-    "disabled": "Sign-ups are not open on this site right now.",
-    "consent": "We only use this email to tell you when Pro opens. Unsubscribe in one click.",
-    "aria": "Founder price offer"
   },
   "brandLogo": {
     "title": "Your logo on reports",

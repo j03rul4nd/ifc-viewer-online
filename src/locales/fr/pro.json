@@ -1,15 +1,4 @@
 {
-  "batchFolder": {
-    "offer": "{{count}} fichiers IFC d'un coup. Besoin de vérifier tout le dossier en un seul rapport ?",
-    "action": "Valider le dossier (Pro)",
-    "title": "Valider un dossier entier",
-    "soon": "Bientôt disponible.",
-    "body": "Vérifier tout un dossier d'IFC en une fois, avec un seul rapport, n'est pas encore disponible. Vos fichiers s'ouvrent un par un comme d'habitude.",
-    "notifyLabel": "Laissez votre e-mail, je vous préviens une fois, quand ce sera prêt.",
-    "submit": "Me prévenir",
-    "thanks": "Merci. Je vous écrirai une fois, quand ce sera prêt.",
-    "error": "Enregistrement impossible. Réessayez."
-  },
   "title": "Compte",
   "close": "Fermer",
   "signInIntro": "Connectez-vous pour conserver l'historique de vos certificats, synchroniser vos profils de règles entre appareils et gérer vos clés API. Le validateur gratuit reste gratuit — aucun compte n'est requis pour l'utiliser.",
@@ -21,14 +10,16 @@
     "pastDue": "Votre dernier paiement a échoué — Pro reste actif 14 jours pendant que vous mettez à jour votre carte.",
     "benefitHistory": "Historique de vos certificats émis",
     "benefitSync": "Profils de règles synchronisés entre appareils",
-    "benefitBranding": "Votre logo sur les rapports imprimables",
+    "benefitBranding": "Votre logo sur les certificats que votre client vérifie",
     "upgrade": "Passer à Pro",
     "manage": "Gérer l'abonnement",
     "redirecting": "Redirection…",
     "pastDueTitle": "Votre dernier paiement a échoué",
     "pastDueUntil": "Pro reste actif jusqu'au {{date}}. Mettez à jour votre carte pour le conserver.",
     "pastDueNoDate": "Pro reste actif quelques jours. Mettez à jour votre carte pour le conserver.",
-    "pastDueCta": "Mettre à jour la carte"
+    "pastDueCta": "Mettre à jour la carte",
+    "priceLine": "{{m}} / mois, ou {{y}} / mois en facturation annuelle ({{t}} par an)",
+    "yearly": "Payer à l'année : {{amount}}"
   },
   "billing": {
     "notYet": "Les paiements ne sont pas encore activés — Pro arrive bientôt.",
@@ -36,9 +27,9 @@
     "waitlistFailed": "Impossible de vous inscrire sur la liste Pro. Réessayez plus tard."
   },
   "reserve": {
-    "title": "Réservez Pro au prix de lancement",
-    "body": "Pro coûte {{price}} par mois. Les paiements ne sont pas encore ouverts : réservez maintenant et nous vous écrirons à l'ouverture. Sans carte, sans engagement.",
-    "cta": "Réserver Pro",
+    "title": "Pro ouvre bientôt",
+    "body": "Pro coûte {{price}} par mois. Les paiements ne sont pas encore ouverts. Inscrivez-vous sur la liste et nous vous écrirons à l’ouverture. Sans carte, sans engagement.",
+    "cta": "Me prévenir à l’ouverture",
     "sending": "Enregistrement…",
     "done": "Vous êtes sur la liste — je vous écrirai à l'ouverture de Pro.",
     "failed": "Impossible d'enregistrer pour le moment. Réessayez dans un instant."
@@ -46,7 +37,7 @@
   "welcomeNew": {
     "title": "Bienvenue — votre compte est prêt",
     "freeTitle": "Ce que votre compte gratuit vous offre aujourd'hui :",
-    "call": "Réserver un appel de 15 minutes",
+    "call": "Réserver un appel",
     "dismiss": "Fermer"
   },
   "keys": {
@@ -142,7 +133,6 @@
     "proofBrowser": "Fonctionne dans votre navigateur",
     "proofLocal": "Les fichiers restent sur votre appareil sauf si vous les envoyez",
     "proofIds": "Contrôles IDS 1.0",
-    "founder": "Prix fondateur dès janvier 2027 : {{pct}} % de remise la première année sur les plans annuels.",
     "founderLink": "Voir les offres et les prix",
     "hint": "Votre compte se trouve derrière le bouton Compte de la barre du visualiseur.",
     "dashboardLink": "Ouvrir votre tableau de bord"
@@ -257,7 +247,7 @@
       "51+": "Plus de 50"
     },
     "beta": "Je veux l’essayer sur un vrai projet dès que c’est prêt",
-    "call": "Je peux faire un appel vidéo de 15 minutes",
+    "call": "Je peux faire un appel vidéo",
     "contactOk": "Vous pouvez m’écrire par e-mail à ce sujet",
     "privacy": "Je garde votre réponse avec votre compte et votre e-mail uniquement pour la comprendre et, si vous le voulez, vous écrire. Je ne la publie ni ne la partage.",
     "send": "Envoyer",
@@ -308,7 +298,7 @@
     "updateOne": "« {{feature}} » : {{status}}.",
     "updateMany": "Du nouveau sur {{count}} de vos demandes.",
     "updateCta": "Voir",
-    "callBook": "Je peux faire un appel vidéo de 15 minutes (vous choisissez l’heure après l’envoi)",
+    "callBook": "Je peux faire un appel vidéo (vous choisissez l’heure après l’envoi)",
     "updateReply": "Joel a répondu à votre demande « {{feature}} ».",
     "mineLinkReply": "Vos demandes · {{count}} · réponse reçue",
     "mineEmpty": "Vous n’en avez encore envoyé aucune.",
@@ -431,14 +421,14 @@
       "free3": "Rapport de livraison et BCF",
       "free4": "Les fichiers ne sont pas envoyés, sauf si vous le choisissez",
       "perMonth": "{{amount}} / mois",
-      "proNote": "Facturé à l'année · {{amount}} au mois · TVA incluse",
+      "proNote": "ou {{y}} / mois en facturation annuelle ({{t}} par an) · TVA incluse",
       "pro1": "Certificats vérifiables avec votre logo",
       "pro2": "Historique des certificats dans votre compte",
       "pro3": "Projets avec chaque version et sa note",
       "pro4": "Lien client avec mot de passe et expiration",
-      "pro5": "Fichiers jusqu'à 150 Mo vérifiés sur des serveurs dans l'UE",
+      "pro5": "Conversion serveur jusqu'à 600 Mo, 20 par mois",
       "perEditor": "{{amount}} / projet / mois",
-      "teamNote": "Facturé à l'année · {{amount}} au mois · {{min}} places incluses · les sous-traitants livrent gratuitement · TVA incluse",
+      "teamNote": "ou {{y}} en facturation annuelle ({{t}} par an) · {{min}} places incluses · les sous-traitants livrent gratuitement · TVA incluse",
       "team1": "Tout Pro pour l'équipe du projet",
       "team2": "Problèmes BCF partagés avec responsable et échéance",
       "team3": "Contrôle automatique à chaque envoi avec les règles de votre entreprise",
@@ -446,7 +436,7 @@
       "cta": "Passer à Pro",
       "compare": "Comparer toutes les offres",
       "forTeams": "Offres pour les équipes",
-      "call": "Parler 15 minutes",
+      "call": "Réserver un appel",
       "waitlist": "Le paiement ouvre bientôt. Direction la liste d'attente, sans engagement."
     },
     "fb": {
@@ -458,8 +448,7 @@
       "title": "Votre équipe",
       "body": "Ajoutez ou retirez des éditeurs et téléchargez les factures dans le portail de facturation. Relecteurs et invités sont gratuits.",
       "cta": "Gérer les postes",
-      "upsell": "Vous travaillez à {{min}} ou plus ? Project ajoute des problèmes BCF partagés et un contrôle à chaque envoi.",
-      "upsellCta": "Voir Project"
+      "upsell": "Vous travaillez à {{min}} ou plus ? Project ajoute des problèmes BCF partagés et un contrôle à chaque envoi."
     },
     "billing": {
       "title": "Facturation",

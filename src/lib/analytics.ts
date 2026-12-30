@@ -59,15 +59,30 @@
  *   data_added             → files handed to a loader or the IFC review {kind, via, files}
  *   data_refused           → a drop or pick nothing could open {reason, via}
  *
+ * Paid notices ({moment, billing, plan}, one pair of names for all of them)
+ *   paid_notice_shown      → a notice that offers something paid was on screen
+ *   paid_notice_clicked    → its button was pressed; the purchase then says source 'notice_<moment>'
+ *   paid_notice_dismissed  → it was closed
+ *
+ * Purchase (/billing/buy; plan and billing period only)
+ *   checkout_page_viewed      → the buy page was seen {plan, interval, signed_in}
+ *   checkout_signin_required  → the buyer was sent to sign in first {plan}
+ *   checkout_started          → payment is being opened {plan, interval, source, guest}
+ *   checkout_blocked          → the attempt did not reach Stripe {plan, reason}
+ *   guest_claimed             → Pro bought without an account is now on one
+ *   guest_claim_failed        → it could not be put on this account {reason}
+ *
  * Usage:
- *   import { trackFileOpened } from '@/lib/analytics'
+ *   import { trackFileOpened } from './analytics'
  *   trackFileOpened({ file_size_mb: 4.2, element_count: 3100, source: 'demo', from_cache: false })
  */
 
 import type { CommandId } from './command-search/commands'
 import posthog from 'posthog-js'
+import { BOT_UA_RE } from './bot-ua'
 import { cleanRequestData, dropShareIds, sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 import { noteFeedbackSignal, type UsageSignal } from './feedback-gate'
+import type { PaidMoment } from './honey/offer-gate'
 
 /** Which product actions tell the feedback prompt what this person is doing. */
 const FEATURE_SIGNAL: Partial<Record<string, UsageSignal>> = {
@@ -83,9 +98,6 @@ let _initialized = false
 // capture call short-circuits. The decision is owned by consentStore; this flag
 // is the fast in-module gate the hot `track()` path checks.
 let _optedOut = false
-
-/** Headless browsers, crawlers and audit tools. Plain Linux desktop Chrome is not matched. */
-const BOT_UA_RE = /headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i
 
 /** Automation or a crawler: never initialise the SDK for these. */
 import { createEventBudget, HIGH_VOLUME_SAMPLE } from './spend/event-budget'
@@ -188,6 +200,11 @@ export function initAnalytics(): void {
       return event
     },
     loaded: (ph) => {
+      // The SDK keeps the first address and referrer as they are and sends them
+      // in /flags, where before_send does not reach. Written first, ours stay.
+      try {
+        ph.register_once({ $initial_person_info: { r: document.referrer ? sanitizeAnalyticsUrl(document.referrer) : '$direct', u: sanitizeAnalyticsUrl(location.href) } })
+      } catch { /* the address is already without its secrets */ }
       if (import.meta.env.DEV) ph.debug(false)
     },
   })
@@ -302,26 +319,19 @@ export type LeadProps =
       kind: 'ids_fail' | 'score_low'; score: number
     }
   | {
-      /** The founder-price card under the Health Score (D-441). */
-      surface: 'validation_founder'
-      band: 'good' | 'fair' | 'poor'; score: number
-    }
-  | {
       /** The founder-list block on the home page (January 2027 waitlist). */
       surface: 'home_founder'
     }
 
-/** Founder-price email card under the Health Score was on screen (once per session). */
-export function trackFounderCardShown(props: { band: 'good' | 'fair' | 'poor'; score: number; surface: 'desktop' | 'mobile' }): void {
-  track('founder_card_shown', props)
-}
-
-/** Pain card after a failing check: shown / opened delivery control / dismissed. */
-export function trackPainCard(
+/**
+ * Every notice that offers something paid, whatever it is about
+ * (lib/honey/offer-gate.ts). `plan`: who saw it. `billing`: payments were open.
+ */
+export function trackPaidNotice(
   action: 'shown' | 'clicked' | 'dismissed',
-  props: { kind: 'ids_fail' | 'score_low'; panel: 'validation' | 'ids'; score: number; failed: number },
+  props: { moment: PaidMoment; billing: boolean; plan: 'anonymous' | 'free' },
 ): void {
-  track(`pain_card_${action}`, props)
+  track(`paid_notice_${action}`, props)
 }
 
 /**
@@ -421,7 +431,7 @@ export function trackInviteFeedbackDismissed(props: {
  */
 export function trackRouteChanged(props: {
   to:   'viewer' | 'report'
-  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'connect' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'unsubscribe' | 'delivery' | 'billingReturn'
+  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'connect' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'clientPage' | 'unsubscribe' | 'delivery' | 'billingReturn'
 }): void {
   track('route_changed', props)
 }
@@ -482,14 +492,6 @@ export function trackSnapshotSaved(props: { n_in_project: number; store: 'local'
 
 export function trackTrendShown(props: { delta: number; new_version: boolean; runs: number }): void {
   track('history_compare_shown', props)
-}
-
-export function trackSigninOfferShown(props: { surface: 'validation_panel' }): void {
-  track('signin_offer_shown', props)
-}
-
-export function trackSigninOfferClicked(props: { surface: 'validation_panel'; action: 'sign_in' | 'dismiss' }): void {
-  track('signin_offer_clicked', props)
 }
 
 // Honey funnel (T-403): typed helpers live in `src/lib/honey/events.ts`; this
@@ -973,6 +975,7 @@ export function trackSolarError(props: { stage: 'enable' | 'location' }): void {
 export function trackSolarAnalysisCompleted(props: {
   metric: 'sunHours' | 'probableSun' | 'irradiation' | 'skyView' | 'passive'
   period: 'day' | 'range' | 'year'
+  // The era5_ names stay so the counts go on: since 2027 they are the hours of NASA POWER.
   weather: 'era5_hourly' | 'era5_typical' | 'epw' | 'clearness' | 'clear'
   from_link: boolean
 }): void {
@@ -1129,8 +1132,48 @@ export function trackWaitlistJoined(props: { source: 'pro_checkout' }): void {
   track('waitlist_joined', props)
 }
 
-export function trackCheckoutStarted(props: { interval: 'month' | 'year' }): void {
+// The buy page (/billing/buy). Plan and billing period only: no email, company or ids.
+export type CheckoutPlan = 'pro' | 'project' | 'report' | 'api'
+/** 'once' = the certified report, which has no subscription. */
+export type CheckoutInterval = 'month' | 'year' | 'once'
+export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'claim_available'
+  | 'payment_pending' | 'payment_processing' | 'contact_support' | 'error'
+
+/** The buy page was opened from a paid notice (`from` in its URL). */
+export function noteCheckoutSource(from: string | null): void {
+  if (from && /^[a-z_]{1,24}$/.test(from)) lastProSource = `notice_${from}`
+}
+
+/** The buy page was seen, once per plan, when it is known whether there is a session. */
+export function trackCheckoutPageViewed(props: { plan: CheckoutPlan; interval: CheckoutInterval; signed_in: boolean }): void {
+  track('checkout_page_viewed', props)
+}
+
+/** The buyer wanted to continue and was sent to sign in first. */
+export function trackCheckoutSigninRequired(props: { plan: CheckoutPlan }): void {
+  track('checkout_signin_required', props)
+}
+
+/** The attempt did not reach Stripe. 'error' includes payments being switched off. */
+export function trackCheckoutBlocked(props: { plan: CheckoutPlan; reason: CheckoutBlockedReason }): void {
+  track('checkout_blocked', props)
+}
+
+/** `guest`: paying without an account. */
+export function trackCheckoutStarted(props: { plan: CheckoutPlan; interval: CheckoutInterval; guest: boolean }): void {
   track('checkout_started', { ...props, source: lastProSource ?? 'unknown' })
+}
+
+/** Pro bought without an account was put on one. */
+export function trackGuestClaimed(): void {
+  track('guest_claimed')
+}
+
+export type GuestClaimFailure = 'different_email' | 'already_claimed' | 'conflict' | 'rate_limited' | 'signed_out' | 'error'
+
+/** The purchase could not be put on this account. The reason only: no email, session or token. */
+export function trackGuestClaimFailed(props: { reason: GuestClaimFailure }): void {
+  track('guest_claim_failed', props)
 }
 
 /**
@@ -1172,14 +1215,6 @@ export function trackPerfNotice(
 /** The server-processing door was shown (exposure; no file name). */
 export function trackServerProcessingOffered(props: { file_size_mb: number; source?: ServerProcessingSource }): void {
   track('server_processing_offered', props)
-}
-
-/**
- * Fake door: more than one IFC dropped at once, the "Validate folder (Pro)"
- * button clicked. The feature does not exist; counts only, never file names.
- */
-export function trackBatchFolderInterest(props: { file_count: number; step: 'clicked' | 'email_left' }): void {
-  track('batch_folder_interest', props)
 }
 
 /** The "what would help you most" form opened. `source` = entry point, never PII. */

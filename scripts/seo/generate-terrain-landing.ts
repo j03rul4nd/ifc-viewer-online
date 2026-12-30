@@ -17,6 +17,7 @@
 // --rights rewrites this page's .jpg captures with their rights metadata
 // (IPTC + XMP: OpenStreetMap, IGN, KIT). Run it once after new captures.
 
+import { BOT_JS, PAGE_PROPS_JS } from './static-analytics'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -128,10 +129,11 @@ const TRACK_JS = `
     var h=location.hostname,LOCAL=h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='0.0.0.0'||/[.]local(host)?$/.test(h);
     function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
       if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+    ${BOT_JS}
     function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
     var sent=window.__terrainEvents=[];
-    function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'terrain_page',lang:document.documentElement.lang};
-      for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||LOCAL)return;
+    function track(n,p){var q={${PAGE_PROPS_JS},$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'terrain_page',lang:document.documentElement.lang};
+      for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||LOCAL||bot())return;
       try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
     track('$pageview');track('landing_viewed',{});
     document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.getAttribute('data-cta')})})});

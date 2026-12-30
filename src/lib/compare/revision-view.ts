@@ -31,6 +31,9 @@ export const GROUP_COLOUR: Record<ColourGroup, string> = {
   properties: '#8B5CF6', // theme-allow-color: revision change code (05-ux §2)
 }
 
+/** What does not meet a rule. It is not a change, and it is never painted next to one. */
+export const FAILS_COLOUR = '#D8432E' // theme-allow-color: goes into the 3D scene
+
 /** Icon + letter, so the code never depends on colour alone. */
 export const GROUP_ICON: Record<ColourGroup, string> = {
   added: '+', removed: '−', moved: '→', reshaped: '◇', properties: '≡',
@@ -255,7 +258,9 @@ export function tableRows(c: RevisionChange): TableRow[] {
   }
   if (d?.volumeBefore != null && d.volumeAfter != null && Math.abs(d.volumeAfter - d.volumeBefore) > 1e-6) {
     const pct = d.volumeBefore > 0 ? ((d.volumeAfter - d.volumeBefore) / d.volumeBefore) * 100 : 0
-    rows.push({ field: 'volume', before: `${d.volumeBefore.toFixed(3)} m³`, after: `${d.volumeAfter.toFixed(3)} m³`, delta: `${pct >= 0 ? '+' : ''}${pct.toFixed(1)} %` })
+    // Small pieces: as many decimals as it takes to see that they are not the same number.
+    let n = 3; while (n < 6 && d.volumeBefore.toFixed(n) === d.volumeAfter.toFixed(n)) n++
+    rows.push({ field: 'volume', before: `${d.volumeBefore.toFixed(n)} m³`, after: `${d.volumeAfter.toFixed(n)} m³`, delta: `${pct >= 0 ? '+' : ''}${pct.toFixed(1)} %` })
   }
   for (const ch of c.changes) {
     if (ch.category === 'geometry' || ch.category === 'placement') continue

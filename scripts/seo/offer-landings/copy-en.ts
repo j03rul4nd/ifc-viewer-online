@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: 'Price',
         h2: 'One price, all your projects',
         rows: [
-          ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), 150 checks a month, project history and shared reports'],
+          ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), checks in the browser with no limit, project history and shared reports'],
           'founder',
           ['Suppliers', '0 €', 'They check in the browser with no account. That is the point.'],
         ],
-        after: 'No payment is taken today: early access is free while we run the pilots. Prices exclude VAT. See all plans on [pricing](pricing).',
+        after: 'No payment is taken today: early access is free while we run the pilots. Prices include VAT. See all plans on [pricing](pricing).',
       },
       objections: {
         label: 'Objections',
@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Checks run locally in the browser: the IFC file is not uploaded to check it.',
           'Hosting in the EU and GDPR-first analytics without cookies.',
           'A data processing agreement on request for pilots.',
-          'No card to join the pilot; you can leave at any time and keep your history for 30 days.',
+          'No card to join the pilot; you can leave at any time and keep your history for 90 days.',
           'IDS 1.0 and BCF, open buildingSMART standards, so nothing is locked in.',
         ],
       },
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Pack of 5', '{{price.report.pack5}}', 'Five reports to use within 12 months'],
           ['Pro', '{{price.pro.monthly}} / month ({{price.pro.perMonthYearly}} billed yearly)', 'If you deliver every week: saved projects, branded reports and large files'],
         ],
-        after: 'No payment is taken today: the hosted report is in early access. Prices exclude VAT. See all plans on [pricing](pricing).',
+        after: 'No payment is taken today: the hosted report is in early access. Prices include VAT. See all plans on [pricing](pricing).',
       },
       objections: {
         label: 'Objections',

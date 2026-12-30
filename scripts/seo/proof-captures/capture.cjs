@@ -37,7 +37,7 @@ const MAX_BYTES = 200 * 1024
 const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome')
 const GPU = [process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']
 /** The cut-off founder offer, out of the picture. */
-const noOffer = (page) => page.addStyleTag({ content: '[data-testid="founder-card"]{display:none!important}' })
+const noOffer = (page) => page.addStyleTag({ content: '[data-testid="pain-card"]{display:none!important}' })
 
 async function setLang(page, lang) {
   await page.evaluate(async (l) => { await (await import('/src/i18n/config.ts')).default.changeLanguage(l) }, lang)

@@ -13,6 +13,11 @@ describe('replaceSitemapBlock', () => {
     expect(out).toBe(doc(B('pricing', 'new'), B('plan-detail'), B('other')))
   })
 
+  it('stops when the block is there twice', () => {
+    const xml = doc(B('pricing', 'old'), B('other'), B('pricing', 'old'))
+    expect(() => replaceSitemapBlock(xml, 'pricing', B('pricing', 'new'))).toThrow(/two blocks/)
+  })
+
   it('works on CRLF files', () => {
     const xml = doc(B('pricing', 'old'), B('other')).replace(/\n/g, '\r\n')
     const out = replaceSitemapBlock(xml, 'pricing', B('pricing', 'new'))

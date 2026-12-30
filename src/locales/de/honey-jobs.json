@@ -4,6 +4,11 @@
   "sending": "Wird gesendet…",
   "uploadNote": "Beim Senden werden diese Dateien auf unseren Server hochgeladen. Wer den Link hat, kann sie bis zum Ablauf herunterladen.",
   "result": {
+    "uploadsOpen": "Es laufen bereits {{limit}} Uploads, mehr sind gleichzeitig nicht möglich. Warten Sie, bis einer fertig ist, löschen Sie ihn unter „Meine Lieferungen“ oder versuchen Sie es ab {{date}} erneut.",
+    "dailyCap": "Das heutige Limit von {{limit}} ist erreicht; auch abgebrochene zählen. Ab {{date}} können Sie wieder senden.",
+    "dailyCapCompany": "Ihr Unternehmen hat das heutige Limit von {{limit}} erreicht; auch abgebrochene zählen. Ab {{date}} können Sie wieder senden.",
+    "storageFull": "Ihre gespeicherten Ergebnisse belegen {{used}} von {{limit}} MB. Löschen Sie unter „Meine Lieferungen“, was Sie nicht mehr brauchen, um Platz zu schaffen.",
+    "storageFullCompany": "Die gespeicherten Ergebnisse Ihres Unternehmens belegen {{used}} von {{limit}} MB. Jede Person kann ihre eigenen unter „Meine Lieferungen“ löschen, um Platz zu schaffen.",
     "sent": "Gesendet. Ihr Team erhält einen Link per E-Mail.",
     "signIn": "Melden Sie sich an, um es an Ihr Team zu senden.",
     "paused": "Das Senden ist gerade pausiert. Tragen Sie sich in die Warteliste ein, wir schreiben Ihnen.",
@@ -12,13 +17,19 @@
     "rate": "Zu viele Sendungen hintereinander. Versuchen Sie es in einer Minute erneut.",
     "upload": "Upload fehlgeschlagen. Erneut versuchen.",
     "network": "Server nicht erreichbar. Erneut versuchen.",
-    "failed": "Diese Datei konnte nicht gesendet werden."
+    "failed": "Diese Datei konnte nicht gesendet werden.",
+    "month": "Ihr Unternehmen hat diesen Monat bereits {{limit}} große Dateien umgewandelt. Ab dem {{date}} zählt es neu.",
+    "account": "Der Tarif Ihres Unternehmens konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut."
   },
   "convertResult": {
     "signIn": "Melden Sie sich an, um diese Datei zu konvertieren.",
     "paused": "Die Konvertierung ist gerade pausiert. Tragen Sie sich in die Warteliste ein, wir schreiben Ihnen.",
     "upgrade": "Ihre kostenlose Konvertierung ist aufgebraucht. Tragen Sie sich für mehr in die Warteliste ein.",
-    "failed": "Diese Datei konnte nicht konvertiert werden."
+    "failed": "Diese Datei konnte nicht konvertiert werden.",
+    "monthlyCap": "Sie haben Ihre {{limit}} Konvertierungen für diesen Monat verbraucht. Die Zählung beginnt am {{date}} neu.",
+    "monthlyCapCompany": "Ihr Unternehmen hat seine {{limit}} Konvertierungen für diesen Monat verbraucht. Die Zählung beginnt am {{date}} neu.",
+    "laterPaid": "Wir können gerade keine weiteren Dateien annehmen. Ihre monatlichen Konvertierungen werden dadurch nicht verbraucht. Versuchen Sie es in einigen Stunden erneut.",
+    "syncing": "Ihr Pro ist aktiv, aber unser Konvertierungsserver weiß es noch nicht. Versuchen Sie es in einer Minute erneut."
   },
   "panel": {
     "copy": "Link kopieren",
@@ -33,7 +44,8 @@
   "quota": {
     "left": "Noch {{left}} von {{limit}} Sendungen",
     "none": "Keine Sendungen mehr",
-    "paused": "Senden ist pausiert"
+    "paused": "Senden ist pausiert",
+    "company": "Ihr Unternehmen: {{used}} von {{limit}} großen Dateien diesen Monat"
   },
   "list": {
     "title": "Meine Lieferungen",
@@ -45,9 +57,9 @@
     "sent": "Gesendet am {{date}}",
     "expires": "Läuft ab am {{date}}",
     "opens": "{{count}} Mal geöffnet",
-    "revoke": "Widerrufen",
-    "revokeConfirm": "Diesen Link widerrufen? Niemand kann ihn mehr öffnen.",
-    "revoked": "Link widerrufen"
+    "revoke": "Löschen",
+    "revokeConfirm": "Löschen? Die Dateien werden entfernt und der Link funktioniert für niemanden mehr.",
+    "revoked": "Gelöscht"
   },
   "kind": {
     "compare": "Revisionsbericht",
@@ -56,14 +68,15 @@
     "other": "Lieferung"
   },
   "status": {
+    "uploading": "Wird hochgeladen",
     "revoked": "Widerrufen",
     "failed": "Fehlgeschlagen",
     "pending": "In Bearbeitung",
     "expired": "Abgelaufen"
   },
   "large": {
-    "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
-    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis {{free}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis {{free}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
     "convert": "Für mich konvertieren",
     "uploadNote": "Dabei wird die Datei auf unseren Server hochgeladen. Wir löschen Ihre IFC nach der Konvertierung und die konvertierte Kopie, wenn der Link abläuft. Wer den Link hat, kann sie öffnen.",
     "uploading": "Wird hochgeladen…",
@@ -75,12 +88,29 @@
     "failed": "Die Konvertierung ist fehlgeschlagen. Versuchen Sie es später erneut oder kontaktieren Sie uns.",
     "tooHeavy": "Wir haben diese Konvertierung gestoppt: Die Datei brauchte mehr Zeit oder Speicher, als unser Server zulässt. Sie ist möglicherweise beschädigt oder zu komplex; erneutes Senden hilft nicht.",
     "counted": "Sie wurde als eine Ihrer kostenlosen Konvertierungen gezählt.",
-    "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis {{max}} MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
+    "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis {{free}} MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
     "opening": "Konvertiertes Modell wird geöffnet…",
     "openFailed": "Das konvertierte Modell konnte nicht geöffnet werden. Der Link ist eventuell abgelaufen.",
     "waitlistLabel": "Ihre E-Mail",
     "waitlistSubmit": "Benachrichtigen",
     "waitlistThanks": "Danke, wir melden uns.",
-    "waitlistError": "Konnte nicht gespeichert werden. Bitte erneut versuchen."
+    "waitlistError": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "offerPro": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Ihr Plan enthält die Konvertierung auf unserem Server (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "checking": "Ihr Plan wird geprüft…",
+    "buy": "„{{name}}“ hat {{size}} MB. Pro konvertiert die Datei auf unserem Server: Dateien bis {{max}} MB, {{perMonth}} pro Monat, für {{price}} im Monat.",
+    "buyMore": "Ihre kostenlosen Konvertierungen sind aufgebraucht. Pro konvertiert „{{name}}“ ({{size}} MB) auf unserem Server: Dateien bis {{max}} MB, {{perMonth}} pro Monat, für {{price}} im Monat.",
+    "buyCta": "Pro holen",
+    "buyNote": "Die Zahlung öffnet sich in einem neuen Tab. Lassen Sie diesen offen: Ihre Datei bleibt hier, und wir machen damit weiter, wenn Sie zurückkommen.",
+    "buyCheck": "Ich habe bezahlt",
+    "buySignIn": "Schon bezahlt? Melden Sie sich mit der E-Mail der Zahlung an, und wir machen mit dieser Datei weiter.",
+    "buyPending": "Wir sehen die Zahlung in Ihrem Konto noch nicht. Das kann eine Minute dauern.",
+    "unlocked": "Ihr Pro ist aktiv. „{{name}}“ ({{size}} MB) kann jetzt konvertiert werden.",
+    "soon": "„{{name}}“ hat {{size}} MB. Die kostenlose Konvertierung nimmt Dateien bis {{free}} MB an. Pro wird Dateien bis {{max}} MB abdecken, {{perMonth}} pro Monat, und startet im Januar. Hinterlassen Sie Ihre E-Mail, und wir melden uns zum Start.",
+    "tooBig": "„{{name}}“ hat {{size}} MB und ist für unseren Server heute zu groß. Exportieren Sie das Modell nach Geschoss oder Gewerk und öffnen Sie die Teile zusammen.",
+    "tooBigPrecheck": "„{{name}}“ ({{size}} MB) lässt sich auf diesem Gerät vielleicht öffnen, ist für unseren Server aber zu groß. Exportieren Sie das Modell nach Geschoss oder Gewerk und öffnen Sie die Teile zusammen.",
+    "tooBigEmail": "Wenn Sie wissen möchten, wann größere Dateien möglich sind, hinterlassen Sie Ihre E-Mail (optional).",
+    "retrying": "Die Verbindung wurde unterbrochen. Neuer Versuch…",
+    "cancel": "Abbrechen",
+    "keepOpen": "Lassen Sie diesen Tab offen, bis der Upload fertig ist. Dieses Fenster können Sie schließen; wir schreiben Ihnen, sobald das Modell bereit ist."
   }
 }

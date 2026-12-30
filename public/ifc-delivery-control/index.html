@@ -315,6 +315,8 @@
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts td strong { white-space: normal; }
+      .price-line div { flex-wrap: wrap; }
       table.facts tbody th { padding-bottom: 2px; }
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
@@ -732,12 +734,12 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>One price, all your projects</h2>
         <div class="table-wrap"><table class="facts">
           <tbody>
-            <tr><th scope="row">Project</th><td><strong>€149 / month (€119 billed yearly)</strong></td><td>5 seats, unlimited supplier links (suppliers are not seats), 150 checks a month, project history and shared reports</td></tr>
+            <tr><th scope="row">Project</th><td><strong>€149 / month (€119 billed yearly)</strong></td><td>5 seats, unlimited supplier links (suppliers are not seats), checks in the browser with no limit, project history and shared reports</td></tr>
             <tr data-founder><th scope="row">Founder offer</th><td><strong>−30 % on the first year of Pro or Project.</strong></td><td>Yearly payment only, for the first 50 purchases or until 31 January 2027, whichever comes first.</td></tr>
             <tr><th scope="row">Suppliers</th><td><strong>0 €</strong></td><td>They check in the browser with no account. That is the point.</td></tr>
           </tbody>
         </table></div>
-        <p class="after">No payment is taken today: early access is free while we run the pilots. Prices exclude VAT. See all plans on <a href="/pricing/?role=receive">pricing</a>.</p>
+        <p class="after">No payment is taken today: early access is free while we run the pilots. Prices include VAT. See all plans on <a href="/pricing/?role=receive">pricing</a>.</p>
       </div>
     </section>
 
@@ -764,7 +766,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Processing</th><td>Checks run locally in the browser: the IFC file is not uploaded to check it.</td></tr>
             <tr><th scope="row">Hosting</th><td>Hosting in the EU and GDPR-first analytics without cookies.</td></tr>
             <tr><th scope="row">Contract</th><td>A data processing agreement on request for pilots.</td></tr>
-            <tr><th scope="row">Account</th><td>No card to join the pilot; you can leave at any time and keep your history for 30 days.</td></tr>
+            <tr><th scope="row">Account</th><td>No card to join the pilot; you can leave at any time and keep your history for 90 days.</td></tr>
             <tr><th scope="row">Standards</th><td>IDS 1.0 and BCF, open buildingSMART standards, so nothing is locked in.</td></tr>
             <tr><th scope="row">Licence</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
           </tbody>
@@ -877,10 +879,11 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
 var sent=window.__offerEvents=[];
-function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
-  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local())return;
+function track(n,p){var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
+  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local()||bot())return;
   try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');track('landing_viewed',{});
 

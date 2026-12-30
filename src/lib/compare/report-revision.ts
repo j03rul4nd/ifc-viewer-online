@@ -151,6 +151,9 @@ export function revisionReportText(t: TFn, locale: string): RevisionReportText {
 
 // ── Model of the report (pure) ───────────────────────────────────────────────
 
+/** What could not be compared, in words. */
+export interface LeftOut { title: string; lines: readonly string[] }
+
 export interface ReportFile { name: string; iso: Iso19650Name | null }
 
 export interface ReportRow { field: string; a: string; b: string }
@@ -258,7 +261,7 @@ export function buildRevisionReportModel(diff: RevisionDiff, text: RevisionRepor
  * Workbook with a summary sheet and a changes sheet (one row per A/B field;
  * a change with no field rows still gets one row). Lazy exceljs, like COBie.
  */
-export async function revisionToXlsx(diff: RevisionDiff, text: RevisionReportText): Promise<Uint8Array> {
+export async function revisionToXlsx(diff: RevisionDiff, text: RevisionReportText, left?: LeftOut): Promise<Uint8Array> {
   const model = buildRevisionReportModel(diff, text)
   const { Workbook } = await import('exceljs')
   const wb = new Workbook()
@@ -280,6 +283,7 @@ export async function revisionToXlsx(diff: RevisionDiff, text: RevisionReportTex
   sum.addRow([])
   sum.addRow([text.byStorey]).font = { bold: true }
   for (const [s, n] of model.byStorey) sum.addRow([s, n])
+  if (left?.lines.length) { sum.addRow([]); sum.addRow([left.title]).font = { bold: true }; for (const l of left.lines) sum.addRow([l]) }
 
   const ws = wb.addWorksheet(text.sheetChanges)
   const header = ['#', 'GlobalId', text.change, text.kindLabel, text.element,
@@ -320,9 +324,10 @@ export type ReportPage =
 /** Cards per page: two half-page cards (capture + table) fit an A4 sheet legibly. */
 export const CARDS_PER_PAGE = 2
 
-export function paginateRevisionReport(model: RevisionReportModel): ReportPage[] {
+export function paginateRevisionReport(model: RevisionReportModel, max = Infinity): ReportPage[] {
   const pages: ReportPage[] = [{ type: 'cover' }, { type: 'summary' }]
-  for (let i = 0; i < model.cards.length; i += CARDS_PER_PAGE) pages.push({ type: 'cards', cards: model.cards.slice(i, i + CARDS_PER_PAGE) })
+  const cards = model.cards.slice(0, max)
+  for (let i = 0; i < cards.length; i += CARDS_PER_PAGE) pages.push({ type: 'cards', cards: cards.slice(i, i + CARDS_PER_PAGE) })
   return pages
 }
 
@@ -334,6 +339,10 @@ export interface ReportCanvas {
 export type ImageLike = CanvasImageSource & { width: number; height: number }
 
 export interface RevisionPdfOptions {
+  /** What was not compared: a report without it says more than is known. */
+  left?: LeftOut
+  /** In the place of a picture that was not taken. */
+  noPicture?: string
   createCanvas?: (w: number, h: number) => ReportCanvas
   /** Decode a capture (data URL) into something drawImage accepts. */
   loadImage?: (dataUrl: string) => Promise<ImageLike | null>
@@ -341,6 +350,8 @@ export interface RevisionPdfOptions {
   onProgress?: (done: number, total: number) => void
   /** Client logo (PNG/JPEG data URL), drawn top-right on the cover. */
   brandLogo?: string | null
+  /** Only so many cards, and what is said of it under the numbers, which count them all. */
+  cards?: { max: number; note: string }
 }
 
 // A4 at 150 dpi.
@@ -464,9 +475,15 @@ function drawTable(ctx: CanvasRenderingContext2D, rows: Array<[string, string]>,
   return y
 }
 
-function drawSummary(ctx: CanvasRenderingContext2D, model: RevisionReportModel, t: RevisionReportText): void {
+function drawSummary(ctx: CanvasRenderingContext2D, model: RevisionReportModel, t: RevisionReportText, note?: string, left?: LeftOut): void {
   let y = M
   text(ctx, t.summary, M, y, 44, INK, 700); y += 90
+  if (note) { ctx.font = `400 24px ${FONT}`; for (const line of wrap(ctx, note, PW - 2 * M, 2)) { text(ctx, line, M, y, 24, DIM); y += 34 } y += 26 }
+  if (left?.lines.length) {
+    text(ctx, left.title, M, y, 28, DIM, 600); y += 44
+    for (const l of left.lines) { ctx.font = `400 24px ${FONT}`; for (const line of wrap(ctx, l, PW - 2 * M, 3)) { text(ctx, line, M, y, 24, INK); y += 34 } }
+    y += 30
+  }
   const colW = (PW - 2 * M - 60) / 2
   text(ctx, t.byKind, M, y, 28, DIM, 600)
   text(ctx, t.byStorey, M + colW + 60, y, 28, DIM, 600)
@@ -537,8 +554,8 @@ export async function revisionToPdf(
   t: RevisionReportText,
   opts: RevisionPdfOptions = {},
 ): Promise<Uint8Array> {
-  const model = buildRevisionReportModel(diff, t)
-  const pages = paginateRevisionReport(model)
+  const model = buildRevisionReportModel(diff, t), cardText = opts.noPicture ? { ...t, noCapture: opts.noPicture } : t
+  const pages = paginateRevisionReport(model, opts.cards?.max)
   const make = opts.createCanvas ?? defaultCanvas
   const load = opts.loadImage ?? defaultLoadImage
   const out: Array<{ jpeg: Uint8Array; width: number; height: number; text: PdfTextRun[] }> = []
@@ -557,12 +574,12 @@ export async function revisionToPdf(
         ctx.drawImage(logo, PW - M - w, M, w, h)
       }
     }
-    else if (page.type === 'summary') drawSummary(ctx, model, t)
+    else if (page.type === 'summary') drawSummary(ctx, model, t, opts.cards?.note, opts.left)
     else {
       for (const [j, card] of page.cards.entries()) {
         const src = captures[card.globalId]
         const img = src ? await load(src) : null
-        drawCard(ctx, card, img, t, M + j * cardH, cardH)
+        drawCard(ctx, card, img, cardText, M + j * cardH, cardH)
         if (j < page.cards.length - 1) { ctx.fillStyle = RULE; ctx.fillRect(M, M + (j + 1) * cardH - 16, PW - 2 * M, 2) }
       }
     }

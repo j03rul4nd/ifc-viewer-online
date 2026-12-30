@@ -88,6 +88,8 @@ export async function drawArrows(v: ViewerAPI, specs: ArrowSpec[], selected: str
   }
   clearArrows(v)
   const { scene, requestRender } = v.drawingHost()
+  // They stand still: without saying so the viewer draws all the time (perf/render-governor.ts).
+  group.userData.redrawEveryMs = () => Infinity
   scene.add(group)
   requestRender()
 }

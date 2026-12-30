@@ -17,7 +17,7 @@
 //   • EN 17037 daylight provision, by the daylight-factor method: a target DF
 //     for 300 / 500 / 750 lx is that illuminance over the site's median
 //     external diffuse illuminance (daylight hours). The median is computed
-//     from the same sky the analysis uses (ERA5 when loaded).
+//     from the same sky the analysis uses (NASA POWER when loaded).
 
 export interface Box { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } }
 

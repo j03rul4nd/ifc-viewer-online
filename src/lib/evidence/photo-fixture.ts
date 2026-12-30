@@ -1,49 +1,8 @@
 // Photos written by hand for the tests: every tag is known, no real file is used.
 
-type Value = string | number | number[] | { rational: Array<[number, number]> } | { signed: Array<[number, number]> }
-export interface Spec {
-  order?: 'II' | 'MM'
-  main?: Record<number, Value>; photo?: Record<number, Value>; gps?: Record<number, Value>
-  xmp?: string; size?: [number, number]
-}
+import { be, chars, segment, tiff, type Tags } from './write'
 
-const chars = (s: string): number[] => Array.from(s, (c) => c.charCodeAt(0))
-const be = (v: number, n: number): number[] => Array.from({ length: n }, (_, i) => Math.floor(v / 256 ** (n - 1 - i)) & 255)
-
-/** Numbers go as SHORT, text as ASCII, pairs as RATIONAL (or SRATIONAL). */
-export function tiff(s: Spec): number[] {
-  const mm = s.order === 'MM', n = (v: number, k: number): number[] => { const x = be(v < 0 ? v + 256 ** k : v, k); return mm ? x : x.reverse() }
-  const dirs = [{ ...s.main }, s.photo, s.gps] as Array<Record<number, Value | { ptr: number }> | undefined>
-  const size = (d: typeof dirs[number]): number => (d ? 2 + Object.keys(d).length * 12 + 4 : 0)
-  if (s.photo) dirs[0]![0x8769] = { ptr: 0 }
-  if (s.gps) dirs[0]![0x8825] = { ptr: 0 }
-  const at = [8, 8 + size(dirs[0]), 8 + size(dirs[0]) + size(s.photo)]
-  if (s.photo) dirs[0]![0x8769] = { ptr: at[1] }
-  if (s.gps) dirs[0]![0x8825] = { ptr: at[2] }
-  let data = at[2] + size(s.gps)
-  const out = [...chars(mm ? 'MM' : 'II'), ...n(42, 2), ...n(8, 4)], tail: number[] = []
-  for (const d of dirs) {
-    if (!d) continue
-    const ids = Object.keys(d).map(Number).sort((a, b) => a - b)
-    out.push(...n(ids.length, 2))
-    for (const id of ids) {
-      const v = d[id]
-      const [type, count, bytes] = typeof v === 'string' ? [2, v.length + 1, [...chars(v), 0]]
-        : typeof v === 'number' ? [3, 1, n(v, 2)]
-          : Array.isArray(v) ? [1, v.length, v]
-            : 'ptr' in v ? [4, 1, n(v.ptr, 4)]
-              : 'rational' in v ? [5, v.rational.length, v.rational.flatMap(([a, b]) => [...n(a, 4), ...n(b, 4)])]
-                : [10, v.signed.length, v.signed.flatMap(([a, b]) => [...n(a, 4), ...n(b, 4)])]
-      out.push(...n(id, 2), ...n(type, 2), ...n(count, 4))
-      if (bytes.length <= 4) out.push(...bytes, ...Array(4 - bytes.length).fill(0))
-      else { out.push(...n(data, 4)); tail.push(...bytes); data += bytes.length }
-    }
-    out.push(0, 0, 0, 0)
-  }
-  return [...out, ...tail]
-}
-
-const segment = (marker: number, body: number[]): number[] => [0xff, marker, ...be(body.length + 2, 2), ...body]
+export interface Spec extends Tags { xmp?: string; size?: [number, number] }
 
 export function jpeg(s: Spec): Uint8Array {
   const has = s.main || s.photo || s.gps, [w, h] = s.size ?? [4000, 3000]

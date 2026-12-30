@@ -18,27 +18,40 @@
 // - Light and dark from docs/COLOR_SYSTEM.md tokens; follows the system, and
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
+import { trackerJs } from './static-analytics'
+import { BUY_ONLINE, SALE_STAMP, buyTerms, outDir, sharedCopy, withdrawalLink } from './buy-online'
+import { WORKSPACE_READY, WORKSPACE_STAMP, isComing } from './workspace-ready'
+import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ, before } from './pricing/on-sale-copy'
+import { proGoUrl } from '../../src/lib/billing/billing-paths'
+import { billingBuyUrl, parseBuyParams } from '../../src/lib/billing/buy'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
 import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
-import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { CALL_PATH, PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
-import { FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
-import { COPY } from './pricing/pricing-i18n'
-import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { offerText, withFounderHide, withoutOffer } from './founder-offer'
+import { FOUNDER_BUY, FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
+import { COPY, IDS_FAQ } from './pricing/pricing-i18n'
+import { PAGE_COPY, SHORT_TITLE, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
-import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
+import { formatEur } from '../../src/lib/pricing/plans'
+import { RULE_COUNT } from '../../src/types'
+import { STORY } from './pricing/pricing-story-copy'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
 import { DOOR_SCRIPT, doorFigure, FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { withSiteHeader } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
+import { founderClosingDay } from '../../src/lib/pricing/founder-terms'
 import { replaceSitemapBlock } from './sitemap-block'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
+/** Day the content last changed, for the sitemap: change it with the content. A fixed day, so writing the same pages again changes nothing. */
+const LASTMOD = '2026-12-29'
 
 // The validator landing in each language (its own hreflang set, public/<lang>/…).
 const VALIDATOR: Record<PricingLang, string> = {
@@ -56,7 +69,7 @@ const fill = (s: string, v: Record<string, string | number>): string => s.replac
 
 /** Euros formatted the way the language writes them ("€19", "19 €", "19 €"). */
 export function eur(lang: PricingLang, n: number): string {
-  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as Intl.NumberFormatOptions).format(n).replace(/\u00a0/g, '\u202f')
+  return formatEur(Math.round(n), lang).replace(/[ \u00a0]/g, '\u202f')
 }
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
@@ -93,17 +106,19 @@ export function captureAlt(lang: PricingLang, plan: CardPlan): string {
   return PAGE_COPY[lang].alt.project
 }
 
-/** A row label without its trailing "(coming)": the card already says early access. */
+/** A row label without its trailing "(coming)", for labels under a heading that already says it is not on sale. */
 export const stripComing = (s: string): string => s.replace(/\s*[(（][^()（）]*[)）]\s*$/, '')
 
-/** The 3–5 concrete things each plan card lists. */
+/** The 3–5 concrete things each plan card lists. What is not built keeps its "coming" mark. */
 export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
   const c = COPY[lang], p = PAGE_COPY[lang], r = c.rows
-  const withValue = (id: 'storage' | 'checks' | 'guests', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
+  const withValue = (id: 'storage' | 'checks', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
   if (plan === 'free') return p.freeInc
   if (plan === 'report') return p.reportInc.map((s) => fill(s, { n: PRICES.report.keptMonths }))
+  if (plan === 'pro' && p.proInc) return p.proInc
+  if (plan === 'project' && p.projectInc) return [...p.projectInc, fill(c.price.seats, { n: PRICES.project.seats })]
   if (plan === 'pro') return [p.proClash, r.link.pro!, withValue('storage', 'pro'), withValue('checks', 'pro')]
-  return [r.link.project!, stripComing(r.ids.label), withValue('guests', 'project'), fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
+  return [p.projClash, r.link.project!, r.ids.label, fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
 }
 
 export const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -126,53 +141,81 @@ function price(lang: PricingLang, plan: CardPlan): string {
 
 // ── Buying online (T-492) ────────────────────────────────────────────────────
 // Off by default: the pages say "tell me when it opens" (billing opens 2027-01).
-// Generated with PRICING_BUY_ONLINE=1 (on the day billing opens, together with
-// VITE_BILLING_ENABLED=true for the app), the paid cards link to the app's
-// /billing/buy page instead, which signs in, shows the founder offer and opens
-// Stripe Checkout. Its own switch, never read from .env files, so a local
-// .env cannot turn the committed pages into buy pages by accident.
-export const BUY_ONLINE = /^(1|true)$/i.test(String(process.env.PRICING_BUY_ONLINE ?? '').trim())
-const BUYABLE = new Set(['report', 'pro', 'project', 'api'])
-const BUY_COPY: Record<PricingLang, string> = {
+// With the switch on (buy-online.ts), Pro goes straight to payment (go=1, no
+// account needed) and the report to the app's /billing/buy page. Project is sold
+// with a call, on or off: never the email form nor checkout. The API is a guided
+// pilot, on or off, so it keeps asking for an email.
+const BUYABLE = new Set(['report', 'pro'])
+export const BUY_COPY: Record<PricingLang, string> = {
   en: 'Buy {name}', es: 'Comprar {name}', de: '{name} kaufen', fr: 'Acheter {name}', pt: 'Comprar {name}',
   it: 'Acquista {name}', ca: 'Comprar {name}', zh: '购买 {name}', ja: '{name} を購入', th: 'ซื้อ {name}',
 }
 
-/** Pro and Project buy links follow the monthly/yearly switch (emitted only with BUY_ONLINE). */
+/** Pro buy links follow the monthly/yearly switch, except the ladder's: it always shows the monthly price (emitted only with BUY_ONLINE). */
 const BUY_SCRIPT = `(function(){function iv(){var y=document.getElementById('bill-y');return y&&y.checked?'year':'month'}
-function sync(){document.querySelectorAll('a[data-buy="pro"],a[data-buy="project"]').forEach(function(a){a.href='/billing/buy?plan='+a.dataset.buy+'&interval='+iv()})}
+function sync(){document.querySelectorAll('a[data-buy="pro"]').forEach(function(a){if(!a.closest('.ladder'))a.href=a.getAttribute('href').replace(/interval=\\w+/,'interval='+iv())})}
 document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',sync)});sync()})();`
 
-/** The buy page for a plan; Pro and Project carry the billing period (the script follows the switch). */
-export function buyHref(plan: string): string {
-  return plan === 'pro' || plan === 'project' ? `/billing/buy?plan=${plan}&amp;interval=month` : `/billing/buy?plan=${plan}`
+/** The buy page for a plan, with its choice written out: one report, or Pro with the billing period (the script follows the switch) and opens payment. */
+export function buyHref(plan: string, lang: PricingLang): string {
+  return esc(plan === 'pro' ? proGoUrl('month', lang) : billingBuyUrl(parseBuyParams(`plan=${plan}`), { lang }))
 }
+
+/** Project's button: a call. */
+export const callLink = (lang: PricingLang, cls = 'btn btn-quiet'): string =>
+  `<a class="${cls}" href="${CALL_PATH}" data-cta="call_project">${esc(sharedCopy(lang).talk)}</a>`
 
 function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'btn btn-main'): string {
   if (BUY_ONLINE && BUYABLE.has(plan)) {
     const name = (COPY[lang].names as Record<string, string>)[plan] ?? plan
-    return `<a class="${cls.replace('btn-quiet', 'btn-main')}" href="${buyHref(plan)}" data-buy="${plan}" data-cta="buy_${plan}" rel="nofollow">${esc(fill(BUY_COPY[lang], { name }))}</a>`
+    return `<a class="${cls.replace('btn-quiet', 'btn-main')}" href="${buyHref(plan, lang)}" data-buy="${plan}" data-cta="buy_${plan}" rel="nofollow">${esc(fill(BUY_COPY[lang], { name }))}</a>`
   }
   return `<a class="${cls}" href="?plan=${plan}#notify" data-notify="${plan}" hreflang="${lang}">${esc(label)}</a>`
 }
 
 function card(lang: PricingLang, plan: CardPlan): string {
   const c = COPY[lang], p = PAGE_COPY[lang], img = inLang(CAPTURES[plan], lang), free = plan === 'free'
+  // Languages without their own line use the heading of the plan's page; the free card's button already says it.
+  const short = SHORT_TITLE[lang]?.[plan] ?? (free ? '' : DETAIL_COPY[lang].plans[plan].h1)
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
-    : notifyLink(lang, plan, plan === 'project' ? c.cta.talk : p.notifyCta, 'btn btn-quiet')
+    : plan === 'project' ? callLink(lang) : notifyLink(lang, plan, p.notifyCta, 'btn btn-quiet')
   return `
         <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
           ${badge}
-          <h3 id="n-${plan}">${esc(c.names[plan])}</h3>
+          <h3 id="n-${plan}">${esc(c.names[plan])}</h3>${short ? `
+          <p class="purpose">${esc(short)}</p>` : ''}
           ${price(lang, plan)}
-          <p class="outcome">${esc(p.outcome[plan])}</p>
-          <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
-          ${cta}
+          <p class="outcome">${esc(free ? p.freeOutcome : DETAIL_COPY[lang].plans[plan].lead)}</p>
+          <ul class="inc${free || BUY_ONLINE ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free || (BUY_ONLINE && !isComing(lang, s)) ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
+          ${cta}${plan === 'pro' || plan === 'report' ? buyTerms(lang, plan === 'report') : ''}
           ${free ? '' : `<a class="more-link" href="${pricingPath(lang)}${plan}/" hreflang="${lang}">${esc(DETAIL_COPY[lang].seeAll.replace('{name}', c.names[plan]))} →</a>`}
           <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(captureAlt(lang, plan))}" loading="lazy" decoding="async" /></picture><figcaption>${esc(captureAlt(lang, plan))}</figcaption></figure>
         </article>`
+}
+
+/** One case through the four plans, and Pro against Project. The same step opens each plan's page. */
+function planExample(lang: PricingLang): string {
+  const { example: { heading, scenario, steps }, comparison } = PAGE_COPY[lang]
+  const { names } = COPY[lang]
+  return `
+    <section class="sec wrap plan-example" id="example" aria-labelledby="example-h">
+      <h2 id="example-h">${esc(heading)}</h2>
+      <p class="sub">${esc(scenario)}</p>
+      <dl>${CARD_PLANS.map((plan) => `
+        <div><dt>${esc(names[plan])}</dt><dd>${esc(steps[plan])}</dd></div>`).join('')}
+      </dl>
+      <details class="fold plan-diff">
+        <summary><span class="fold-h">${esc(comparison.heading)}</span></summary>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">${esc(names.pro)}</th><th scope="col" role="columnheader">${esc(names.project)}</th></tr></thead>
+          <tbody role="rowgroup">${comparison.rows.map(([task, pro, project]) => `
+            <tr role="row"><th scope="row" role="rowheader">${esc(task)}</th><td role="cell"><b aria-hidden="true">${esc(names.pro)}</b>${esc(pro)}</td><td role="cell"><b aria-hidden="true">${esc(names.project)}</b>${esc(project)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </details>
+    </section>`
 }
 
 function plans(lang: PricingLang): string {
@@ -188,14 +231,18 @@ function plans(lang: PricingLang): string {
           <label><input type="radio" name="bill" value="yearly" id="bill-y" /><span>${esc(p.yearly)}</span></label>
         </fieldset>
       </div>
+      <p class="vat-note" data-vat>${esc(p.vat)}</p>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
-      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(FOUNDER_COPY[lang].more)}</a></p>
-      <p class="soft-ask">${esc(FUNNEL_COPY[lang].softAsk)}</p>
+${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months, date: founderClosingDay(lang) }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year', lang))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
+`}      <p class="soft-ask">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].softAsk : FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
 
-/** Solibri Office, the price anchor (docs-planning/50-honey-funnel.md §15): from €1,428 a year. */
+/**
+ * Solibri Essential, a year: the first plan with model checking. Starter (€99) only
+ * views models and reviews results, so the copy always names Essential with this price.
+ */
 export const SOLIBRI_FROM_YEARLY = 1428
 /** Email-list source of the €19 certified-pack reservation (T-435); billing opens 2027-01. */
 export const TRIPWIRE_SOURCE = 'tripwire_cert_pack'
@@ -210,14 +257,14 @@ function ladder(lang: PricingLang): string {
       <ol class="ladder">
         <li><h3>${esc(l.freeName)}</h3><p class="step-price">${esc(eur(lang, 0))}</p><p>${esc(l.freeBody)}</p>
           <a class="link" href="${home}" data-cta="ladder_free" hreflang="${lang}">${esc(c.cta.free)}</a></li>
-        <li class="pack"><h3>${esc(l.packName)}</h3><p class="step-price">${esc(eur(lang, PRICES.report.single))} <span class="unit">${esc(l.once)}</span></p><p>${esc(l.packBody)}</p>
-          <form class="wl tripwire" novalidate data-source="${TRIPWIRE_SOURCE}">
+        <li class="pack"><h3>${esc(l.packName)}</h3><p class="step-price">${esc(eur(lang, PRICES.report.single))} <span class="unit">${esc(l.once)}</span></p><p>${esc(BUY_ONLINE ? before(l.packBody, ON_SALE_COPY[lang].packCut) : l.packBody)}</p>
+          ${BUY_ONLINE ? notifyLink(lang, 'report', '', 'link') : `<form class="wl tripwire" novalidate data-source="${TRIPWIRE_SOURCE}">
             <label for="tw-email">${esc(c.dialog.email)}</label>
             <span class="wl-row"><input id="tw-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
             <button type="submit" class="btn btn-main">${esc(l.reserveCta)}</button></span>
             <span class="note">${esc(l.noCharge)}</span>
             <span class="msg" role="status"></span>
-          </form></li>
+          </form>`}</li>
         <li><h3>${esc(l.proName)}</h3><p class="step-price">${esc(eur(lang, PRICES.pro.monthly))} <span class="unit">${esc(l.perMonth)}</span></p><p>${esc(l.proBody)}</p>
           ${notifyLink(lang, 'pro', PAGE_COPY[lang].notifyCta, 'link')}</li>
       </ol>
@@ -229,7 +276,7 @@ function more(lang: PricingLang): string {
   const c = COPY[lang], m = c.more, p = PAGE_COPY[lang]
   const item = (plan: 'organization' | 'api' | 'enterprise', priceText: string, body: string, cta: string) => `
         <article class="mini" id="plan-${plan}">
-          ${BUY_ONLINE && BUYABLE.has(plan) ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`}
+          ${BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`}
           <h3>${esc(c.names[plan])}</h3>
           <p class="mini-price">${esc(priceText)}</p>
           <p class="body">${body}</p>
@@ -252,20 +299,22 @@ function split(lang: PricingLang): string {
       <div class="split">
         <div class="col now"><h3>${CHECK}${esc(p.nowH)}</h3><p>${esc(r.browser.note!)}</p>
           <a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="split_free" hreflang="${lang}">${esc(c.cta.free)}</a></div>
-        <div class="col next"><h3>${CLOCK}${esc(p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${esc(c.status)}</p></div>
+        <div class="col next"><h3>${CLOCK}${esc(BUY_ONLINE ? ON_SALE_COPY[lang].nextH : p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${offerText(lang, BUY_ONLINE ? ON_SALE_COPY[lang].status : c.status)}</p></div>
       </div>
     </section>`
 }
 
 function notify(lang: PricingLang): string {
   const c = COPY[lang], p = PAGE_COPY[lang]
-  const chips = NOTIFY_PLANS.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === 'pro' ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
+  // On sale, only what starts with a conversation still asks for an email.
+  const asked = NOTIFY_PLANS.filter((pl) => !BUY_ONLINE || pl === 'organization' || pl === 'api' || pl === 'enterprise')
+  const chips = asked.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === (BUY_ONLINE ? 'organization' : 'pro') ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
   return `
     <section class="sec wrap" id="notify" aria-labelledby="notify-h">
       <form class="wl notify" novalidate>
-        <h2 id="notify-h">${esc(p.notifyH2)}</h2>
-        <p class="sub">${esc(FUNNEL_COPY[lang].closeAsk)}</p>
-        <p class="sub small">${esc(c.dialog.desc)}</p>
+        <h2 id="notify-h">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].notifyH2 : p.notifyH2)}</h2>
+        ${BUY_ONLINE ? `<p class="sub">${esc(ON_SALE_COPY[lang].notifySub)}</p>` : `<p class="sub">${offerText(lang, FUNNEL_COPY[lang].closeAsk)}</p>
+        <p class="sub small">${esc(c.dialog.desc)}</p>`}
         <fieldset class="chips"><legend>${esc(p.planLegend)}</legend>${chips}</fieldset>
         <label for="wl-email">${esc(c.dialog.email)}</label>
         <span class="wl-row"><input id="wl-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
@@ -291,7 +340,7 @@ function films(lang: PricingLang): string {
 
 function storyVars(lang: PricingLang): Record<string, string> {
   const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
-  return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
+  return { n: n.format(RULE_COUNT), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers), date: founderClosingDay(lang) }
 }
 
 /** Real captures for the 3 scenes (public/screens/proof/, scripts/seo/proof-captures/capture.cjs). */
@@ -306,7 +355,7 @@ function hero(lang: PricingLang): string {
   return `
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>${esc(s.h1)}</h1>
-      <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
+      <p class="lead">${esc(s.lead)}</p>
       <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
     </section>${doorFigure(ROOT, lang)}`
@@ -344,12 +393,13 @@ function scenes(lang: PricingLang): string {
   }).join('')
   return `
     <section class="sec wrap" id="story" aria-labelledby="story-h">
-      <h2 id="story-h">${esc(s.scenesH2)}</h2>${storyClip(lang)}
+      <h2 id="story-h">${esc(s.scenesH2)}</h2>
+      <p class="sub validation-stat">${esc(fill(s.validationStat, storyVars(lang)))}</p>${storyClip(lang)}
       <ol class="scenes">${li}</ol>
     </section>`
 }
 
-/** What the paid workspace does today, each feature tagged with the plan that opens it. */
+/** What we are building in the paid workspace (a preview today), each feature tagged with the plan that opens it. */
 function workspace(lang: PricingLang): string {
   const w = WORKSPACE_COPY[lang], c = COPY[lang]
   const dir = existsSync(path.join(process.cwd(), 'public', 'media', 'launch', lang, 'files.mp4')) ? lang : 'en'
@@ -360,7 +410,7 @@ function workspace(lang: PricingLang): string {
   return `
     <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
       <h2 id="ws-h">${esc(w.h2)}</h2>
-      <p class="sub">${esc(w.sub)}</p>
+      <p class="sub">${esc(BUY_ONLINE && !WORKSPACE_READY ? ON_SALE_COPY[lang].workspaceSub : w.sub)}</p>
       <figure class="shot clip">
         <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/files.jpg" aria-label="${esc(w.clip)}">
           <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
@@ -387,17 +437,24 @@ function compare(lang: PricingLang): string {
     </section>`
 }
 
+/** Where the story FAQ answers about the founder offer. */
+export const FOUNDER_FAQ = 2
+interface FaqItem { q: string; a: string; founder?: boolean }
+
 /** Objections first (T-436), then the plan questions that were already there. */
-export function faqItems(lang: PricingLang): { q: string; a: string }[] {
+export function faqItems(lang: PricingLang): FaqItem[] {
   const v = storyVars(lang)
-  return [...STORY[lang].faq.map(({ q, a }) => ({ q, a: fill(a, v) })), ...COPY[lang].faq.items]
+  const story = STORY[lang].faq.map(({ q, a }, i): FaqItem => ({ q, a: fill(a, v), founder: i === FOUNDER_FAQ })), items: FaqItem[] = COPY[lang].faq.items
+  const ids = IDS_FAQ[lang] ? [IDS_FAQ[lang]] : []
+  if (!BUY_ONLINE) return [...story, ...items, ...ids]
+  return [...story.filter((_, i) => i !== JANUARY_FAQ), ...items.map((x, i) => (i === PAY_TODAY_FAQ ? { q: x.q, a: ON_SALE_COPY[lang].payToday } : x)), ...ids]
 }
 
 function faq(lang: PricingLang): string {
   return `
     <section class="sec wrap" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">${esc(STORY[lang].faqH2)}</h2>
-      <div class="faq">${faqItems(lang).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+      <div class="faq">${faqItems(lang).filter((f) => !f.founder || founderOfferOpen()).map((f) => `<details${f.founder ? ' data-founder' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
     </section>`
 }
 
@@ -407,22 +464,22 @@ function close(lang: PricingLang): string {
     <section class="sec wrap close" id="close" aria-labelledby="close-h">
       <h2 id="close-h">${esc(s.closeH2)}</h2>
       <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
-      <p class="small">${esc(fill(s.closeNote, storyVars(lang)))}</p>
-    </section>`
+${founderOfferOpen() ? `      <p class="small" data-founder>${esc(fill(BUY_ONLINE ? before(s.closeNote, ' · ') : s.closeNote, storyVars(lang)))}</p>
+` : ''}    </section>`
 }
 
 /** schema.org offers, the D-370 numbers; paid ones are pre-order (not on sale). */
 export function offers(lang: PricingLang): Record<string, unknown>[] {
   const c = COPY[lang]
-  const PRE = 'https://schema.org/PreOrder'
+  const PRE = 'https://schema.org/PreOrder', SOLD = BUY_ONLINE ? 'https://schema.org/InStock' : PRE
   const o = (name: string, price: number, availability: string, unit?: string) => ({
     '@type': 'Offer', name, price: String(price), priceCurrency: 'EUR', availability,
     ...(unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'EUR', unitText: unit } } : {}),
   })
   return [
     o(c.names.free, 0, 'https://schema.org/InStock'),
-    o(c.names.report, PRICES.report.single, PRE),
-    o(c.names.pro, PRICES.pro.monthly, PRE, 'MONTH'),
+    o(c.names.report, PRICES.report.single, SOLD),
+    o(c.names.pro, PRICES.pro.monthly, SOLD, 'MONTH'),
     o(c.names.project, PRICES.project.monthly, PRE, 'MONTH'),
     o(c.names.organization, PRICES.organization.fromMonthly, PRE, 'MONTH'),
     o(c.names.api, PRICES.api.monthly, PRE, 'MONTH'),
@@ -430,39 +487,45 @@ export function offers(lang: PricingLang): Record<string, unknown>[] {
   ]
 }
 
+/** On sale there is no reservation form: its script goes too. */
+const withoutReservation = (s: string): string => `${before(s, '// The €19 certified pack')}\n})();`
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function renderPricingPage(lang: PricingLang): string {
   const c = COPY[lang]
+  const description = BUY_ONLINE ? ON_SALE_COPY[lang].description : c.meta.description
   const url = SITE + pricingPath(lang)
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${pricingPath(l)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${pricingPath('en')}" />`].join('\n')
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description: c.meta.description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
-      { '@type': 'Product', name: 'IFC Viewer Online', url, description: c.meta.description, image: `${SITE}/og-image${lang === 'en' ? '' : `-${lang}`}.png`, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
-      { '@type': 'FAQPage', mainEntity: faqItems(lang).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
+      { '@type': 'Product', name: 'IFC Viewer Online', url, description, image: `${SITE}/og-image${lang === 'en' ? '' : `-${lang}`}.png`, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
+      { '@type': 'FAQPage', mainEntity: faqItems(lang).filter((f) => !f.founder).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: withoutOffer(lang, a) } })) },
     ],
   }
   // Strings the script needs, already in this language.
-  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: PAGE_COPY[lang].ladder.reserved }
+  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: BUY_ONLINE ? '' : PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
-  return withSiteHeader(`<!doctype html>
+  return withSiteHeader(withFounderHide(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(c.meta.title)}</title>
-  <meta name="description" content="${esc(c.meta.description)}" />
+  <meta name="description" content="${esc(description)}" />
   <meta name="robots" content="index, follow" />
+  ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="${url}" />
 ${alternates}
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${url}" />
   <meta property="og:title" content="${esc(c.meta.title)}" />
-  <meta property="og:description" content="${esc(c.meta.description)}" />
+  <meta property="og:description" content="${esc(description)}" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:image" content="${SITE}/og-image${lang === 'en' ? '' : `-${lang}`}.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -479,7 +542,9 @@ ${alternates}
   <main>
 ${hero(lang)}
 <div data-block="plans">
-${plans(lang)}${films(lang)}
+${plans(lang)}
+${planExample(lang)}
+${films(lang)}
 ${ladder(lang)}
 </div>
 <div data-block="scenes">
@@ -501,21 +566,21 @@ ${notify(lang)}
   </main>
   <nav class="sticky-cta" id="sticky-cta" aria-label="${esc(c.plans.h2)}">
     <a class="btn btn-main" href="${home}" data-cta="sticky_free" hreflang="${lang}">${esc(c.cta.free)}</a>
-    <a class="btn btn-quiet" href="#notify" data-cta="sticky_notify">${esc(FUNNEL_COPY[lang].sticky)}</a>
+    ${BUY_ONLINE ? notifyLink(lang, 'pro', '', 'btn btn-quiet') : `<a class="btn btn-quiet" href="#notify" data-cta="sticky_notify">${esc(FUNNEL_COPY[lang].sticky)}</a>`}
   </nav>
 
   <footer class="wrap foot">
     <nav aria-label="${esc(LANG_NAME[lang])}" class="langs">${PRICING_LANGS.map((l) => l === lang
       ? `<span aria-current="page">${LANG_NAME[l]}</span>`
       : `<a href="${pricingPath(l)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
-    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
+    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a>${withdrawalLink(lang)}</p>
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${FILM_SCRIPT}${DOOR_SCRIPT}${SCRIPT.replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
+  <script>${FILM_SCRIPT}${DOOR_SCRIPT}${(BUY_ONLINE ? withoutReservation(SCRIPT) : SCRIPT).replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
 </body>
 </html>
-`).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
+`)).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
 }
 
 
@@ -761,6 +826,25 @@ h3{font-size:var(--t-l)}
 .amt{display:block;font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
 .unit,.bill-note{font-size:var(--t-s);color:var(--text-2)}
 .bill-note{margin-top:-6px}
+.plan-example dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin-top:24px}
+.plan-example dl>div,.d-example{border-inline-start:3px solid var(--accent);padding-inline-start:16px}
+.plan-example dt,.d-example strong{color:var(--accent-text);font-weight:650}
+.plan-example dd,.d-example p{margin:6px 0 0;color:var(--text-2)}
+.d-example{margin:24px 0;max-width:68ch;text-align:start}
+.plan-diff table{width:100%;border-collapse:collapse;line-height:1.55;text-align:start}
+.plan-diff th,.plan-diff td{padding:14px 20px;vertical-align:top;text-align:start;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.plan-diff thead th{width:42%;color:var(--accent-text)}
+.plan-diff td{color:var(--text-2)}
+.plan-diff td b{display:none}
+@media (max-width:679px){
+  .plan-example dl{grid-template-columns:minmax(0,1fr)}
+  .plan-diff table,.plan-diff tbody,.plan-diff tr,.plan-diff tbody th,.plan-diff tbody td{display:block}
+  .plan-diff thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .plan-diff th,.plan-diff td{border:0;padding:6px 0}
+  .plan-diff tr{padding:12px 18px;border-top:1px solid var(--line)}
+  .plan-diff td b{display:block;color:var(--accent-text)}
+}
+.purpose{font-weight:600;color:var(--accent-text);text-wrap:balance}
 .outcome{font-weight:500;color:var(--text)}
 .inc{list-style:none;display:grid;align-content:start;gap:8px;font-size:14px;color:var(--text);flex:1}
 .inc li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
@@ -863,14 +947,14 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .plans{padding-top:40px}
 @media (max-width:719px){.sec{padding-top:48px}.plans{padding-top:24px}}
 .sec > h2{max-width:28ch}
-.sec > .sub,.lead,.faq p,.anchor,.founder,.soft-ask{max-width:68ch}
+.sec > .sub,.lead,.faq p,.anchor,.founder,.vat-note,.soft-ask{max-width:68ch}
 .step-price,.mini-price,.glance strong,.cmp3 td{font-variant-numeric:tabular-nums}
 .card .btn{margin-top:4px}
 .card .shot{margin-top:auto}
 /* Four cards side by side share their rows: prices, buttons and pictures stand in line. */
-@media (min-width:1080px){.card{display:grid;grid-row:span 9;grid-template-rows:subgrid;row-gap:12px}.card>.btn{align-self:start}.card>.badge{grid-row:1}.card>h3{grid-row:2}.card>.price{grid-row:3}.card>.bill-note{grid-row:4}.card>.outcome{grid-row:5}.card>.inc{grid-row:6}.card>.btn{grid-row:7}.card>.more-link{grid-row:8}.card>.shot{grid-row:9;margin-top:0}}
+@media (min-width:1080px){.card{display:grid;grid-row:span 11;grid-template-rows:subgrid;row-gap:12px}.card>.btn{align-self:start}.card>.badge{grid-row:1}.card>h3{grid-row:2}.card>.purpose{grid-row:3}.card>.price{grid-row:4}.card>.bill-note{grid-row:5}.card>.outcome{grid-row:6}.card>.inc{grid-row:7}.card>.btn{grid-row:8}.card>.buy-terms{grid-row:9}.card>.more-link{grid-row:10}.card>.shot{grid-row:11;margin-top:0}}
 @media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
-.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
+.vat-note,.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
 .fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .fold > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 44px 16px 20px;cursor:pointer;list-style:none;position:relative;font-weight:600}
 .fold > summary::-webkit-details-marker{display:none}
@@ -972,19 +1056,7 @@ var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
   var src=v.getAttribute(tall?'data-tall':'data-wide');
   new IntersectionObserver(function(es){es.forEach(function(e){if(v.dataset.done){if(!e.isIntersecting)v.pause();return}
     if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)});
-var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
-// One id per page view, in memory only (no cookie, no storage): the distinct id
-// and PostHog's session id, a UUIDv7 so the events group into one session.
-function uuid7(){var h=Date.now().toString(16);while(h.length<12)h='0'+h;var r='';for(var i=0;i<20;i++)r+=Math.floor(Math.random()*16).toString(16);
-  return h.slice(0,8)+'-'+h.slice(8,12)+'-7'+r.slice(0,3)+'-'+'89ab'[Math.floor(Math.random()*4)]+r.slice(3,6)+'-'+r.slice(6,18)}
-var visit=uuid7();
-var LOCAL=/^(localhost|127\\.0\\.0\\.1|\\[::1\\]|0\\.0\\.0\\.0|.*\\.localhost|.*\\.local)$/i;
-function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
-  if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
-function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
-function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
-  for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+${trackerJs('pricing_page')}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});
 
@@ -1053,11 +1125,11 @@ if(tw){var twIn=tw.querySelector('input[type="email"]'),twBtn=tw.querySelector('
 
 // ── Write ─────────────────────────────────────────────────────────────────────
 
-export function sitemapBlock(lastmod: string): string {
+export function sitemapBlock(): string {
   return PRICING_LANGS.map((l) => [
     '  <url>',
     `    <loc>${SITE}${pricingPath(l)}</loc>`,
-    `    <lastmod>${lastmod}</lastmod>`,
+    `    <lastmod>${LASTMOD}</lastmod>`,
     '    <changefreq>monthly</changefreq>',
     '    <priority>0.8</priority>',
     ...PRICING_LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${pricingPath(a)}" />`),
@@ -1066,17 +1138,19 @@ export function sitemapBlock(lastmod: string): string {
   ].join('\n')).join('\n')
 }
 
-function main(): void {
+export const updateSitemap = (xml: string): string =>
+  replaceSitemapBlock(xml, 'pricing', `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock()}\n  <!-- pricing:end -->\n`)
+
+export function main(): void {
+  const out = outDir()
   for (const l of PRICING_LANGS) {
-    const dir = path.join(ROOT, 'public', pricingPath(l))
+    const dir = path.join(out ?? path.join(ROOT, 'public'), pricingPath(l))
     mkdirSync(dir, { recursive: true })
     writeFileSync(path.join(dir, 'index.html'), renderPricingPage(l))
   }
+  if (out) { console.log(`pricing: ${PRICING_LANGS.length} pages written to ${out}`); return }
   const sm = path.join(ROOT, 'public/sitemap.xml')
-  let xml = readFileSync(sm, 'utf-8')
-  const block = `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- pricing:end -->\n`
-  xml = replaceSitemapBlock(xml, 'pricing', block)
-  writeFileSync(sm, xml)
+  writeFileSync(sm, updateSitemap(readFileSync(sm, 'utf-8')))
   console.log(`pricing: ${PRICING_LANGS.length} pages written`)
 }
 

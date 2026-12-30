@@ -1,0 +1,51 @@
+file	kind	number	date	total	net	money	names	why
+es-01 una pieza	note	AT-4401	2026-11-02	1326.16	1096.00	EUR		
+es-02 sin iva	note	61207	2026-11-03		1358.00	EUR		the paper says no amount with taxes
+es-03 a pagar	note	FS/26/0502	2026-11-09	1762.97	1457.00	EUR		the day of the order is another one
+es-04 abono	credit	AB-2307	2026-11-11	-179.08	-148.00	EUR	AT-4401	
+es-05 factura	invoice	2026-411	2026-11-20	2343.77	1937.00	EUR	FS/26/0502, FS/26/0517	the last day to pay is another one
+es-06 puntos	note	7781	2026-11-12	412.61	341.00	EUR		
+es-07 descuento despues	note	A-9001	2026-11-13		1000.00	EUR		a total, a discount and what is to be paid: two that disagree
+es-08 en una frase	note	88120	2026-11-14	2178.00		EUR		a limit for free transport is called total too
+es-09 suma y sigue	note	V-3320	2026-11-15	4840.00	4000.00	EUR		the sum of the first page is not the total
+es-10 dos tipos	note	V-3321	2026-11-16	583.00		EUR		two bases, and none is of all
+es-11 toneladas	note	C-118	2026-11-17					its total is of tonnes
+es-12 columna total	note	C-119	2026-11-18					only a column is called total
+es-13 dos totales	note	C-120	2026-11-19					two totals that disagree
+es-14 otros totales	note	C-121	2026-11-20	345.21	285.30	EUR		of transport, and of what is owed from before
+es-15 fila de tres	note	C-122	2026-11-21	1762.97	1457.00	EUR		three amounts in the line of the total
+es-16 presupuesto	other							it names a delivery note and is not one
+es-17 iva no incluido	note	C-123	2026-11-22		366.00	EUR		it is called total, and the line says without VAT
+es-18 factura sin albaran	invoice	F26/1180	2026-11-23	968.00	800.00	EUR		
+ca-01 amb iva	note	771	2026-11-04	605.00	500.00	EUR		
+ca-02 factura	invoice	2026/118	2026-11-24	1089.00	900.00	EUR	771	
+ca-03 sense iva	note	772	2026-11-05		480.00	EUR		
+de-01 lieferschein	note	LS-2026-2101	2026-11-06	1190.00	1000.00	EUR		
+de-02 rechnung	invoice	RE-2026-0417	2026-11-25	2380.00	2000.00	EUR	LS-2026-2101	a discount if it is paid soon does not change it
+de-03 gutschrift	credit	GS-2026-031	2026-11-26	-238.00	-200.00	EUR		written without its sign, as they do there
+de-04 netto	note	LS-2026-2102	2026-11-07		750.00	EUR		
+fr-01 bon	note	BL-000901	2026-11-08	1600.80	1334.00	EUR		thousands with a space
+fr-02 facture acompte	invoice	F-2026-031	2026-11-27		1450.00	EUR	BL-000901	the total and what is left to pay disagree
+fr-03 avoir	credit	AV-2026-07	2026-11-28	-96.00	-80.00	EUR		
+fr-04 hors taxes	note	BL-000902	2026-11-09		815.50	EUR		
+en-01 note	note	HF/10911	2026-11-10	1481.40	1234.50	GBP		
+en-02 invoice	invoice	INV-20260	2026-11-29	2400.00	2000.00	GBP	HF/10911	
+en-03 credit	credit	CN-0088	2026-11-30	-120.00	-100.00	GBP		
+en-04 excluding	note	HF/10912	2026-11-11		985.00	GBP		
+it-01 ddt	note	455/26	2026-11-12	1220.00	1000.00	EUR		
+it-02 fattura	invoice	118/2026	2026-12-01	2440.00	2000.00	EUR	455/26	
+it-03 credito	credit	NC-14/2026	2026-12-02	-61.00	-50.00	EUR		
+it-04 esclusa	note	456/26	2026-11-13		330.00	EUR		
+pt-01 guia	note	2026/501	2026-11-14	615.00	500.00	EUR		
+pt-02 fatura	invoice	2026/88	2026-12-03	1230.00	1000.00	EUR	2026/501	
+pt-03 credito	credit	2026/9	2026-12-04	-123.00	-100.00	EUR		
+pt-04 sem iva	note	2026/502	2026-11-15		420.00	EUR		
+m-AT-2291	note	AT-2291	2026-12-01	1081.74	894.00	EUR		the ones that start with m- were made by somebody else
+m-hormigon 3 dic	note	55810	2026-12-03		1358.00	EUR		
+m-ferralla	note	FS/26/0418	2026-12-09	1762.97	1457.00	EUR		
+m-AT-2307	credit	AT-2307	2026-12-11	-179.08	-148.00	EUR	AT-2291	
+m-albaran	note	55902	2026-12-17		366.00	EUR		
+m-otra-albaran	note	AT-2330	2026-12-18	279.51	231.00	EUR		
+m-factura 2026-311	invoice	2026-311	2026-12-20	2343.77	1937.00	EUR	FS/26/0418, FS/26/0433	
+m-plano cocina	other							a plan
+m-escaneo0007	scan							a picture: its amount is 580.80 and no letter says it

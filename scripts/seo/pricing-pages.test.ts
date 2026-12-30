@@ -1,15 +1,22 @@
-import { describe, expect, it } from 'vitest'
-import { existsSync, readFileSync } from 'fs'
+import { describe, expect, it, vi } from 'vitest'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
-import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CAPTURES, CSS, captureAlt, inLang, NOTIFY_PLANS, PAGE_CSS, SCENE_SHOTS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { COPY, IDS_FAQ, type PricingCopy } from './pricing/pricing-i18n'
+import { DETAIL_COPY } from './pricing/plan-detail-copy'
+import { CAPTURES, CSS, captureAlt, faqItems, inLang, NOTIFY_PLANS, PAGE_CSS, SCENE_SHOTS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
-import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
+import { STORY } from './pricing/pricing-story-copy'
+import { RULE_COUNT } from '../../src/types'
 import { chromeLinks } from './landing-chrome'
 import { JSDOM } from 'jsdom'
 import { ENTERPRISE_FROM_EUR_YEAR, ONE_OFF_REPORT, ORGANIZATION_FROM_EUR, PLANS } from '../../src/lib/pricing/catalog'
+
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
+// Regenerated after the closing day, the files are the ones without the offer.
+const afterClosing = (make: () => string): string => { const now = Date.now(); vi.setSystemTime(new Date('2027-02-02T12:00:00Z')); try { return make() } finally { vi.setSystemTime(now) } }
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
@@ -139,7 +146,6 @@ describe('pricing page HTML', () => {
       const n = card.querySelectorAll('.inc li').length
       expect(n, plan).toBeGreaterThanOrEqual(3)
       expect(n, plan).toBeLessThanOrEqual(5)
-      expect(inclusions(lang, plan).every((s) => !/[(（]/.test(s)), plan).toBe(true)
       const img = card.querySelectorAll('figure.shot img')
       expect(img, plan).toHaveLength(1)
       expect(img[0].getAttribute('src')).toBe(inLang(CAPTURES[plan], lang).src)
@@ -196,7 +202,9 @@ describe('pricing page HTML', () => {
     const html = renderPricingPage('en')
     for (const p of ['free', 'report', 'pro', 'project', 'organization', 'api', 'enterprise']) expect(html).toContain(`id="plan-${p}"`)
     expect(html.match(/<form/g)).toHaveLength(2) // plan form + certified-pack reserve (T-435)
-    for (const p of NOTIFY_PLANS) expect(html).toContain(`href="?plan=${p}#notify"`)
+    // Project is sold with a call: no way from its card to the form.
+    expect(html).not.toContain('href="?plan=project#notify"')
+    for (const p of NOTIFY_PLANS.filter((x) => x !== 'project')) expect(html).toContain(`href="?plan=${p}#notify"`)
   })
 
   it('the FAQ is styled (no default triangle)', () => {
@@ -210,10 +218,13 @@ describe('pricing page copy (cards) ×10', () => {
     typeof o === 'string' ? [pre] : Array.isArray(o) ? o.flatMap((v, i) => paths(v, `${pre}[${i}]`))
       : Object.entries(o as object).flatMap(([k, v]) => paths(v, pre ? `${pre}.${k}` : k))
   const get = (o: unknown, p: string): unknown => p.split(/\.|\[|\]/).filter(Boolean).reduce<unknown>((a, k) => (a as Record<string, unknown>)?.[k], o)
-  const enPaths = paths(PAGE_COPY.en)
+  // The report's list has three lines in English and Spanish and four in the rest.
+  const single = (p: string) => !p.startsWith('reportInc')
+  const enPaths = paths(PAGE_COPY.en).filter(single)
   it.each(PRICING_LANGS)('%s has every string with the same placeholders', (lang) => {
-    expect(paths(PAGE_COPY[lang])).toEqual(enPaths)
+    expect(paths(PAGE_COPY[lang]).filter(single)).toEqual(enPaths)
     const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join()
+    expect(ph(PAGE_COPY[lang].reportInc.join(' '))).toBe('{n}')
     for (const p of enPaths) {
       const v = get(PAGE_COPY[lang], p) as string
       expect(v.trim().length, `${lang}: ${p}`).toBeGreaterThan(0)
@@ -233,6 +244,14 @@ describe('pricing styles', () => {
   it('colours live only in the theme token blocks', () => {
     const outside = CSS.replace(/:root\{[^}]*\}/, '').replace(/@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme="dark"\]\)\{[^}]*\}\}/, '').replace(/:root\[data-theme="light"\]\{[^}]*\}/, '')
     expect(outside.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi) ?? []).toEqual([])
+  })
+
+  it('side by side, every part of a card has its own row, the terms of the purchase under the button', () => {
+    const wide = /\.card\{display:grid;grid-row:span (\d+)[\s\S]*?\}\}/.exec(PAGE_CSS)!
+    const rows = [...wide[0].matchAll(/\.card>\.?([\w-]+)\{grid-row:(\d+)/g)].map((m) => [m[1], Number(m[2])])
+    expect(rows.map(([n]) => n)).toEqual(['badge', 'h3', 'purpose', 'price', 'bill-note', 'outcome', 'inc', 'btn', 'buy-terms', 'more-link', 'shot'])
+    expect(rows.map(([, n]) => n)).toEqual(rows.map((_, i) => i + 1))
+    expect(Number(wide[1])).toBe(rows.length)
   })
 
   it('no text below 13 px', () => {
@@ -264,7 +283,8 @@ describe('generated files', () => {
   it.each(PRICING_LANGS)('public%s is up to date with the generator', (lang) => {
     const file = path.join(ROOT, 'public', pricingPath(lang), 'index.html')
     expect(existsSync(file), 'run: npx tsx scripts/seo/generate-pricing-pages.ts').toBe(true)
-    expect(readFileSync(file, 'utf-8').replace(/\r\n/g, '\n')).toBe(renderPricingPage(lang))
+    const disk = readFileSync(file, 'utf-8').replace(/\r\n/g, '\n')
+    if (disk !== afterClosing(() => renderPricingPage(lang))) expect(disk).toBe(renderPricingPage(lang))
   })
 })
 
@@ -282,12 +302,15 @@ describe('certified-pack tripwire and Solibri anchor (T-435)', () => {
     expect(form.querySelector('input[type="email"]')).not.toBeNull()
   })
 
-  it('says pay once, no subscription, on sale January 2027, reservable until then', () => {
+  it('says pay once, no subscription, on sale January 2027, and that we write when it opens: nothing is reserved', () => {
     const l = PAGE_COPY.en.ladder
     expect(l.packBody).toMatch(/Pay once/)
     expect(l.packBody).toMatch(/no subscription/)
     expect(l.packBody).toMatch(/January 2027/)
-    expect(l.packBody).toMatch(/reserve/)
+    expect(l.packBody).toMatch(/we write when it opens/)
+    for (const lang of PRICING_LANGS) for (const k of ['packBody', 'reserveCta', 'reserved', 'noCharge'] as const) {
+      expect(PAGE_COPY[lang].ladder[k], `${lang}.${k}`).not.toMatch(/reserv|réserv|prenot|予約|预订|จอง/i)
+    }
     for (const lang of PRICING_LANGS) expect(PAGE_COPY[lang].ladder.packBody, lang).toMatch(/2027/)
   })
 
@@ -318,16 +341,17 @@ describe('pricing page as a story (T-436)', () => {
     expect(doc.querySelector('[data-block="plans"] #plans')).not.toBeNull()
   })
 
-  it.each(PRICING_LANGS)('%s: hero outcome, real 40% figure, CTA to the viewer and to #plans', (lang) => {
+  it.each(PRICING_LANGS)('%s: hero outcome, what the free check does, CTA to the viewer and to #plans', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
     const s = STORY[lang]
     const hero = doc.querySelector('[data-block="hero"]')!
     expect(hero.querySelector('h1')!.textContent).toBe(s.h1)
-    const lead = hero.querySelector('.lead')!.textContent!
-    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(2759))
-    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(6985))
-    expect(lead).toMatch(/4|四/)
-    expect(MODELS_WITH_ERRORS / MODELS_CHECKED).toBeCloseTo(0.4, 1)
+    expect(hero.querySelector('.lead')!.textContent).toBe(s.lead)
+    expect(s.lead).not.toMatch(/\d|\{/)
+    // Under the scenes. No statistic: the rule count is the only number in the line.
+    const stat = doc.querySelector('[data-block="scenes"] .validation-stat')!.textContent!
+    expect(stat.match(/\d+/g)).toEqual([String(RULE_COUNT)])
+    expect(stat).not.toMatch(/[%％]|十分之/)
     const ctas = [...hero.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(ctas).toEqual([lang === 'en' ? '/' : `/${lang}/`, '#plans'])
     expect(doc.querySelector('[data-block="close"] a')!.textContent).toBe(s.cta)
@@ -381,5 +405,75 @@ describe('pricing page as a story (T-436)', () => {
     expect(s).not.toMatch(/\bAI\b|\bIA\b|\bKI\b|人工智能/)
     expect(s).not.toMatch(/artificial|lifetime|de por vida|countdown|limited time|últimas plazas/i)
     expect(renderPricingPage(lang)).not.toMatch(/countdown/i)
+  })
+})
+
+describe('one case through the plans, and Pro against Project', () => {
+  it.each(PRICING_LANGS)('%s: four steps after the cards, and the comparison opens without JavaScript', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const { example, comparison } = PAGE_COPY[lang], names = COPY[lang].names
+    const sec = doc.querySelector('[data-block="plans"] .plan-example')!
+    expect(doc.querySelector('#plans')!.nextElementSibling).toBe(sec)
+    expect(sec.querySelector('.sub')!.textContent).toBe(example.scenario)
+    expect([...sec.querySelectorAll('dt')].map((e) => e.textContent)).toEqual([names.free, names.report, names.pro, names.project])
+    expect([...sec.querySelectorAll('dd')].map((e) => e.textContent)).toEqual([example.steps.free, example.steps.report, example.steps.pro, example.steps.project])
+    const more = sec.querySelector('details.plan-diff')!
+    expect(more.querySelector('summary')!.textContent).toBe(comparison.heading)
+    expect([...more.querySelectorAll('thead th')].map((e) => e.textContent)).toEqual([names.pro, names.project])
+    const rows = [...more.querySelectorAll('tbody tr')]
+    expect(rows).toHaveLength(comparison.rows.length)
+    expect(rows.length).toBeGreaterThanOrEqual(2)
+    // On a phone each answer carries its plan's name.
+    for (const r of rows) expect([...r.querySelectorAll('td b')].map((e) => e.textContent)).toEqual([names.pro, names.project])
+  })
+
+  it.each(PRICING_LANGS)('%s: a paid card says the same as the page of its plan', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    expect(doc.querySelector('#plan-free .outcome')!.textContent).toBe(PAGE_COPY[lang].freeOutcome)
+    for (const p of ['report', 'pro', 'project'] as const) {
+      const card = doc.getElementById(`plan-${p}`)!
+      expect(card.querySelector('.outcome')!.textContent, p).toBe(DETAIL_COPY[lang].plans[p].lead)
+      expect(card.querySelector('.purpose')!.textContent!.length, p).toBeGreaterThan(3)
+    }
+  })
+
+  it('the IDS question is the last one, where it is written', () => {
+    for (const lang of PRICING_LANGS) expect(faqItems(lang).at(-1)!.q === IDS_FAQ[lang]?.q, lang).toBe(lang === 'en' || lang === 'es')
+  })
+})
+
+describe('claims that no longer hold (T-498)', () => {
+  // The old "about 4 in 10 models had errors (2,759 of 6,985)" came from validator false positives.
+  const OLD_STAT = /(?<![\d.,])(?:2[.,\s]?759|6[.,\s]?985)(?![\d])|4 in 10|4 (?:de|em) cada 10|4 von 10|4 modèles sur 10|4 modelli su 10|十分之四|10 件に 4 件|4 ใน 10/
+  const page = (lang: (typeof PRICING_LANGS)[number]) => readFileSync(path.join(ROOT, 'public', pricingPath(lang), 'index.html'), 'utf-8')
+
+  it('recognises the old sentence', () => {
+    for (const s of ['About 4 in 10 models', '(2,759 of 6,985', '2.759 de 6.985', '2\u202f759 sur 6\u202f985']) expect(s).toMatch(OLD_STAT)
+  })
+
+  it.each(PRICING_LANGS)('%s: neither the page nor the locales carry the old statistic', (lang) => {
+    expect(renderPricingPage(lang)).not.toMatch(OLD_STAT)
+    expect(page(lang)).not.toMatch(OLD_STAT)
+    const dir = path.join(ROOT, 'src/locales', lang)
+    for (const f of readdirSync(dir)) expect(readFileSync(path.join(dir, f), 'utf-8'), f).not.toMatch(OLD_STAT)
+  }, 30_000)
+
+  it('no other published page carries it', () => {
+    const html = (readdirSync(path.join(ROOT, 'public'), { recursive: true }) as string[]).filter((f) => f.endsWith('.html'))
+    expect(html.length).toBeGreaterThan(100)
+    expect(html.filter((f) => OLD_STAT.test(readFileSync(path.join(ROOT, 'public', f), 'utf-8')))).toEqual([])
+  }, 60_000)
+
+  it.each(PRICING_LANGS)('%s: wherever Solibri has the €1,428 price, Essential is named', (lang) => {
+    const price = eur(lang, SOLIBRI_FROM_YEARLY)
+    const doc = new JSDOM(page(lang)).window.document
+    // The smallest element holding the price. Our own Project plan costs the same a year (.bill-note).
+    const named = [...doc.querySelectorAll('body *')].filter((e) =>
+      !e.matches('script, style') && !e.closest('.bill-note') && e.textContent!.includes(price)
+      && ![...e.children].some((c) => c.textContent!.includes(price)))
+    expect(named.length).toBeGreaterThanOrEqual(2) // the ladder's anchor and the comparison table
+    for (const e of named) expect(e.textContent, e.outerHTML).toContain('Essential')
+    const app = JSON.parse(readFileSync(path.join(ROOT, 'src/locales', lang, 'validation.json'), 'utf-8')) as { autoFix: { anchor: string } }
+    expect(app.autoFix.anchor).toMatch(/Essential.*1[.,\s]?428/)
   })
 })

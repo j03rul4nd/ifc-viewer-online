@@ -263,7 +263,8 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
         <li><code>ifc-viewer:prefs</code> — UI layout preferences (panel sizes, visibility).</li>
         <li><code>ifc-geo-*</code> — your choices for the optional map view (consent to load map tiles, selected layer). Withdrawing the consent in the Map panel deletes it.</li>
         <li><code>ifc-analytics-optout</code> — your analytics opt-out choice, so we can honour it.</li>
-        <li><code>ifc.climate.v1.*</code>, <code>ifc.sky.v1.*</code> and the <code>ifc-weather</code> database (IndexedDB) — the site climate the solar analysis loaded when you asked for it (daily normals and a typical sky per place, and the ERA5 hours, air temperature included, for the last four places; keyed by coordinates rounded to about 1 km), so it is not requested again. Weather files (.epw) you load are read on your device and never uploaded.</li>
+        <li><code>ifc.notice.*</code> — when you closed a notice about our paid plans, so we do not show you another one for 14 days.</li>
+        <li><code>ifc.climate.v2.*</code>, <code>ifc.sky.v2.*</code> and the <code>ifc-weather</code> database (IndexedDB) — the site climate the solar analysis loaded when you asked for it (daily normals and a typical sky per place, and the NASA POWER hours, air temperature included, for the last four places; keyed by coordinates rounded to about 1 km), so it is not requested again. Weather files (.epw) you load are read on your device and never uploaded.</li>
         <li>A short, non-personal campaign tag (in <em>sessionStorage</em>) if you arrived from an invitation link — cleared when you close the tab.</li>
       </UL>
       <P>
@@ -314,14 +315,15 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
           addresses you configure. If you set a proxy, requests go through it.
         </li>
         <li>
-          The <strong>sun study</strong> can fetch climate statistics for the site from Open-Meteo
-          when you ask for them (it sends the site&apos;s latitude and longitude).
+          The <strong>sun study</strong> can fetch the site&apos;s weather of past years from NASA
+          POWER when you ask for it. It sends only the site&apos;s latitude and longitude rounded to
+          about 1 km, and reads the ground height there from the map&apos;s terrain tiles.
         </li>
         <li>
           With the map on and the sea near the site, the viewer fetches the <strong>current sea
-          conditions</strong> (surface current, waves) from Open-Meteo&apos;s marine service, which
-          republishes the E.U. Copernicus Marine Service model. It sends only the site&apos;s
-          latitude and longitude rounded to about 1 km; the answer is kept on your device for an hour.
+          conditions</strong> (surface current, waves) from the E.U. Copernicus Marine Service. It
+          sends only the positions of its model&apos;s cells nearest the site (about 8 km wide); the
+          answer is kept on your device for an hour.
         </li>
         <li>
           In the <strong>Clip Studio</strong>, pasting a TikTok link asks TikTok for that

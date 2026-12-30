@@ -62,12 +62,14 @@ export function sanitizeAnalyticsUrl(raw: string): string {
   try { u = new URL(raw) } catch { return '' }
   const params: string[] = []
   for (const [k, v] of u.searchParams) params.push(keeps(k, v) ? `${encodeURIComponent(k)}=${encodeURIComponent(v)}` : encodeURIComponent(k))
-  // The fragment's keys only (`#scene=…` → `#scene`), the same way.
+  // The fragment's keys only (`#scene=…` → `#scene`), the same way. A piece too
+  // long to be a key is content without one, and says nothing.
   const frag = u.hash.replace(/^#/, '')
-  const fragKeys = frag ? [...new Set(frag.split('&').map((p) => p.split('=')[0]).filter(Boolean))] : []
+  const fragKeys = frag ? [...new Set(frag.split('&').map((p) => p.split('=')[0]).filter((k) => k && k.length <= 40))] : []
   return `${u.origin}${u.pathname}${params.length ? `?${params.join('&')}` : ''}${fragKeys.length ? `#${fragKeys.join('&')}` : ''}`
 }
 
-/** The event properties that carry URLs. */
-export const URL_PROPERTIES = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer',
-  '$session_entry_url', '$session_entry_referrer'] as const
+/** The event properties that carry URLs. The SDK adds the $session_entry_ ones by itself. */
+export const URL_PROPERTIES = [
+  '$current_url', '$referrer', '$initial_current_url', '$initial_referrer', '$session_entry_url', '$session_entry_referrer',
+] as const

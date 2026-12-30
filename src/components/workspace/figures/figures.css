@@ -1,0 +1,23 @@
+/* The colours of what is told apart in a graph (docs/FIGURES.md), in their fixed
+   order. Checked with every pair of them, on both grounds, for those who do not
+   see red and green (difference of 8 or more) and against the ground (3:1 or
+   more). None of them is a colour of state, nor the accent, that a company
+   changes. One series alone has the colour of the text. */
+[data-theme="light"] [data-kit] { --fig-1: #1b509c; --fig-2: #cf7153; --fig-3: #9367e1; --fig-4: #676d01; --fig-5: #8e215d; --fig-6: #0097b0; --fig-rest: #7b7b80; } /* theme-allow-color: data */
+[data-theme="dark"] [data-kit] { --fig-1: #1369d2; --fig-2: #d77e36; --fig-3: #a67af5; --fig-4: #6c7502; --fig-5: #ae4879; --fig-6: #17aac5; --fig-rest: #85858b; } /* theme-allow-color: data */
+
+/* Paper is white, also when the page is dark (./ForPaper). */
+[data-theme] [data-kit][data-white] { --bg: #ffffff; --text: #1b1b1d; --text-dim: #4a4a4d; --text-faint: #5f5f63; --hair: #dcdcde; --border-strong: #c6c6c9; --border-control: #8a8a8d; --fig-ground: #ffffff; --fig-1: #1b509c; --fig-2: #cf7153; --fig-3: #9367e1; --fig-4: #676d01; --fig-5: #8e215d; --fig-6: #0097b0; --fig-rest: #7b7b80; } /* theme-allow-color: a printed report is always on white paper */
+
+/* What a mark is separated with: the ground it is on. */
+[data-kit] { --fig-ground: var(--bg); }
+[data-kit] [role="dialog"] { --fig-ground: var(--surface); }
+.fig { position: relative; outline: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.fig:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 8px; }
+.fig svg { display: block; overflow: visible; }
+.fig text { font-size: 12px; fill: var(--text-faint); font-variant-numeric: tabular-nums; }
+.fig text.fig-name { fill: var(--text-dim); font-size: 13px; }
+.fig text.fig-on { fill: var(--text); font-weight: 500; }
+/* It follows the pointer in the same frame: no transition, ever. */
+.fig-label { position: fixed; z-index: 62; left: 0; top: 0; pointer-events: none; max-width: min(320px, calc(100vw - 16px)); width: max-content; background: var(--surface); color: var(--text); box-shadow: var(--float); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 18px; text-align: left; }
+@media (forced-colors: active) { .fig-label { border: 1px solid CanvasText; } }

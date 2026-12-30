@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:runner": "node server/validation-runner/build.mjs",
     "dev": "vite",
     "deploy:models": "node cf-models/deploy.mjs",
     "deploy:pages": "node cf-pages/prepare.mjs && cd cf-pages && npx --yes wrangler@4 pages deploy ../dist --project-name ifc-viewer-online --branch main",
@@ -56,6 +57,7 @@
     "seo:solutions": "tsx scripts/seo/generate-solution-landings.ts",
     "seo:offers": "tsx scripts/seo/generate-offer-landings.ts",
     "seo:founder": "tsx scripts/seo/generate-founder-pages.ts",
+    "seo:withdrawal": "tsx scripts/seo/generate-withdrawal-pages.ts",
     "seo:videos": "tsx scripts/seo/generate-videos-page.ts",
     "seo:help": "tsx scripts/seo/generate-help-pages.ts",
     "seo:integrations": "tsx scripts/seo/generate-integrations-page.ts"
@@ -95,6 +97,7 @@
     "i18next-resources-to-backend": "^1.2.1",
     "laz-perf": "^0.0.7",
     "leaflet": "^1.9.4",
+    "libheif-js": "1.23.7",
     "lucide-react": "^0.469.0",
     "mediabunny": "1.59.0",
     "ogl": "^1.0.11",
@@ -129,6 +132,7 @@
     "esbuild": "^0.25.12",
     "ffmpeg-static": "^5.3.0",
     "jsdom": "^29.0.2",
+    "pako": "2.1.0",
     "playwright-core": "^1.47.2",
     "pngjs": "^7.0.0",
     "postcss": "^8.4.47",

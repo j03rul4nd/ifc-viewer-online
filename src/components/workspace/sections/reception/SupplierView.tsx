@@ -122,8 +122,8 @@ export default function SupplierView({ project, supplier, rx, lang }: { project:
 
               {step === 3 && (
                 <div className="space-y-2">
-                  <p className="text-[15px] font-semibold">✓ {rx('Delivered. {{client}} has been told.', { client: project.client })}</p>
-                  <p className="text-[12.5px] text-[var(--text-dim)]">{rx('You will get an e-mail when it is accepted or returned. Keep this receipt:')}</p>
+                  <p className="text-[15px] font-semibold">✓ {rx('Delivered. {{client}} will see it in their inbox.', { client: project.client })}</p>
+                  <p className="text-[12.5px] text-[var(--text-dim)]">{rx('Open this link again to see if it was accepted or returned. Keep this receipt:')}</p>
                   <dl className="text-[12px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
                     <dt className="text-[var(--text-faint)]">{rx('File')}</dt><dd className="font-mono [overflow-wrap:anywhere]">{file}</dd>
                     <dt className="text-[var(--text-faint)]">SHA-256</dt><dd className="font-mono [overflow-wrap:anywhere]">{hash}</dd>

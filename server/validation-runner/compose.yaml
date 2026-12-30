@@ -1,0 +1,14 @@
+# One command on any PC with Docker, from the repo root after `npm run build:runner`:
+#   docker compose -f server/validation-runner/compose.yaml up -d --build
+# with a .env beside this file: API_URL=https://… and RUNNER_TOKEN=…
+services:
+  ifcvo-runner:
+    build: { context: ../.., dockerfile: server/validation-runner/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    # About four times the largest model you expect. Over it, that file fails and the rest go on.
+    mem_limit: 4g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 20s
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }

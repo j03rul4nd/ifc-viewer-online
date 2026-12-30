@@ -17,7 +17,7 @@ import { saveToLibrary } from '../lib/federation-library'
 import FederationLibraryList, { downloadManifest } from './FederationLibraryList'
 import FederationComparePanel from './FederationComparePanel'
 import { manifestFromSession, modelCountBucket, FEDERATION_FILE_SUFFIX, type SessionInput } from '../lib/federation-session'
-import type { ModelSummary } from '../lib/federation-manifest'
+import type { FederationManifestV1, ModelSummary } from '../lib/federation-manifest'
 import { alignmentSection, clashSection, summaryFromScan } from '../lib/federation-deep-session'
 import { useFederationCheckStore } from '../stores/federationCheckStore'
 import { useValidationStore } from '../stores/validationStore'
@@ -33,6 +33,8 @@ interface Props {
   chipClass?: string
   /** Called once the IFC files were handed to the loader (e.g. close the dialog). */
   onStarted?: () => void
+  /** With the projects on: the print of each model and what it was drawn with go in the file too. */
+  mark?: (m: FederationManifestV1, models: SceneModel[]) => Promise<FederationManifestV1>
 }
 
 /** Summary, alignment and clash sections from what this session has (all optional). */
@@ -53,7 +55,7 @@ function deepSections(models: SceneModel[]): Pick<SessionInput, 'summaryById' | 
 
 const newId = (): string => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 
-export default function FederationFileControls({ variant, models = [], chipClass = '', onStarted }: Props) {
+export default function FederationFileControls({ variant, models = [], chipClass = '', onStarted, mark }: Props) {
   const { t } = useTranslation('common')
   const manifestInput = useRef<HTMLInputElement>(null)
   const ifcInput = useRef<HTMLInputElement>(null)
@@ -65,15 +67,16 @@ export default function FederationFileControls({ variant, models = [], chipClass
   const setPending = (m: null) => setPendingState(m)
   const [naming, setNaming] = useState<string | null>(null)
 
-  const download = () => {
+  const download = async () => {
     const name = (naming ?? '').trim() || t('federationFile.defaultName')
     const fed = useFederationStore.getState()
-    const manifest = manifestFromSession({
+    const plain = manifestFromSession({
       id: newId(), name, models, parked: fed.parked,
       opacityById: fed.opacityById, disciplineById: fed.disciplineById, colorByDiscipline: fed.colorByDiscipline,
       views: fed.views,
       ...deepSections(models),
     })
+    const manifest = mark ? await mark(plain, models).catch(() => plain) : plain
     downloadManifest(manifest)
     void saveToLibrary(manifest).then(() => useFederationOpenStore.getState().bumpLibrary())
     setNaming(null)

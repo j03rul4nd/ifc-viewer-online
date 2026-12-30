@@ -104,7 +104,7 @@ describe('projectMemoryStore backend pick', () => {
     const { useCloudAccountStore } = await import('../../stores/cloudAccountStore')
     __setHistoryBackend(null)
     useCloudAccountStore.setState({ getToken: async () => 'tok' })
-    const base = { fileName: 'Site.ifc', elementCount: 1, schema: 'IFC4', surfaceOk: false, accountEnabled: true }
+    const base = { fileName: 'Site.ifc', elementCount: 1, schema: 'IFC4', accountEnabled: true }
     await recordValidationRun(result(), { ...base, signedIn: false })
     expect(useProjectMemoryStore.getState().storeKind).toBe('local')
     expect(posted).toHaveLength(0)

@@ -44,8 +44,7 @@ import { loadBrandLogo } from '../lib/brand/brand-logo'
 import { brandHtml } from '../lib/brand/company-brand'
 import { useCompanyBrand } from '../hooks/useCompanyBrand'
 import CertifiedSendOffer from './honey/CertifiedSendOffer'
-import { canShowCertifiedSend } from '../lib/honey/certified-send'
-import { versionOfferSurface } from '../lib/honey/version-match'
+import { usePaidNotice } from './honey/usePaidNotice'
 
 type ExportFormat = 'json' | 'csv' | 'certificate' | 'bcf' | 'delivery' | 'cobie'
 type Severity = 'error' | 'warning' | 'info'
@@ -189,6 +188,7 @@ export default function ValidationExportModal({
   const [ownLogo, setBrandLogo]       = useState<string | null>(() => loadBrandLogo())
   // W7: the workspace brand fills in when the plan includes it; null keeps today's output.
   const company = useCompanyBrand()
+  const sendNotice = usePaidNotice('certified_send', { hosted: true })
   const brandLogo = ownLogo ?? company?.logo ?? null
 
   // ── Verifiable certificate (F1) — only exists when a backend is configured ────
@@ -464,7 +464,7 @@ export default function ValidationExportModal({
       trackFeatureUsed({ feature: featureByFormat[format] })
     }
     // Stay open only when the "send it certified" offer will actually show.
-    if (canShowCertifiedSend('report_export', versionOfferSurface())) setReportDownloaded(true)
+    if (sendNotice.available()) setReportDownloaded(true)
     else onClose()
   }
 

@@ -315,6 +315,8 @@
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts td strong { white-space: normal; }
+      .price-line div { flex-wrap: wrap; }
       table.facts tbody th { padding-bottom: 2px; }
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
@@ -732,12 +734,12 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Un prix, tous vos projets</h2>
         <div class="table-wrap"><table class="facts">
           <tbody>
-            <tr><th scope="row">Project</th><td><strong>149 € / mois (119 € en facturation annuelle)</strong></td><td>5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés</td></tr>
+            <tr><th scope="row">Project</th><td><strong>149 € / mois (119 € en facturation annuelle)</strong></td><td>5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), vérifications illimitées dans le navigateur, historique du projet et rapports partagés</td></tr>
             <tr data-founder><th scope="row">Offre fondateur</th><td><strong>−30 % la première année de Pro ou Projet.</strong></td><td>Uniquement en paiement annuel, pour les 50 premiers achats ou jusqu’au 31 janvier 2027, selon ce qui arrive en premier.</td></tr>
             <tr><th scope="row">Fournisseurs</th><td><strong>0 €</strong></td><td>Ils vérifient dans le navigateur sans compte. C'est tout l'intérêt.</td></tr>
           </tbody>
         </table></div>
-        <p class="after">Aucun paiement aujourd'hui : l'accès anticipé est gratuit pendant les pilotes. Prix HT. Voir tous les plans sur <a href="/fr/tarifs/?role=receive">tarifs</a>.</p>
+        <p class="after">Aucun paiement aujourd'hui : l'accès anticipé est gratuit pendant les pilotes. Les prix incluent la TVA. Voir tous les plans sur <a href="/fr/tarifs/?role=receive">tarifs</a>.</p>
       </div>
     </section>
 
@@ -764,7 +766,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Traitement</th><td>Les vérifications s'exécutent localement dans le navigateur : le fichier IFC n'est pas téléversé.</td></tr>
             <tr><th scope="row">Hébergement</th><td>Hébergement dans l'UE et mesure d'audience conforme au RGPD, sans cookies.</td></tr>
             <tr><th scope="row">Contrat</th><td>Un accord de traitement des données sur demande pour les pilotes.</td></tr>
-            <tr><th scope="row">Compte</th><td>Pas de carte pour rejoindre le pilote ; vous pouvez partir à tout moment et garder votre historique 30 jours.</td></tr>
+            <tr><th scope="row">Compte</th><td>Pas de carte pour rejoindre le pilote ; vous pouvez partir à tout moment et garder votre historique 90 jours.</td></tr>
             <tr><th scope="row">Normes</th><td>IDS 1.0 et BCF, standards ouverts de buildingSMART : aucun enfermement.</td></tr>
             <tr><th scope="row">Licence</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
           </tbody>
@@ -877,10 +879,11 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
 var sent=window.__offerEvents=[];
-function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
-  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local())return;
+function track(n,p){var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
+  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local()||bot())return;
   try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');track('landing_viewed',{});
 

@@ -4,7 +4,7 @@
 // the "Shared by" bar of viewer links. Stored in this browser; the logo also
 // goes to the server through /account/branding when a live session exists.
 
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { usePlan } from '../../../hooks/usePlan'
 import type { PlanKey } from '../../../lib/plans/types'
 import { usePaidDataSource } from '../../../hooks/usePaidQuery'
@@ -12,19 +12,26 @@ import { useStoredCompanyBrand } from '../../../hooks/useCompanyBrand'
 import { paidApi } from '../../../lib/cloud/paid-client'
 import { processLogoFile } from '../../../lib/brand/brand-logo'
 import { accentReadable, brandAllowed, saveCompanyBrand, textOn, MAX_FOOTER, MAX_NAME, type CompanyBrand } from '../../../lib/brand/company-brand'
-import { SettingGroup, Field, Primary, Quiet, inputClass } from '../ui'
+import { SettingGroup, Field, Primary, Quiet, Skeleton, inputClass } from '../ui'
+import { page } from '../page'
+import { useRoundOn } from './round/on'
 import { setBrand as setStudioBrand } from './pro/brand-store'
+import { useWhy } from '../Connected'
 import { useTx } from '../i18n'
 
 const DEFAULT_ACCENT = '#1f4e79' // theme-allow-color: starting value of a user colour
 
-export default function BrandSettings({ go, plan }: {
+const YourBrand = page(() => import('./brand/YourBrand'))
+/** With the round on, the one that starts from the logo. */
+export default function BrandSettings(p: Parameters<typeof Form>[0]) { return useRoundOn() ? <Suspense fallback={<Skeleton rows={6} />}><YourBrand {...p} /></Suspense> : <Form {...p} /> }
+
+function Form({ go, plan }: {
   go: (section: string) => void
   /** The workspace's plan (the preview's chosen plan); falls back to the signed-in one. */
   plan?: PlanKey
 }) {
   const tx = useTx()
-  const signedIn = usePlan()
+  const signedIn = usePlan(), why = useWhy()
   const allowed = brandAllowed(plan ?? signedIn)
   const live = usePaidDataSource() !== 'sample'
   const stored = useStoredCompanyBrand()
@@ -51,7 +58,8 @@ export default function BrandSettings({ go, plan }: {
   const save = async () => {
     if (live) {
       const r = form.logo ? await paidApi.setBranding(form.logo) : await paidApi.clearBranding()
-      if (!r.ok) { setErr(tx('Could not save: {{error}}. Nothing changed.', { error: r.error.code })); return }
+      // A server that does not keep brands yet is no reason to lose it: the reports take it from this browser.
+      if (!r.ok && r.error.code !== 'service_disabled' && r.error.code !== 'cloud_disabled') { setErr(tx('Could not save: {{error}}. Nothing changed.', { error: why(r.error.code) })); return }
     }
     const clean = saveCompanyBrand(form)
     setStudioBrand({ logo: clean?.logo ?? null, ...(clean?.name ? { studio: clean.name } : {}) })

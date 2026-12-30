@@ -10,9 +10,10 @@
 import { useEffect, useRef } from 'react'
 import { useClerk, useSession, useUser } from '@clerk/react'
 import { useCloudAccountStore, type PlanCache } from '../../stores/cloudAccountStore'
-import { getEntitlement } from '../../lib/cloud/account-client'
+import { companyIs, getEntitlement, planInUse } from '../../lib/cloud/account-client'
 import { STORED_PLANS } from '../../lib/plans/entitlements'
 import { companyToOpen } from '../../lib/cloud/active-company'
+import { isDoorOn } from '../../lib/pricing/door'
 import { legacyBillingReturn } from '../../lib/billing/billing-return'
 import LegacyAccountNotice from './LegacyAccountNotice'
 
@@ -37,7 +38,12 @@ export default function ClerkSessionBridge() {
   useEffect(() => {
     if (!isLoaded) return
     if (!user || !session) {
-      setSession({ status: 'anonymous', userId: null, email: null, createdAt: null, planCache: null, getToken: null, signOut: null })
+      setSession({ status: 'anonymous', userId: null, email: null, createdAt: null, planCache: null, getToken: null, signOut: null,
+        // Someone who signed in on another tab (after paying there) is found without reloading this one.
+        findSession: async () => {
+          const client = await clerk.client?.reload()
+          if (client?.lastActiveSessionId) await clerk.setActive({ session: client.lastActiveSessionId })
+        } })
       return
     }
     setSession({
@@ -48,6 +54,7 @@ export default function ClerkSessionBridge() {
       planCache: planFromMetadata(user.publicMetadata),
       getToken: () => session.getToken(),
       signOut: () => clerk.signOut(),
+      findSession: null,
     })
   }, [isLoaded, user, session, clerk, setSession])
 
@@ -64,6 +71,7 @@ export default function ClerkSessionBridge() {
       search: boughtFor.current, active: orgId,
       personalPlan: planFromMetadata(user.publicMetadata)?.plan ?? 'free',
       companies: user.organizationMemberships.map((m) => m.organization.id),
+      toWorkspace: isDoorOn() && /\/workspace(\/|$)/.test(window.location.pathname),
     })
     if (next) void clerk.setActive({ organization: next }).catch(() => { /* stays on the personal account */ })
   }, [isLoaded, user, session, orgId, clerk])
@@ -73,7 +81,7 @@ export default function ClerkSessionBridge() {
     if (!session || !orgId) return
     let cancelled = false
     void session.getToken().then((token) => (token ? getEntitlement(token) : null)).then((r) => {
-      if (!cancelled && r?.ok) setPlanCache({ plan: r.value.plan, planStatus: r.value.planStatus })
+      if (!cancelled && r?.ok) { setPlanCache(planInUse(r.value)); useCloudAccountStore.setState({ company: companyIs(r.value) }) }
     })
     return () => { cancelled = true }
   }, [session, orgId, setPlanCache])

@@ -1,0 +1,3837 @@
+{
+ "units": "m en medidas y posiciones; mm en todo lo que acaba en _mm",
+ "words": {
+  "passes": {
+   "yes": "entra por una cara y sale por la otra",
+   "ends inside": "entra y se acaba dentro",
+   "runs along": "va por dentro del macizo, a lo largo",
+   "only touches": "distancia 0 y no entra"
+  },
+  "answer": {
+   "made": "hay hueco que atraviesa y cabe entero, con su aislamiento",
+   "tight": "hay hueco y entra en él, pero alguna parte queda en el macizo: tight_mm",
+   "asked": "no hay hueco, pero el modelo de instalaciones lo pide con una reserva; asked.fits dice si lo pedido basta",
+   "none": "no hay hueco para instalaciones, ni pedido"
+  },
+  "hole": "la abertura del muro en la que entra, aunque no atraviese (nicho) o tenga puerta; null si no hay",
+  "solid_crossed": "si algo del servicio (con su aislamiento) está dentro del macizo de ese muro o losa",
+  "used by": "servicios que entran en la abertura; fits=false si no caben enteros",
+  "filled by": "puerta o ventana de IfcRelFillsElement",
+  "service_hole_without_use": "hueco para instalaciones sin nada dentro; puertas, ventanas y nichos nunca lo son"
+ },
+ "how_numbers_are_worked_out": {
+  "air_mm": "Por cada lado, en ejes del edificio: borde del hueco menos borde del servicio, sumando y restando medio ancho a los centros escritos en hacer.py. Positivo: aire. Negativo: metido en el macizo.",
+  "tight_mm": "el lado más negativo, en positivo",
+  "least_air_mm": "el lado con menos aire",
+  "round_pipe": "círculo exacto: el borde está a un radio del centro. Con aislamiento, radio + grueso",
+  "round_hole": "radio del hueco - radio del tubo - distancia entre centros (around)",
+  "45_degrees": "a lo largo del muro ocupa, a cada lado del centro, radio / cos 45 + medio grueso x tan 45 = 0,0778 + 0,1000 = 0,1778",
+  "width_height": "en muros, ancho en x y alto en z; en losas, ancho en x y alto en y",
+  "triangles": "un tubo o un taladro hecho de triángulos es algo más estrecho que su círculo: con 11 o 12 lados, hasta 2,3 mm con radio 0,055 y 4,1 mm con radio 0,10"
+ },
+ "versions": {
+  "P01": {
+   "files": [
+    "HUECO-ARQ-P01.ifc",
+    "HUECO-EST-P01.ifc",
+    "HUECO-INS-P01.ifc"
+   ],
+   "pairs": [
+    {
+     "case": 1,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2E6VyzWJ0BijuWUelXtxPG",
+      "name": "Tubería 01 · pasa con aire alrededor"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "27cJqcJpFL1g1DqcYn4Nwj",
+      "name": "Hueco 01 · con aire",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 1,945 a 2,055, z 2,245 a 2,355; hueco x 1,875 a 2,125, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 1,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1nLHE5nFjPqXCcDJETSYZQ",
+      "name": "Tubería 01b · hueco redondo con aire"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0pTRvN7hjsYe60ZFsh5QFw",
+      "name": "Hueco 01b · redondo",
+      "width_m": 0.2,
+      "height_m": 0.2,
+      "shape": "round",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "around": 45.0
+     },
+     "least_air_mm": 45.0,
+     "solid_crossed": false,
+     "how": "radio del hueco 0,100 - radio del tubo 0,055 = 45.0 mm"
+    },
+    {
+     "case": 2,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0pGpC923fnxBcskgBS9CB_",
+      "name": "Conducto 02 · pasa con aire alrededor"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "1HviXmuxVW1xtF_KLPUwAH",
+      "name": "Hueco 02 · conducto con aire",
+      "width_m": 0.5,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 50.0,
+      "+x": 50.0,
+      "-z": 50.0,
+      "+z": 50.0
+     },
+     "least_air_mm": 50.0,
+     "solid_crossed": false,
+     "how": "servicio x 3,000 a 3,400, z 2,200 a 2,400; hueco x 2,950 a 3,450, z 2,150 a 2,450; por lado, en mm: -x 50.0, +x 50.0, -z 50.0, +z 50.0"
+    },
+    {
+     "case": 2,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1aoVDPfGwPGZ9hh7dhXeL7",
+      "name": "Bandeja 02b · pasa con aire alrededor"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2A6jtpcxf0t4NVStJfF1qq",
+      "name": "Hueco 02b · bandeja con aire",
+      "width_m": 0.4,
+      "height_m": 0.2,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 50.0,
+      "+x": 50.0,
+      "-z": 50.0,
+      "+z": 50.0
+     },
+     "least_air_mm": 50.0,
+     "solid_crossed": false,
+     "how": "servicio x 16,950 a 17,250, z 2,250 a 2,350; hueco x 16,900 a 17,300, z 2,200 a 2,400; por lado, en mm: -x 50.0, +x 50.0, -z 50.0, +z 50.0"
+    },
+    {
+     "case": 3,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2Y0EDLV6ePuMbeqjHqzgF6",
+      "name": "Tubería 03 · hueco justo, un lado entra en el muro"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3mGB5E03CMvb5ldThZow5c",
+      "name": "Hueco 03 · pequeño",
+      "width_m": 0.15,
+      "height_m": 0.24,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": 15.0,
+      "+x": -25.0,
+      "-z": 40.0,
+      "+z": 40.0
+     },
+     "tight_mm": 25.0,
+     "solid_crossed": true,
+     "how": "servicio x 4,320 a 4,480, z 2,220 a 2,380; hueco x 4,305 a 4,455, z 2,180 a 2,420; por lado, en mm: -x 15.0, +x -25.0, -z 40.0, +z 40.0"
+    },
+    {
+     "case": 4,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2zwl0ChwsuJy0FiFOie5T8",
+      "name": "Tubería 04 · hueco corrido a un lado"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3u5Unz3UWz2M3XMbSminkt",
+      "name": "Hueco 04 · corrido a un lado",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -45.0,
+      "+x": 185.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "tight_mm": 45.0,
+     "solid_crossed": true,
+     "how": "servicio x 5,545 a 5,655, z 2,245 a 2,355; hueco x 5,590 a 5,840, z 2,175 a 2,425; por lado, en mm: -x -45.0, +x 185.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 4,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0uvXOFiRaIySqymjL1yADY",
+      "name": "Tubería 04b · hueco corrido, centro fuera"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3qkD1h6dVKLPAWPwRGWLBj",
+      "name": "Hueco 04b · corrido, el centro del tubo queda fuera",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -75.0,
+      "+x": 215.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "tight_mm": 75.0,
+     "solid_crossed": true,
+     "how": "servicio x 6,745 a 6,855, z 2,245 a 2,355; hueco x 6,820 a 7,070, z 2,175 a 2,425; por lado, en mm: -x -75.0, +x 215.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 5,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0eTxd6_28vvw0vGAVgs3IZ",
+      "name": "Tubería 05 · sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,600 a 3,600; muro y 3,000 a 3,200; en x 8,000, z 2,300 no hay hueco"
+    },
+    {
+     "case": 5,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2taz3suKLvDjjfhXPfQrPB",
+      "name": "Conducto 05b · sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,600 a 3,600; muro y 3,000 a 3,200; en x 13,000, z 1,000 no hay hueco"
+    },
+    {
+     "case": 6,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0wgPrhenT2TvpPOSzcRFiU",
+      "name": "Tubería 06 · sin hueco, con reserva pedida"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "asked",
+     "asked": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3EmecUv2aLw4447z2WzN5c",
+      "name": "Reserva 06 · hueco pedido",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "air_mm": {
+       "-x": 70.0,
+       "+x": 70.0,
+       "-z": 70.0,
+       "+z": 70.0
+      },
+      "fits": true,
+      "short_mm": 0.0
+     },
+     "solid_crossed": true,
+     "how": "ningún hueco del muro le alcanza; con la reserva: servicio x 9,145 a 9,255, z 2,245 a 2,355; reserva x 9,075 a 9,325, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 7,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1fX2PfjwPX9xy7Fhqnzc2G",
+      "name": "Tubería 07 · sin hueco, reserva pequeña"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "asked",
+     "asked": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2lrTSdYt_nu1Paraf8mm$6",
+      "name": "Reserva 07 · hueco pedido, pequeño",
+      "width_m": 0.15,
+      "height_m": 0.24,
+      "air_mm": {
+       "-x": 15.0,
+       "+x": -25.0,
+       "-z": 40.0,
+       "+z": 40.0
+      },
+      "fits": false,
+      "short_mm": 25.0
+     },
+     "solid_crossed": true,
+     "how": "ningún hueco del muro le alcanza; con la reserva: servicio x 10,320 a 10,480, z 2,220 a 2,380; reserva x 10,305 a 10,455, z 2,180 a 2,420; por lado, en mm: -x 15.0, +x -25.0, -z 40.0, +z 40.0",
+     "note": "Hay petición, pero lo pedido no basta: asked con fits=false."
+    },
+    {
+     "case": 8,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2057hpjkVcsp824Q$leYdh",
+      "name": "Tubería 08a · tres en un hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2uQc43kW3IkkUIroFQNrvK",
+      "name": "Hueco 08 · para tres tuberías",
+      "width_m": 0.8,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 110.0,
+      "+x": 610.0,
+      "-z": 110.0,
+      "+z": 110.0
+     },
+     "least_air_mm": 110.0,
+     "solid_crossed": false,
+     "how": "servicio x 11,610 a 11,690, z 2,260 a 2,340; hueco x 11,500 a 12,300, z 2,150 a 2,450; por lado, en mm: -x 110.0, +x 610.0, -z 110.0, +z 110.0"
+    },
+    {
+     "case": 8,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0jMgrj6wcBiWAVx61tlZ4I",
+      "name": "Tubería 08b · tres en un hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2uQc43kW3IkkUIroFQNrvK",
+      "name": "Hueco 08 · para tres tuberías",
+      "width_m": 0.8,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 360.0,
+      "+x": 360.0,
+      "-z": 110.0,
+      "+z": 110.0
+     },
+     "least_air_mm": 110.0,
+     "solid_crossed": false,
+     "how": "servicio x 11,860 a 11,940, z 2,260 a 2,340; hueco x 11,500 a 12,300, z 2,150 a 2,450; por lado, en mm: -x 360.0, +x 360.0, -z 110.0, +z 110.0"
+    },
+    {
+     "case": 8,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0fymCR1LGIVfic4CbXPUN5",
+      "name": "Tubería 08c · tres en un hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2uQc43kW3IkkUIroFQNrvK",
+      "name": "Hueco 08 · para tres tuberías",
+      "width_m": 0.8,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 610.0,
+      "+x": 110.0,
+      "-z": 110.0,
+      "+z": 110.0
+     },
+     "least_air_mm": 110.0,
+     "solid_crossed": false,
+     "how": "servicio x 12,110 a 12,190, z 2,260 a 2,340; hueco x 11,500 a 12,300, z 2,150 a 2,450; por lado, en mm: -x 610.0, +x 110.0, -z 110.0, +z 110.0"
+    },
+    {
+     "case": 11,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3bZoy0_P$GPF$4kKDmDJh1",
+      "name": "Tubería 11 · pasa por el hueco de la puerta"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3QCDUCxjuBBn1Kt6bSMpF4",
+      "name": "Muro 11 · el de la puerta"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3Pefm4c8l3zgXJj_mKCZLB",
+      "name": "Hueco 11 · puerta con una tubería",
+      "width_m": 1.0,
+      "height_m": 2.1,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": "Puerta 11 · la cruza una tubería"
+     },
+     "answer": "none",
+     "air_mm": {
+      "-x": 645.0,
+      "+x": 245.0,
+      "-z": 1745.0,
+      "+z": 245.0
+     },
+     "solid_crossed": false,
+     "how": "servicio x 9,145 a 9,255, z 1,745 a 1,855; hueco x 8,500 a 9,500, z 0,000 a 2,100; por lado, en mm: -x 645.0, +x 245.0, -z 1745.0, +z 245.0",
+     "note": "No toca el muro: va por el vano de la puerta, que tiene su puerta. Eso no es un hueco para instalaciones, y por eso la respuesta es none. (La tubería sí atraviesa la hoja.)"
+    },
+    {
+     "case": 12,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0dfKlKDomrwYeR9OECaIgk",
+      "name": "Tubería 12 · losa con hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3zMjuf82ctPIFEkjvjpPUc",
+      "name": "Losa de cubierta"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3DkWhitKyyWJbo0e$_hLW8",
+      "name": "Hueco 12 · en la losa",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-y": 70.0,
+      "+y": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 7,945 a 8,055, y 1,445 a 1,555; hueco x 7,875 a 8,125, y 1,375 a 1,625; por lado, en mm: -x 70.0, +x 70.0, -y 70.0, +y 70.0"
+    },
+    {
+     "case": 12,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1Beclx2Mfb4x3kw13JPHAz",
+      "name": "Tubería 12b · losa sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3zMjuf82ctPIFEkjvjpPUc",
+      "name": "Losa de cubierta"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio z 2,400 a 3,800; losa z 3,000 a 3,200; en x 10,000, y 1,500 no hay hueco"
+    },
+    {
+     "case": 13,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "21hbi2eIf5Iy4afVBWn$Kf",
+      "name": "Tubería 13 · grifo, acaba dentro del muro"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "ends inside",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,500 a 3,100; muro y 3,000 a 3,200"
+    },
+    {
+     "case": 14,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0qc9tkBUmIK5nagN04QQ3o",
+      "name": "Tubería 14 · va por dentro del muro 1 m"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "runs along",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 3,080 a 3,120; muro y 3,000 a 3,200; largo 1,000",
+     "note": "Entera dentro del macizo, de punta a punta: 1 m."
+    },
+    {
+     "case": 15,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "00l2li9w6wCmxaW2RmL5yQ",
+      "name": "Tubería 15 · toca el muro y no entra"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "only touches",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": false,
+     "how": "servicio y 3,200 a 3,260; muro y 3,000 a 3,200",
+     "note": "Tangente a la cara: distancia 0 justa."
+    },
+    {
+     "case": 16,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "30TPN9WwywZSMgtuR2uWa4",
+      "name": "Tubería 16 · a 45 grados con hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0T6lqe8i7lqF8$o2UL2ARh",
+      "name": "Hueco 16 · para la tubería a 45 grados",
+      "width_m": 0.5,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 72.2,
+      "+x": 72.2,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 2,322 a 2,678, z 0,945 a 1,055; hueco x 2,250 a 2,750, z 0,875 a 1,125; por lado, en mm: -x 72.2, +x 72.2, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 16,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0$RDxgCoj6p2ZuS3_V1VDo",
+      "name": "Tubería 16b · a 45 grados sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,605 a 3,595; muro y 3,000 a 3,200; en x 4,500, z 1,000 no hay hueco"
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+      "name": "Tubería 17 · muro de dos empresas, hueco en una"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "0$htQOnR8idhohM9BWmDyN",
+      "name": "Muro C · dibujado por dos, hueco solo en arquitectura"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0LcBSTnf04QeC3dAOWQkd9",
+      "name": "Hueco 17 · solo en arquitectura",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 12,445 a 12,555, z 2,245 a 2,355; hueco x 12,375 a 12,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0",
+     "note": "El mismo muro, dibujado por estructura, no tiene el hueco."
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+      "name": "Tubería 17 · muro de dos empresas, hueco en una"
+     },
+     "host": {
+      "model": "EST",
+      "guid": "3oVBhB$6VKTyTQ3ch5BGIp",
+      "name": "Muro C · dibujado por estructura, sin hueco"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 5,600 a 6,600; muro y 6,000 a 6,200; en x 12,500, z 2,300 no hay hueco",
+     "note": "El mismo muro, dibujado por arquitectura, sí tiene el hueco (Hueco 17)."
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "00T87mnGtGmQUA3u61iV4S",
+      "name": "Tubería 17b · muro de dos empresas, hueco en las dos"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3B2p_HO8cH_J1tXzdS1Jke",
+      "name": "Muro D · dibujado por dos, hueco en los dos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2NF6lW_bhdWj5ie8x$MArk",
+      "name": "Hueco 17b · en arquitectura",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 16,445 a 16,555, z 2,245 a 2,355; hueco x 16,375 a 16,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "00T87mnGtGmQUA3u61iV4S",
+      "name": "Tubería 17b · muro de dos empresas, hueco en las dos"
+     },
+     "host": {
+      "model": "EST",
+      "guid": "2mfly3Z265ROg7dpo$joV0",
+      "name": "Muro D · dibujado por estructura, con hueco"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "EST",
+      "guid": "0f0iXi19HR9WqWHONhLQfo",
+      "name": "Hueco 17b · en estructura",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 16,445 a 16,555, z 2,245 a 2,355; hueco x 16,375 a 16,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 18,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2sgBhJd9Tmc_jSnQBxwSr1",
+      "name": "Tubería 18 · con aislamiento no cabe"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "1BRGnSOA3l$1ikBpZB70XS",
+      "name": "Hueco 18 · justo para el tubo sin aislar",
+      "width_m": 0.16,
+      "height_m": 0.16,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -15.0,
+      "+x": -15.0,
+      "-z": -15.0,
+      "+z": -15.0
+     },
+     "tight_mm": 15.0,
+     "insulation": {
+      "guid": "0XQlp5XuiGkUkM82LdtFGh",
+      "thickness_mm": 40.0,
+      "air_without_it_mm": {
+       "-x": 25.0,
+       "+x": 25.0,
+       "-z": 25.0,
+       "+z": 25.0
+      },
+      "fits_without_it": true,
+      "fits_with_it": false
+     },
+     "solid_crossed": true,
+     "how": "servicio x 14,505 a 14,695, z 2,205 a 2,395; hueco x 14,520 a 14,680, z 2,220 a 2,380; por lado, en mm: -x -15.0, +x -15.0, -z -15.0, +z -15.0. Con aislamiento: radio 0,055 + 0,040; sin él, el lado con menos aire tiene 25.0 mm"
+    },
+    {
+     "case": 18,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3Rr0t$tzDHoBUCLPru3ILi",
+      "name": "Tubería 18b · con aislamiento cabe"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "1g2MZmxCOLieWGmkaBV01G",
+      "name": "Hueco 18b · cabe con aislamiento",
+      "width_m": 0.3,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 55.0,
+      "+x": 55.0,
+      "-z": 55.0,
+      "+z": 55.0
+     },
+     "least_air_mm": 55.0,
+     "insulation": {
+      "guid": "1bvZ8m$8azfS12vwWjzki8",
+      "thickness_mm": 40.0,
+      "air_without_it_mm": {
+       "-x": 95.0,
+       "+x": 95.0,
+       "-z": 95.0,
+       "+z": 95.0
+      },
+      "fits_without_it": true,
+      "fits_with_it": true
+     },
+     "solid_crossed": false,
+     "how": "servicio x 15,705 a 15,895, z 2,205 a 2,395; hueco x 15,650 a 15,950, z 2,150 a 2,450; por lado, en mm: -x 55.0, +x 55.0, -z 55.0, +z 55.0. Con aislamiento: radio 0,055 + 0,040; sin él, el lado con menos aire tiene 95.0 mm"
+    },
+    {
+     "case": 19,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2c81roUSo6pPKy80Y_UTRs",
+      "name": "Tubería 19 · nicho y sigue más allá"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0qonMYNJJB216vNUbFGnGG",
+      "name": "Nicho 19 · no llega al otro lado",
+      "width_m": 0.4,
+      "height_m": 0.4,
+      "shape": "rectangular",
+      "goes_through": false,
+      "filled_by": null
+     },
+     "answer": "none",
+     "air_mm": {
+      "-x": 145.0,
+      "+x": 145.0,
+      "-z": 145.0,
+      "+z": 145.0
+     },
+     "solid_crossed": true,
+     "how": "servicio x 11,445 a 11,555, z 0,945 a 1,055; hueco x 11,300 a 11,700, z 0,800 a 1,200; por lado, en mm: -x 145.0, +x 145.0, -z 145.0, +z 145.0",
+     "note": "El nicho tiene 0,10 de fondo y el muro 0,20: después del nicho la tubería cruza 0,10 de macizo. Hueco que atraviese, ninguno."
+    },
+    {
+     "case": 20,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3Mm2R96_JKaM3K$WoleoZU",
+      "name": "Tubería 20 · dos capas, hueco en una"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "07ghXuKrkdTFanbRvVvf_m",
+      "name": "Muro 20 · capa exterior, con hueco"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3eJwFj6YhW9tn717CGSMJl",
+      "name": "Hueco 20 · solo en la capa exterior",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 3,445 a 3,555, z 2,245 a 2,355; hueco x 3,375 a 3,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 20,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3Mm2R96_JKaM3K$WoleoZU",
+      "name": "Tubería 20 · dos capas, hueco en una"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1veMYky45XLBMk7YV0wjC8",
+      "name": "Muro 20 · capa interior, sin hueco"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 8,600 a 9,600; muro y 9,100 a 9,250; en x 3,500, z 2,300 no hay hueco",
+     "note": "El sólido del Hueco 20 asoma 0,05 dentro de esta capa, pero IfcRelVoidsElement solo lo une a la capa exterior: aquí no corta nada."
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1HzaPivDlQ3c_bfOmg$tES",
+      "name": "Tubería 21a · pierde su hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2cCGxIY3rxn3eleDDdqmoN",
+      "name": "Hueco 21a · se queda sin tubería",
+      "width_m": 0.2,
+      "height_m": 0.2,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 50.0,
+      "+x": 50.0,
+      "-z": 50.0,
+      "+z": 50.0
+     },
+     "least_air_mm": 50.0,
+     "solid_crossed": false,
+     "how": "servicio x 2,750 a 2,850, z 2,250 a 2,350; hueco x 2,700 a 2,900, z 2,200 a 2,400; por lado, en mm: -x 50.0, +x 50.0, -z 50.0, +z 50.0"
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0L0qTSw78v1MYXvyd3Z896",
+      "name": "Tubería 21b · pierde parte de su hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3e$mD5IRUupNn2Mc4xpwq7",
+      "name": "Hueco 21b · pilla solo parte",
+      "width_m": 0.36,
+      "height_m": 0.24,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 120.0,
+      "+x": 120.0,
+      "-z": 60.0,
+      "+z": 60.0
+     },
+     "least_air_mm": 60.0,
+     "solid_crossed": false,
+     "how": "servicio x 3,940 a 4,060, z 2,240 a 2,360; hueco x 3,820 a 4,180, z 2,180 a 2,420; por lado, en mm: -x 120.0, +x 120.0, -z 60.0, +z 60.0"
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1rExQA_dijEkuuhx7diano",
+      "name": "Tubería 21c · conserva su hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0aeEDETbzO7frVaYP80T8U",
+      "name": "Hueco 21c · grande",
+      "width_m": 0.6,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 350.0,
+      "+x": 150.0,
+      "-z": 100.0,
+      "+z": 100.0
+     },
+     "least_air_mm": 100.0,
+     "solid_crossed": false,
+     "how": "servicio x 5,350 a 5,450, z 2,250 a 2,350; hueco x 5,000 a 5,600, z 2,150 a 2,450; por lado, en mm: -x 350.0, +x 150.0, -z 100.0, +z 100.0"
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1F2$kBqKI_w5mDSSudkR3p",
+      "name": "Tubería 21d · sin hueco, y luego lo tiene"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 5,600 a 6,600; muro y 6,000 a 6,200; en x 6,900, z 2,300 no hay hueco; el hueco más cercano acaba en x 6,800 y la tubería empieza en 6,850: 0,050 fuera"
+    }
+   ],
+   "openings": [
+    {
+     "model": "ARQ",
+     "guid": "3DkWhitKyyWJbo0e$_hLW8",
+     "name": "Hueco 12 · en la losa",
+     "host": {
+      "guid": "3zMjuf82ctPIFEkjvjpPUc",
+      "name": "Losa de cubierta"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      8.0,
+      1.5
+     ],
+     "centre_axes": "xy",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "0dfKlKDomrwYeR9OECaIgk",
+       "name": "Tubería 12 · losa con hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "187DDwMUEfdIJA5T$VqJKc",
+     "name": "Hueco 10 · puerta sin nada más",
+     "host": {
+      "guid": "1iFx_uDWrXmFUAjQEmKUqC",
+      "name": "Muro sur"
+     },
+     "kind": "door",
+     "centre_m": [
+      3.0,
+      1.05
+     ],
+     "centre_axes": "xz",
+     "width_m": 1.0,
+     "height_m": 2.1,
+     "used by": [],
+     "filled by": {
+      "guid": "0GxXnXlGMlvSB7Wlnj0wWn",
+      "name": "Puerta 10 · sin nada más"
+     },
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "1N5YXTszD9TbD1Qyfrb35W",
+     "name": "Hueco 10b · ventana sin nada más",
+     "host": {
+      "guid": "1iFx_uDWrXmFUAjQEmKUqC",
+      "name": "Muro sur"
+     },
+     "kind": "window",
+     "centre_m": [
+      7.0,
+      1.5
+     ],
+     "centre_axes": "xz",
+     "width_m": 1.2,
+     "height_m": 1.2,
+     "used by": [],
+     "filled by": {
+      "guid": "1NtyxmZOs7agz0Kg7YeskB",
+      "name": "Ventana 10b · sin nada más"
+     },
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "27cJqcJpFL1g1DqcYn4Nwj",
+     "name": "Hueco 01 · con aire",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      2.0,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "2E6VyzWJ0BijuWUelXtxPG",
+       "name": "Tubería 01 · pasa con aire alrededor",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "1HviXmuxVW1xtF_KLPUwAH",
+     "name": "Hueco 02 · conducto con aire",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      3.2,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.5,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "0pGpC923fnxBcskgBS9CB_",
+       "name": "Conducto 02 · pasa con aire alrededor",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3mGB5E03CMvb5ldThZow5c",
+     "name": "Hueco 03 · pequeño",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      4.38,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.15,
+     "height_m": 0.24,
+     "used by": [
+      {
+       "guid": "2Y0EDLV6ePuMbeqjHqzgF6",
+       "name": "Tubería 03 · hueco justo, un lado entra en el muro",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3u5Unz3UWz2M3XMbSminkt",
+     "name": "Hueco 04 · corrido a un lado",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      5.715,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "2zwl0ChwsuJy0FiFOie5T8",
+       "name": "Tubería 04 · hueco corrido a un lado",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3qkD1h6dVKLPAWPwRGWLBj",
+     "name": "Hueco 04b · corrido, el centro del tubo queda fuera",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      6.945,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "0uvXOFiRaIySqymjL1yADY",
+       "name": "Tubería 04b · hueco corrido, centro fuera",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2uQc43kW3IkkUIroFQNrvK",
+     "name": "Hueco 08 · para tres tuberías",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      11.9,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.8,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "2057hpjkVcsp824Q$leYdh",
+       "name": "Tubería 08a · tres en un hueco",
+       "fits": true
+      },
+      {
+       "guid": "0jMgrj6wcBiWAVx61tlZ4I",
+       "name": "Tubería 08b · tres en un hueco",
+       "fits": true
+      },
+      {
+       "guid": "0fymCR1LGIVfic4CbXPUN5",
+       "name": "Tubería 08c · tres en un hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0elpZIgiZ$WVN$lHbs8iRo",
+     "name": "Hueco 09 · sin nada dentro",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      13.4,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [],
+     "filled by": null,
+     "service_hole_without_use": true
+    },
+    {
+     "model": "ARQ",
+     "guid": "1BRGnSOA3l$1ikBpZB70XS",
+     "name": "Hueco 18 · justo para el tubo sin aislar",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      14.6,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.16,
+     "height_m": 0.16,
+     "used by": [
+      {
+       "guid": "2sgBhJd9Tmc_jSnQBxwSr1",
+       "name": "Tubería 18 · con aislamiento no cabe",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "1g2MZmxCOLieWGmkaBV01G",
+     "name": "Hueco 18b · cabe con aislamiento",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      15.8,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.3,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "3Rr0t$tzDHoBUCLPru3ILi",
+       "name": "Tubería 18b · con aislamiento cabe",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2A6jtpcxf0t4NVStJfF1qq",
+     "name": "Hueco 02b · bandeja con aire",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      17.1,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.4,
+     "height_m": 0.2,
+     "used by": [
+      {
+       "guid": "1aoVDPfGwPGZ9hh7dhXeL7",
+       "name": "Bandeja 02b · pasa con aire alrededor",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0T6lqe8i7lqF8$o2UL2ARh",
+     "name": "Hueco 16 · para la tubería a 45 grados",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      2.5,
+      1.0
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.5,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "30TPN9WwywZSMgtuR2uWa4",
+       "name": "Tubería 16 · a 45 grados con hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0qonMYNJJB216vNUbFGnGG",
+     "name": "Nicho 19 · no llega al otro lado",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "niche",
+     "centre_m": [
+      11.5,
+      1.0
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.4,
+     "height_m": 0.4,
+     "used by": [
+      {
+       "guid": "2c81roUSo6pPKy80Y_UTRs",
+       "name": "Tubería 19 · nicho y sigue más allá",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0pTRvN7hjsYe60ZFsh5QFw",
+     "name": "Hueco 01b · redondo",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      14.5,
+      1.0
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.2,
+     "height_m": 0.2,
+     "used by": [
+      {
+       "guid": "1nLHE5nFjPqXCcDJETSYZQ",
+       "name": "Tubería 01b · hueco redondo con aire",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2cCGxIY3rxn3eleDDdqmoN",
+     "name": "Hueco 21a · se queda sin tubería",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      2.8,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.2,
+     "height_m": 0.2,
+     "used by": [
+      {
+       "guid": "1HzaPivDlQ3c_bfOmg$tES",
+       "name": "Tubería 21a · pierde su hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3e$mD5IRUupNn2Mc4xpwq7",
+     "name": "Hueco 21b · pilla solo parte",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      4.0,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.36,
+     "height_m": 0.24,
+     "used by": [
+      {
+       "guid": "0L0qTSw78v1MYXvyd3Z896",
+       "name": "Tubería 21b · pierde parte de su hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0aeEDETbzO7frVaYP80T8U",
+     "name": "Hueco 21c · grande",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      5.3,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.6,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "1rExQA_dijEkuuhx7diano",
+       "name": "Tubería 21c · conserva su hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3Eh$SvP5ALJf0R7fubSrCH",
+     "name": "Hueco 21d · llega a su tubería al deslizarse",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      6.7,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.2,
+     "height_m": 0.2,
+     "used by": [],
+     "filled by": null,
+     "service_hole_without_use": true
+    },
+    {
+     "model": "ARQ",
+     "guid": "0k9nH1rItmDm3DxwJQiw$J",
+     "name": "Hueco 21e · nunca tuvo nada",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      8.0,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [],
+     "filled by": null,
+     "service_hole_without_use": true
+    },
+    {
+     "model": "ARQ",
+     "guid": "0LcBSTnf04QeC3dAOWQkd9",
+     "name": "Hueco 17 · solo en arquitectura",
+     "host": {
+      "guid": "0$htQOnR8idhohM9BWmDyN",
+      "name": "Muro C · dibujado por dos, hueco solo en arquitectura"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      12.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+       "name": "Tubería 17 · muro de dos empresas, hueco en una",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2NF6lW_bhdWj5ie8x$MArk",
+     "name": "Hueco 17b · en arquitectura",
+     "host": {
+      "guid": "3B2p_HO8cH_J1tXzdS1Jke",
+      "name": "Muro D · dibujado por dos, hueco en los dos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      16.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "00T87mnGtGmQUA3u61iV4S",
+       "name": "Tubería 17b · muro de dos empresas, hueco en las dos",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3eJwFj6YhW9tn717CGSMJl",
+     "name": "Hueco 20 · solo en la capa exterior",
+     "host": {
+      "guid": "07ghXuKrkdTFanbRvVvf_m",
+      "name": "Muro 20 · capa exterior, con hueco"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      3.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "3Mm2R96_JKaM3K$WoleoZU",
+       "name": "Tubería 20 · dos capas, hueco en una",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3Pefm4c8l3zgXJj_mKCZLB",
+     "name": "Hueco 11 · puerta con una tubería",
+     "host": {
+      "guid": "3QCDUCxjuBBn1Kt6bSMpF4",
+      "name": "Muro 11 · el de la puerta"
+     },
+     "kind": "door",
+     "centre_m": [
+      9.0,
+      1.05
+     ],
+     "centre_axes": "xz",
+     "width_m": 1.0,
+     "height_m": 2.1,
+     "used by": [
+      {
+       "guid": "3bZoy0_P$GPF$4kKDmDJh1",
+       "name": "Tubería 11 · pasa por el hueco de la puerta",
+       "fits": true
+      }
+     ],
+     "filled by": {
+      "guid": "08x3u3FYsMpBZ4lbhrbsoV",
+      "name": "Puerta 11 · la cruza una tubería"
+     },
+     "service_hole_without_use": false
+    },
+    {
+     "model": "EST",
+     "guid": "0f0iXi19HR9WqWHONhLQfo",
+     "name": "Hueco 17b · en estructura",
+     "host": {
+      "guid": "2mfly3Z265ROg7dpo$joV0",
+      "name": "Muro D · dibujado por estructura, con hueco"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      16.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "00T87mnGtGmQUA3u61iV4S",
+       "name": "Tubería 17b · muro de dos empresas, hueco en las dos",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    }
+   ],
+   "counts": {
+    "pairs": 35,
+    "by_answer": {
+     "made": 17,
+     "tight": 4,
+     "none": 12,
+     "asked": 2
+    },
+    "by_passes": {
+     "yes": 32,
+     "ends inside": 1,
+     "runs along": 1,
+     "only touches": 1
+    },
+    "openings": 26,
+    "service_holes_without_use": [
+     "Hueco 09 · sin nada dentro",
+     "Hueco 21d · llega a su tubería al deslizarse",
+     "Hueco 21e · nunca tuvo nada"
+    ]
+   }
+  },
+  "P02": {
+   "files": [
+    "HUECO-ARQ-P02.ifc",
+    "HUECO-EST-P01.ifc",
+    "HUECO-INS-P01.ifc"
+   ],
+   "pairs": [
+    {
+     "case": 1,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2E6VyzWJ0BijuWUelXtxPG",
+      "name": "Tubería 01 · pasa con aire alrededor"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "27cJqcJpFL1g1DqcYn4Nwj",
+      "name": "Hueco 01 · con aire",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 1,945 a 2,055, z 2,245 a 2,355; hueco x 1,875 a 2,125, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 1,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1nLHE5nFjPqXCcDJETSYZQ",
+      "name": "Tubería 01b · hueco redondo con aire"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0pTRvN7hjsYe60ZFsh5QFw",
+      "name": "Hueco 01b · redondo",
+      "width_m": 0.2,
+      "height_m": 0.2,
+      "shape": "round",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "around": 45.0
+     },
+     "least_air_mm": 45.0,
+     "solid_crossed": false,
+     "how": "radio del hueco 0,100 - radio del tubo 0,055 = 45.0 mm"
+    },
+    {
+     "case": 2,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0pGpC923fnxBcskgBS9CB_",
+      "name": "Conducto 02 · pasa con aire alrededor"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "1HviXmuxVW1xtF_KLPUwAH",
+      "name": "Hueco 02 · conducto con aire",
+      "width_m": 0.5,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 50.0,
+      "+x": 50.0,
+      "-z": 50.0,
+      "+z": 50.0
+     },
+     "least_air_mm": 50.0,
+     "solid_crossed": false,
+     "how": "servicio x 3,000 a 3,400, z 2,200 a 2,400; hueco x 2,950 a 3,450, z 2,150 a 2,450; por lado, en mm: -x 50.0, +x 50.0, -z 50.0, +z 50.0"
+    },
+    {
+     "case": 2,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1aoVDPfGwPGZ9hh7dhXeL7",
+      "name": "Bandeja 02b · pasa con aire alrededor"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2A6jtpcxf0t4NVStJfF1qq",
+      "name": "Hueco 02b · bandeja con aire",
+      "width_m": 0.4,
+      "height_m": 0.2,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 50.0,
+      "+x": 50.0,
+      "-z": 50.0,
+      "+z": 50.0
+     },
+     "least_air_mm": 50.0,
+     "solid_crossed": false,
+     "how": "servicio x 16,950 a 17,250, z 2,250 a 2,350; hueco x 16,900 a 17,300, z 2,200 a 2,400; por lado, en mm: -x 50.0, +x 50.0, -z 50.0, +z 50.0"
+    },
+    {
+     "case": 3,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2Y0EDLV6ePuMbeqjHqzgF6",
+      "name": "Tubería 03 · hueco justo, un lado entra en el muro"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3mGB5E03CMvb5ldThZow5c",
+      "name": "Hueco 03 · pequeño",
+      "width_m": 0.15,
+      "height_m": 0.24,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": 15.0,
+      "+x": -25.0,
+      "-z": 40.0,
+      "+z": 40.0
+     },
+     "tight_mm": 25.0,
+     "solid_crossed": true,
+     "how": "servicio x 4,320 a 4,480, z 2,220 a 2,380; hueco x 4,305 a 4,455, z 2,180 a 2,420; por lado, en mm: -x 15.0, +x -25.0, -z 40.0, +z 40.0"
+    },
+    {
+     "case": 4,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2zwl0ChwsuJy0FiFOie5T8",
+      "name": "Tubería 04 · hueco corrido a un lado"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3u5Unz3UWz2M3XMbSminkt",
+      "name": "Hueco 04 · corrido a un lado",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -45.0,
+      "+x": 185.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "tight_mm": 45.0,
+     "solid_crossed": true,
+     "how": "servicio x 5,545 a 5,655, z 2,245 a 2,355; hueco x 5,590 a 5,840, z 2,175 a 2,425; por lado, en mm: -x -45.0, +x 185.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 4,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0uvXOFiRaIySqymjL1yADY",
+      "name": "Tubería 04b · hueco corrido, centro fuera"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3qkD1h6dVKLPAWPwRGWLBj",
+      "name": "Hueco 04b · corrido, el centro del tubo queda fuera",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -75.0,
+      "+x": 215.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "tight_mm": 75.0,
+     "solid_crossed": true,
+     "how": "servicio x 6,745 a 6,855, z 2,245 a 2,355; hueco x 6,820 a 7,070, z 2,175 a 2,425; por lado, en mm: -x -75.0, +x 215.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 5,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0eTxd6_28vvw0vGAVgs3IZ",
+      "name": "Tubería 05 · sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,600 a 3,600; muro y 3,000 a 3,200; en x 8,000, z 2,300 no hay hueco"
+    },
+    {
+     "case": 5,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2taz3suKLvDjjfhXPfQrPB",
+      "name": "Conducto 05b · sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,600 a 3,600; muro y 3,000 a 3,200; en x 13,000, z 1,000 no hay hueco"
+    },
+    {
+     "case": 6,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0wgPrhenT2TvpPOSzcRFiU",
+      "name": "Tubería 06 · sin hueco, con reserva pedida"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "asked",
+     "asked": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3EmecUv2aLw4447z2WzN5c",
+      "name": "Reserva 06 · hueco pedido",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "air_mm": {
+       "-x": 70.0,
+       "+x": 70.0,
+       "-z": 70.0,
+       "+z": 70.0
+      },
+      "fits": true,
+      "short_mm": 0.0
+     },
+     "solid_crossed": true,
+     "how": "ningún hueco del muro le alcanza; con la reserva: servicio x 9,145 a 9,255, z 2,245 a 2,355; reserva x 9,075 a 9,325, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 7,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1fX2PfjwPX9xy7Fhqnzc2G",
+      "name": "Tubería 07 · sin hueco, reserva pequeña"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "asked",
+     "asked": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2lrTSdYt_nu1Paraf8mm$6",
+      "name": "Reserva 07 · hueco pedido, pequeño",
+      "width_m": 0.15,
+      "height_m": 0.24,
+      "air_mm": {
+       "-x": 15.0,
+       "+x": -25.0,
+       "-z": 40.0,
+       "+z": 40.0
+      },
+      "fits": false,
+      "short_mm": 25.0
+     },
+     "solid_crossed": true,
+     "how": "ningún hueco del muro le alcanza; con la reserva: servicio x 10,320 a 10,480, z 2,220 a 2,380; reserva x 10,305 a 10,455, z 2,180 a 2,420; por lado, en mm: -x 15.0, +x -25.0, -z 40.0, +z 40.0",
+     "note": "Hay petición, pero lo pedido no basta: asked con fits=false."
+    },
+    {
+     "case": 8,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2057hpjkVcsp824Q$leYdh",
+      "name": "Tubería 08a · tres en un hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2uQc43kW3IkkUIroFQNrvK",
+      "name": "Hueco 08 · para tres tuberías",
+      "width_m": 0.8,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 110.0,
+      "+x": 610.0,
+      "-z": 110.0,
+      "+z": 110.0
+     },
+     "least_air_mm": 110.0,
+     "solid_crossed": false,
+     "how": "servicio x 11,610 a 11,690, z 2,260 a 2,340; hueco x 11,500 a 12,300, z 2,150 a 2,450; por lado, en mm: -x 110.0, +x 610.0, -z 110.0, +z 110.0"
+    },
+    {
+     "case": 8,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0jMgrj6wcBiWAVx61tlZ4I",
+      "name": "Tubería 08b · tres en un hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2uQc43kW3IkkUIroFQNrvK",
+      "name": "Hueco 08 · para tres tuberías",
+      "width_m": 0.8,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 360.0,
+      "+x": 360.0,
+      "-z": 110.0,
+      "+z": 110.0
+     },
+     "least_air_mm": 110.0,
+     "solid_crossed": false,
+     "how": "servicio x 11,860 a 11,940, z 2,260 a 2,340; hueco x 11,500 a 12,300, z 2,150 a 2,450; por lado, en mm: -x 360.0, +x 360.0, -z 110.0, +z 110.0"
+    },
+    {
+     "case": 8,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0fymCR1LGIVfic4CbXPUN5",
+      "name": "Tubería 08c · tres en un hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2uQc43kW3IkkUIroFQNrvK",
+      "name": "Hueco 08 · para tres tuberías",
+      "width_m": 0.8,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 610.0,
+      "+x": 110.0,
+      "-z": 110.0,
+      "+z": 110.0
+     },
+     "least_air_mm": 110.0,
+     "solid_crossed": false,
+     "how": "servicio x 12,110 a 12,190, z 2,260 a 2,340; hueco x 11,500 a 12,300, z 2,150 a 2,450; por lado, en mm: -x 610.0, +x 110.0, -z 110.0, +z 110.0"
+    },
+    {
+     "case": 11,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3bZoy0_P$GPF$4kKDmDJh1",
+      "name": "Tubería 11 · pasa por el hueco de la puerta"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3QCDUCxjuBBn1Kt6bSMpF4",
+      "name": "Muro 11 · el de la puerta"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3Pefm4c8l3zgXJj_mKCZLB",
+      "name": "Hueco 11 · puerta con una tubería",
+      "width_m": 1.0,
+      "height_m": 2.1,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": "Puerta 11 · la cruza una tubería"
+     },
+     "answer": "none",
+     "air_mm": {
+      "-x": 645.0,
+      "+x": 245.0,
+      "-z": 1745.0,
+      "+z": 245.0
+     },
+     "solid_crossed": false,
+     "how": "servicio x 9,145 a 9,255, z 1,745 a 1,855; hueco x 8,500 a 9,500, z 0,000 a 2,100; por lado, en mm: -x 645.0, +x 245.0, -z 1745.0, +z 245.0",
+     "note": "No toca el muro: va por el vano de la puerta, que tiene su puerta. Eso no es un hueco para instalaciones, y por eso la respuesta es none. (La tubería sí atraviesa la hoja.)"
+    },
+    {
+     "case": 12,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0dfKlKDomrwYeR9OECaIgk",
+      "name": "Tubería 12 · losa con hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3zMjuf82ctPIFEkjvjpPUc",
+      "name": "Losa de cubierta"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3DkWhitKyyWJbo0e$_hLW8",
+      "name": "Hueco 12 · en la losa",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-y": 70.0,
+      "+y": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 7,945 a 8,055, y 1,445 a 1,555; hueco x 7,875 a 8,125, y 1,375 a 1,625; por lado, en mm: -x 70.0, +x 70.0, -y 70.0, +y 70.0"
+    },
+    {
+     "case": 12,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1Beclx2Mfb4x3kw13JPHAz",
+      "name": "Tubería 12b · losa sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3zMjuf82ctPIFEkjvjpPUc",
+      "name": "Losa de cubierta"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio z 2,400 a 3,800; losa z 3,000 a 3,200; en x 10,000, y 1,500 no hay hueco"
+    },
+    {
+     "case": 13,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "21hbi2eIf5Iy4afVBWn$Kf",
+      "name": "Tubería 13 · grifo, acaba dentro del muro"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "ends inside",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,500 a 3,100; muro y 3,000 a 3,200"
+    },
+    {
+     "case": 14,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0qc9tkBUmIK5nagN04QQ3o",
+      "name": "Tubería 14 · va por dentro del muro 1 m"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "runs along",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 3,080 a 3,120; muro y 3,000 a 3,200; largo 1,000",
+     "note": "Entera dentro del macizo, de punta a punta: 1 m."
+    },
+    {
+     "case": 15,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "00l2li9w6wCmxaW2RmL5yQ",
+      "name": "Tubería 15 · toca el muro y no entra"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "only touches",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": false,
+     "how": "servicio y 3,200 a 3,260; muro y 3,000 a 3,200",
+     "note": "Tangente a la cara: distancia 0 justa."
+    },
+    {
+     "case": 16,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "30TPN9WwywZSMgtuR2uWa4",
+      "name": "Tubería 16 · a 45 grados con hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0T6lqe8i7lqF8$o2UL2ARh",
+      "name": "Hueco 16 · para la tubería a 45 grados",
+      "width_m": 0.5,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 72.2,
+      "+x": 72.2,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 2,322 a 2,678, z 0,945 a 1,055; hueco x 2,250 a 2,750, z 0,875 a 1,125; por lado, en mm: -x 72.2, +x 72.2, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 16,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0$RDxgCoj6p2ZuS3_V1VDo",
+      "name": "Tubería 16b · a 45 grados sin hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 2,605 a 3,595; muro y 3,000 a 3,200; en x 4,500, z 1,000 no hay hueco"
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+      "name": "Tubería 17 · muro de dos empresas, hueco en una"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "0$htQOnR8idhohM9BWmDyN",
+      "name": "Muro C · dibujado por dos, hueco solo en arquitectura"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0LcBSTnf04QeC3dAOWQkd9",
+      "name": "Hueco 17 · solo en arquitectura",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 12,445 a 12,555, z 2,245 a 2,355; hueco x 12,375 a 12,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0",
+     "note": "El mismo muro, dibujado por estructura, no tiene el hueco."
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+      "name": "Tubería 17 · muro de dos empresas, hueco en una"
+     },
+     "host": {
+      "model": "EST",
+      "guid": "3oVBhB$6VKTyTQ3ch5BGIp",
+      "name": "Muro C · dibujado por estructura, sin hueco"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 5,600 a 6,600; muro y 6,000 a 6,200; en x 12,500, z 2,300 no hay hueco",
+     "note": "El mismo muro, dibujado por arquitectura, sí tiene el hueco (Hueco 17)."
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "00T87mnGtGmQUA3u61iV4S",
+      "name": "Tubería 17b · muro de dos empresas, hueco en las dos"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "3B2p_HO8cH_J1tXzdS1Jke",
+      "name": "Muro D · dibujado por dos, hueco en los dos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "2NF6lW_bhdWj5ie8x$MArk",
+      "name": "Hueco 17b · en arquitectura",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 16,445 a 16,555, z 2,245 a 2,355; hueco x 16,375 a 16,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 17,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "00T87mnGtGmQUA3u61iV4S",
+      "name": "Tubería 17b · muro de dos empresas, hueco en las dos"
+     },
+     "host": {
+      "model": "EST",
+      "guid": "2mfly3Z265ROg7dpo$joV0",
+      "name": "Muro D · dibujado por estructura, con hueco"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "EST",
+      "guid": "0f0iXi19HR9WqWHONhLQfo",
+      "name": "Hueco 17b · en estructura",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 16,445 a 16,555, z 2,245 a 2,355; hueco x 16,375 a 16,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 18,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2sgBhJd9Tmc_jSnQBxwSr1",
+      "name": "Tubería 18 · con aislamiento no cabe"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "1BRGnSOA3l$1ikBpZB70XS",
+      "name": "Hueco 18 · justo para el tubo sin aislar",
+      "width_m": 0.16,
+      "height_m": 0.16,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -15.0,
+      "+x": -15.0,
+      "-z": -15.0,
+      "+z": -15.0
+     },
+     "tight_mm": 15.0,
+     "insulation": {
+      "guid": "0XQlp5XuiGkUkM82LdtFGh",
+      "thickness_mm": 40.0,
+      "air_without_it_mm": {
+       "-x": 25.0,
+       "+x": 25.0,
+       "-z": 25.0,
+       "+z": 25.0
+      },
+      "fits_without_it": true,
+      "fits_with_it": false
+     },
+     "solid_crossed": true,
+     "how": "servicio x 14,505 a 14,695, z 2,205 a 2,395; hueco x 14,520 a 14,680, z 2,220 a 2,380; por lado, en mm: -x -15.0, +x -15.0, -z -15.0, +z -15.0. Con aislamiento: radio 0,055 + 0,040; sin él, el lado con menos aire tiene 25.0 mm"
+    },
+    {
+     "case": 18,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3Rr0t$tzDHoBUCLPru3ILi",
+      "name": "Tubería 18b · con aislamiento cabe"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "1g2MZmxCOLieWGmkaBV01G",
+      "name": "Hueco 18b · cabe con aislamiento",
+      "width_m": 0.3,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 55.0,
+      "+x": 55.0,
+      "-z": 55.0,
+      "+z": 55.0
+     },
+     "least_air_mm": 55.0,
+     "insulation": {
+      "guid": "1bvZ8m$8azfS12vwWjzki8",
+      "thickness_mm": 40.0,
+      "air_without_it_mm": {
+       "-x": 95.0,
+       "+x": 95.0,
+       "-z": 95.0,
+       "+z": 95.0
+      },
+      "fits_without_it": true,
+      "fits_with_it": true
+     },
+     "solid_crossed": false,
+     "how": "servicio x 15,705 a 15,895, z 2,205 a 2,395; hueco x 15,650 a 15,950, z 2,150 a 2,450; por lado, en mm: -x 55.0, +x 55.0, -z 55.0, +z 55.0. Con aislamiento: radio 0,055 + 0,040; sin él, el lado con menos aire tiene 95.0 mm"
+    },
+    {
+     "case": 19,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "2c81roUSo6pPKy80Y_UTRs",
+      "name": "Tubería 19 · nicho y sigue más allá"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0qonMYNJJB216vNUbFGnGG",
+      "name": "Nicho 19 · no llega al otro lado",
+      "width_m": 0.4,
+      "height_m": 0.4,
+      "shape": "rectangular",
+      "goes_through": false,
+      "filled_by": null
+     },
+     "answer": "none",
+     "air_mm": {
+      "-x": 145.0,
+      "+x": 145.0,
+      "-z": 145.0,
+      "+z": 145.0
+     },
+     "solid_crossed": true,
+     "how": "servicio x 11,445 a 11,555, z 0,945 a 1,055; hueco x 11,300 a 11,700, z 0,800 a 1,200; por lado, en mm: -x 145.0, +x 145.0, -z 145.0, +z 145.0",
+     "note": "El nicho tiene 0,10 de fondo y el muro 0,20: después del nicho la tubería cruza 0,10 de macizo. Hueco que atraviese, ninguno."
+    },
+    {
+     "case": 20,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3Mm2R96_JKaM3K$WoleoZU",
+      "name": "Tubería 20 · dos capas, hueco en una"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "07ghXuKrkdTFanbRvVvf_m",
+      "name": "Muro 20 · capa exterior, con hueco"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3eJwFj6YhW9tn717CGSMJl",
+      "name": "Hueco 20 · solo en la capa exterior",
+      "width_m": 0.25,
+      "height_m": 0.25,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 70.0,
+      "+x": 70.0,
+      "-z": 70.0,
+      "+z": 70.0
+     },
+     "least_air_mm": 70.0,
+     "solid_crossed": false,
+     "how": "servicio x 3,445 a 3,555, z 2,245 a 2,355; hueco x 3,375 a 3,625, z 2,175 a 2,425; por lado, en mm: -x 70.0, +x 70.0, -z 70.0, +z 70.0"
+    },
+    {
+     "case": 20,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "3Mm2R96_JKaM3K$WoleoZU",
+      "name": "Tubería 20 · dos capas, hueco en una"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "1veMYky45XLBMk7YV0wjC8",
+      "name": "Muro 20 · capa interior, sin hueco"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 8,600 a 9,600; muro y 9,100 a 9,250; en x 3,500, z 2,300 no hay hueco",
+     "note": "El sólido del Hueco 20 asoma 0,05 dentro de esta capa, pero IfcRelVoidsElement solo lo une a la capa exterior: aquí no corta nada."
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1HzaPivDlQ3c_bfOmg$tES",
+      "name": "Tubería 21a · pierde su hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": null,
+     "answer": "none",
+     "solid_crossed": true,
+     "how": "servicio y 5,600 a 6,600; muro y 6,000 a 6,200; en x 2,800, z 2,300 no hay hueco; su hueco empieza ahora en x 2,900 y la tubería acaba en 2,850: 0,050 fuera"
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "0L0qTSw78v1MYXvyd3Z896",
+      "name": "Tubería 21b · pierde parte de su hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3e$mD5IRUupNn2Mc4xpwq7",
+      "name": "Hueco 21b · pilla solo parte",
+      "width_m": 0.36,
+      "height_m": 0.24,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "tight",
+     "air_mm": {
+      "-x": -80.0,
+      "+x": 320.0,
+      "-z": 60.0,
+      "+z": 60.0
+     },
+     "tight_mm": 80.0,
+     "solid_crossed": true,
+     "how": "servicio x 3,940 a 4,060, z 2,240 a 2,360; hueco x 4,020 a 4,380, z 2,180 a 2,420; por lado, en mm: -x -80.0, +x 320.0, -z 60.0, +z 60.0"
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1rExQA_dijEkuuhx7diano",
+      "name": "Tubería 21c · conserva su hueco"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "0aeEDETbzO7frVaYP80T8U",
+      "name": "Hueco 21c · grande",
+      "width_m": 0.6,
+      "height_m": 0.3,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 150.0,
+      "+x": 350.0,
+      "-z": 100.0,
+      "+z": 100.0
+     },
+     "least_air_mm": 100.0,
+     "solid_crossed": false,
+     "how": "servicio x 5,350 a 5,450, z 2,250 a 2,350; hueco x 5,200 a 5,800, z 2,150 a 2,450; por lado, en mm: -x 150.0, +x 350.0, -z 100.0, +z 100.0"
+    },
+    {
+     "case": 21,
+     "element": {
+      "model": "HUECO-INS-P01.ifc",
+      "guid": "1F2$kBqKI_w5mDSSudkR3p",
+      "name": "Tubería 21d · sin hueco, y luego lo tiene"
+     },
+     "host": {
+      "model": "ARQ",
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "passes": "yes",
+     "hole": {
+      "model": "ARQ",
+      "guid": "3Eh$SvP5ALJf0R7fubSrCH",
+      "name": "Hueco 21d · llega a su tubería al deslizarse",
+      "width_m": 0.2,
+      "height_m": 0.2,
+      "shape": "rectangular",
+      "goes_through": true,
+      "filled_by": null
+     },
+     "answer": "made",
+     "air_mm": {
+      "-x": 50.0,
+      "+x": 50.0,
+      "-z": 50.0,
+      "+z": 50.0
+     },
+     "least_air_mm": 50.0,
+     "solid_crossed": false,
+     "how": "servicio x 6,850 a 6,950, z 2,250 a 2,350; hueco x 6,800 a 7,000, z 2,200 a 2,400; por lado, en mm: -x 50.0, +x 50.0, -z 50.0, +z 50.0"
+    }
+   ],
+   "openings": [
+    {
+     "model": "ARQ",
+     "guid": "3DkWhitKyyWJbo0e$_hLW8",
+     "name": "Hueco 12 · en la losa",
+     "host": {
+      "guid": "3zMjuf82ctPIFEkjvjpPUc",
+      "name": "Losa de cubierta"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      8.0,
+      1.5
+     ],
+     "centre_axes": "xy",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "0dfKlKDomrwYeR9OECaIgk",
+       "name": "Tubería 12 · losa con hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "187DDwMUEfdIJA5T$VqJKc",
+     "name": "Hueco 10 · puerta sin nada más",
+     "host": {
+      "guid": "1iFx_uDWrXmFUAjQEmKUqC",
+      "name": "Muro sur"
+     },
+     "kind": "door",
+     "centre_m": [
+      3.0,
+      1.05
+     ],
+     "centre_axes": "xz",
+     "width_m": 1.0,
+     "height_m": 2.1,
+     "used by": [],
+     "filled by": {
+      "guid": "0GxXnXlGMlvSB7Wlnj0wWn",
+      "name": "Puerta 10 · sin nada más"
+     },
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "1N5YXTszD9TbD1Qyfrb35W",
+     "name": "Hueco 10b · ventana sin nada más",
+     "host": {
+      "guid": "1iFx_uDWrXmFUAjQEmKUqC",
+      "name": "Muro sur"
+     },
+     "kind": "window",
+     "centre_m": [
+      7.0,
+      1.5
+     ],
+     "centre_axes": "xz",
+     "width_m": 1.2,
+     "height_m": 1.2,
+     "used by": [],
+     "filled by": {
+      "guid": "1NtyxmZOs7agz0Kg7YeskB",
+      "name": "Ventana 10b · sin nada más"
+     },
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "27cJqcJpFL1g1DqcYn4Nwj",
+     "name": "Hueco 01 · con aire",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      2.0,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "2E6VyzWJ0BijuWUelXtxPG",
+       "name": "Tubería 01 · pasa con aire alrededor",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "1HviXmuxVW1xtF_KLPUwAH",
+     "name": "Hueco 02 · conducto con aire",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      3.2,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.5,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "0pGpC923fnxBcskgBS9CB_",
+       "name": "Conducto 02 · pasa con aire alrededor",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3mGB5E03CMvb5ldThZow5c",
+     "name": "Hueco 03 · pequeño",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      4.38,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.15,
+     "height_m": 0.24,
+     "used by": [
+      {
+       "guid": "2Y0EDLV6ePuMbeqjHqzgF6",
+       "name": "Tubería 03 · hueco justo, un lado entra en el muro",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3u5Unz3UWz2M3XMbSminkt",
+     "name": "Hueco 04 · corrido a un lado",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      5.715,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "2zwl0ChwsuJy0FiFOie5T8",
+       "name": "Tubería 04 · hueco corrido a un lado",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3qkD1h6dVKLPAWPwRGWLBj",
+     "name": "Hueco 04b · corrido, el centro del tubo queda fuera",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      6.945,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "0uvXOFiRaIySqymjL1yADY",
+       "name": "Tubería 04b · hueco corrido, centro fuera",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2uQc43kW3IkkUIroFQNrvK",
+     "name": "Hueco 08 · para tres tuberías",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      11.9,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.8,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "2057hpjkVcsp824Q$leYdh",
+       "name": "Tubería 08a · tres en un hueco",
+       "fits": true
+      },
+      {
+       "guid": "0jMgrj6wcBiWAVx61tlZ4I",
+       "name": "Tubería 08b · tres en un hueco",
+       "fits": true
+      },
+      {
+       "guid": "0fymCR1LGIVfic4CbXPUN5",
+       "name": "Tubería 08c · tres en un hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0elpZIgiZ$WVN$lHbs8iRo",
+     "name": "Hueco 09 · sin nada dentro",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      13.4,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [],
+     "filled by": null,
+     "service_hole_without_use": true
+    },
+    {
+     "model": "ARQ",
+     "guid": "1BRGnSOA3l$1ikBpZB70XS",
+     "name": "Hueco 18 · justo para el tubo sin aislar",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      14.6,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.16,
+     "height_m": 0.16,
+     "used by": [
+      {
+       "guid": "2sgBhJd9Tmc_jSnQBxwSr1",
+       "name": "Tubería 18 · con aislamiento no cabe",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "1g2MZmxCOLieWGmkaBV01G",
+     "name": "Hueco 18b · cabe con aislamiento",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      15.8,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.3,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "3Rr0t$tzDHoBUCLPru3ILi",
+       "name": "Tubería 18b · con aislamiento cabe",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2A6jtpcxf0t4NVStJfF1qq",
+     "name": "Hueco 02b · bandeja con aire",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      17.1,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.4,
+     "height_m": 0.2,
+     "used by": [
+      {
+       "guid": "1aoVDPfGwPGZ9hh7dhXeL7",
+       "name": "Bandeja 02b · pasa con aire alrededor",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0T6lqe8i7lqF8$o2UL2ARh",
+     "name": "Hueco 16 · para la tubería a 45 grados",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      2.5,
+      1.0
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.5,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "30TPN9WwywZSMgtuR2uWa4",
+       "name": "Tubería 16 · a 45 grados con hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0qonMYNJJB216vNUbFGnGG",
+     "name": "Nicho 19 · no llega al otro lado",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "niche",
+     "centre_m": [
+      11.5,
+      1.0
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.4,
+     "height_m": 0.4,
+     "used by": [
+      {
+       "guid": "2c81roUSo6pPKy80Y_UTRs",
+       "name": "Tubería 19 · nicho y sigue más allá",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0pTRvN7hjsYe60ZFsh5QFw",
+     "name": "Hueco 01b · redondo",
+     "host": {
+      "guid": "1MMR4ylIQvaJkVl_iXAngX",
+      "name": "Muro A · el de casi todos los casos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      14.5,
+      1.0
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.2,
+     "height_m": 0.2,
+     "used by": [
+      {
+       "guid": "1nLHE5nFjPqXCcDJETSYZQ",
+       "name": "Tubería 01b · hueco redondo con aire",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2cCGxIY3rxn3eleDDdqmoN",
+     "name": "Hueco 21a · se queda sin tubería",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      3.0,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.2,
+     "height_m": 0.2,
+     "used by": [],
+     "filled by": null,
+     "service_hole_without_use": true
+    },
+    {
+     "model": "ARQ",
+     "guid": "3e$mD5IRUupNn2Mc4xpwq7",
+     "name": "Hueco 21b · pilla solo parte",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      4.2,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.36,
+     "height_m": 0.24,
+     "used by": [
+      {
+       "guid": "0L0qTSw78v1MYXvyd3Z896",
+       "name": "Tubería 21b · pierde parte de su hueco",
+       "fits": false
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0aeEDETbzO7frVaYP80T8U",
+     "name": "Hueco 21c · grande",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      5.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.6,
+     "height_m": 0.3,
+     "used by": [
+      {
+       "guid": "1rExQA_dijEkuuhx7diano",
+       "name": "Tubería 21c · conserva su hueco",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3Eh$SvP5ALJf0R7fubSrCH",
+     "name": "Hueco 21d · llega a su tubería al deslizarse",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      6.9,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.2,
+     "height_m": 0.2,
+     "used by": [
+      {
+       "guid": "1F2$kBqKI_w5mDSSudkR3p",
+       "name": "Tubería 21d · sin hueco, y luego lo tiene",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "0k9nH1rItmDm3DxwJQiw$J",
+     "name": "Hueco 21e · nunca tuvo nada",
+     "host": {
+      "guid": "2jajfEomI5xZdZ6e65RxTR",
+      "name": "Muro B · el que se desliza"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      8.2,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [],
+     "filled by": null,
+     "service_hole_without_use": true
+    },
+    {
+     "model": "ARQ",
+     "guid": "0LcBSTnf04QeC3dAOWQkd9",
+     "name": "Hueco 17 · solo en arquitectura",
+     "host": {
+      "guid": "0$htQOnR8idhohM9BWmDyN",
+      "name": "Muro C · dibujado por dos, hueco solo en arquitectura"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      12.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+       "name": "Tubería 17 · muro de dos empresas, hueco en una",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "2NF6lW_bhdWj5ie8x$MArk",
+     "name": "Hueco 17b · en arquitectura",
+     "host": {
+      "guid": "3B2p_HO8cH_J1tXzdS1Jke",
+      "name": "Muro D · dibujado por dos, hueco en los dos"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      16.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "00T87mnGtGmQUA3u61iV4S",
+       "name": "Tubería 17b · muro de dos empresas, hueco en las dos",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3eJwFj6YhW9tn717CGSMJl",
+     "name": "Hueco 20 · solo en la capa exterior",
+     "host": {
+      "guid": "07ghXuKrkdTFanbRvVvf_m",
+      "name": "Muro 20 · capa exterior, con hueco"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      3.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "3Mm2R96_JKaM3K$WoleoZU",
+       "name": "Tubería 20 · dos capas, hueco en una",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    },
+    {
+     "model": "ARQ",
+     "guid": "3Pefm4c8l3zgXJj_mKCZLB",
+     "name": "Hueco 11 · puerta con una tubería",
+     "host": {
+      "guid": "3QCDUCxjuBBn1Kt6bSMpF4",
+      "name": "Muro 11 · el de la puerta"
+     },
+     "kind": "door",
+     "centre_m": [
+      9.0,
+      1.05
+     ],
+     "centre_axes": "xz",
+     "width_m": 1.0,
+     "height_m": 2.1,
+     "used by": [
+      {
+       "guid": "3bZoy0_P$GPF$4kKDmDJh1",
+       "name": "Tubería 11 · pasa por el hueco de la puerta",
+       "fits": true
+      }
+     ],
+     "filled by": {
+      "guid": "08x3u3FYsMpBZ4lbhrbsoV",
+      "name": "Puerta 11 · la cruza una tubería"
+     },
+     "service_hole_without_use": false
+    },
+    {
+     "model": "EST",
+     "guid": "0f0iXi19HR9WqWHONhLQfo",
+     "name": "Hueco 17b · en estructura",
+     "host": {
+      "guid": "2mfly3Z265ROg7dpo$joV0",
+      "name": "Muro D · dibujado por estructura, con hueco"
+     },
+     "kind": "service hole",
+     "centre_m": [
+      16.5,
+      2.3
+     ],
+     "centre_axes": "xz",
+     "width_m": 0.25,
+     "height_m": 0.25,
+     "used by": [
+      {
+       "guid": "00T87mnGtGmQUA3u61iV4S",
+       "name": "Tubería 17b · muro de dos empresas, hueco en las dos",
+       "fits": true
+      }
+     ],
+     "filled by": null,
+     "service_hole_without_use": false
+    }
+   ],
+   "counts": {
+    "pairs": 35,
+    "by_answer": {
+     "made": 16,
+     "tight": 5,
+     "none": 12,
+     "asked": 2
+    },
+    "by_passes": {
+     "yes": 32,
+     "ends inside": 1,
+     "runs along": 1,
+     "only touches": 1
+    },
+    "openings": 26,
+    "service_holes_without_use": [
+     "Hueco 09 · sin nada dentro",
+     "Hueco 21a · se queda sin tubería",
+     "Hueco 21e · nunca tuvo nada"
+    ]
+   }
+  }
+ },
+ "P01_to_P02": {
+  "moved": [
+   {
+    "guid": "2jajfEomI5xZdZ6e65RxTR",
+    "name": "Muro B · el que se desliza",
+    "moves_m": [
+     0.2,
+     0.0,
+     0.0
+    ],
+    "openings_that_go_with_it": 5
+   }
+  ],
+  "lose_their_hole": [
+   {
+    "model": "INS",
+    "guid": "1HzaPivDlQ3c_bfOmg$tES",
+    "name": "Tubería 21a · pierde su hueco",
+    "before": "made",
+    "now": "none"
+   },
+   {
+    "model": "INS",
+    "guid": "0L0qTSw78v1MYXvyd3Z896",
+    "name": "Tubería 21b · pierde parte de su hueco",
+    "before": "made",
+    "now": "tight",
+    "tight_mm": 80.0
+   }
+  ],
+  "keep_their_hole": [
+   {
+    "model": "INS",
+    "guid": "1rExQA_dijEkuuhx7diano",
+    "name": "Tubería 21c · conserva su hueco",
+    "before": "made",
+    "now": "made"
+   }
+  ],
+  "gain_a_hole": [
+   {
+    "model": "INS",
+    "guid": "1F2$kBqKI_w5mDSSudkR3p",
+    "name": "Tubería 21d · sin hueco, y luego lo tiene",
+    "before": "none",
+    "now": "made"
+   }
+  ],
+  "hole_left_without_use": [
+   {
+    "guid": "2cCGxIY3rxn3eleDDdqmoN",
+    "name": "Hueco 21a · se queda sin tubería"
+   }
+  ],
+  "hole_without_use_before_and_now": [
+   {
+    "guid": "0k9nH1rItmDm3DxwJQiw$J",
+    "name": "Hueco 21e · nunca tuvo nada"
+   }
+  ],
+  "hole_that_gets_use": [
+   {
+    "guid": "3Eh$SvP5ALJf0R7fubSrCH",
+    "name": "Hueco 21d · llega a su tubería al deslizarse"
+   }
+  ],
+  "rest": "los demás pares y aberturas son iguales en P01 y P02; los GlobalId, también"
+ },
+ "never": {
+  "rule": "La lista pairs está completa: cualquier otro par de servicio y muro o losa sobra. Todos los demás están a más de 0,25 m. Tampoco hay pares entre dos servicios.",
+  "pairs": [
+   {
+    "element": {
+     "model": "EST",
+     "guid": "3yFGLKrzwCz$u$2wQsNiVX",
+     "name": "Pilar 22 · redondo, atraviesa la losa sin hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "3zMjuf82ctPIFEkjvjpPUc",
+     "name": "Losa de cubierta"
+    },
+    "why": "Lo atraviesa de verdad y sin hueco (z 0,000 a 3,600; losa 3,000 a 3,200), pero es un pilar: no es una instalación (caso 22)."
+   },
+   {
+    "element": {
+     "model": "EST",
+     "guid": "3yFGLKrzwCz$u$2wQsNiVX",
+     "name": "Pilar 22 · redondo, atraviesa la losa sin hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "35LO1HpxeUdC2nF0BOkS$x",
+     "name": "Losa de suelo"
+    },
+    "why": "Se apoya en ella (0 justo) y es un pilar."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "3bZoy0_P$GPF$4kKDmDJh1",
+     "name": "Tubería 11 · pasa por el hueco de la puerta"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "08x3u3FYsMpBZ4lbhrbsoV",
+     "name": "Puerta 11 · la cruza una tubería"
+    },
+    "why": "La tubería sí cruza la hoja, pero una puerta no es un sitio donde se hagan huecos. El par bueno es con el Muro 11."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "0XQlp5XuiGkUkM82LdtFGh",
+     "name": "Aislamiento de la Tubería 18"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "1MMR4ylIQvaJkVl_iXAngX",
+     "name": "Muro A · el de casi todos los casos"
+    },
+    "why": "El aislamiento es parte de su tubería: cuenta en el par de la tubería, no aparte."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "1bvZ8m$8azfS12vwWjzki8",
+     "name": "Aislamiento de la Tubería 18b"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "1MMR4ylIQvaJkVl_iXAngX",
+     "name": "Muro A · el de casi todos los casos"
+    },
+    "why": "El aislamiento es parte de su tubería: cuenta en el par de la tubería, no aparte."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "3EmecUv2aLw4447z2WzN5c",
+     "name": "Reserva 06 · hueco pedido"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "1MMR4ylIQvaJkVl_iXAngX",
+     "name": "Muro A · el de casi todos los casos"
+    },
+    "why": "Es una petición de hueco, no algo que pasa."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "2lrTSdYt_nu1Paraf8mm$6",
+     "name": "Reserva 07 · hueco pedido, pequeño"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "1MMR4ylIQvaJkVl_iXAngX",
+     "name": "Muro A · el de casi todos los casos"
+    },
+    "why": "Es una petición de hueco, no algo que pasa."
+   },
+   {
+    "element": {
+     "model": "EST",
+     "guid": "3oVBhB$6VKTyTQ3ch5BGIp",
+     "name": "Muro C · dibujado por estructura, sin hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "0$htQOnR8idhohM9BWmDyN",
+     "name": "Muro C · dibujado por dos, hueco solo en arquitectura"
+    },
+    "why": "Es el mismo muro dibujado dos veces, en el mismo sitio."
+   },
+   {
+    "element": {
+     "model": "EST",
+     "guid": "2mfly3Z265ROg7dpo$joV0",
+     "name": "Muro D · dibujado por estructura, con hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "3B2p_HO8cH_J1tXzdS1Jke",
+     "name": "Muro D · dibujado por dos, hueco en los dos"
+    },
+    "why": "Es el mismo muro dibujado dos veces, en el mismo sitio."
+   },
+   {
+    "element": {
+     "model": "ARQ",
+     "guid": "07ghXuKrkdTFanbRvVvf_m",
+     "name": "Muro 20 · capa exterior, con hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "1veMYky45XLBMk7YV0wjC8",
+     "name": "Muro 20 · capa interior, sin hueco"
+    },
+    "why": "Son dos capas pegadas del mismo muro."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "3yqbdNyp2tPKzHvcxoyl0F",
+     "name": "Tubería 17 · muro de dos empresas, hueco en una"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "3B2p_HO8cH_J1tXzdS1Jke",
+     "name": "Muro D · dibujado por dos, hueco en los dos"
+    },
+    "why": "No se acercan: a más de 0,25 m."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "00T87mnGtGmQUA3u61iV4S",
+     "name": "Tubería 17b · muro de dos empresas, hueco en las dos"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "0$htQOnR8idhohM9BWmDyN",
+     "name": "Muro C · dibujado por dos, hueco solo en arquitectura"
+    },
+    "why": "No se acercan: a más de 0,25 m."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "0dfKlKDomrwYeR9OECaIgk",
+     "name": "Tubería 12 · losa con hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "35LO1HpxeUdC2nF0BOkS$x",
+     "name": "Losa de suelo"
+    },
+    "why": "No se acercan: a más de 0,25 m."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "1Beclx2Mfb4x3kw13JPHAz",
+     "name": "Tubería 12b · losa sin hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "35LO1HpxeUdC2nF0BOkS$x",
+     "name": "Losa de suelo"
+    },
+    "why": "No se acercan: a más de 0,25 m."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "1HzaPivDlQ3c_bfOmg$tES",
+     "name": "Tubería 21a · pierde su hueco"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "1MMR4ylIQvaJkVl_iXAngX",
+     "name": "Muro A · el de casi todos los casos"
+    },
+    "why": "No se acercan: a más de 0,25 m."
+   },
+   {
+    "element": {
+     "model": "INS",
+     "guid": "3bZoy0_P$GPF$4kKDmDJh1",
+     "name": "Tubería 11 · pasa por el hueco de la puerta"
+    },
+    "host": {
+     "model": "ARQ",
+     "guid": "07ghXuKrkdTFanbRvVvf_m",
+     "name": "Muro 20 · capa exterior, con hueco"
+    },
+    "why": "No se acercan: a más de 0,25 m."
+   }
+  ],
+  "not_service_holes": [
+   {
+    "guid": "187DDwMUEfdIJA5T$VqJKc",
+    "name": "Hueco 10 · puerta sin nada más"
+   },
+   {
+    "guid": "1N5YXTszD9TbD1Qyfrb35W",
+    "name": "Hueco 10b · ventana sin nada más"
+   },
+   {
+    "guid": "0qonMYNJJB216vNUbFGnGG",
+    "name": "Nicho 19 · no llega al otro lado"
+   },
+   {
+    "guid": "3Pefm4c8l3zgXJj_mKCZLB",
+    "name": "Hueco 11 · puerta con una tubería"
+   }
+  ]
+ }
+}

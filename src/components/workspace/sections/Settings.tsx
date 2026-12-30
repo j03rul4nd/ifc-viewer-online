@@ -3,29 +3,49 @@
 // these rows show the state and open Clerk's own flows, so nothing here stores
 // credentials. Design only — Save shows the confirmation without persisting.
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { NOTIFICATION_OPTIONS, SAMPLE_NOTIFICATIONS, type NotificationKey } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Head, Tabs, useSubTab, SettingGroup, SettingRow, Field, Toggle, Primary, Quiet, Danger, inputClass, Dialog } from '../ui'
+import { Head, Tabs, useSubTab, SettingGroup, SettingRow, Field, Toggle, Primary, Quiet, Danger, inputClass, Dialog, Skeleton } from '../ui'
+import { LOCALE_REGISTRY, type SupportedLocale } from '../../../i18n/registry'
+import { useLocale } from '../../../i18n/hooks/useLocale'
 import { useTx, rich } from '../i18n'
 import BrandSettings from './BrandSettings'
+import { page } from '../page'
+import { useRoundOn } from './round/on'
+import { useTh } from '../theirs/strings'
 import { loadPerson, savePerson } from '../../../lib/workspace/projects/gate'
 
 
+const Ours = page(() => import('./ours/Ours'))
 const TABS = [
   { id: 'profile', label: 'Profile' },
   { id: 'security', label: 'Sign-in & security' },
   { id: 'notifications', label: 'Notifications' },
   { id: 'preferences', label: 'Preferences' },
   { id: 'brand', label: 'Brand' },
+  { id: 'ours', label: 'How you work' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 /** Next to the user's own work only what is really kept: the rest is the design of an account they do not have yet. */
-const OWN_TABS: ReadonlyArray<(typeof TABS)[number]> = TABS.filter((t) => t.id === 'profile' || t.id === 'brand')
+const OWN_TABS: ReadonlyArray<(typeof TABS)[number]> = TABS.filter((t) => t.id === 'profile' || t.id === 'brand' || t.id === 'ours')
 
 function SavedNote({ show }: { show: boolean }) {
   const tx = useTx()
   return <span role="status" className="text-[12px]" style={{ color: 'var(--ok)', visibility: show ? 'visible' : 'hidden' }}>{tx("Saved")}</span>
+}
+
+/** The language of everything, here and in the viewer. Each one is written in itself: who cannot read the page finds theirs. */
+function LanguageRow() {
+  const tx = useTx(), { locale, setLocale } = useLocale()
+  return (
+    <SettingRow title={tx("Language")}>
+      {/* What is half written is kept, and the page is read again: some texts are only asked for once. */}
+      <select data-testid="settings-language" className={`${inputClass} !w-auto`} aria-label={tx("Language")} value={locale} onChange={(e) => { setLocale(e.target.value as SupportedLocale); location.reload() }}>
+        {LOCALE_REGISTRY.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.labelNative}</option>)}
+      </select>
+    </SettingRow>
+  )
 }
 
 /** With projects of their own: the one thing kept here for real, the name that signs tasks, issues and published deliveries. */
@@ -33,16 +53,15 @@ function OwnName() {
   const tx = useTx()
   const [stored, setStored] = useState(loadPerson), [name, setName] = useState(stored), [saved, setSaved] = useState(false)
   const save = () => { savePerson(name); const now = loadPerson(); setStored(now); setName(now); setSaved(now === name.trim().slice(0, 120)) }
+  const round = useRoundOn(), note = <SavedNote show={saved} />, keep = <Primary type="submit" disabled={name.trim() === stored}>{tx("Save changes")}</Primary>
   return (
     <SettingGroup title={tx("Profile")} tour="profile">
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim() !== stored) save() }}>
-        <div className="p-4 sm:p-5 max-w-[420px]">
+        <div className={round ? 'p-4 sm:px-5 flex flex-wrap items-end gap-3 [&>label]:flex-1 [&>label]:min-w-[200px] [&>label]:max-w-[360px]' : 'p-4 sm:p-5 max-w-[420px]'}>
           <Field label={tx("Full name")}><input className={inputClass} value={name} maxLength={120} autoComplete="name" onChange={(e) => { setName(e.target.value); setSaved(false) }} /></Field>
+          {round && <>{keep}{note}</>}
         </div>
-        <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3">
-          <SavedNote show={saved} />
-          <Primary type="submit" disabled={name.trim() === stored}>{tx("Save changes")}</Primary>
-        </div>
+        {!round && <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3">{note}{keep}</div>}
       </form>
     </SettingGroup>
   )
@@ -138,15 +157,11 @@ function Notifications() {
 
 function Preferences() {
   const tx = useTx()
-  const [p, setP] = useState({ language: 'en', units: 'metric', dates: 'iso', profile: 'auto', autoRetry: true, keepFixed: true })
+  const [p, setP] = useState({ units: 'metric', dates: 'iso', profile: 'auto', autoRetry: true, keepFixed: true })
   return (
     <>
       <SettingGroup title={tx("Display")}>
-        <SettingRow title={tx("Language")} detail={tx("Emails, invoices and certificates use it too.")}>
-          <select className={`${inputClass} !w-auto`} aria-label={tx("Language")} value={p.language} onChange={(e) => setP({ ...p, language: e.target.value })}>
-            {[['en', 'English'], ['es', 'Español'], ['ca', 'Català'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
-        </SettingRow>
+        <LanguageRow />
         <SettingRow title={tx("Units")}>
           <select className={`${inputClass} !w-auto`} aria-label={tx("Units")} value={p.units} onChange={(e) => setP({ ...p, units: e.target.value })}>
             <option value="metric">{tx("Metric (m, m², m³)")}</option><option value="imperial">{tx("Imperial (ft, ft², ft³)")}</option>
@@ -171,22 +186,24 @@ function Preferences() {
   )
 }
 
+const SuggestSetting = page(() => import('./all-work/SuggestSetting'))
 export default function Settings(props: SectionProps) {
-  const tx = useTx()
-  const tabs = props.data.own ? OWN_TABS : TABS
+  const tx = useTx(), { t } = useTh(), round = useRoundOn()
+  const tabs = (props.data.own ? OWN_TABS : TABS).filter((x) => x.id !== 'ours' || round).map((x) => (x.id === 'ours' ? { id: x.id, label: t('How you work') } : x))
   const [at, setTab] = useSubTab<Tab>('settings', TABS), tab = tabs.some((t) => t.id === at) ? at : 'profile'
   return (
     <>
       <Head title={tx("Settings")} sub={tx("Your account, sign-in and the defaults the tools start from.")} />
       <Tabs label={tx("Settings")} tabs={tabs} value={tab} onChange={setTab} />
-      {tab === 'profile' && (props.data.own ? <OwnName /> : <Profile {...props} />)}
+      {tab === 'profile' && (props.data.own ? <><OwnName /><SettingGroup title={tx("Display")}><LanguageRow />{round && <Suspense fallback={null}><SuggestSetting /></Suspense>}</SettingGroup></> : <Profile {...props} />)}
       {tab === 'security' && <Security {...props} />}
       {tab === 'notifications' && <Notifications />}
       {tab === 'preferences' && <Preferences />}
       {tab === 'brand' && <BrandSettings plan={props.data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => props.actions.go(s as never)} />}
-      {tab === 'profile' && (
+      {tab === 'ours' && round && <Suspense fallback={<Skeleton rows={5} />}><Ours go={(to) => setTab(to as Tab)} /></Suspense>}
+      {tab === 'profile' && !props.data.local && (
         <SettingGroup title={tx("Leaving")} tone="danger" tour="leaving">
-          {!props.data.own && <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
+          {(!props.data.own || props.data.server) && <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
             <Quiet onClick={() => props.actions.go('billing')}>{tx("Go to billing")}</Quiet>
           </SettingRow>}
           <SettingRow title={tx("Delete your account and data")} detail={tx("Everything we hold about you, after a 14-day grace period.")}>

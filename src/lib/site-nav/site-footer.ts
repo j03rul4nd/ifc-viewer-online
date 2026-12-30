@@ -11,6 +11,7 @@ import { solibriPath, toolLandings } from '../localized-landings'
 import { LANG_NAMES, NAV_COPY, NAV_LANGS, type NavLang } from './copy'
 import { asNavLang, homePath, siteNav } from './site-nav'
 import { FOOTER_COPY } from './footer-copy'
+import { withdrawalLabel, withdrawalPath } from '../withdrawal/withdrawal-paths'
 import SIZES from './elevations.json'
 
 export const REPO = 'https://github.com/j03rul4nd/ifc-viewer-online'
@@ -34,10 +35,12 @@ export interface FooterOptions {
   langs?: Array<{ code: string; href: string }>
   /** Pages about the same subject, only on this page's footer. */
   related?: FooterLink[]
+  /** On the legal pages: the way to withdraw from a purchase. */
+  withdrawal?: boolean
 }
 
 /** The columns of the footer. The menu's own links, plus the pages it has no room for. */
-export function footerColumns(l: NavLang): Array<{ label: string; links: FooterLink[] }> {
+export function footerColumns(l: NavLang, withdrawal = false): Array<{ label: string; links: FooterLink[] }> {
   const nav = siteNav(l), n = NAV_COPY[l], c = FOOTER_COPY[l], home = homePath(l)
   const [product, solutions, resources] = nav.groups
   const tools = toolLandings(l).filter((t) => t.key !== 'editor').map((t) => ({ href: `/${t.path}`, label: t.label }))
@@ -47,11 +50,12 @@ export function footerColumns(l: NavLang): Array<{ label: string; links: FooterL
     { label: resources.label, links: [...resources.links, ...(l === 'en' ? [{ href: '/ebook/', label: 'IFC delivery handbook' }] : [])] },
     { label: c.project, links: [
       { href: REPO, label: c.source }, { href: '/llms.txt', label: 'llms.txt' },
-      { href: '/privacy/', label: c.privacy }, { href: '/terms/', label: c.terms } ] },
+      { href: '/privacy/', label: c.privacy }, { href: '/terms/', label: c.terms },
+      ...(withdrawal ? [{ href: withdrawalPath(l), label: withdrawalLabel(l) }] : []) ] },
   ]
 }
 
-export function siteFooterHtml(lang: string, { langs = [], related = [] }: FooterOptions = {}): string {
+export function siteFooterHtml(lang: string, { langs = [], related = [], withdrawal = false }: FooterOptions = {}): string {
   const l = asNavLang(lang), c = FOOTER_COPY[l], home = homePath(l)
   const metres = (n: number) => `${n.toLocaleString(l, { maximumFractionDigits: n < 100 ? 1 : 0 })} m`
   const a = (x: FooterLink) => `<a href="${esc(x.href)}"${x.lang ? ` hreflang="${x.lang}" lang="${x.lang}"` : ''}${/^https?:/.test(x.href) ? ' rel="noopener noreferrer"' : ''}>${esc(x.label)}</a>`
@@ -72,7 +76,7 @@ export function siteFooterHtml(lang: string, { langs = [], related = [] }: Foote
         </ul>
       </section>
       <nav class="sf-cols" aria-label="${esc(c.nav)}">
-        ${footerColumns(l).map((g) => `<div><p class="sf-g">${esc(g.label)}</p><ul>${g.links.map((x) => `<li>${a(x)}</li>`).join('')}</ul></div>`).join('\n        ')}
+        ${footerColumns(l, withdrawal).map((g) => `<div><p class="sf-g">${esc(g.label)}</p><ul>${g.links.map((x) => `<li>${a(x)}</li>`).join('')}</ul></div>`).join('\n        ')}
       </nav>${related.length ? `
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">${esc(c.related)}</p><ul>${related.map((x) => `<li>${a(x)}</li>`).join('')}</ul></nav>` : ''}${here.length > 1 ? `
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">${esc(NAV_COPY[l].language)}</p><ul>${here.map((x) => `<li>${x.code === l ? `<span lang="${l}" aria-current="true">${LANG_NAMES[l]}</span>` : a({ href: x.href, label: LANG_NAMES[x.code as NavLang], lang: x.code })}</li>`).join('')}</ul></nav>` : ''}

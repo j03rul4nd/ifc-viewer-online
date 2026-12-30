@@ -63,7 +63,7 @@ describe('WelcomeView (T-440)', () => {
     for (const l of LANGS) {
       const w = read(l)
       expect(keysOf(w).sort(), l).toEqual(en)
-      expect(w.founder, l).toContain('{{pct}}')
+      expect(w.founder, `${l}: the offer comes from founder-terms.ts`).toBeUndefined()
     }
   })
 })

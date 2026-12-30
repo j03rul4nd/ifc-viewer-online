@@ -11,10 +11,10 @@
   },
   "peaks": {
     "open": "Identifier les sommets d'une photo",
-    "heic": "Les photos HEIC ne sont pas encore prises en charge. Exportez la photo en JPEG (Partager → Enregistrer en JPEG, ou Appareil photo → Formats → Le plus compatible) et réessayez.",
-    "noGps": "Cette photo n'a pas de position GPS. Prenez-la avec la localisation activée, en JPEG.",
+    "cannotOpen": "Cette photo n'a pas pu s'ouvrir. Elle est peut-être endommagée : copiez-la de nouveau depuis le téléphone.",
+    "noGps": "Cette photo n'a pas de position GPS. Prenez-la avec la localisation activée.",
     "noSky": "Aucune ligne de ciel nette dans cette photo.",
-    "pick": "Choisir une photo de montagne (JPEG avec GPS)",
+    "pick": "Choisir une photo de montagne (avec GPS)",
     "working": "Lecture de l'horizon…",
     "labels": "Noms des sommets",
     "fit": "Correspondance",

@@ -153,6 +153,14 @@ describe('PDF on F8', () => {
     expect(rec.texts).toContain(textTh.title)
   })
 
+  it('says what was not compared, in the PDF and in the Excel, and nothing more when all was', async () => {
+    const rec = recorder(), left = { title: 'Not compared', lines: ['Without a shape that can be measured: 7'] }
+    await revisionToPdf(diff, {}, text, { createCanvas: rec.make, loadImage: async () => null, left, noPicture: 'No picture here.' })
+    expect(rec.texts).toEqual(expect.arrayContaining(['Not compared', left.lines[0], 'No picture here.'])); expect(rec.texts).not.toContain(text.noCapture)
+    const { Workbook } = await import('exceljs'), cells = async (l?: typeof left): Promise<string[]> => { const wb = new Workbook(); await wb.xlsx.load((await revisionToXlsx(diff, text, l)).buffer as ArrayBuffer); const out: string[] = []; wb.worksheets[0].eachRow((r) => out.push(String(r.getCell(1).value))); return out }
+    expect(await cells(left)).toEqual(expect.arrayContaining(['Not compared', left.lines[0]])); expect(await cells()).not.toContain('Not compared')
+  })
+
   it('draws the client logo on the cover only when one is set', async () => {
     const loaded: string[] = []
     const loadImage = async (src: string) => { loaded.push(src); return { width: 600, height: 200 } as unknown as ImageBitmap }
@@ -260,13 +268,19 @@ describe('BCF 3.0 on F8', () => {
       const markup = strFromU8(files[`${t.guid}/markup.bcf`])
       expect(markup).toContain('<Snapshot>snapshot_0.png</Snapshot>')
       const vp = strFromU8(files[`${t.guid}/viewpoint_0.bcfv`])
-      expect(vp).toMatch(/<Selection>[\s\S]*<\/Selection>\s*<Coloring>/)
+      expect(vp).toMatch(/<Selection>[\s\S]*<\/Selection>\s*<Visibility DefaultVisibility="true" \/>\s*<Coloring>/)
       expect(vp).toContain(`Color="${CHANGE_KIND_BCF_COLOR[c!.kind]}"`)
       const gid = c!.kind === 'removed' ? c!.match.baseGlobalIds[0] : c!.match.headGlobalIds[0]
       expect(vp).toContain(`IfcGuid="${gid}"`)
       expect(vp).toContain('<PerspectiveCamera>')
       expect(files[`${t.guid}/snapshot_0.png`][1]).toBe(0x50) // 'P' of \x89PNG
     }
+  })
+
+  it('is 2.1 when asked, with the components straight under the colour', () => {
+    const { bytes, topics } = revisionChangesToBcfZip(diff, { author: 'a', sentence: text.sentence }, {}, new Date('2026-11-13T10:00:00Z'), '2.1'), files = unzipSync(bytes)
+    expect(strFromU8(files['bcf.version'])).toContain('VersionId="2.1"')
+    for (const t of topics) { const vp = strFromU8(files[`${t.guid}/viewpoint_0.bcfv`]); expect(vp).toMatch(/<Color Color="[0-9A-F]{6}">\s*<Component IfcGuid=/); expect(vp).not.toContain('<AspectRatio>') }
   })
 
   it('keeps a valid camera when a change has no capture', () => {

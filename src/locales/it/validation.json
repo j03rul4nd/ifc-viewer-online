@@ -538,11 +538,13 @@
     "offer": "Verifica ogni consegna dei subappaltatori con questi requisiti prima di accettarla.",
     "product": "Controllo consegne IFC (accesso anticipato)",
     "cta": "Configura il controllo consegne",
-    "emailLabel": "Oppure lascia la tua email per l'accesso anticipato:",
-    "submit": "Richiedi accesso",
-    "thanks": "Grazie, ti scriveremo per l'accesso anticipato.",
+    "emailLabel": "Project apre a gennaio. Lascia la tua email e ti avvisiamo:",
+    "submit": "Avvisatemi",
+    "thanks": "Grazie. Ti scriveremo all'apertura.",
     "error": "Impossibile salvare. Riprova.",
-    "dismiss": "Chiudi"
+    "dismiss": "Chiudi",
+    "price": "Incluso in Project: {{price}} al mese per la tua azienda, con tutti i suoi progetti.",
+    "call": "Prenota una chiamata"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} dall'ultima verifica",
@@ -551,10 +553,7 @@
     "firstRun": "Verifica salvata per {{project}}. Controlla la prossima versione per vedere l'andamento.",
     "deviceOnly": "Solo questo dispositivo",
     "deviceOnlyTitle": "Salvato in questo browser. Non viene caricato nulla.",
-    "synced": "Sincronizzato",
-    "offer": "Conserva questa cronologia su tutti i tuoi dispositivi. Gratis.",
-    "offerCta": "Accedi",
-    "offerDismiss": "Non ora"
+    "synced": "Sincronizzato"
   },
   "autoFix": {
     "headline_one": "Questo modello ha {{count}} problema per cui potrebbero restituirtelo",
@@ -565,26 +564,13 @@
     "fixAll": "Correggi tutto + certificato pronto da inviare",
     "packTitle": "Il pack «correggi tutto»",
     "packBody": "Un IFC corretto, un certificato PDF con il tuo logo e un link verificabile che il tuo cliente può aprire. Apre a gennaio 2027.",
-    "anchor": "Lo stesso in Solibri: da 1.428 €/anno",
-    "reserve": "Avvisami / prenota il mio pack",
+    "anchor": "In Solibri la verifica dei modelli parte da Essential, 1.428 €/anno",
+    "reserve": "Avvisami",
     "emailPlaceholder": "tu@azienda.it",
     "consent": "Accetto di ricevere un'email quando il pack apre. Posso annullare l'iscrizione in qualsiasi momento.",
     "done": "Fatto. Ti scriveremo all'apertura.",
     "error": "Impossibile salvare. Riprova.",
     "dismiss": "Nascondi"
-  },
-  "founder": {
-    "title": "Prezzo fondatore",
-    "offer": "Pro apre a gennaio 2027. Lascia la tua email e ti teniamo il −30 % per il primo anno.",
-    "placeholder": "tu@azienda.com",
-    "emailLabel": "Email",
-    "submit": "Tieni il mio prezzo",
-    "thanks": "Fatto — il tuo prezzo fondatore è riservato. Ti scriveremo quando apre Pro.",
-    "already": "Sei già in lista — il tuo prezzo fondatore è riservato.",
-    "error": "Impossibile salvare. Riprova.",
-    "disabled": "Le iscrizioni non sono aperte su questo sito al momento.",
-    "consent": "Usiamo questa email solo per avvisarti quando apre Pro. Disiscrizione con un clic.",
-    "aria": "Offerta prezzo fondatore"
   },
   "brandLogo": {
     "title": "Il tuo logo nei report",

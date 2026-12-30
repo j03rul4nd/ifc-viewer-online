@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: 'Preis',
         h2: 'Ein Preis, alle Projekte',
         rows: [
-          ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), 150 Prüfungen im Monat, Projekthistorie und geteilte Berichte'],
+          ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), unbegrenzte Prüfungen im Browser, Projekthistorie und geteilte Berichte'],
           'founder',
           ['Lieferanten', '0 €', 'Sie prüfen im Browser ohne Konto. Genau darum geht es.'],
         ],
-        after: 'Heute wird nichts berechnet: Der Early Access ist während der Pilotphase kostenlos. Preise zzgl. MwSt. Alle Pläne unter [Preise](pricing).',
+        after: 'Heute wird nichts berechnet: Der Early Access ist während der Pilotphase kostenlos. Die Preise enthalten die MwSt. Alle Pläne unter [Preise](pricing).',
       },
       objections: {
         label: 'Einwände',
@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Prüfungen laufen lokal im Browser: Die IFC-Datei wird dafür nicht hochgeladen.',
           'Hosting in der EU und DSGVO-konforme Analyse ohne Cookies.',
           'Auftragsverarbeitungsvertrag für Pilotprojekte auf Anfrage.',
-          'Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 30 Tage behalten.',
+          'Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 90 Tage behalten.',
           'IDS 1.0 und BCF, offene Standards von buildingSMART, also kein Lock-in.',
         ],
       },
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['5er-Paket', '{{price.report.pack5}}', 'Fünf Berichte, einlösbar innerhalb von 12 Monaten'],
           ['Pro', '{{price.pro.monthly}} / Monat ({{price.pro.perMonthYearly}} bei jährlicher Abrechnung)', 'Wenn Sie jede Woche liefern: gespeicherte Projekte, Berichte mit eigenem Branding und große Dateien'],
         ],
-        after: 'Heute wird nichts berechnet: Der gehostete Bericht ist im Early Access. Preise zzgl. MwSt. Alle Pläne unter [Preise](pricing).',
+        after: 'Heute wird nichts berechnet: Der gehostete Bericht ist im Early Access. Die Preise enthalten die MwSt. Alle Pläne unter [Preise](pricing).',
       },
       objections: {
         label: 'Einwände',

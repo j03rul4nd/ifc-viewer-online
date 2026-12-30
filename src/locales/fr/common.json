@@ -270,7 +270,7 @@
     "welcome": "C’est fait ! Je garde chaque validation pour vous.",
     "signin": "Bon retour ! Connectez-vous et je récupère votre historique.",
     "signup": "Créez votre compte et je me souviendrai de chaque modèle que vous vérifiez.",
-    "proPitch": "Pro garde votre historique, synchronise vos règles et met votre logo sur les rapports.",
+    "proPitch": "Pro garde votre historique, synchronise vos règles et met votre logo sur les certificats vérifiables.",
     "proLater": "Pas de souci, le viewer gratuit reste gratuit.",
     "newsPrompt": "Je n’écris que quand ça vaut le coup.",
     "emailThanks": "Merci ! Vous êtes sur la liste.",
@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Ce lien apporte des données d'autres serveurs",
+    "titleMine": "Cette scène apporte des données d’autres serveurs",
     "body": {
       "layers": "Pour afficher ses couches de données, des données seront demandées à ces serveurs :",
       "layersUrl": "Pour afficher ses couches de données, sa configuration sera lue sur ce serveur, puis sur les serveurs que cette configuration indique :",

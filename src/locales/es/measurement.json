@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} mediciones",
     "emptyShort": "Todavía no hay mediciones",
     "empty": "Elige una herramienta y haz clic en el modelo. Los puntos se enganchan a vértices, puntos medios y aristas.",
-    "shortcutHint": "M abre este panel · 1–5 cambian de herramienta",
+    "shortcutHint": "M abre este panel · 1–6 cambian de herramienta",
     "settings": "Unidades y enganche",
     "close": "Cerrar"
   },
@@ -430,7 +430,9 @@
   },
   "offer": {
     "logo": "Envía el próximo con el logo de tu empresa.",
-    "cta": "Ver Project",
-    "dismiss": "Cerrar"
+    "cta": "Ver Proyecto",
+    "dismiss": "Cerrar",
+    "price": "Proyecto, {{price}} al mes por empresa.",
+    "soon": "El plan Proyecto abre en enero."
   }
 }

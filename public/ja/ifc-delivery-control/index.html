@@ -315,6 +315,8 @@
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts td strong { white-space: normal; }
+      .price-line div { flex-wrap: wrap; }
       table.facts tbody th { padding-bottom: 2px; }
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
@@ -732,12 +734,12 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>ひとつの料金で、すべてのプロジェクト</h2>
         <div class="table-wrap"><table class="facts">
           <tbody>
-            <tr><th scope="row">Project</th><td><strong>月額 €149（年払いで €119）</strong></td><td>5席、協力会社リンク無制限（協力会社は席に含まれません）、月150回のチェック、プロジェクト履歴と共有報告書</td></tr>
+            <tr><th scope="row">Project</th><td><strong>月額 €149（年払いで €119）</strong></td><td>5席、協力会社リンク無制限（協力会社は席に含まれません）、ブラウザーでのチェックは無制限、プロジェクト履歴と共有報告書</td></tr>
             <tr data-founder><th scope="row">創業者特典</th><td><strong>Pro またはプロジェクトの初年度が −30 %。</strong></td><td>年払いのみ、先着 50 件の購入まで、または 2027 年 1 月 31 日 まで（いずれか早い方）。</td></tr>
             <tr><th scope="row">協力会社</th><td><strong>0 €</strong></td><td>アカウント不要でブラウザから確認できます。それが要点です。</td></tr>
           </tbody>
         </table></div>
-        <p class="after">現在お支払いは発生しません。パイロット期間中のアーリーアクセスは無料です。価格は税抜です。全プランは<a href="/ja/pricing/?role=receive">料金</a>をご覧ください。</p>
+        <p class="after">現在お支払いは発生しません。パイロット期間中のアーリーアクセスは無料です。価格は税込です。全プランは<a href="/ja/pricing/?role=receive">料金</a>をご覧ください。</p>
       </div>
     </section>
 
@@ -764,7 +766,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">処理</th><td>確認はブラウザ内でローカルに実行され、IFCファイルはアップロードされません。</td></tr>
             <tr><th scope="row">ホスティング</th><td>EU内でのホスティングと、Cookieを使わないGDPR準拠の分析。</td></tr>
             <tr><th scope="row">契約</th><td>パイロットではご要望に応じてデータ処理契約を締結します。</td></tr>
-            <tr><th scope="row">アカウント</th><td>パイロット参加にカードは不要。いつでも退会でき、履歴は30日間保持されます。</td></tr>
+            <tr><th scope="row">アカウント</th><td>パイロット参加にカードは不要。いつでも退会でき、履歴は90日間保持されます。</td></tr>
             <tr><th scope="row">標準</th><td>IDS 1.0とBCFはbuildingSMARTのオープン標準で、ロックインはありません。</td></tr>
             <tr><th scope="row">ライセンス</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
           </tbody>
@@ -877,10 +879,11 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
 var sent=window.__offerEvents=[];
-function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
-  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local())return;
+function track(n,p){var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
+  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local()||bot())return;
   try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');track('landing_viewed',{});
 

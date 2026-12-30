@@ -40,7 +40,6 @@ import * as Icons from '../Icons'
 import { MobileSheet } from './MobileSheet'
 import { FloodValidationSlot } from '../../features/flood/ui/FloodValidationSlot'
 import { MobileActionSheet, type SheetAction } from './MobileActionSheet'
-import FounderEmailCard from '../pricing/FounderEmailCard'
 import ProjectMemoryBar from '../ProjectMemoryBar'
 import {
   SheetHeaderBar, ScoreHero, StatPill, PrimaryCTA, Chip, Segmented, Strip,
@@ -58,6 +57,12 @@ export interface ValidationMobileVM {
   /** Verified "Fix all" outcome (FixResultSummary, compact); null when idle. */
   verifiedFixSummary?: React.ReactNode
   result: ValidationResult | null
+  /** The result behind the headline score: one model's own, or all together. */
+  shown: ValidationResult | null
+  /** Several models loaded: what the score covers (a file, or "N models"). */
+  scopeLabel: string | null
+  /** Several models loaded: the one `runDiff` is about. */
+  runDiffModel?: string
   stats?: { total: number; errors: number; warnings: number; info: number }
   displayScore: number | null
   coverage?: ValidationCoverage
@@ -155,7 +160,7 @@ function gradeKey(s: number): 'excellent' | 'good' | 'fair' | 'poor' | 'critical
 export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobileVM; open: boolean }) {
   const { t } = useTranslation('validation')
   const {
-    language, result, stats, displayScore, coverage, coverageIncomplete, contributions, bench,
+    language, result, shown, scopeLabel, runDiffModel, stats, displayScore, coverage, coverageIncomplete, contributions, bench,
     issues, orderedGroups, filtered, filters, setFilters, search, setSearch,
     modelFilter, setModelFilter, sceneModels, isRunning, progress, validationStatus, validationError,
     hasModel, needsIfc = false, autoFixableCount, pendingFixIds, mutedCount, unmuteAll, runDiff,
@@ -299,12 +304,13 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                 grade={grade}
                 subtitle={
                   <span className="flex items-center gap-1.5 flex-wrap">
-                    {result.qualityScore != null && benchmarkReady(bench) && (
-                      <span style={{ color: result.qualityScore >= bench!.avg ? 'var(--ok)' : 'var(--text-dim)' }}>
-                        {result.qualityScore >= bench!.avg ? '↑' : '↓'} {t('summary.vsAvg', { avg: bench!.avg })}
+                    {scopeLabel && <span className="truncate max-w-[180px]">{scopeLabel}</span>}
+                    {shown?.qualityScore != null && benchmarkReady(bench) && (
+                      <span style={{ color: shown.qualityScore >= bench!.avg ? 'var(--ok)' : 'var(--text-dim)' }}>
+                        {shown.qualityScore >= bench!.avg ? '↑' : '↓'} {t('summary.vsAvg', { avg: bench!.avg })}
                       </span>
                     )}
-                    {result.durationMs != null && <span className="text-[var(--text-faint)]">· {result.durationMs}ms</span>}
+                    {shown?.durationMs != null && <span className="text-[var(--text-faint)]">· {shown.durationMs}ms</span>}
                   </span>
                 }
                 stats={
@@ -323,7 +329,6 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                 {needsIfc ? needsIfcText() : !hasModel ? t('empty.noModelDesc') : t('empty.modelReadyDesc')}
               </div>
             )}
-            {result && !busy && <FounderEmailCard score={result.qualityScore} surface="mobile" />}
 
             {/* Run + profile */}
             <div className="px-4 pt-1 pb-3 flex flex-col gap-2.5">
@@ -365,7 +370,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   tone={runDiff.scoreDelta > 0 ? 'ok' : runDiff.scoreDelta < 0 ? 'danger' : 'info'}
                   onDismiss={() => setRunDiffDismissed(true)}
                 >
-                  {t('runDiff.summary', { resolved: runDiff.resolved, added: runDiff.added })}
+                  {runDiffModel ? `${runDiffModel}: ` : ''}{t('runDiff.summary', { resolved: runDiff.resolved, added: runDiff.added })}
                   {runDiff.partial ? ` · ${t('runDiff.partial', partialText(runDiff.partial))}` : ''}
                   {runDiff.scoreDelta !== 0 ? ` · ${t('runDiff.scoreDelta', { delta: `${runDiff.scoreDelta > 0 ? '+' : ''}${runDiff.scoreDelta}` })}` : ''}
                 </Strip>

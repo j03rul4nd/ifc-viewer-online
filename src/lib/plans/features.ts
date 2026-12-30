@@ -4,11 +4,13 @@
 // To ship one: build it, set status to 'live'. Screens and landings follow.
 
 import type { IntegrationDef, PaidFeatureDef, PlanKey } from './types'
+import { PRO_CONVERT_MAX_MB, PRO_CONVERT_PER_MONTH, proConversionLive } from './conversion-limits'
 
 export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
   // ── Pro ──
-  { id: 'large_files', code: 'P1', family: 'files', plan: 'pro', status: 'soon', server: true, section: 'jobs',
-    title: 'Large files on our servers', pitch: 'Server conversion and checks for IFC files up to 150 MB on EU servers, then they open in your browser like any other. Bigger conversions: coming.' },
+  // Live only from the day Pro is on sale (conversion-limits.ts).
+  { id: 'large_files', code: 'P1', family: 'files', plan: 'pro', status: proConversionLive() ? 'live' : 'soon', server: true, section: 'jobs',
+    title: 'Large files on our servers', pitch: `Server conversion of IFC files up to ${PRO_CONVERT_MAX_MB} MB, ${PRO_CONVERT_PER_MONTH} a month, then they open in your browser like any other.` },
   { id: 'cloud_projects', code: 'P2', family: 'files', plan: 'pro', status: 'preview', server: true, section: 'projects',
     title: 'Projects saved in the EU', pitch: '20 GB of cloud storage with versions that are never overwritten. Reopen from any computer.' },
   { id: 'client_link', code: 'P3', family: 'sharing', plan: 'pro', status: 'soon', server: true, section: 'projects',

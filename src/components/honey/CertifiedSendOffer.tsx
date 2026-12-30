@@ -1,17 +1,14 @@
 // ─── "Are you going to send it?" offer (50-honey-funnel, Momento 3) ───────────
 // Inline, dismissible, non-blocking. Rendered next to Share / Export report /
 // Export IFC only after the user has clicked it, so the action itself is never
-// delayed. Once per session per surface; never forces login.
+// delayed. Never forces login.
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
-import { trackHoney, trackPaidIntent } from '../../lib/honey/events'
-import { versionOfferSurface } from '../../lib/honey/version-match'
-import {
-  CERTIFIED_SEND_FEATURE, CERTIFIED_SEND_SOURCE, canShowCertifiedSend,
-  noteCertifiedSendDismissed, noteCertifiedSendShown, type SendSurface,
-} from '../../lib/honey/certified-send'
+import { trackHoney } from '../../lib/honey/events'
+import { usePaidNotice } from './usePaidNotice'
+import { CERTIFIED_SEND_FEATURE, CERTIFIED_SEND_SOURCE, type SendSurface } from '../../lib/honey/certified-send'
 import { subscribeEmail } from '../../lib/subscribe'
 
 type Phase = 'offer' | 'form' | 'sending' | 'done' | 'error' | 'closed'
@@ -21,19 +18,13 @@ export default function CertifiedSendOffer({ surface: where, className = '' }: {
   const status = useCloudAccountStore((s) => s.status)
   const accountEmail = useCloudAccountStore((s) => s.email)
   const signedIn = status === 'signed-in' && !!accountEmail
-  // Decided once at mount: marking it shown must not hide it on the next render.
-  const [allowed] = useState(() => canShowCertifiedSend(where, versionOfferSurface()))
+  // The export ones are drawn inside the export dialog itself.
+  const notice = usePaidNotice('certified_send', { ready: true, hosted: where !== 'share' })
   const [phase, setPhase] = useState<Phase>('offer')
   const [email, setEmail] = useState('')
   const [consent, setConsent] = useState(false)
 
-  useEffect(() => {
-    if (!allowed) return
-    noteCertifiedSendShown(where)
-    trackHoney('certified_send_shown', { surface: where, signed_in: signedIn })
-  }, [allowed]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (!allowed || phase === 'closed') return null
+  if (!notice.open || phase === 'closed') return null
 
   const send = async (to: string): Promise<void> => {
     setPhase('sending')
@@ -41,17 +32,16 @@ export default function CertifiedSendOffer({ surface: where, className = '' }: {
     const r = await subscribeEmail(to, CERTIFIED_SEND_SOURCE, i18n.language.slice(0, 2), {
       surface: where, interest: 'certified_send', consent: signedIn ? undefined : t('consent'),
     })
+    if (r.ok || r.already) notice.answered()
     setPhase(r.ok || r.already || r.disabled ? 'done' : 'error')
   }
   const reserve = (): void => {
-    trackPaidIntent(CERTIFIED_SEND_FEATURE)
-    trackHoney('certified_send_accepted', { surface: where })
+    notice.clicked()
     if (signedIn) void send(accountEmail!)
     else setPhase('form')
   }
   const dismiss = (): void => {
-    noteCertifiedSendDismissed()
-    trackHoney('certified_send_dismissed', { surface: where })
+    notice.close()
     setPhase('closed')
   }
 

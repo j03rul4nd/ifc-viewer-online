@@ -3,7 +3,10 @@
 // Result everywhere (D-12), bearer token attached, envelope codes mapped.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApiKey, createCheckout, getEntitlement, getFounderStatus, listApiKeys, parseFounderStatus, revokeApiKey } from './account-client'
+import { SUPPORTED_LOCALES } from '../../i18n/registry'
+import { rememberBillingLang } from '../billing/billing-lang'
+import { liveCheckoutProvider } from '../pricing/checkout-provider'
+import { claimPurchase, createApiKey, createCheckout, createGuestCheckout, getEntitlement, getFounderStatus, listApiKeys, parseFounderStatus, revokeApiKey } from './account-client'
 
 const API_URL = 'https://api.example.test'
 let fetchSpy: ReturnType<typeof vi.fn>
@@ -117,6 +120,26 @@ describe('account-client billing (T-492)', () => {
     expect(JSON.parse(init.body)).toEqual({ plan: 'report', pack: 'single' })
   })
 
+  it('both checkouts carry the language of the purchase; without one, no field', async () => {
+    const m = new Map<string, string>()
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => m.set(k, v) })
+    fetchSpy.mockImplementation(async () => jsonResponse(200, { url: 'https://checkout.stripe.com/x' }))
+    const sent = () => JSON.parse(String((fetchSpy.mock.lastCall![1] as RequestInit).body)) as unknown
+    await createGuestCheckout('year'); expect(sent()).toEqual({ interval: 'year' })
+    expect(SUPPORTED_LOCALES.slice().sort()).toEqual(['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])
+    for (const lang of SUPPORTED_LOCALES) {
+      rememberBillingLang(`${lang}-XX`)
+      await createGuestCheckout('month'); expect(sent()).toEqual({ interval: 'month', lang })
+      await createCheckout('tok', { plan: 'pro', interval: 'year' }); expect(sent()).toEqual({ plan: 'pro', interval: 'year', lang })
+      await createCheckout('tok', { plan: 'project', interval: 'year' }); expect(sent()).toEqual({ plan: 'project', interval: 'year', projects: 1, lang })
+    }
+    // The workspace dialog: the language on screen, not the one of an earlier purchase.
+    const redirect = vi.fn()
+    void liveCheckoutProvider({ getToken: async () => 'tok', createCheckout, lang: () => 'ja', redirect }).start({ kind: 'plan', plan: 'pro', period: 'yearly' }, {}, {} as never)
+    await vi.waitFor(() => expect(redirect).toHaveBeenCalled())
+    expect(sent()).toMatchObject({ plan: 'pro', lang: 'ja' })
+  })
+
   it('founder status: validated, cached 60 s, null on anything odd', async () => {
     expect(parseFounderStatus({ open: true, remaining: 12.7, closesOn: '2027-01-31T22:59:59Z' })).toEqual({ open: true, remaining: 12, closesOn: '2027-01-31' })
     expect(parseFounderStatus({ open: 'yes', remaining: 1, closesOn: '2027-01-31' })).toBeNull()
@@ -135,4 +158,15 @@ describe('account-client billing (T-492)', () => {
     const down = vi.fn(async () => { throw new Error('offline') })
     expect(await getFounderStatus({ fetchImpl: down as unknown as typeof fetch, now: 2_000_000, fresh: true })).toBeNull()
   })
+})
+
+it('a claim says what is known of the purchase: the token, the session, both or neither', async () => {
+  fetchSpy.mockImplementation(async () => jsonResponse(200, { claimed: false }))
+  await claimPurchase('jwt', 'tok', 'cs_test_1')
+  await claimPurchase('jwt', null, 'cs_test_1')
+  await claimPurchase('jwt', 'tok')
+  await claimPurchase('jwt')
+  expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).body))
+    .toEqual(['{"token":"tok","sessionId":"cs_test_1"}', '{"sessionId":"cs_test_1"}', '{"token":"tok"}', undefined])
+  expect(fetchSpy.mock.calls.every(([url]) => url === `${API_URL}/billing/claim`)).toBe(true)
 })

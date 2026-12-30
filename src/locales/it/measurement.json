@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} misurazioni",
     "emptyShort": "Ancora nessuna misurazione",
     "empty": "Scegli uno strumento qui sopra e clicca sul modello. I punti si agganciano a vertici, punti medi e spigoli.",
-    "shortcutHint": "M apre questo pannello · 1–5 cambiano strumento",
+    "shortcutHint": "M apre questo pannello · 1–6 cambiano strumento",
     "settings": "Unità e aggancio",
     "close": "Chiudi"
   },
@@ -430,7 +430,9 @@
   },
   "offer": {
     "logo": "Invia il prossimo con il logo della tua azienda.",
-    "cta": "Vedi Project",
-    "dismiss": "Chiudi"
+    "cta": "Vedi Progetto",
+    "dismiss": "Chiudi",
+    "price": "Progetto, {{price}} al mese per la tua azienda.",
+    "soon": "Il piano Progetto apre a gennaio."
   }
 }

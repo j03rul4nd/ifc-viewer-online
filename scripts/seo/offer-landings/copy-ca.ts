@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: 'Preu',
         h2: 'Un preu, tots els projectes',
         rows: [
-          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), 150 comprovacions al mes, historial del projecte i informes compartits'],
+          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), comprovar al navegador sense límit, historial del projecte i informes compartits'],
           'founder',
           ['Proveïdors', '0 €', 'Comproven al navegador sense compte. Aquesta és la idea.'],
         ],
-        after: 'Avui no es cobra res: l’accés anticipat és gratuït mentre fem els pilots. Preus sense IVA. Vegeu tots els plans a [preus](pricing).',
+        after: 'Avui no es cobra res: l’accés anticipat és gratuït mentre fem els pilots. Els preus inclouen IVA. Vegeu tots els plans a [preus](pricing).',
       },
       objections: {
         label: 'Objeccions',
@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Les comprovacions s’executen localment al navegador: el fitxer IFC no es puja per comprovar-lo.',
           'Allotjament a la UE i analítica sense galetes que prioritza l’RGPD.',
           'Contracte d’encàrrec de tractament a petició per als pilots.',
-          'Sense targeta per entrar al pilot; podeu sortir quan vulgueu i conservar l’historial 30 dies.',
+          'Sense targeta per entrar al pilot; podeu sortir quan vulgueu i conservar l’historial 90 dies.',
           'IDS 1.0 i BCF, estàndards oberts de buildingSMART, sense dependència.',
         ],
       },
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Paquet de 5', '{{price.report.pack5}}', 'Cinc informes per fer servir en 12 mesos'],
           ['Pro', '{{price.pro.monthly}} / mes ({{price.pro.perMonthYearly}} amb facturació anual)', 'Si entregueu cada setmana: projectes desats, informes amb la vostra marca i fitxers grans'],
         ],
-        after: 'Avui no es cobra res: l’informe allotjat és en accés anticipat. Preus sense IVA. Vegeu tots els plans a [preus](pricing).',
+        after: 'Avui no es cobra res: l’informe allotjat és en accés anticipat. Els preus inclouen IVA. Vegeu tots els plans a [preus](pricing).',
       },
       objections: {
         label: 'Objeccions',

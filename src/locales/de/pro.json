@@ -1,15 +1,4 @@
 {
-  "batchFolder": {
-    "offer": "{{count}} IFC-Dateien auf einmal. Soll der ganze Ordner in einem Bericht geprüft werden?",
-    "action": "Ordner prüfen (Pro)",
-    "title": "Einen ganzen Ordner prüfen",
-    "soon": "Demnächst.",
-    "body": "Einen ganzen Ordner mit IFC-Dateien auf einmal zu prüfen, mit einem Bericht, ist noch nicht verfügbar. Ihre Dateien öffnen sich wie gewohnt einzeln.",
-    "notifyLabel": "Hinterlassen Sie Ihre E-Mail, ich melde mich einmal, wenn es fertig ist.",
-    "submit": "Benachrichtigen",
-    "thanks": "Danke. Ich schreibe Ihnen einmal, wenn es fertig ist.",
-    "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen."
-  },
   "title": "Konto",
   "close": "Schließen",
   "signInIntro": "Melden Sie sich an, um den Verlauf Ihrer Zertifikate zu behalten, Regelprofile geräteübergreifend zu synchronisieren und API-Schlüssel zu verwalten. Der kostenlose Validator bleibt kostenlos — zur Nutzung ist kein Konto nötig.",
@@ -21,24 +10,26 @@
     "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen — Pro bleibt 14 Tage aktiv, während Sie Ihre Karte aktualisieren.",
     "benefitHistory": "Verlauf Ihrer ausgestellten Zertifikate",
     "benefitSync": "Geräteübergreifend synchronisierte Regelprofile",
-    "benefitBranding": "Ihr Logo auf druckbaren Berichten",
+    "benefitBranding": "Ihr Logo auf den Zertifikaten, die Ihr Auftraggeber prüft",
     "upgrade": "Auf Pro upgraden",
     "manage": "Abo verwalten",
     "redirecting": "Weiterleitung…",
-    "pastDueTitle": "Deine letzte Zahlung ist fehlgeschlagen",
-    "pastDueUntil": "Pro bleibt bis {{date}} aktiv. Aktualisiere deine Karte, um es zu behalten.",
-    "pastDueNoDate": "Pro bleibt noch einige Tage aktiv. Aktualisiere deine Karte, um es zu behalten.",
-    "pastDueCta": "Karte aktualisieren"
+    "pastDueTitle": "Ihre letzte Zahlung ist fehlgeschlagen",
+    "pastDueUntil": "Pro bleibt bis {{date}} aktiv. Aktualisieren Sie Ihre Karte, um es zu behalten.",
+    "pastDueNoDate": "Pro bleibt noch einige Tage aktiv. Aktualisieren Sie Ihre Karte, um es zu behalten.",
+    "pastDueCta": "Karte aktualisieren",
+    "priceLine": "{{m}} / Monat oder {{y}} / Monat bei jährlicher Zahlung ({{t}} pro Jahr)",
+    "yearly": "Jährlich zahlen: {{amount}}"
   },
   "billing": {
     "notYet": "Zahlungen sind noch nicht aktiviert — Pro kommt bald.",
-    "waitlistJoined": "Du stehst auf der Pro-Liste – wir melden uns zum Start.",
-    "waitlistFailed": "Wir konnten dich nicht auf die Pro-Liste setzen. Bitte versuche es später erneut."
+    "waitlistJoined": "Sie stehen auf der Pro-Liste – wir melden uns zum Start.",
+    "waitlistFailed": "Wir konnten Sie nicht auf die Pro-Liste setzen. Bitte versuchen Sie es später erneut."
   },
   "reserve": {
-    "title": "Pro zum Einführungspreis reservieren",
-    "body": "Pro kostet {{price}} im Monat. Zahlungen sind noch nicht geöffnet — reservieren Sie jetzt, wir schreiben Ihnen zum Start. Keine Karte, keine Verpflichtung.",
-    "cta": "Pro reservieren",
+    "title": "Pro startet bald",
+    "body": "Pro kostet {{price}} im Monat. Zahlungen sind noch nicht möglich. Tragen Sie sich in die Liste ein, und wir schreiben Ihnen zum Start. Keine Karte, keine Verpflichtung.",
+    "cta": "Zum Start benachrichtigen",
     "sending": "Wird gespeichert…",
     "done": "Sie stehen auf der Liste — ich schreibe Ihnen, sobald Pro startet.",
     "failed": "Gerade konnte nichts gespeichert werden. Bitte gleich noch einmal versuchen."
@@ -46,7 +37,7 @@
   "welcomeNew": {
     "title": "Willkommen — Ihr Konto ist bereit",
     "freeTitle": "Was Ihr kostenloses Konto Ihnen heute bietet:",
-    "call": "15-Minuten-Gespräch buchen",
+    "call": "Gespräch buchen",
     "dismiss": "Schließen"
   },
   "keys": {
@@ -115,15 +106,15 @@
   },
   "welcome": "Willkommen! Sie sind angemeldet — Ihre Zertifikate und Profile werden jetzt mit Ihrem Konto synchronisiert.",
   "welcomePage": {
-    "title": "Dein Konto ist bereit – das schaltet es frei",
+    "title": "Ihr Konto ist bereit – das schaltet es frei",
     "titleAnonymous": "Willkommen bei IFC Viewer Online",
     "signedInAs": "Angemeldet als {{email}}",
-    "subtitle": "Anzeigen und Prüfen bleiben kostenlos. Dein Konto speichert Zertifikate, Regelprofile und Branding über Sitzungen und Geräte hinweg.",
-    "question": "Womit möchtest du anfangen?",
+    "subtitle": "Anzeigen und Prüfen bleiben kostenlos. Ihr Konto speichert Zertifikate, Regelprofile und Branding über Sitzungen und Geräte hinweg.",
+    "question": "Womit möchten Sie anfangen?",
     "intent": {
       "validate": {
         "title": "Modell prüfen",
-        "body": "Öffne eine IFC und erhalte Health Score, Probleme und Korrekturen.",
+        "body": "Öffnen Sie eine IFC und erhalten Sie Health Score, Probleme und Korrekturen.",
         "cta": "Modell öffnen"
       },
       "compare": {
@@ -137,14 +128,13 @@
         "cta": "Zu korrigierendes Modell öffnen"
       }
     },
-    "proofLabel": "Worauf du dich verlassen kannst",
+    "proofLabel": "Worauf Sie sich verlassen können",
     "proofSchemas": "IFC2x3, IFC4 und IFC4.3",
-    "proofBrowser": "Läuft in deinem Browser",
-    "proofLocal": "Dateien bleiben auf deinem Gerät, solange du sie nicht sendest",
+    "proofBrowser": "Läuft in Ihrem Browser",
+    "proofLocal": "Dateien bleiben auf Ihrem Gerät, solange Sie sie nicht senden",
     "proofIds": "IDS-1.0-Prüfungen",
-    "founder": "Gründerpreis ab Januar 2027: {{pct}} % Rabatt im ersten Jahr bei Jahresplänen.",
     "founderLink": "Pläne und Preise ansehen",
-    "hint": "Dein Konto findest du über die Schaltfläche Konto in der Viewer-Leiste.",
+    "hint": "Ihr Konto finden Sie über die Schaltfläche Konto in der Viewer-Leiste.",
     "dashboardLink": "Dashboard öffnen"
   },
   "manageProfile": "Profil verwalten",
@@ -154,19 +144,19 @@
   "authPoint2": "Im Browser geöffnete Dateien bleiben im Browser",
   "authPoint3": "Ihre Dateien erreichen unsere Server nur, wenn Sie eine Cloud-Funktion nutzen",
   "legacy": {
-    "title": "Wir haben dein Konto verbessert",
-    "body1": "Wir ändern gerade das Produkt und verbessern die Pläne für registrierte Nutzer. Unser Ziel ist ein besserer Service für dich, und dafür haben wir die Konten auf ein neues Produktivsystem umgezogen.",
-    "body2": "Dein Konto und deine E-Mail-Adresse bleiben erhalten. Wenn du dich bisher mit Passwort angemeldet hast, melde dich jetzt mit Google oder mit dem Code an, den wir dir per E-Mail schicken; in deinem Profil kannst du ein neues Passwort festlegen.",
-    "body3": "Entschuldige die Mühe, dich erneut anmelden zu müssen, obwohl du schon ein Konto hattest. Danke, dass du bei uns bleibst.",
+    "title": "Wir haben Ihr Konto verbessert",
+    "body1": "Wir ändern gerade das Produkt und verbessern die Pläne für registrierte Nutzer. Unser Ziel ist ein besserer Service für Sie, und dafür haben wir die Konten auf ein neues Produktivsystem umgezogen.",
+    "body2": "Ihr Konto und Ihre E-Mail-Adresse bleiben erhalten. Wenn Sie sich bisher mit Passwort angemeldet haben, melden Sie sich jetzt mit Google oder mit dem Code an, den wir Ihnen per E-Mail schicken; in Ihrem Profil können Sie ein neues Passwort festlegen.",
+    "body3": "Entschuldigen Sie die Mühe, sich erneut anmelden zu müssen, obwohl Sie schon ein Konto hatten. Danke, dass Sie bei uns bleiben.",
     "ok": "Verstanden",
-    "signInHint": "Du hattest schon ein Konto? Wir sind auf ein neues System umgezogen und dein Konto bleibt erhalten: Melde dich mit Google oder mit dem Code an, den wir dir per E-Mail schicken. Dein altes Passwort gilt nicht mehr."
+    "signInHint": "Sie hatten schon ein Konto? Wir sind auf ein neues System umgezogen und Ihr Konto bleibt erhalten: Melden Sie sich mit Google oder mit dem Code an, den wir Ihnen per E-Mail schicken. Ihr altes Passwort gilt nicht mehr."
   },
   "requests": {
     "entryTitle": "Funktion wünschen",
-    "entryHint": "Sag mir, was dir fehlt. Ich lese es selbst und antworte.",
+    "entryHint": "Sagen Sie mir, was Ihnen fehlt. Ich lese es selbst und antworte.",
     "entryCta": "Wünschen",
-    "title": "Was würde dir am meisten helfen?",
-    "intro": "Wähle, was dich heute am meisten bremst. Ich lese jede Antwort selbst und antworte dir hier.",
+    "title": "Was würde Ihnen am meisten helfen?",
+    "intro": "Wählen Sie, was Sie heute am meisten bremst. Ich lese jede Antwort selbst und antworte Ihnen hier.",
     "feature": {
       "big_files": {
         "title": "Streaming-Laden für schwere Modelle",
@@ -210,13 +200,13 @@
       },
       "other": {
         "title": "Etwas anderes",
-        "hint": "Schreib es unten hin"
+        "hint": "Schreiben Sie es unten hin"
       }
     },
-    "needLabel": "Das letzte Mal, als du es gebraucht hast: Was musstest du an wen liefern? (optional)",
-    "needLabelOther": "Was brauchst du? Erzähl mir vom letzten Mal, als es passiert ist",
+    "needLabel": "Das letzte Mal, als Sie es gebraucht haben: Was mussten Sie an wen liefern? (optional)",
+    "needLabelOther": "Was brauchen Sie? Erzählen Sie mir vom letzten Mal, als es passiert ist",
     "needPlaceholder": "Z. B.: Am Freitag musste ich das Modell an den Bauherrn schicken und habe am Ende pro Geschoss ein PDF exportiert",
-    "needPlaceholderOther": "Was du vorhattest, mit welcher Datei und wo du hängen geblieben bist",
+    "needPlaceholderOther": "Was Sie vorhatten, mit welcher Datei und wo Sie hängen geblieben sind",
     "moreToggle": "Mehr Kontext (optional)",
     "frequencyLabel": "Wie oft kommt das vor?",
     "frequency": {
@@ -224,7 +214,7 @@
       "weekly": "Wöchentlich",
       "sometimes": "Ab und zu"
     },
-    "todayLabel": "Wie löst du es heute?",
+    "todayLabel": "Wie lösen Sie es heute?",
     "today": {
       "nothing": "Gar nicht",
       "manual": "Von Hand oder mit Excel",
@@ -238,7 +228,7 @@
       "company": "Meine Firma",
       "nobody": "Niemand: kein Budget"
     },
-    "roleLabel": "Deine Rolle",
+    "roleLabel": "Ihre Rolle",
     "role": {
       "bim": "BIM-Manager oder -Koordinator",
       "architect": "Architektur",
@@ -257,19 +247,19 @@
       "51+": "Über 50"
     },
     "beta": "Ich will es mit einem echten Projekt testen, sobald es fertig ist",
-    "call": "Ich habe 15 Minuten für einen Videocall",
-    "contactOk": "Du darfst mir dazu eine E-Mail schreiben",
-    "privacy": "Ich speichere deine Antwort mit deinem Konto und deiner E-Mail nur, um sie zu verstehen und dir – wenn du willst – zu schreiben. Ich veröffentliche oder teile sie nie.",
+    "call": "Ich habe Zeit für einen Videocall",
+    "contactOk": "Sie dürfen mir dazu eine E-Mail schreiben",
+    "privacy": "Ich speichere Ihre Antwort mit Ihrem Konto und Ihrer E-Mail nur, um sie zu verstehen und Ihnen – wenn Sie wollen – zu schreiben. Ich veröffentliche oder teile sie nie.",
     "send": "Senden",
     "sending": "Wird gesendet…",
     "cancel": "Abbrechen",
     "done": "Schließen",
     "thanksTitle": "Notiert",
-    "thanksContact": "Ich schreibe dir an die E-Mail deines Kontos.",
-    "thanksNoContact": "Wenn es vorangeht, siehst du es hier.",
-    "thanksStatus": "Status und meine Antworten findest du unter „Deine Wünsche“",
-    "mineLink": "Deine Wünsche · {{count}}",
-    "mineTitle": "Deine Wünsche",
+    "thanksContact": "Ich schreibe Ihnen an die E-Mail Ihres Kontos.",
+    "thanksNoContact": "Wenn es vorangeht, sehen Sie es hier.",
+    "thanksStatus": "Status und meine Antworten finden Sie unter „Ihre Wünsche“",
+    "mineLink": "Ihre Wünsche · {{count}}",
+    "mineTitle": "Ihre Wünsche",
     "newRequest": "Neuer Wunsch",
     "replyFrom": "Joel:",
     "status": {
@@ -282,55 +272,55 @@
     },
     "directMail": "Lieber direkt schreiben?",
     "error": {
-      "missing": "Wähle eine Option (bei „Etwas anderes“ schreib, was du brauchst).",
-      "unauthorized": "Deine Sitzung ist abgelaufen. Melde dich erneut an und sende es noch einmal.",
-      "need_too_short": "Sag uns in ein paar Worten, was du brauchst.",
-      "daily_limit": "Du hast heute 5 Wünsche gesendet. Morgen kannst du mehr senden oder mir an hola@ifcvieweronline.eu schreiben.",
-      "rate_limited": "Zu viele Versuche hintereinander. Bitte warte eine Minute.",
-      "unavailable": "Das hat gerade nicht geklappt. Versuch es gleich noch einmal.",
-      "network": "Keine Verbindung. Prüf dein Netz und versuch es erneut.",
-      "invalid": "Prüf das Formular und versuch es erneut."
+      "missing": "Wählen Sie eine Option (bei „Etwas anderes“ schreiben Sie, was Sie brauchen).",
+      "unauthorized": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und senden Sie es noch einmal.",
+      "need_too_short": "Sagen Sie uns in ein paar Worten, was Sie brauchen.",
+      "daily_limit": "Sie haben heute 5 Wünsche gesendet. Morgen können Sie mehr senden oder mir an hola@ifcvieweronline.eu schreiben.",
+      "rate_limited": "Zu viele Versuche hintereinander. Bitte warten Sie eine Minute.",
+      "unavailable": "Das hat gerade nicht geklappt. Versuchen Sie es gleich noch einmal.",
+      "network": "Keine Verbindung. Prüfen Sie Ihr Netz und versuchen Sie es erneut.",
+      "invalid": "Prüfen Sie das Formular und versuchen Sie es erneut."
     },
-    "tellUs": "Erzähl mir von deinem Fall",
-    "somethingElse": "Fehlt dir etwas anderes? Sag es mir",
-    "nudgeTitle": "Was würde dir am meisten helfen?",
+    "tellUs": "Erzählen Sie mir von Ihrem Fall",
+    "somethingElse": "Fehlt Ihnen etwas anderes? Sagen Sie es mir",
+    "nudgeTitle": "Was würde Ihnen am meisten helfen?",
     "nudgeBody": "Ein Tipp reicht. Ich lese es selbst.",
     "nudgeCta": "Antworten",
     "nudgeDismiss": "Schließen",
     "entryButton": "Vorschlagen",
-    "signinTitle": "Zum Senden melde dich an",
-    "signinBody": "Deine Antwort bleibt in diesem Tab gespeichert und ist nach der Anmeldung unverändert wieder da. So kann ich dir antworten und Bescheid geben, wenn es kommt.",
+    "signinTitle": "Zum Senden melden Sie sich an",
+    "signinBody": "Ihre Antwort bleibt in diesem Tab gespeichert und ist nach der Anmeldung unverändert wieder da. So kann ich Ihnen antworten und Bescheid geben, wenn es kommt.",
     "signinFree": "Das Konto ist kostenlos, und der Viewer bleibt kostenlos.",
     "signinLater": "Jetzt nicht",
     "signinCta": "Anmelden und senden",
-    "resumed": "Du bist angemeldet. Hier ist deine Antwort: prüfen und senden.",
+    "resumed": "Sie sind angemeldet. Hier ist Ihre Antwort: prüfen und senden.",
     "nudgeOther": "Etwas anderes…",
     "updateOne": "„{{feature}}“: {{status}}.",
-    "updateMany": "Neuigkeiten zu {{count}} deiner Wünsche.",
+    "updateMany": "Neuigkeiten zu {{count}} Ihrer Wünsche.",
     "updateCta": "Ansehen",
-    "callBook": "Ich habe 15 Minuten für einen Videocall (Termin wählst du nach dem Senden)",
-    "updateReply": "Joel hat auf deinen Wunsch „{{feature}}“ geantwortet.",
-    "mineLinkReply": "Deine Wünsche · {{count}} · Antwort da",
-    "mineEmpty": "Du hast noch keinen gesendet.",
-    "loading": "Deine Wünsche werden geladen",
-    "you": "Du",
+    "callBook": "Ich habe Zeit für einen Videocall (den Termin wählen Sie nach dem Senden)",
+    "updateReply": "Joel hat auf Ihren Wunsch „{{feature}}“ geantwortet.",
+    "mineLinkReply": "Ihre Wünsche · {{count}} · Antwort da",
+    "mineEmpty": "Sie haben noch keinen gesendet.",
+    "loading": "Ihre Wünsche werden geladen",
+    "you": "Sie",
     "answerLabel": "Joel antworten",
     "answerPlaceholder": "Joel antworten…",
     "answerSend": "Antworten",
     "showAll": "{{count}} weitere anzeigen",
     "receiptTool": "heute mit {{tool}}",
     "bookCta": "Termin für den Call wählen",
-    "bookByMail": "Ich schreibe dir, um einen passenden Termin zu finden.",
+    "bookByMail": "Ich schreibe Ihnen, um einen passenden Termin zu finden.",
     "nudgeContext": {
       "large_file": "Diese Datei war zu groß für den Browser.",
-      "exported": "Du hast gerade den Bericht exportiert.",
-      "shared": "Du hast gerade das Modell geteilt.",
-      "ids": "Du hast gerade eine IDS geprüft.",
-      "bcf": "Du hast gerade mit BCF-Issues gearbeitet.",
-      "multi_model": "Du hast mehrere Modelle offen.",
-      "map": "Du hast das Modell auf der Karte platziert.",
-      "measured": "Du hast gemessen.",
-      "validated": "Dein Modell ist geprüft."
+      "exported": "Sie haben gerade den Bericht exportiert.",
+      "shared": "Sie haben gerade das Modell geteilt.",
+      "ids": "Sie haben gerade eine IDS geprüft.",
+      "bcf": "Sie haben gerade mit BCF-Issues gearbeitet.",
+      "multi_model": "Sie haben mehrere Modelle offen.",
+      "map": "Sie haben das Modell auf der Karte platziert.",
+      "measured": "Sie haben gemessen.",
+      "validated": "Ihr Modell ist geprüft."
     }
   },
   "call": {
@@ -431,14 +421,14 @@
       "free3": "Übergabebericht und BCF",
       "free4": "Dateien werden nur hochgeladen, wenn Sie es wollen",
       "perMonth": "{{amount}} / Monat",
-      "proNote": "Jährliche Zahlung · {{amount}} bei monatlicher Zahlung · inkl. MwSt.",
+      "proNote": "oder {{y}} / Monat bei jährlicher Zahlung ({{t}} pro Jahr) · inkl. MwSt.",
       "pro1": "Prüfbare Zertifikate mit Ihrem Logo",
       "pro2": "Zertifikatsverlauf in Ihrem Konto",
       "pro3": "Projekte mit jeder Version und ihrem Wert",
       "pro4": "Kundenlink mit Passwort und Ablaufdatum",
-      "pro5": "Dateien bis 150 MB, geprüft auf EU-Servern",
+      "pro5": "Serverkonvertierung bis 600 MB, 20 pro Monat",
       "perEditor": "{{amount}} / Projekt / Monat",
-      "teamNote": "Jährliche Zahlung · {{amount}} bei monatlicher Zahlung · {{min}} Plätze inklusive · Nachunternehmer liefern kostenlos · inkl. MwSt.",
+      "teamNote": "oder {{y}} bei jährlicher Zahlung ({{t}} pro Jahr) · {{min}} Plätze inklusive · Nachunternehmer liefern kostenlos · inkl. MwSt.",
       "team1": "Alles aus Pro für das ganze Projektteam",
       "team2": "Gemeinsame BCF-Issues mit Zuständigen und Fristen",
       "team3": "Automatische Prüfung bei jedem Upload mit den Regeln Ihres Unternehmens",
@@ -446,7 +436,7 @@
       "cta": "Auf Pro wechseln",
       "compare": "Alle Pläne vergleichen",
       "forTeams": "Pläne für Teams",
-      "call": "15 Minuten sprechen",
+      "call": "Gespräch buchen",
       "waitlist": "Die Zahlung öffnet bald. Sie gelangen zur Warteliste, unverbindlich."
     },
     "fb": {
@@ -458,8 +448,7 @@
       "title": "Ihr Team",
       "body": "Editoren hinzufügen oder entfernen und Rechnungen im Abrechnungsportal herunterladen. Prüfer und Gäste sind kostenlos.",
       "cta": "Plätze verwalten",
-      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Project bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload.",
-      "upsellCta": "Project ansehen"
+      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Project bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload."
     },
     "billing": {
       "title": "Abrechnung",

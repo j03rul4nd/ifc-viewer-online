@@ -1,7 +1,7 @@
 // ─── Founder-price email block inside a blog post ─────────────────────────────
-// Same offer as the viewer's FounderEmailCard: Pro opens in January 2027, an
-// email keeps −30 % on the first year. One field, honeypot `website`, posts to
-// the subscribe Worker with source `blog_founder:<slug>`. Rendered inside the
+// Same offer as the pricing page: Pro opens in January 2027, and whoever leaves
+// an email hears it from us. No price or place is kept. One field, honeypot
+// `website`, posts to the subscribe Worker with source `blog_founder:<slug>`. Rendered inside the
 // mid/end topic CTA card so two CTAs never stack back to back.
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { subscribeEmail } from '../../lib/subscribe'
 import { trackBlogCtaClicked, trackBlogCtaViewed, trackEmailCaptured } from '../../lib/analytics'
 import { PRICES, formatEur } from '../../lib/pricing/plans'
+import { founderTerms } from '../../lib/pricing/founder-terms'
 
 /** Subscribe source for the founder list (Worker keeps ≤ 80 chars of [\w:.-]). */
 export const blogFounderSource = (slug: string): string =>
@@ -22,6 +23,7 @@ type Status = 'idle' | 'sending' | 'done' | 'already' | 'error' | 'disabled' | '
 export default function BlogFounder(props: { slug: string; category: string; lang: string; position: 'mid' | 'end' }) {
   const { slug, category, lang, position } = props
   const { t } = useTranslation('blog', { keyPrefix: 'cta', lng: lang })
+  const offer = `${t('founder.offer', { pct: PRICES.founder.discountPct })} ${founderTerms(lang).limit}`
   const [status, setStatus] = useState<Status>('idle')
   const ref = useRef<HTMLDivElement | null>(null)
 
@@ -51,7 +53,7 @@ export default function BlogFounder(props: { slug: string; category: string; lan
     trackBlogCtaClicked({ topic: 'founder', position, category, target: 'founder', cta: 'founder' })
     const source = blogFounderSource(slug)
     const r = await subscribeEmail(email, source, lang.slice(0, 2), {
-      surface: 'blog_founder', plan: 'pro_founder', consent: `${t('founder.offer')} ${t('founder.consent')}`,
+      surface: 'blog_founder', plan: 'pro_founder', consent: `${offer} ${t('founder.consent')}`,
     })
     if (r.ok || r.already) {
       trackEmailCaptured({ source, already_subscribed: !!r.already, locale: lang })
@@ -65,7 +67,7 @@ export default function BlogFounder(props: { slug: string; category: string; lan
       className="mt-5 border-t border-[var(--border)] pt-4">
       <p className="text-[15px] font-semibold text-[var(--text)]">{t('founder.title')}</p>
       <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">
-        {t('founder.offer')} {t('founder.price', { price, interpolation: { escapeValue: false } })}
+        {offer} {t('founder.price', { price, interpolation: { escapeValue: false } })}
       </p>
       {status === 'done' || status === 'already' ? (
         <p role="status" className="mt-3 text-[14px] text-[var(--text)]">{t(status === 'done' ? 'founder.thanks' : 'founder.already')}</p>

@@ -20,3 +20,6 @@ export function pricingPath(lang: string): string {
   const l: PricingLang = isPricingLang(lang) ? lang : 'en'
   return l === 'en' ? `/${SLUG.en}/` : `/${l}/${SLUG[l]}/`
 }
+
+/** The booking page: how Project is sold (T-500). */
+export const CALL_PATH = '/call'

@@ -270,7 +270,7 @@
     "welcome": "Ja hi ets! Guardaré cada validació per tu.",
     "signin": "Hola de nou! Inicia la sessió i et porto el teu historial.",
     "signup": "Crea el teu compte i recordaré cada model que revisis.",
-    "proPitch": "Pro guarda el teu historial, sincronitza les teves regles i posa el teu logo als informes.",
+    "proPitch": "Pro guarda el teu historial, sincronitza les teves regles i posa el teu logo als certificats verificables.",
     "proLater": "Cap problema, el visor gratuït continua sent gratuït.",
     "newsPrompt": "Només escric quan hi ha alguna cosa que val la pena.",
     "emailThanks": "Gràcies! Ja ets a la llista.",
@@ -373,6 +373,7 @@
   },
   "externalData": {
     "title": "Aquest enllaç porta dades d'altres servidors",
+    "titleMine": "Aquesta escena porta dades d’altres servidors",
     "body": {
       "layers": "Per mostrar les seves capes de dades es demanaran dades a aquests servidors:",
       "layersUrl": "Per mostrar les seves capes de dades es llegirà la seva configuració en aquest servidor, i després els servidors que aquesta configuració indiqui:",

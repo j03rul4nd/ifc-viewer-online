@@ -63,7 +63,7 @@ test('ready email: language, link, summary line, expiry, footer, unsubscribe', (
 test('no email copy mentions AI or a lifetime deal; offer is -30 % annual with deadline', () => {
   for (const l of LOCALES) assert.ok(!/lifetime|\bai\b|artificial|claude|gpt/.test(JSON.stringify(STRINGS[l]).toLowerCase()), l)
   const m = lifecycleEmail('trial_d14', { lang: 'en', trialUntil: now, offerUntil: Date.UTC(2027, 2, 31), pricingUrl: 'https://p/', unsubUrl: 'https://u' })
-  assert.ok(m.text.includes('-30 %') && m.text.includes('March 31, 2027') && m.text.includes('annual'))
+  assert.ok(m.text.includes('-30 %') && m.text.includes('March 31, 2027') && m.text.includes('first 50 purchases') && m.text.includes('paid yearly'))
   const noOffer = lifecycleEmail('trial_d14', { lang: 'en', trialUntil: now, offerUntil: null, pricingUrl: 'https://p/', unsubUrl: 'https://u' })
   assert.ok(!noOffer.text.includes('-30 %'))
 })

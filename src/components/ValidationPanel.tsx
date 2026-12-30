@@ -59,6 +59,8 @@ import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialo
 const ConfirmFixDialog = React.lazy(() => import('./fix/ConfirmFixDialog'))
 import BatchFixResultCard, { BatchFixBar, downloadFixedRun, fixCardView } from './fix/BatchFixResultCard'
 import FixResultSummary, { useVerifiedFix } from './fix/FixResultSummary'
+import { scoreScope } from '../lib/score-scope'
+import { buildCopyForAIText } from '../lib/copy-for-ai'
 import { statsForShownIssues, withoutVerifiedResolved } from '../lib/autofix/verify-loop'
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { runValidation, runValidationAll, explainQualityScore, calculateQualityScore } from '../lib/validator'
@@ -87,7 +89,6 @@ import { buildShareUrl, buildBadgeMarkdown, validationResultToSharePayload } fro
 import { postBenchmark, fetchBenchmark, benchmarkReady, type BenchStats } from '../lib/benchmark'
 import { useIsMobile } from '../hooks/useIsMobile'
 import ValidationPanelMobile from './mobile/ValidationPanelMobile'
-import FounderEmailCard from './pricing/FounderEmailCard'
 import PainUpgradeCard from './pro/PainUpgradeCard'
 import { scoreFails } from '../lib/pain/pain-card'
 import { writeIds } from '../lib/ids/ids-writer'
@@ -97,6 +98,7 @@ import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
 import { AutoFixOffer } from './honey/AutoFixOffer'
 import CertifiedSendOffer from './honey/CertifiedSendOffer'
+import { isRoundOn } from '../lib/workspace/round/flag'
 import type { SendSurface } from '../lib/honey/events'
 
 // ── Profile i18n ────────────────────────────────────────────────────────────
@@ -187,63 +189,6 @@ function settledDuplicateKeys(
     if (remaining.length === 1 && (members.get(group) ?? 0) > 1) settled.add(fixIssueKey(remaining[0]))
   }
   return settled
-}
-
-// ── Copy for AI — plain-text report optimised for pasting into Claude / ChatGPT ──
-// Pure function, no side-effects. Formats Health Score + issues into structured
-// text that any LLM can consume without needing to parse JSON or HTML.
-function buildCopyForAIText(result: ValidationResult, fileName: string): string {
-  const score = result.qualityScore ?? 0
-  const grade =
-    score >= 85 ? 'Excellent' :
-    score >= 70 ? 'Good'      :
-    score >= 50 ? 'Fair'      :
-    score >= 30 ? 'Poor'      : 'Critical'
-  const { errors, warnings, info, total } = result.stats
-
-  const lines: string[] = [
-    `IFC Health Score: ${score}/100 (${grade})`,
-    `File: ${fileName}`,
-    `Issues: ${total === 0 ? 'none — model is clean' : `${total} found — ${errors} error${errors !== 1 ? 's' : ''}, ${warnings} warning${warnings !== 1 ? 's' : ''}, ${info} info`}`,
-    `Validation time: ${result.durationMs} ms`,
-    '',
-  ]
-
-  if (total === 0) {
-    lines.push('No issues detected. Model passed all validation rules.')
-    return lines.join('\n')
-  }
-
-  const groups: [ValidationIssue['severity'], string][] = [
-    ['error',   'ERRORS'],
-    ['warning', 'WARNINGS'],
-    ['info',    'INFO'],
-  ]
-
-  const MAX_PER_GROUP = 15
-
-  for (const [sev, heading] of groups) {
-    const bucket = result.issues.filter(i => i.severity === sev)
-    if (bucket.length === 0) continue
-
-    lines.push(`${heading} (${bucket.length})`)
-    lines.push('─'.repeat(36))
-
-    bucket.slice(0, MAX_PER_GROUP).forEach(iss => {
-      const name = iss.elementName ? ` "${iss.elementName}"` : ''
-      lines.push(`• [${iss.ruleId}] ${iss.ifcClass}${name}`)
-      lines.push(`  ${iss.message}`)
-    })
-    if (bucket.length > MAX_PER_GROUP) {
-      lines.push(`  … and ${bucket.length - MAX_PER_GROUP} more`)
-    }
-    lines.push('')
-  }
-
-  lines.push('─'.repeat(36))
-  lines.push('Source: IFC Viewer Online')
-
-  return lines.join('\n')
 }
 
 // ── Severity helpers ──────────────────────────────────────────────────────────
@@ -574,6 +519,7 @@ interface GroupHeaderRowProps {
 function GroupHeaderRow({
   groupKey, groupIssues, isOpen, onToggle, groupBy, language,
 }: GroupHeaderRowProps) {
+  const { t } = useTranslation('validation')
   const label  = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
   const meta   = groupBy === 'rule' ? RULE_METADATA[groupKey] : undefined
   const std    = meta?.standard
@@ -617,9 +563,9 @@ function GroupHeaderRow({
 
       {/* Per-severity counts inside the group */}
       <div className="flex items-center gap-1 shrink-0">
-        {eCount > 0 && <span className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
-        {wCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
-        {iCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
+        {eCount > 0 && <span role="img" title={t('results.errors', { count: eCount })} aria-label={t('results.errors', { count: eCount })} className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
+        {wCount > 0 && <span role="img" title={t('results.warnings', { count: wCount })} aria-label={t('results.warnings', { count: wCount })} className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
+        {iCount > 0 && <span role="img" title={t('results.info', { count: iCount })} aria-label={t('results.info', { count: iCount })} className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
       </div>
 
       {/* Total count */}
@@ -1412,7 +1358,7 @@ function CoverageIntegrityStrip({ coverage, language }: { coverage: ValidationCo
 
 // ── Run-to-run comparison bar (Phase 4) ──────────────────────────────────────
 // "Since your last run": what got resolved, what newly appeared, score movement.
-function RunDiffBar({ diff, onDismiss }: { diff: ValidationDiff; onDismiss: () => void }) {
+function RunDiffBar({ diff, model, onDismiss }: { diff: ValidationDiff; model?: string; onDismiss: () => void }) {
   const { t } = useTranslation('validation')
   const improved = diff.scoreDelta > 0 || (diff.scoreDelta === 0 && diff.resolved > diff.added)
   const worse    = diff.scoreDelta < 0 || (diff.scoreDelta === 0 && diff.added > diff.resolved)
@@ -1427,7 +1373,7 @@ function RunDiffBar({ diff, onDismiss }: { diff: ValidationDiff; onDismiss: () =
         {improved ? <path d="M2 8l3-3 2 2 3-4" /> : worse ? <path d="M2 4l3 3 2-2 3 4" /> : <path d="M2 6h8" />}
       </svg>
       <span className="text-[10px] text-[var(--text-dim)]">
-        {t('runDiff.summary', { resolved: diff.resolved, added: diff.added })}
+        {model ? `${model}: ` : ''}{t('runDiff.summary', { resolved: diff.resolved, added: diff.added })}
         {diff.partial && ` · ${t('runDiff.partial', partialText(diff.partial))}`}
       </span>
       <span className="text-[10px] font-mono font-semibold" style={{ color: c }}>
@@ -1804,8 +1750,6 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       removeCustomProfile:    s.removeCustomProfile,
     })),
   )
-  // Pain card at a low score: replaces the lighter ScoreUpsell while shown.
-  const [painShown, setPainShown] = useState(false)
   const painIds = useCallback((): { xml: string; name: string } | null => {
     const s = useIdsStore.getState()
     return s.doc ? { xml: writeIds(s.doc), name: s.fileName ?? 'requirements.ids' } : null
@@ -1828,6 +1772,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   const bcfTopicCount = useBcfStore((s) => s.topics.length)
 
   const { t, i18n } = useTranslation('validation')
+  const { t: tBar } = useTranslation('toolbar')
+  /** Who comes from the workspace reads words: "142W 6I" says nothing to somebody new. */
+  const tally = (count: number, key: 'errors' | 'warnings' | 'info', letter: string): string => (isRoundOn() ? t(`results.${key}`, { count }) : `${count}${letter}`)
   const isMobile = useIsMobile()
   const [search, setSearch]             = useState('')
   const [modelFilter, setModelFilter]   = useState<string | null>(null)
@@ -1947,21 +1894,48 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   const mutedCount = rawIssues.length - issues.length
   const handleMute = useCallback((i: ValidationIssue) => toggleMute(issueKey(i)), [toggleMute])
 
+  // Whose score the headline is: the model picked in the chips, or all of them
+  // together, and then it says how many. With one model, `shown` is `result`.
+  const scope = useMemo(
+    () => scoreScope(modelFilter, { result, cachedResultsByModel }, sceneModels),
+    [modelFilter, result, cachedResultsByModel, sceneModels],
+  )
+  const shown = scope?.result ?? null
+  const scopeModelId = sceneModels.length > 1 ? scope?.modelId ?? null : null
+  const scopeName = !scope ? 'model.ifc'
+    : scope.count > 1 ? tBar('mobileBar.models', { count: scope.count })
+    : scope.fileName ?? 'model.ifc'
+  const scopeLabel = sceneModels.length > 1 && scope ? scopeName.replace(/\.ifc$/i, '') : null
+  const scopedIssues = useMemo(
+    () => (scopeModelId ? issues.filter((i) => i.modelId === scopeModelId) : issues),
+    [issues, scopeModelId],
+  )
+  const scopedMutedCount = useMemo(
+    () => (scopeModelId ? rawIssues.filter((i) => i.modelId === scopeModelId).length - scopedIssues.length : mutedCount),
+    [rawIssues, scopedIssues, scopeModelId, mutedCount],
+  )
+
   // Displayed stats/score reflect waivers: reuse the run's own values when nothing
   // is muted, else recompute over the visible issues so the headline matches the list.
   const stats = useMemo(() => {
-    if (!result) return undefined
+    if (!shown) return undefined
     // Muted or verified-fixed issues leave the list: count what is shown.
-    return statsForShownIssues(result.stats, result.issues.length, issues)
-  }, [result, issues])
+    return statsForShownIssues(shown.stats, shown.issues.length, scopedIssues)
+  }, [shown, scopedIssues])
 
   const displayScore = useMemo(() => {
+    if (!shown) return null
+    return scopedMutedCount > 0 ? calculateQualityScore({ issues: scopedIssues }) : (shown.qualityScore ?? null)
+  }, [shown, scopedIssues, scopedMutedCount])
+
+  // The batch rename predicts over every issue in the scene: so must its "before".
+  const sceneScore = useMemo(() => {
     if (!result) return null
     return mutedCount > 0 ? calculateQualityScore({ issues }) : (result.qualityScore ?? null)
   }, [result, issues, mutedCount])
 
   // Honest-score signals: a run is only trustworthy when every enabled rule ran.
-  const coverage = result?.metadata?.coverage
+  const coverage = shown?.metadata?.coverage
   // Two different ways a run can be less than it appears, and they are not the
   // same thing. `complete` says every enabled RULE ran. `unreadableEntities`
   // says how much of the MODEL the rules could actually see — a file where
@@ -1971,14 +1945,19 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
 
   // Run-to-run comparison for the active model (Phase 4): the panel diffs the
   // current cached result against the snapshot taken before the latest run.
+  const diffModelId = scopeModelId ?? activeValidationModelId
   const runDiff = useMemo<ValidationDiff | null>(() => {
-    if (!activeValidationModelId) return null
-    const prev = previousResultByModel[activeValidationModelId]
-    const curr = cachedResultsByModel[activeValidationModelId]
+    if (!diffModelId) return null
+    const prev = previousResultByModel[diffModelId]
+    const curr = cachedResultsByModel[diffModelId]
     if (!prev || !curr) return null
     const d = diffResults(prev, curr)
     return d.unchanged ? null : d
-  }, [previousResultByModel, cachedResultsByModel, activeValidationModelId])
+  }, [previousResultByModel, cachedResultsByModel, diffModelId])
+  // Beside a score that covers several models, say which one the change is about.
+  const runDiffModel = sceneModels.length > 1
+    ? sceneModels.find((m) => m.id === diffModelId)?.fileName.replace(/\.ifc$/i, '')
+    : undefined
 
   // Elements with an edit not yet exported, per model (renames and GUID fixes).
   // Built from the history, where the modelId lives — the flattened `diffs`
@@ -2022,9 +2001,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
 
   // ── Actionable score (Phase 2) ────────────────────────────────────────────
   // Per-rule impact on the Health Score: drives the executive summary and the
-  // by-impact group ordering. Based on ALL issues (the score is global), not the
-  // current view filter.
-  const contributions = useMemo(() => explainQualityScore({ issues }), [issues])
+  // by-impact group ordering. Based on every issue behind the headline score, not
+  // the severity or search filter.
+  const contributions = useMemo(() => explainQualityScore({ issues: scopedIssues }), [scopedIssues])
   const penaltyByRule = useMemo(
     () => new Map(contributions.map((c) => [c.ruleId, c.penalty])),
     [contributions],
@@ -2245,11 +2224,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     && Object.keys(rules.namingConventionPatterns ?? {}).length > 0
 
   const handleOpenBatchRename = useCallback((ruleId: BatchRenameRule) => {
-    if (batchState.reasons[ruleId] || displayScore == null) return
+    if (batchState.reasons[ruleId] || sceneScore == null) return
     trackFeatureUsed({ feature: 'batch_fix_preview' })
     // The "before" is the score on screen when the preview opened.
-    setBatchDialog({ ruleId, beforeScore: displayScore })
-  }, [batchState, displayScore])
+    setBatchDialog({ ruleId, beforeScore: sceneScore })
+  }, [batchState, sceneScore])
 
   // A fix asked for in the search box: same dialogs, same re-check as here.
   const fixRequest = useSearchStore((s) => s.fixRequest)
@@ -2447,10 +2426,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   // Encodes the Health Score + condensed issue list into a base64 URL fragment.
   // Anyone with the link sees the report without uploading anything.
   const handleShareReport = useCallback(async () => {
-    if (!result) return
+    if (!shown) return
     setSendOffer('share')
 
-    const payload = validationResultToSharePayload(result, sceneModels[0]?.fileName ?? 'model.ifc', (m) => issueMessage(m, t))
+    const payload = validationResultToSharePayload(shown, scopeName, (m) => issueMessage(m, t))
 
     try {
       // Prefer the crawlable Cloudflare Worker route (server-rendered HTML + OG
@@ -2469,7 +2448,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       if (typeof navigator.share === 'function' && navigator.canShare?.({ url })) {
         try {
           await navigator.share({
-            title: `IFC Health Score: ${result.qualityScore ?? 0}/100`,
+            title: `IFC Health Score: ${shown.qualityScore ?? 0}/100`,
             url,
           })
           trackShareReportClicked()
@@ -2491,7 +2470,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     } catch {
       toast(t('actions.reportLinkError'), 'error')
     }
-  }, [result, sceneModels, t, i18n.language])
+  }, [shown, scopeName, t, i18n.language])
 
   // ── Copy Badge (embeddable Health Score) ──────────────────────────────────
   // Copies a markdown snippet — an SVG badge that links to the crawlable report
@@ -2499,13 +2478,12 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   // the distribution primitive: the number travels off-site, verifiably. Only
   // available when the Worker base (VITE_REPORT_URL) is configured.
   const handleCopyBadge = useCallback(async () => {
-    if (!result) return
-    const fileName   = sceneModels[0]?.fileName ?? 'model.ifc'
-    const payload    = validationResultToSharePayload(result, fileName, (m) => issueMessage(m, t))
+    if (!shown) return
+    const payload    = validationResultToSharePayload(shown, scopeName, (m) => issueMessage(m, t))
     const reportBase = import.meta.env.VITE_REPORT_URL as string | undefined
     const appBase    = `${window.location.origin}${window.location.pathname}`
     const { url }    = buildShareUrl(payload, reportBase, appBase, undefined, i18n.language)
-    const markdown   = buildBadgeMarkdown(result.qualityScore ?? 0, url, reportBase)
+    const markdown   = buildBadgeMarkdown(shown.qualityScore ?? 0, url, reportBase)
     if (!markdown) {
       toast(t('actions.reportLinkError'), 'error')
       return
@@ -2516,18 +2494,17 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       copied ? t('screen.badgeCopied') : t('actions.reportLinkError'),
       copied ? 'success' : 'error',
     )
-  }, [result, sceneModels, t, i18n.language])
+  }, [shown, scopeName, t, i18n.language])
 
   // ── Copy for AI ──────────────────────────────────────────────────────────────
   // Formats the validation result as structured plain text and copies it to the
   // clipboard. Zero server, zero URL — pure clipboard. Debounced via `copying`
   // state so rapid double-taps don't enqueue duplicate toasts.
   const handleCopyForAI = useCallback(async () => {
-    if (!result) return
+    if (!scope) return
     if (copying) return
 
-    const fileName = sceneModels[0]?.fileName ?? 'model.ifc'
-    const text = buildCopyForAIText(result, fileName)
+    const text = buildCopyForAIText(scope)
 
     setCopying(true)
     try {
@@ -2544,12 +2521,15 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     } finally {
       setTimeout(() => setCopying(false), 2000)
     }
-  }, [result, sceneModels, copying, t])
+  }, [scope, copying, t])
 
   const handleAddIssueToBcf = useCallback((issue: ValidationIssue) => {
     const snapshot = viewer?.takeSnapshot?.() ?? undefined
     const [topic]  = issuesToBcfTopics([issue], snapshot)
     if (!topic) return
+    // The picture is of this camera: with it the view can be gone back to, and BCF 3.0 asks for one.
+    const cam = viewer?.getCameraViewpoint?.(), [view] = topic.viewpoints
+    if (cam && view) topic.viewpoints = [{ ...view, cameraPosition: cam.position, cameraDirection: cam.direction, ...(cam.up ? { cameraUp: cam.up } : {}), fieldOfView: cam.fovDeg, aspectRatio: cam.aspect }]
     useBcfStore.getState().addTopics([topic])
     setActivePanel('bcf')
     toast(t('bcf.addedToBcf'), 'success')
@@ -2724,7 +2704,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           open={validationPanelOpen}
           vm={{
             language: i18n.language,
-            result, stats, displayScore, coverage, coverageIncomplete, contributions, bench,
+            result, shown, scopeLabel, runDiffModel, stats, displayScore, coverage, coverageIncomplete, contributions, bench,
             issues, orderedGroups, filtered, filters, setFilters, search, setSearch,
             modelFilter, setModelFilter, sceneModels, isRunning, progress, validationStatus, validationError,
             hasModel, needsIfc, autoFixableCount, pendingFixIds: pendingIndex, mutedCount, unmuteAll, runDiff,
@@ -2791,13 +2771,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           <div className="flex items-center gap-2">
             <MiniBarChart errors={stats.errors} warnings={stats.warnings} info={stats.info} />
             {stats.errors > 0 && (
-              <span className="text-[11px] text-[var(--danger)] font-mono">{stats.errors}E</span>
+              <span className="text-[11px] text-[var(--danger)] font-mono">{tally(stats.errors, 'errors', 'E')}</span>
             )}
             {stats.warnings > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{stats.warnings}W</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{tally(stats.warnings, 'warnings', 'W')}</span>
             )}
             {stats.info > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{stats.info}I</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{tally(stats.info, 'info', 'I')}</span>
             )}
             {stats.errors === 0 && stats.warnings === 0 && stats.info === 0 && (
               <span className="text-[11px] text-[var(--ok)] font-mono">✓ {t('results.noIssues')}</span>
@@ -2813,6 +2793,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 {displayScore}
               </span>
             )}
+            {scopeLabel && <span className="text-[10px] text-[var(--text-faint)] truncate max-w-[160px]">{scopeLabel}</span>}
           </div>
         ) : isRunning ? (
           <span className="text-[11px] text-[var(--accent-text)] font-mono animate-pulse">
@@ -2851,13 +2832,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         {stats && (
           <div className="flex items-center gap-1.5 text-[11px] font-mono min-w-0">
             {stats.errors > 0 && (
-              <span className="text-[var(--danger)] shrink-0">{stats.errors}E</span>
+              <span className="text-[var(--danger)] shrink-0">{tally(stats.errors, 'errors', 'E')}</span>
             )}
             {stats.warnings > 0 && (
-              <span style={{ color: 'var(--warning)' }} className="shrink-0">{stats.warnings}W</span>
+              <span style={{ color: 'var(--warning)' }} className="shrink-0">{tally(stats.warnings, 'warnings', 'W')}</span>
             )}
             {stats.info > 0 && (
-              <span style={{ color: 'var(--info)' }} className="shrink-0">{stats.info}I</span>
+              <span style={{ color: 'var(--info)' }} className="shrink-0">{tally(stats.info, 'info', 'I')}</span>
             )}
             {stats.total === 0 && (
               <span className="text-[var(--ok)] shrink-0">✓</span>
@@ -2870,7 +2851,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                   coverageIncomplete
                     ? t('coverage.partialTitle', { ran: coverage?.okCount ?? 0, total: coverage?.attempted.length ?? 0 })
                     : null,
-                  mutedCount > 0 ? t('waivers.scoreNote', { count: mutedCount }) : null,
+                  scopedMutedCount > 0 ? t('waivers.scoreNote', { count: scopedMutedCount }) : null,
                   unconfiguredRules.length > 0
                     ? `${TOTAL_RULE_COUNT - unconfiguredRules.length}/${TOTAL_RULE_COUNT} active rules (${unconfiguredRules.length} unconfigured)`
                     : null,
@@ -2885,7 +2866,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 {coverageIncomplete && (
                   <span className="ml-0.5" style={{ color: 'var(--danger)' }}>⚠</span>
                 )}
-                {mutedCount > 0 && (
+                {scopedMutedCount > 0 && (
                   <span className="ml-0.5 opacity-60">⊘</span>
                 )}
                 {unconfiguredRules.length > 0 && (
@@ -2893,18 +2874,23 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 )}
               </span>
             )}
-            {result?.qualityScore != null && benchmarkReady(bench) && (
-              <span
-                className="text-[9px] font-mono shrink-0 hidden sm:inline"
-                style={{ color: result.qualityScore >= bench.avg ? 'var(--ok)' : 'var(--text-dim)' }}
-                title={t('screen.avgTitle', { avg: bench.avg, n: bench.n.toLocaleString(i18n.language), p50: bench.p50 ?? '—', p90: bench.p90 ?? '—' })}
-              >
-                {result.qualityScore >= bench.avg ? '↑' : '↓'} {t('screen.avg', { n: bench.avg })}
+            {scopeLabel && (
+              <span className="font-sans text-[11px] text-[var(--text-dim)] truncate min-w-0 max-w-[180px]" title={scopeName} data-testid="score-scope">
+                · {scopeLabel}
               </span>
             )}
-            {result && (
+            {shown?.qualityScore != null && benchmarkReady(bench) && (
+              <span
+                className="text-[9px] font-mono shrink-0 hidden sm:inline"
+                style={{ color: shown.qualityScore >= bench.avg ? 'var(--ok)' : 'var(--text-dim)' }}
+                title={t('screen.avgTitle', { avg: bench.avg, n: bench.n.toLocaleString(i18n.language), p50: bench.p50 ?? '—', p90: bench.p90 ?? '—' })}
+              >
+                {shown.qualityScore >= bench.avg ? '↑' : '↓'} {t('screen.avg', { n: bench.avg })}
+              </span>
+            )}
+            {shown && (
               <span className="text-[var(--text-faint)] text-[10px] hidden sm:inline shrink-0">
-                · {result.durationMs}ms
+                · {shown.durationMs}ms
               </span>
             )}
           </div>
@@ -3057,12 +3043,12 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       {sendOffer && result && (
         <CertifiedSendOffer key={sendOffer} surface={sendOffer} className="mx-3 mt-2" />
       )}
-      {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
+      {!isRunning && shown && shown.stats.total > 0 && activePanel === 'issues' && (
         <AutoFixOffer issues={issues} contributions={contributions} language={i18n.language} onJumpToRule={handleJumpToRule} score={displayScore} />
       )}
-      {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
+      {!isRunning && shown && shown.stats.total > 0 && activePanel === 'issues' && (
         <ExecutiveSummary
-          score={result.qualityScore ?? 0}
+          score={shown?.qualityScore ?? 0}
           contributions={contributions}
           language={i18n.language}
           onJumpToRule={handleJumpToRule}
@@ -3131,10 +3117,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       )}
 
       {/* ── Compact coverage strip (replaces full ValidationCoverageSummary) ── */}
-      {showCoverageSummary && result && (
+      {showCoverageSummary && shown && (
         <CoverageStrip
           rules={rules}
-          qualityScore={result.qualityScore ?? 0}
+          qualityScore={shown.qualityScore ?? 0}
           onDismiss={dismissCoverageSummary}
         />
       )}
@@ -3175,7 +3161,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       )}
 
       {/* ── Clash cap notice (Bug 1 fix) ── */}
-      {result?.metadata?.clashCapped && (
+      {shown?.metadata?.clashCapped && (
         <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border-subtle)] shrink-0">
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--warning)" strokeWidth="1.3" strokeLinecap="round" className="shrink-0">
             <circle cx="5" cy="5" r="4.5" />
@@ -3183,8 +3169,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           </svg>
           <span className="text-[9px] text-[var(--text-faint)] leading-tight">
             {t('clashCap.notice', {
-              checked: result.metadata.clashCapped.checkedCount.toLocaleString(),
-              total:   result.metadata.clashCapped.totalCount.toLocaleString(),
+              checked: shown.metadata.clashCapped.checkedCount.toLocaleString(),
+              total:   shown.metadata.clashCapped.totalCount.toLocaleString(),
             })}
           </span>
         </div>
@@ -3195,20 +3181,15 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         <CoverageIntegrityStrip coverage={coverage} language={i18n.language} />
       )}
 
-      {/* ── Next step after the score: price-free interest capture, shown to everyone ── */}
-      {/* The rule it names skips what this panel already fixes free (GUIDs, names). */}
-      {result && scoreFails(result.qualityScore) && (
+      {/* ── Next step after a failing score ── */}
+      {shown && scoreFails(shown.qualityScore) && (
         <PainUpgradeCard
           kind="score_low"
-          panel="validation"
-          score={result.qualityScore ?? 0}
-          failed={result.stats?.errors ?? 0}
+          score={shown.qualityScore ?? 0}
+          failed={shown.stats?.errors ?? 0}
           getIds={painIds}
-          onShown={() => setPainShown(true)}
         />
       )}
-      {/* Founder price (D-441): the one email capture here unless the pain card already holds it. */}
-      {result && !painShown && <FounderEmailCard score={result.qualityScore} surface="desktop" />}
       </div>
 
       {/* Pinned while the list scrolls under it. */}
@@ -3356,7 +3337,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
 
             {/* Since-last-run comparison (Phase 4) */}
             {!isRunning && runDiff && showRunDiff && (
-              <RunDiffBar diff={runDiff} onDismiss={() => setShowRunDiff(false)} />
+              <RunDiffBar diff={runDiff} model={runDiffModel} onDismiss={() => setShowRunDiff(false)} />
             )}
 
             {/* Probable root cause from issue co-occurrence + exporter (T-453 F1), desktop only */}

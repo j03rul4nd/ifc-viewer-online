@@ -31,8 +31,8 @@ describe('rules studio on a real model', () => {
   it('gathers every class (catch-all spec) plus the rules\' own specs', () => {
     const doc = studioDoc([DEFAULT_RULE])
     expect(doc.specifications[0].applicability[0]).toMatchObject({ kind: 'entity', name: { restriction: { pattern: 'IFC.*' } } })
-    // The second one reads the classification codes, for a rule that becomes a classification later.
-    expect(doc.specifications).toHaveLength(3)
+    // Then what suggestions need of the model, the project and its building, the classification codes, and the rule.
+    expect(doc.specifications).toHaveLength(5)
   })
 })
 

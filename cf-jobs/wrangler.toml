@@ -12,7 +12,32 @@ CLERK_ISSUER      = "https://clerk.ifcvieweronline.eu"
 # Done-for-you jobs run by Joel are treated as pro (no taste/trial consumed) (comma-separated Clerk ids).
 ADMIN_USER_IDS    = "user_3LmQIZhfjNlCn5seaan6KVrLAnX"
 STORAGE_CAP_BYTES = "8589934592"
-DAILY_JOB_CAP     = "30"
+# Jobs a day (UTC). Free and paid never use each other's; the sum behind them is in README.md.
+FREE_DAILY_JOB_CAP = "20"
+PAID_DAILY_JOB_CAP = "60"
+# Part of STORAGE_CAP_BYTES that the other side can never take.
+PAID_STORAGE_RESERVE_BYTES = "4294967296"
+FREE_STORAGE_RESERVE_BYTES = "2147483648"
+# Who has paid: ifc-cloud-api GET /entitlement. "on" asks through the service binding IFC_API
+# (below). Anything else: nobody is asked and only accounts marked by hand are paid.
+# Turn it on last; order in README.md.
+ENTITLEMENT_BINDING = "off"
+# The same by address, for local tests or an API with a domain of its own. Not used while the
+# binding is on. A workers.dev address of this account does not work (error 1042).
+ENTITLEMENT_URL   = ""
+# large_frag conversions a month for a paid plan. Keep in step with /pricing.
+PRO_MONTHLY_JOBS  = "20"
+# The same for a Project company, shared by all its people.
+PROJECT_MONTHLY_JOBS = "150"
+# Most a payer (a person, or a company as a whole) may use: jobs created a day (UTC,
+# cancelled ones included) and bytes of live results, 1 GiB and 2 GiB for paid plans.
+PAYER_DAILY_JOB_CAP   = "10"
+# Uploads under way at a time.
+PAYER_OPEN_UPLOADS    = "2"
+PAYER_STORAGE_BYTES   = "1073741824"
+COMPANY_STORAGE_BYTES = "2147483648"
+# Told once when stored files pass 70 % of STORAGE_CAP_BYTES, or when the API refuses several paying customers.
+OWNER_EMAIL       = "hola@ifcvieweronline.eu"
 # Conversion model: lifetime taste credits per kind, trial window opened at the first taste.
 TASTE_CREDITS     = "1"
 TRIAL_DAYS        = "14"
@@ -22,16 +47,14 @@ MAX_TRIALS_PER_DAY = "5"
 MAX_ACTIVE_TRIALS  = "30"
 FREE_SHARE_DAYS   = "7"
 PRO_SHARE_DAYS    = "90"
-# Largest IFC a paid plan may send for conversion (free: 150). Raise to 500 only AFTER the
-# home runner is redeployed with MAX_IFC_BYTES=524288000 (hp-server/joel-ifc-worker/compose.yaml).
-PRO_IFC_MAX_MB    = "150"
 # Public origin of this Worker (links in cron mails). Set after the first deploy.
 JOBS_URL          = "https://ifc-viewer-jobs.joelbenitezdonari.workers.dev"
 R2_BUCKET_NAME    = "ifc-jobs"
 # Set to the account id (not a secret): https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
 R2_ACCOUNT_ID     = "2e2f9f5214aeac6d87ca52a7d1bd4c3f"
 # Delivery mail through Resend. Remove JOBS_MAIL_FROM to stop sending.
-FOUNDER_OFFER_UNTIL = "2027-01-31T23:59:59Z"
+# The end of the closing day in Madrid, as in src/lib/pricing/founder-offer.ts
+FOUNDER_OFFER_UNTIL = "2027-01-31T22:59:59Z"
 JOBS_MAIL_FROM    = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
 # Secrets (wrangler secret put …): RESEND_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
 # RUNNER_TOKEN (>= 32 bytes), POSTHOG_KEY
@@ -40,6 +63,12 @@ JOBS_MAIL_FROM    = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
 binding       = "DB"
 database_name = "ifc-jobs"
 database_id   = "c9f7d393-c599-4f09-b52c-44427e8649e8"
+
+# The API, called without going through the internet. It must exist in the account before this
+# Worker is deployed, even with ENTITLEMENT_BINDING off, or the deploy fails.
+[[services]]
+binding = "IFC_API"
+service = "ifc-api"
 
 # Lifecycle rules live on the bucket, not here: in/ expires after 1 day, out/ after 95.
 # The Worker deletes files when their link expires; the rules only catch leftovers.

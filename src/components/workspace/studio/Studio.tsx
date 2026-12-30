@@ -6,26 +6,32 @@
 
 import { openWorkspace } from '../sections/MyChecklist'
 import { singleKeys } from '../../../lib/workspace/single-keys'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, GitPullRequestArrow, PanelRight, Globe, Play } from 'lucide-react'
 import { useTx, wsLocale } from '../i18n'
 import { Primary, Quiet } from '../ui'
 import { Pop } from '../Pop'
-import type { CdeState } from '../../../lib/workspace/cde/model'
+import { page } from '../page'
+import { useRoundOn } from '../sections/round/on'
+import type { CdeFile, CdeState } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
 import { sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
 import { backgroundSpec, distinctLevels, MAX_VIEWS, newViewId, planCut, viewThumbKey, type CloudLook, type CutAxis, type Level, type SceneCut, type SceneView, type V3 } from '../../../lib/workspace/scenes/views'
 import { isOpen } from '../../../lib/workspace/work/model'
 import { AskReview, reviewText } from '../work/parts'
 import type { Work } from '../work/useWork'
+import { coverFromOpen } from '../../../lib/covers/opened'
 import { useViewer, viewerSrc, shrink } from './useViewer'
 import { useSceneLoad } from './useSceneLoad'
 import { THUMB_EVENT } from './ViewThumb'
 import { Views } from './Views'
 import { Dock, type Side } from './Dock'
 import { Presenter } from './Presenter'
+import { OldFiles } from '../together/Newer'
+import CopyLink from '../links/CopyLink'
 import { SidePanel, type SideTab } from './SidePanel'
 
+const CompareSceneButton = page(() => import('../sections/round/ask/CompareWith').then((m) => ({ default: m.CompareSceneButton })), true)
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const xyz = (v: V3) => ({ x: v[0], y: v[1], z: v[2] })
 const arr = (v: { x: number; y: number; z: number }): V3 => [v.x, v.y, v.z].map((n) => Math.round(n * 1000) / 1000) as V3
@@ -42,6 +48,8 @@ export interface StudioProps {
   onClose: () => void
   onOpenWork: (n: number) => void
   onData: () => void
+  /** Another file, opened here instead of this one: only of a file, and not of a saved scene. */
+  onFile?: (id: string) => void
   /** A file opened from Files: not a scene until something worth keeping is saved. */
   draft?: boolean
   /** View to open on, and whether to start presenting. */
@@ -49,8 +57,8 @@ export interface StudioProps {
   present?: boolean
 }
 
-export default function Studio({ scene, cde, store, work, owner, onChange, onClose, onOpenWork, onData, draft = false, initialView, present = false }: StudioProps) {
-  const tx = useTx()
+export default function Studio({ scene, cde, store, work, owner, onChange, onClose, onOpenWork, onData, onFile, draft = false, initialView, present = false }: StudioProps) {
+  const tx = useTx(), round = useRoundOn()
   const { frame, ready, send } = useViewer()
   const views = useMemo(() => scene.views ?? [], [scene.views])
   const [active, setActive] = useState<string | null>(null)
@@ -127,7 +135,8 @@ export default function Studio({ scene, cde, store, work, owner, onChange, onClo
   const applyLook = (c: CloudLook) => { setLook(c); void send('pointcloud-display', { display: { colorMode: c.colour, pointSize: c.size } }) }
   const applyBg = (b: string) => { setBg(b); void send('set-background', { background: backgroundSpec(b) }) }
   const stopTools = () => {
-    if (measuring) { void send('set-measure-tool', { tool: 'none' }); void send('clear-measurements'); setMeasuring(false) }
+    // What was measured stays: each one has its own × and its bin.
+    if (measuring) { void send('set-measure-tool', { tool: 'none' }); setMeasuring(false) }
     if (walking) { void send('set-walk', { enabled: false }); setWalking(false) }
   }
 
@@ -153,7 +162,12 @@ export default function Studio({ scene, cde, store, work, owner, onChange, onClo
       if (latest.current.views?.some((v) => v.cloud) || latest.current.fileIds.length || latest.current.links?.some((l) => l.kind === 'cloud')) applyLook(look)
       const first = latest.current.views?.find((v) => v.id === initialView) ?? latest.current.views?.[0]
       if (first) void goRef.current(first, false)
-      else void send('view', { preset: 'iso', scope: 'all', fill: 0.8 })
+      else {
+        await send('view', { preset: 'iso', scope: 'all', fill: 0.8 })
+        // The camera gets there little by little. Alone on the stage, it is the picture of that file.
+        const only = latest.current.fileIds.length === 1 ? cde?.nodes[latest.current.fileIds[0]] : undefined
+        if (round && only?.kind === 'file') setTimeout(() => coverFromOpen(frame.current?.contentWindow, only), 1800)
+      }
     })() },
   })
   const loaded = contents.length > 0 && contents.every((c) => c.state === 'ok' || c.state === 'fail')
@@ -269,13 +283,14 @@ export default function Studio({ scene, cde, store, work, owner, onChange, onClo
   const topBtn = 'h-[40px] sm:h-[34px] px-2.5 inline-flex items-center gap-2 rounded-[8px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
   return (
-    <div ref={root} role="dialog" aria-modal="true" aria-label={scene.name} tabIndex={-1} className="fixed inset-0 z-40 flex flex-col bg-[var(--bg)] text-[var(--text)] outline-none" data-testid="studio">
+    <div ref={root} role="dialog" aria-modal="true" aria-label={scene.name} tabIndex={-1} className="fixed inset-0 !m-0 z-40 flex flex-col bg-[var(--bg)] text-[var(--text)] outline-none" data-testid="studio">
       {!presenting && (
         <header className="flex items-center gap-1 sm:gap-2 h-[52px] px-2 sm:px-3 border-b border-[var(--border)]">
           <button type="button" onClick={onClose} aria-label={tx('Back')} className={`${topBtn} !px-0 w-[40px] sm:w-[34px] justify-center`}><ArrowLeft aria-hidden size={18} /></button>
           <input key={scene.id} defaultValue={scene.name} aria-label={tx('Name of the scene')} readOnly={draft} maxLength={120}
             onBlur={(e) => { const name = e.target.value.trim(); if (name && name !== scene.name) change({ name }); else e.target.value = scene.name }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
             className="flex-1 min-w-0 h-[36px] px-2 -ml-1 rounded-[7px] bg-transparent text-[14px] font-medium truncate hover:bg-[var(--surface-2)] focus:bg-[var(--surface-2)] focus:outline focus:outline-2 focus:outline-[var(--accent)] read-only:hover:bg-transparent" />
+          {round && <Suspense fallback={null}><CompareSceneButton files={scene.fileIds.map((id) => cde?.nodes[id]).filter((n): n is CdeFile => n?.kind === 'file')} className={topBtn} /></Suspense>}
           {review ? (
             <button type="button" onClick={() => setSide('tasks')} className={topBtn} title={reviewText(tx, review)}><GitPullRequestArrow aria-hidden size={16} /><span className="hidden md:inline">{reviewText(tx, review)}</span></button>
           ) : (
@@ -284,12 +299,14 @@ export default function Studio({ scene, cde, store, work, owner, onChange, onClo
               {(close) => <AskReview work={work} title={scene.name} links={links} projectId={scene.projectId} onDone={(i) => { close(); if (i) setSide('tasks') }} />}
             </Pop>
           )}
+          {!draft && <CopyLink of={{ kind: 'scene', project: '', id: scene.id }} name={scene.name} />}
           <button type="button" onClick={() => setSide(side ? null : 'content')} aria-pressed={!!side} aria-label={tx('Contents and tasks')} className={topBtn}><PanelRight aria-hidden size={17} />{related.filter(isOpen).length > 0 && <span className="tabular-nums">{related.filter(isOpen).length}</span>}</button>
           {!draft && views.length > 0 && <button type="button" onClick={() => openWorkspace(`pages/new/${scene.projectId ?? ''}`)} className={`${topBtn} hidden md:inline-flex`}><Globe aria-hidden size={16} /><span className="hidden lg:inline">{tx('Show the client')}</span><span className="sr-only lg:hidden">{tx('Show the client')}</span></button>}
           {draft ? <Primary onClick={() => change({})}>{tx('Save as scene')}</Primary>
             : <Primary onClick={start} disabled={!views.length || !first}><Play aria-hidden size={14} /><span className="max-sm:sr-only">{tx('Present')}</span></Primary>}
         </header>
       )}
+      {!presenting && round && <div className="empty:hidden space-y-2 px-3 py-2 border-b border-[var(--border)]"><OldFiles ids={scene.fileIds} has={(id) => !!onFile && draft && cde?.nodes[id]?.kind === 'file'} onFile={onFile} /></div>}
       <div className="relative flex-1 min-h-0 flex max-sm:flex-col">
         {!presenting && <Views views={views} active={active} canSave={loaded && first} busy={busy} onGo={(v) => void goTo(v)} onSave={() => void save()} onSuggest={() => void suggest()}
           onChange={(next) => change({ views: next })} onRemove={removeView} onRetake={(v) => void retake(v)} onTask={(v) => { void goTo(v); setAboutView(v); setSide('tasks') }} />}

@@ -1,40 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { quote, looksLikeVatId, itemPrice } from './checkout'
+import { quote, itemPrice, type CheckoutItem } from './checkout'
 
-const pro = { kind: 'plan', plan: 'pro', period: 'monthly' } as const
+const ITEMS: CheckoutItem[] = [
+  ...(['pro', 'team'] as const).flatMap((plan) => (['monthly', 'yearly'] as const).map((period) => ({ kind: 'plan' as const, plan, period }))),
+  { kind: 'pack', pack: 'pack_19' },
+]
+const cents = (n: number) => Math.round(n * 100)
 
 describe('checkout quote', () => {
-  it('a Spanish consumer pays the list price to the cent', () => {
-    const q = quote(pro, { country: 'ES', business: false })
-    expect(q.totalEur).toBe(29)
-    expect(q.vatRate).toBe(21)
-    expect(q.netEur + q.vatEur).toBeCloseTo(29, 2)
+  it('everybody pays the list price: VAT is in it and Stripe takes nothing off', () => {
+    for (const item of ITEMS) expect(quote(item)).toMatchObject({ totalEur: itemPrice(item).listEur, discountEur: 0, discountPct: 0 })
   })
 
-  it('another EU consumer pays their own VAT on the same net', () => {
-    const q = quote(pro, { country: 'DE', business: false })
-    expect(q.vatRate).toBe(19)
-    expect(q.netEur).toBe(23.97)
-    expect(q.totalEur).toBe(28.52)
+  it('the founder discount is a line of its own', () => {
+    expect(quote({ kind: 'plan', plan: 'team', period: 'yearly' }, 30)).toMatchObject({ listEur: 1428, discountEur: 428.4, totalEur: 999.6 })
   })
 
-  it('an EU business abroad with a VAT ID is reverse-charged', () => {
-    const q = quote(pro, { country: 'FR', business: true, vatId: 'FR 12 345678901' })
-    expect(q.reverseCharge).toBe(true)
-    expect(q.vatEur).toBe(0)
-    expect(q.totalEur).toBe(q.netEur)
-  })
-
-  it('a Spanish business still pays Spanish VAT', () => {
-    const q = quote(pro, { country: 'ES', business: true, vatId: 'ESB12345678' })
-    expect(q.reverseCharge).toBe(false)
-    expect(q.totalEur).toBe(29)
-  })
-
-  it('outside the EU there is no EU VAT', () => {
-    const q = quote(pro, { country: 'US', business: false })
-    expect(q.vatEur).toBe(0)
-    expect(q.totalEur).toBe(q.netEur)
+  it('the lines add up to the cent', () => {
+    for (const item of ITEMS) for (const pct of [0, 30, 33]) {
+      const q = quote(item, pct), at = `${JSON.stringify(item)} ${pct}`
+      expect(cents(q.listEur) - cents(q.discountEur), at).toBe(cents(q.totalEur))
+      expect(cents(q.totalEur), at).toBe(Math.round(cents(q.listEur) * (100 - pct) / 100))
+      for (const n of [q.discountEur, q.totalEur]) expect(Math.abs(n * 100 - cents(n)), at).toBeLessThan(1e-6)
+    }
   })
 
   it('yearly plans show what they save over twelve months', () => {
@@ -44,12 +32,6 @@ describe('checkout quote', () => {
   })
 
   it('packs are one-off', () => {
-    expect(quote({ kind: 'pack', pack: 'pack_19' }, { country: 'ES', business: false }).recurring).toBeNull()
-  })
-
-  it('VAT ID shape check uses EL for Greece', () => {
-    expect(looksLikeVatId('EL123456789', 'GR')).toBe(true)
-    expect(looksLikeVatId('GR123456789', 'GR')).toBe(false)
-    expect(looksLikeVatId('', 'FR')).toBe(false)
+    expect(quote({ kind: 'pack', pack: 'pack_19' }).recurring).toBeNull()
   })
 })

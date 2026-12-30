@@ -1,16 +1,20 @@
 import GainPanel from '../GainPanel'
 import UsageThisPeriod from '../UsageThisPeriod'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { CREDIT_PACKS, PLANS } from '../../../lib/pricing/catalog'
 import { fmtEur } from '../../../lib/pricing/checkout'
 import type { LedgerKind } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, fmtInt } from '../ui'
+import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, Skeleton, fmtInt } from '../ui'
 import CreditBar from '../CreditBar'
 import CancelFlow from '../CancelFlow'
+import { page } from '../page'
 import { useTx } from '../i18n'
 import PlanComparison from '../PlanComparison'
 import { longDay, shortDay } from '../dates'
+import NoPlan from './BillingNone'
+
+const BillingLive = page(() => import('./BillingLive'), true)
 
 
 // Money in and out is not good or bad news, so only expired credits get colour.
@@ -18,7 +22,11 @@ const KIND_COLOR: Record<LedgerKind, string> = { usage: 'var(--text-dim)', purch
 /** The pack most buyers should pick: best value without a year's worth of credits. */
 const SUGGESTED_PACK = 'pack_19'
 
-export default function Billing({ data, actions }: SectionProps) {
+export default function Billing(props: SectionProps) {
+  return props.data.server ? <Suspense fallback={<Skeleton rows={3} />}><BillingLive actions={props.actions} /></Suspense> : props.data.local ? <NoPlan actions={props.actions} /> : <Account {...props} />
+}
+
+function Account({ data, actions }: SectionProps) {
   const tx = useTx()
   const [cancelOpen, setCancelOpen] = useState(false)
   const a = data.account
@@ -55,7 +63,7 @@ export default function Billing({ data, actions }: SectionProps) {
       </div>
 
       <div className="mt-8">
-        <PlanComparison current={a.plan === 'team' ? 'reception' : 'pro'} onPick={(p) => actions.buy({ kind: 'plan', plan: p, period: a.billing })} onContact={() => actions.contact('question')} />
+        <PlanComparison current={a.plan === 'team' ? 'reception' : 'pro'} onPick={(p) => actions.buy({ kind: 'plan', plan: p, period: 'yearly' })} onContact={() => actions.contact('question')} />
       </div>
 
       <div className="mt-8"><SectionLabel id="topup">{tx("Top up")}</SectionLabel></div>
@@ -111,7 +119,7 @@ export default function Billing({ data, actions }: SectionProps) {
               ))}
             </ul>
           </Panel>
-          <p className="text-[12px] text-[var(--text-faint)] mt-2">{tx("Prices include VAT where applicable. Invoices are issued by our payment provider; your company name and VAT ID go on them.")}</p>
+          <p className="text-[12px] text-[var(--text-faint)] mt-2">{tx("Prices include VAT. If you add your tax ID on the payment page, it appears on the invoice.")}</p>
         </div>
       </div>
 
@@ -126,7 +134,7 @@ export default function Billing({ data, actions }: SectionProps) {
           <SettingRow title={tx("Invoice email")} detail={tx('{{email}} · add a second address for your accounts team', { email: a.email })}>
             <Quiet>{tx("Edit")}</Quiet>
           </SettingRow>
-          <SettingRow title={tx("Something wrong with a charge?")} detail={tx("Wrong amount, missing VAT ID, a double charge — we fix it within 1 working day.")}>
+          <SettingRow title={tx("Something wrong with a charge?")} detail={tx("Wrong amount, missing VAT ID, a double charge: tell us and we fix it.")}>
             <Quiet onClick={() => actions.contact('billing')}>{tx("Contact billing")}</Quiet>
           </SettingRow>
           {!canceled && (

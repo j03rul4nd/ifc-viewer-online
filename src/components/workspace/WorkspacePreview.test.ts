@@ -38,9 +38,9 @@ describe('workspace preview (design on sample data)', () => {
     expect(html).toContain('deleted when the job ends')
   })
 
-  it('checkout leaves the withdrawal waiver unticked', () => {
+  it('checkout ticks nothing for the buyer', () => {
     const html = renderToStaticMarkup(createElement(CheckoutDialog, { item: { kind: 'pack', pack: 'pack_5' }, onClose: () => {} }))
-    expect(html).toContain('right of withdrawal')
+    expect(html).toContain('I accept the Terms of Use')
     expect(html).not.toMatch(/checked=""/)
   })
 
@@ -63,10 +63,10 @@ describe('workspace preview (design on sample data)', () => {
     expect(scenarioData('out_of_credits').account.credits.balance).toBe(0)
   })
 
-  it('checkout shows the VAT breakdown before payment', () => {
+  it('checkout says that the total includes VAT before payment', () => {
     const html = renderToStaticMarkup(createElement(CheckoutDialog, { item: { kind: 'plan', plan: 'pro', period: 'monthly' }, onClose: () => {} }))
-    expect(html).toContain('VAT 21% (ES)')
-    expect(html).toContain('Buying for a company')
+    expect(html).toContain('Total, VAT included')
+    expect(html).toContain('Buying for a company?')
     expect(html).toMatch(/Pay .*29/)
   })
 
@@ -76,7 +76,7 @@ describe('workspace preview (design on sample data)', () => {
     const team = SECTIONS.find((s) => s.id === 'team')!
     expect(canUse('pro', team)).toBe(false)
     expect(canUse('team', team)).toBe(true)
-    const html = renderToStaticMarkup(createElement(LockedSection, { section: team, current: 'pro', period: 'monthly', onUpgrade: () => {} }))
+    const html = renderToStaticMarkup(createElement(LockedSection, { section: team, period: 'monthly', onUpgrade: () => {} }))
     expect(html).toContain('Upgrade to Project')
   })
 

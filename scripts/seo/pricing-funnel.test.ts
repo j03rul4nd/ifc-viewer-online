@@ -1,10 +1,13 @@
 // The pricing page as a funnel (T-950): soft ask under the plans, long lists
 // folded, a firm ask with the one email form at the close, a sticky phone bar.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { JSDOM } from 'jsdom'
 import { PRICING_LANGS } from '../../src/lib/pricing/pricing-paths'
 import { renderPricingPage } from './generate-pricing-pages'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
+
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
 
 describe('pricing funnel layout (T-950)', () => {
   it.each(PRICING_LANGS)('%s: soft ask, folds, firm ask + form at the close, sticky bar', (lang) => {

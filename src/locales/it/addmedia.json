@@ -13,7 +13,7 @@
     "ifc": "Modello IFC"
   },
   "hints": {
-    "photo": "Da Foto, File o fotocamera. L'HEIC dell'iPhone funziona.",
+    "photo": "Da Foto, File o fotocamera. Anche quelle dell'iPhone.",
     "video": "MP4 o MOV dell'iPhone. Si riproduce su uno schermo nella scena.",
     "drone": "Aggiungi anche il file .SRT del drone e posizioniamo il volo sulla mappa.",
     "pointcloud": "Scansioni laser: E57, LAS, LAZ, COPC, PLY.",
@@ -27,7 +27,6 @@
   },
   "problem": {
     "title": "Alcuni file richiedono un altro formato",
-    "heic-unsupported": "{{file}}: questo browser non mostra le foto HEIC dell'iPhone. Su iPhone le apre Safari; altrove esportala in JPEG (Foto → Condividi → Opzioni → Più compatibile).",
     "hevc-maybe": "{{file}}: i MOV dell'iPhone sono spesso HEVC, che riproduce solo Safari. Se resta nero, imposta Fotocamera → Formati → Più compatibile, o esporta in MP4."
   },
   "drone": {

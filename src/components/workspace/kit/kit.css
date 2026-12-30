@@ -1,0 +1,75 @@
+/* The look of the pieces of the workspace, with the round on (docs/CRAFT.md).
+   Everything hangs from [data-kit], that only the workspace puts: the public
+   site, the viewer and the workspace with the switch off do not change. */
+
+/* ── Pressing ─────────────────────────────────────────────────────────────── */
+/* Pointed at, the colour changes at once: a fade there feels like delay. */
+[data-kit] :where(button, a, summary, label, [role="option"]) { transition: transform var(--dur-fast) var(--ease-out); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-kit]:not([data-hand="keys"]) :is(.k-press, button.inline-flex, button.inline-grid):not(:disabled, [aria-disabled="true"], .k-still):active { transform: scale(.97); transition-duration: 100ms; }
+}
+[data-kit] :is(button, summary, a).k-row:not(:disabled):active { background-color: var(--soft-2); }
+
+/* ── Ticks ────────────────────────────────────────────────────────────────── */
+[data-kit] :is(input[type="checkbox"], input[type="radio"]):not(.sr-only) {
+  appearance: none; flex-shrink: 0; width: 18px; height: 18px; margin: 0; cursor: default; vertical-align: -4px;
+  border: 1.5px solid var(--border-control); border-radius: 6px; background: var(--surface) center / 100% no-repeat;
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, transform var(--dur-press) var(--ease-out);
+}
+[data-kit] input[type="radio"]:not(.sr-only) { border-radius: 50%; }
+[data-kit] :is(input[type="checkbox"], input[type="radio"]):not(.sr-only):is(:checked, :indeterminate) { border-color: var(--accent); background-color: var(--accent); }
+[data-kit] input[type="checkbox"]:not(.sr-only):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 8.3l2.6 2.6 5-5.6'/%3E%3C/svg%3E"); }
+[data-kit] input[type="checkbox"]:not(.sr-only):indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E"); }
+[data-kit] input[type="radio"]:not(.sr-only):checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='white'/%3E%3C/svg%3E"); }
+[data-kit] :is(input[type="checkbox"], input[type="radio"]):not(.sr-only):disabled { opacity: .45; }
+[data-kit] :is(input[type="checkbox"], input[type="radio"]):not(.sr-only):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { [data-kit]:not([data-hand="keys"]) label:active > input:not(:disabled) { transform: scale(.9); } }
+
+/* ── Fields ───────────────────────────────────────────────────────────────── */
+[data-kit] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select).border { background-color: var(--surface); }
+[data-kit] :is(input:not([type="checkbox"], [type="radio"]), textarea, select):disabled { opacity: 1; color: var(--text-faint); background-color: var(--soft) !important; border-color: transparent; }
+/* The arrow says "a list". It is drawn: the one of each browser is another. */
+[data-kit] select:not([multiple], [size]) {
+  appearance: none; padding-right: 28px; text-overflow: ellipsis; cursor: default;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23858589' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6.4L8 3.6l3 2.8M5 9.6l3 2.8 3-2.8'/%3E%3C/svg%3E");
+  background-position: right 7px center; background-repeat: no-repeat;
+}
+[data-kit] input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+/* 16 on a phone: with less, the page jumps nearer when the field is touched. */
+@media not all and (min-width: 640px) {
+  [data-kit] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) { font-size: 16px !important; }
+}
+
+/* ── What comes and what waits ────────────────────────────────────────────── */
+@keyframes k-in { from { opacity: 0; } }
+@keyframes k-wait { from, to { visibility: hidden; } }
+/* Nothing for 150 ms: most of what is waited for is here before. */
+[data-kit] .k-wait { animation: k-wait 150ms step-end; }
+
+/* ── The words of before ──────────────────────────────────────────────────────
+   The pages that have not been gone through yet draw their own boxes and buttons
+   with the same few classes. Here they are read as the pieces are. */
+[data-kit] :is(button, a, label, summary).border.border-\[var\(--border\)\]:not(.k-own) { border-color: transparent; background-color: var(--soft); }
+[data-kit] :is(button, a, label, summary).border.border-\[var\(--border\)\]:not(.k-own):hover { background-color: var(--soft-2); }
+[data-kit] :is(div, section, article, li, ul, ol, dl, figure, details, form).border.border-\[var\(--border\)\].bg-\[var\(--surface\)\]:not(.k-own) { border-color: transparent; }
+/* A line of dashes says "drop it here, now": with nothing in the hand it is a place, and not an order. */
+[data-kit] .border-dashed:is(.border-\[var\(--border\)\], .border-\[var\(--border-strong\)\], .border-\[var\(--border-strong\,var\(--border\)\)\], .border-\[var\(--border-control\)\]):not(.k-own, [aria-hidden]) { border-style: solid; border-color: transparent; background-color: var(--soft); }
+[data-kit] :is(.shadow-xl, .shadow-2xl, .shadow-lg) { box-shadow: var(--float); }
+
+/* What can be done with a row comes when it is pointed at, or with the keys. A finger does not point: there it is always seen. */
+@media (hover: hover) and (pointer: fine) and (min-width: 640px) {
+  [data-kit] .k-onrow { opacity: 0; }
+  [data-kit] :is(tr, li, [data-row-of]):is(:hover, :focus-within) .k-onrow { opacity: 1; }
+}
+
+/* ── Rows ─────────────────────────────────────────────────────────────────── */
+/* A hairline between two of them, that begins where the words begin (--from). */
+[data-kit] .k-rows > * { position: relative; }
+[data-kit] .k-rows > * + *::before { content: ""; position: absolute; top: 0; right: var(--to, 0px); left: var(--from, 0px); height: 1px; background: var(--hair); pointer-events: none; }
+/* A list of before: the lines over the first and under the last say nothing. */
+[data-kit] .border-y.divide-y:not(.k-own) { border-top-color: transparent; border-bottom-color: transparent; }
+/* What a thing is, one line for each: its value is changed by pressing it, and until then it is only words. */
+[data-kit] .k-plain :is(button, select).border { border-color: transparent; background-color: transparent; }
+[data-kit] .k-plain :is(button, select).border:is(:hover, [aria-expanded="true"]) { background-color: var(--soft); }
+[data-kit] .k-plain select:not(:hover, :focus-visible) { background-image: none; }
+@media (hover: none) { [data-kit] .k-plain :is(button, select).border { background-color: var(--soft); } }

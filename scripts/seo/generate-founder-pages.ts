@@ -5,17 +5,28 @@
 // The form POSTs to the same Worker /subscribe as /pricing/, with the `website`
 // honeypot and source `founder_page`.
 //
+// With the switch on (buy-online.ts) the page sells instead of listing: the offer,
+// paid yearly, and a button that opens payment.
+//
 // Usage: npx tsx scripts/seo/generate-founder-pages.ts
 
+import { BOT_JS, PAGE_PROPS_JS } from './static-analytics'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
+import { BUY_ONLINE, SALE_STAMP, buyTerms, outDir, withdrawalLink } from './buy-online'
+import { WORKSPACE_READY, WORKSPACE_STAMP } from './workspace-ready'
+import { COPY } from './pricing/pricing-i18n'
+import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { founderRedirect } from './founder-offer'
+import { replaceSitemapBlock } from './sitemap-block'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import {
-  FOUNDER_COPY, FOUNDER_LANGS, HONEYPOT, PAGE_SOURCE, SUBSCRIBE_ENDPOINT, fillFounder, founderPath, type FounderLang,
+  FOUNDER_BUY, FOUNDER_COPY, FOUNDER_LANGS, HONEYPOT, PAGE_SOURCE, SUBSCRIBE_ENDPOINT, fillFounder, founderPath, type FounderLang,
 } from '../../src/lib/founder/founder-list'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -75,8 +86,8 @@ function formHtml(l: FounderLang): string {
 
 function formJs(l: FounderLang): string {
   const c = FOUNDER_COPY[l]
-  const T = JSON.stringify({ saving: c.saving, ok: c.ok, err: c.err }).replace(/</g, '\\u003c')
-  return `<script>
+  const T = JSON.stringify(BUY_ONLINE ? {} : { saving: c.saving, ok: c.ok, err: c.err }).replace(/</g, '\\u003c')
+  const js = `<script>
 (function(){
 var LANG='${l}',T=${T},ENDPOINT='${SUBSCRIBE_ENDPOINT}';
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
@@ -86,11 +97,12 @@ var visit=uuid7();
 var LOCAL=/^(localhost|127\\.0\\.0\\.1|\\[::1\\]|0\\.0\\.0\\.0|.*\\.localhost|.*\\.local)$/i;
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+${BOT_JS}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||LOCAL.test(location.hostname))return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
+function track(n,p){if(optedOut()||LOCAL.test(location.hostname)||bot())return;var q={${PAGE_PROPS_JS},$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');
-var form=document.getElementById('notify');if(!form)return;
+${BUY_ONLINE ? "document.querySelectorAll('[data-buy]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:'founder_buy',plan:'pro'})})});\n" : ''}var form=document.getElementById('notify');if(!form)return;
 var input=form.querySelector('input[type="email"]'),hp=form.querySelector('input[name="${HONEYPOT}"]'),btn=form.querySelector('button'),msg=form.querySelector('.msg'),source=form.dataset.source;
 form.addEventListener('submit',function(e){e.preventDefault();var email=input.value.trim();
   if(!email||(input.checkValidity&&!input.checkValidity())){msg.className='msg';msg.textContent=T.err;input.focus();return}
@@ -103,15 +115,25 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
    .catch(function(){msg.className='msg';msg.textContent=T.err;btn.disabled=false;track('founder_email_error',{})})});
 })();
 </script>`
+  // On sale there is no form: neither its script nor its texts.
+  const i = js.indexOf("var form=document.getElementById('notify')")
+  return BUY_ONLINE ? `${js.slice(0, i)}})();\n</script>` : js
 }
 
 /** The page as the template writes it, before the shared chrome. */
 export function renderRaw(l: FounderLang): string {
   const c = FOUNDER_COPY[l]
   const p = c.page
-  const f = (s: string) => esc(fillFounder(s, l))
-  const title = fillFounder(p.title, l)
-  const desc = fillFounder(p.desc, l)
+  const f = (s: string) => esc(fillFounder(s, l, BUY_ONLINE))
+  const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
+  const headline = buy ? fillFounder(buy.title, l, BUY_ONLINE) : ''
+  // A search result shows 60 characters: the condition of the offer goes before our name.
+  const title = !buy ? fillFounder(p.title, l, BUY_ONLINE) : headline.length <= 47 ? `${headline} — IFC Viewer` : headline
+  // On sale: the headline says yearly and the page the whole terms, too long for a search result.
+  const desc = fillFounder(buy ? `${buy.title}. ${buy.body.replace(/ ?\{limit\}/, '')}` : p.desc, l, BUY_ONLINE)
+  // On sale, the answers about the waitlist (when billing starts, the email) say nothing any more.
+  const faq = buy ? p.faq.filter((_, i) => i !== 1 && i !== 4) : p.faq
+  const buyBtn = buy ? `<a class="btn" href="${esc(proGoUrl('year', l))}" data-buy="pro" rel="nofollow">${esc(buy.cta)}</a>` : ''
   const canonical = pageUrl(l)
   const app = appPath(l)
   const img = `${SITE}${localizedSrc(SHOT.jpg, true, l)}`
@@ -120,17 +142,20 @@ export function renderRaw(l: FounderLang): string {
     '@graph': [
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, inLanguage: l,
         isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@type': 'ImageObject', contentUrl: img, width: SHOT.width, height: SHOT.height }, dateModified: LASTMOD },
-      { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: p.home, item: `${SITE}${app}` },
-        { '@type': 'ListItem', position: 2, name: p.nav, item: canonical },
+        { '@type': 'ListItem', position: 2, name: buy ? buy.label : p.nav, item: canonical },
       ] },
     ],
   }
+  // Two lines of Project wait for the workspace: once it is open they read as on /pricing/.
+  const { link, ids } = COPY[l].rows
+  const project = WORKSPACE_READY ? { ...p.project, items: p.project.items.map((x, i) => (i === 0 ? link.project! : i === 2 ? ids.label : x)) } : p.project
   const plan = (x: { h: string; price: string; items: string[] }) => `          <div class="plan">
             <h3>${esc(x.h)}</h3>
             <p class="price">${f(x.price)}</p>
-            <ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+            <ul>${x.items.map((i) => `<li>${f(i)}</li>`).join('')}</ul>
           </div>`
 
   return `<!doctype html>
@@ -138,9 +163,12 @@ export function renderRaw(l: FounderLang): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${founderRedirect(pricingPath(l))}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
+  ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
   <link rel="canonical" href="${canonical}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${canonical}" />
@@ -171,10 +199,10 @@ ${json(ld)}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">${esc(p.kicker)}</p>
-        <h1>${esc(p.h1)}</h1>
-        <p class="lead">${f(p.lead)}</p>
-        ${formHtml(l)}
+        <p class="badge">${esc(buy ? buy.label : p.kicker)}</p>
+        <h1>${f(buy ? buy.title : p.h1)}</h1>
+        <p class="lead">${f(buy ? buy.body : p.lead)}</p>
+        ${buy ? `<p>${buyBtn}</p>${buyTerms(l)}` : formHtml(l)}
       </div>
     </section>
 
@@ -183,7 +211,7 @@ ${json(ld)}
         <h2>${esc(p.plansH)}</h2>
         <div class="plans">
 ${plan(p.pro)}
-${plan(p.project)}
+${plan(project)}
         </div>
         <p class="prose free">${esc(p.free)}</p>
       </div>
@@ -192,7 +220,7 @@ ${plan(p.project)}
     <section class="section">
       <div class="container">
         <h2>${esc(p.offerH)}</h2>
-        <ul class="offer">${p.offer.map((x) => `<li>${f(x)}</li>`).join('')}</ul>
+        <ul class="offer">${(buy ? p.offer.slice(0, 2) : p.offer).map((x) => `<li>${f(x)}</li>`).join('')}</ul>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="${localizedSrc(SHOT.webp, true, l)}" />
@@ -207,16 +235,16 @@ ${plan(p.project)}
       <div class="container">
         <h2>${esc(p.faqH)}</h2>
         <div class="faq">
-${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('\n')}
+${faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('\n')}
         </div>
       </div>
     </section>
 
     <section class="bottom">
       <div class="container">
-        <h2>${esc(p.formH)}</h2>
-        <p>${f(c.body)}</p>
-        <a href="#notify" class="btn" data-cta="founder_bottom">${esc(c.submit)}</a>
+        <h2>${f(buy ? buy.title : p.formH)}</h2>
+        <p>${f(buy ? buy.body : c.body)}</p>
+        ${buy ? buyBtn : `<a href="#notify" class="btn" data-cta="founder_bottom">${esc(c.submit)}</a>`}${buyTerms(l)}
         <p class="note"><a href="${pricingPath(l)}">${esc(p.pricing)}</a></p>
       </div>
     </section>
@@ -226,7 +254,7 @@ ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>
       <div class="links">
         <a href="${app}">${esc(p.home)}</a>
         <a href="${pricingPath(l)}">${esc(p.pricing)}</a>
-        <a href="/privacy/">${esc(c.privacyLink)}</a>
+        <a href="/privacy/">${esc(c.privacyLink)}</a>${withdrawalLink(l)}
       </div>
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>
     </div>
@@ -237,8 +265,28 @@ ${formJs(l)}
 `
 }
 
+/** After the closing day the page has nothing to say: on to the prices, with or without JavaScript. */
+export function renderClosed(l: FounderLang): string {
+  const to = pricingPath(l), text = esc(FOUNDER_COPY[l].page.pricing)
+  return `<!doctype html>
+<html lang="${l}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${text} — IFC Viewer Online</title>
+  <meta name="robots" content="noindex, follow" />
+  ${SALE_STAMP}
+  ${WORKSPACE_STAMP}
+  <link rel="canonical" href="${SITE}${to}" />
+  <meta http-equiv="refresh" content="0; url=${to}" />
+</head>
+<body><p><a href="${to}">${text}</a></p></body>
+</html>
+`
+}
+
 export function render(l: FounderLang): string {
-  return applyChrome(renderRaw(l))
+  return founderOfferOpen() ? applyChrome(renderRaw(l)) : renderClosed(l)
 }
 
 // ── sitemap.xml ───────────────────────────────────────────────────────────────
@@ -246,6 +294,7 @@ export const SITEMAP_START = '  <!-- founder-pages:start (scripts/seo/generate-f
 export const SITEMAP_END = '  <!-- founder-pages:end -->'
 
 export function sitemapBlock(): string {
+  if (!founderOfferOpen()) return ''
   return LANGS.map((l) => `  <url>
     <loc>${pageUrl(l)}</loc>
     <lastmod>${LASTMOD}</lastmod>
@@ -256,22 +305,21 @@ ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${page
   </url>`).join('\n')
 }
 
+/** In its place: the block stays where it is, also when it empties after the closing day. */
 export function updateSitemap(xml: string): string {
-  const x = xml.replace(/\r\n/g, '\n')
-  const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
-  const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
-  const block = `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`
-  // Before the core landings' block, which that generator always moves to the end.
-  const core = out.indexOf('  <!-- core-landings:start')
-  return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)
+  const urls = sitemapBlock()
+  const block = `${SITEMAP_START}\n${urls && `${urls}\n`}${SITEMAP_END}\n`
+  return replaceSitemapBlock(xml.replace(/\r\n/g, '\n'), 'founder-pages', block, { after: 'solution-landings' })
 }
 
-function main(): void {
+export function main(): void {
+  const dir = outDir()
   for (const l of LANGS) {
-    const out = join(PUBLIC, founderPath(l), 'index.html')
+    const out = join(dir ?? PUBLIC, founderPath(l), 'index.html')
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, render(l))
   }
+  if (dir) { console.log(`founder-pages: ${LANGS.length} pages written to ${dir}`); return }
   const sm = join(PUBLIC, 'sitemap.xml')
   writeFileSync(sm, updateSitemap(readFileSync(sm, 'utf8')))
   console.log(`founder-pages: ${LANGS.length} pages`)

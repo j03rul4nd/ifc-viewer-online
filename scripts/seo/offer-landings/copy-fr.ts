@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: 'Prix',
         h2: 'Un prix, tous vos projets',
         rows: [
-          ['Project', '{{price.project.monthly}} / mois ({{price.project.perMonthYearly}} en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés'],
+          ['Project', '{{price.project.monthly}} / mois ({{price.project.perMonthYearly}} en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), vérifications illimitées dans le navigateur, historique du projet et rapports partagés'],
           'founder',
           ['Fournisseurs', '0 €', 'Ils vérifient dans le navigateur sans compte. C\'est tout l\'intérêt.'],
         ],
-        after: 'Aucun paiement aujourd\'hui : l\'accès anticipé est gratuit pendant les pilotes. Prix HT. Voir tous les plans sur [tarifs](pricing).',
+        after: 'Aucun paiement aujourd\'hui : l\'accès anticipé est gratuit pendant les pilotes. Les prix incluent la TVA. Voir tous les plans sur [tarifs](pricing).',
       },
       objections: {
         label: 'Objections',
@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           'Les vérifications s\'exécutent localement dans le navigateur : le fichier IFC n\'est pas téléversé.',
           'Hébergement dans l\'UE et mesure d\'audience conforme au RGPD, sans cookies.',
           'Un accord de traitement des données sur demande pour les pilotes.',
-          'Pas de carte pour rejoindre le pilote ; vous pouvez partir à tout moment et garder votre historique 30 jours.',
+          'Pas de carte pour rejoindre le pilote ; vous pouvez partir à tout moment et garder votre historique 90 jours.',
           'IDS 1.0 et BCF, standards ouverts de buildingSMART : aucun enfermement.',
         ],
       },
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Pack de 5', '{{price.report.pack5}}', 'Cinq rapports à utiliser sous 12 mois'],
           ['Pro', '{{price.pro.monthly}} / mois ({{price.pro.perMonthYearly}} en facturation annuelle)', 'Si vous livrez chaque semaine : projets enregistrés, rapports à votre marque et gros fichiers'],
         ],
-        after: 'Aucun paiement aujourd\'hui : le rapport hébergé est en accès anticipé. Prix HT. Voir tous les plans sur [tarifs](pricing).',
+        after: 'Aucun paiement aujourd\'hui : le rapport hébergé est en accès anticipé. Les prix incluent la TVA. Voir tous les plans sur [tarifs](pricing).',
       },
       objections: {
         label: 'Objections',

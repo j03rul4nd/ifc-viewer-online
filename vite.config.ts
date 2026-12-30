@@ -1,4 +1,4 @@
-import { opensWithoutViewer } from './src/lib/plain-home'
+import { opensWithoutViewer, opensWorkspace } from './src/lib/plain-home'
 import { VIEWER_ENGINE_TAG } from './scripts/seo/reader-assets'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -6,8 +6,10 @@ import path from 'path'
 import { copyFileSync, mkdirSync, existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { generateFixPages } from './scripts/seo/generate-fix-pages'
 import { generateBlogPages } from './scripts/seo/generate-blog-pages'
-import { READER_LOCALES, READER_VENDOR } from './scripts/seo/reader-vendor'
+import { READER_LOCALES, READER_VENDOR, workspaceIcons } from './scripts/seo/reader-vendor'
 import { generateLegalPages } from './scripts/seo/generate-legal-pages'
+import { requireWithdrawalApi, stampWithdrawalApi } from './scripts/seo/generate-withdrawal-pages'
+import { requireSalePages, stageOpening } from './scripts/seo/sale-pages'
 import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
 import { generateTwinBuilderPage } from './scripts/seo/generate-twin-builder-page'
@@ -48,23 +50,31 @@ function announceViewerEngine(): import('vite').Plugin {
       order: 'post',
       handler: (html, ctx) => {
         // Vite hands over forward slashes on Windows too: path.sep never matched there.
-        if (!ctx.bundle || !/[\\/]index\.html$/.test(ctx.filename)) return html
+        if (!ctx.bundle || !/[\\/]index\.html$/.test(ctx.filename) || /[\\/]round[\\/]index\.html$/.test(ctx.filename)) return html
         const chunks = Object.values(ctx.bundle).filter((c) => c.type === 'chunk')
         const find = (test: (id: string) => boolean) => chunks.find((c) => c.moduleIds.some(test))
         const engine = find((id) => id.endsWith('/src/lib/viewer.ts'))
         if (!engine) throw new Error('[viewer-engine] the build has no chunk with src/lib/viewer.ts')
         const at = new Map(chunks.map((c) => [c.fileName, c]))
-        const files = new Set<string>()
-        const add = (name: string): void => {
-          if (files.has(name) || html.includes(name) || !at.has(name)) return
-          files.add(name)
-          at.get(name)!.imports.forEach(add)
-        }
-        add(engine.fileName)
         const base = process.env.BASE_PATH || '/'
-        const list = JSON.stringify([...files].map((f) => base + f))
-        return html.replace('</head>', () => `${VIEWER_ENGINE_TAG}(function(){var plain=(${opensWithoutViewer.toString()})(location),files=${list};
+        const listOf = (ids: string[], from = 0): string => {
+          const files = new Set<string>()
+          const add = (name: string): void => {
+            if (files.has(name) || html.includes(name) || !at.has(name)) return
+            files.add(name)
+            at.get(name)!.imports.forEach(add)
+          }
+          for (const id of ids) { const c = find((m) => m.endsWith(id)); if (c) add(c.fileName) }
+          return JSON.stringify([...files].filter((f) => at.get(f)!.code.length >= from).map((f) => base + f))
+        }
+        const list = listOf(['/src/lib/viewer.ts'])
+        // The workspace comes in three steps, each asking for the next: the big ones named
+        // here come at once. Only the big ones: this list travels in every page.
+        const work = listOf(['/src/components/workspace/Door.tsx', '/src/components/workspace/WorkspacePreview.tsx'], 60_000)
+        return html.replace('</head>', () => `${VIEWER_ENGINE_TAG}(function(){var work=(${opensWorkspace.toString()})(location),plain=work||(${opensWithoutViewer.toString()})(location),files=${list};
 function link(rel){files.forEach(function(f){var l=document.createElement('link');l.rel=rel;l.crossOrigin='';if(rel==='prefetch')l.as='script';l.href=f;document.head.appendChild(l)})}
+if(work||/[?&]together=/.test(location.search)){var hide=document.createElement('style');hide.textContent=${JSON.stringify(HIDE_HOME)};document.head.appendChild(hide)}
+if(work){var engine=files;files=${work};link('modulepreload');files=engine}
 if(!plain){link('modulepreload');return}
 var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
 addEventListener('load',function(){setTimeout(function(){link(document.createElement('link').relList.supports('prefetch')?'prefetch':'modulepreload')},2500)})})()</script>
@@ -73,6 +83,15 @@ addEventListener('load',function(){setTimeout(function(){link(document.createEle
     },
   }
 }
+
+// The home is written in the page for who comes to it: who opens the workspace, or the
+// models of a project, would see it first, and in English. React draws neither of these.
+// Until it draws, a thin bar and no words: an empty page looks broken. Only after half a
+// second, and it goes away with the home itself.
+const HIDE_HOME = '#root>.static-home,#root>header[data-landing-chrome]{display:none}'
+  + '#root:has(>.static-home)::before{content:"";position:fixed;top:0;left:0;height:3px;width:30%;background:var(--accent,#0a8583);opacity:0;animation:opening 1.4s .5s ease-in-out infinite}'
+  + '@keyframes opening{0%{opacity:1;transform:translateX(-100%)}100%{opacity:1;transform:translateX(340%)}}'
+  + '@media (prefers-reduced-motion:reduce){#root:has(>.static-home)::before{width:100%;opacity:.6;animation:none}}'
 
 // ── Static landing content injection ─────────────────────────────────────────
 // Reads src/locales/en/landing.json after the build and injects the FAQ and
@@ -159,9 +178,11 @@ function generateRuleFixPages(): import('vite').Plugin {
 // Generates dist/privacy/index.html + dist/terms/index.html for GH Pages SPA
 // routing and crawlable <head> metadata without SSR.
 function generateLegalPageShells(): import('vite').Plugin {
+  let api: string | undefined, env: Record<string, unknown> = {}
   return {
     name: 'generate-legal-page-shells',
     apply: 'build',
+    configResolved(c) { requireWithdrawalApi(c.env); requireSalePages(c.env, path.resolve(__dirname, 'public')); api = c.env.VITE_API_URL as string | undefined; env = c.env },
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist')
       if (!existsSync(distDir)) return
@@ -169,6 +190,13 @@ function generateLegalPageShells(): import('vite').Plugin {
       const status = r.errors > 0 ? `⚠ ${r.errors} errors` : 'ok'
       // eslint-disable-next-line no-console
       console.log(`\n  ✓ Legal pages: ${r.pages} shells (privacy + terms) · ${status}\n`)
+      // /withdrawal/ is a static page: only the build knows where the API is.
+      const w = stampWithdrawalApi(distDir, api)
+      const opening = stageOpening(distDir, env)
+      // eslint-disable-next-line no-console
+      if (opening) console.log(`  ✓ Billing opens by itself at ${String(env.VITE_BILLING_ENABLED)}: ${opening} pages for sale in _open/\n`)
+      // eslint-disable-next-line no-console
+      console.log(w ? `  ✓ Withdrawal pages: API set in ${w}\n` : '  ⚠ Withdrawal pages: no VITE_API_URL, they only offer the mail address\n')
     },
   }
 }
@@ -335,13 +363,16 @@ function serveBlogLibrary(): import('vite').Plugin {
 }
 
 /**
- * Serve three's Draco and KTX2 decoders from `/decoders/`.
+ * Serve three's Draco and KTX2 decoders, and the reader of iPhone photos, from `/decoders/`.
  *
  * Both are a JS wrapper plus a sibling .wasm that the wrapper fetches by
  * relative path, so they cannot be bundled — the relationship between the two
  * files is the whole mechanism. Copying them out of the installed `three` keeps
  * them pinned to the version actually in use, rather than to a CDN that will one
  * day serve a build that does not match.
+ *
+ * libheif is LGPL-3.0: its two files go out as they come in its package, apart
+ * from our bundles, with their licence beside them (and public/decoders/heif/NOTICE.txt).
  *
  * Both hooks are needed. `writeBundle` covers production; `configureServer`
  * covers dev, where nothing has been written to disk and a request for
@@ -355,8 +386,10 @@ function copyThreeDecoders() {
       files: ['draco_wasm_wrapper.js', 'draco_decoder.wasm'] },
     { url: 'basis', from: 'node_modules/three/examples/jsm/libs/basis',
       files: ['basis_transcoder.js', 'basis_transcoder.wasm'] },
+    { url: 'heif', from: 'node_modules/libheif-js/libheif-wasm', whole: true,
+      files: ['libheif.js', 'libheif.wasm', 'LICENSE'], as: { LICENSE: 'LICENSE.txt' } as Record<string, string> },
   ]
-  const MIME: Record<string, string> = { '.js': 'text/javascript', '.wasm': 'application/wasm' }
+  const MIME: Record<string, string> = { '.js': 'text/javascript', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8' }
 
   return {
     name: 'copy-three-decoders',
@@ -367,18 +400,20 @@ function copyThreeDecoders() {
         mkdirSync(dst, { recursive: true })
         for (const file of set.files) {
           const srcPath = path.join(src, file)
-          if (existsSync(srcPath)) copyFileSync(srcPath, path.join(dst, file))
+          if (existsSync(srcPath)) copyFileSync(srcPath, path.join(dst, set.as?.[file] ?? file))
+          // Never without its licence, and never half of it.
+          else if (set.whole) throw new Error(`copy-three-decoders: ${srcPath} missing — run npm ci`)
         }
       }
     },
     configureServer(server: { middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (b?: unknown) => void }, next: () => void) => void) => void } }) {
       server.middlewares.use((req, res, next) => {
         const url = (req.url ?? '').split('?')[0]
-        const m = /^\/decoders\/(draco|basis)\/([\w.]+)$/.exec(url)
+        const m = /^\/decoders\/(draco|basis|heif)\/([\w.]+)$/.exec(url)
         if (!m) { next(); return }
-        const set = SETS.find((x) => x.url === m[1])
-        if (!set || !set.files.includes(m[2])) { next(); return }
-        const file = path.resolve(__dirname, set.from, m[2])
+        const set = SETS.find((x) => x.url === m[1]), name = set?.files.find((f) => (set.as?.[f] ?? f) === m[2])
+        if (!set || !name) { next(); return }
+        const file = path.resolve(__dirname, set.from, name)
         if (!existsSync(file)) { next(); return }
         res.setHeader('Content-Type', MIME[path.extname(m[2])] ?? 'application/octet-stream')
         res.end(readFileSync(file))
@@ -386,6 +421,9 @@ function copyThreeDecoders() {
     },
   }
 }
+
+/** Read once, and only by a build. */
+let ownIcons: Set<string> | undefined
 
 export default defineConfig({
   // generateLanguageShells() runs BEFORE injectLandingContent(): it uses
@@ -481,6 +519,8 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
         // The blog's own entry, without the 3D engine (src/reader-main.tsx).
         reader: path.resolve(__dirname, 'reader.html'),
+        // What the link of a round opens, without the app (src/round-link-main.ts).
+        roundLink: path.resolve(__dirname, 'round/index.html'),
         shopifyBulk: path.resolve(__dirname, 'shopify/bulk/index.html'),
       },
       onwarn(warning, defaultHandler) {
@@ -509,6 +549,8 @@ export default defineConfig({
           if (!id.includes('node_modules')) return
           // What the blog and the app both use: React, motion, translations, analytics.
           const pkg = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(id)?.[1]
+          const icon = pkg === 'lucide-react' && /\/icons\/([\w-]+)\.js$/.exec(id)?.[1]
+          if (icon && (ownIcons ??= workspaceIcons(path.resolve(__dirname, 'src'))).has(icon)) return 'workspace-icons'
           if (pkg && READER_VENDOR.includes(pkg)) return 'vendor-core'
           // GIS-only deps must ride with the LAZY geo chunks: 3d-tiles-renderer
           // contains '/three/' in its internal layout (would land in the eager
@@ -560,7 +602,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    setupFiles: ['./scripts/vitest-node22.setup.ts'],
     globals: true,
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'mcp/test/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'mcp/test/**/*.test.ts', 'server/**/*.test.ts'],
   },
 })

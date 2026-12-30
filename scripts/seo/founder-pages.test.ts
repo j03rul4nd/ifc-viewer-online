@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { LANGS, SHOT, SITEMAP_START, render, sitemapBlock } from './generate-founder-pages'
 import { FOUNDER_COPY, HOME_SOURCE, PAGE_SOURCE, fillFounder, founderPath, founderValues } from '../../src/lib/founder/founder-list'
 import { PRICES } from '../../src/lib/pricing/plans'
@@ -8,13 +8,18 @@ import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { founderHtml, storySectionsHtml } from './home-story-html'
 import { renderPricingPage } from './generate-pricing-pages'
 
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
+// Regenerated after the closing day, the files are the ones without the offer.
+const afterClosing = (make: () => string): string => { const now = Date.now(); vi.setSystemTime(new Date('2027-02-02T12:00:00Z')); try { return make() } finally { vi.setSystemTime(now) } }
+
 const PUBLIC = join(__dirname, '../../public')
 
 describe('founder list pages', () => {
   it('files on disk are what the generator writes', () => {
     for (const l of LANGS) {
       const disk = readFileSync(join(PUBLIC, founderPath(l), 'index.html'), 'utf8').replace(/\r\n/g, '\n')
-      expect(disk, l).toBe(render(l).replace(/\r\n/g, '\n'))
+      if (disk !== afterClosing(() => render(l))) expect(disk, l).toBe(render(l).replace(/\r\n/g, '\n'))
     }
   }, 60_000)
 

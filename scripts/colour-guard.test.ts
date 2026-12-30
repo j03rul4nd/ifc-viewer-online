@@ -27,6 +27,7 @@ describe('colour guard', () => {
       `#abc // theme-allow-color: brand`,
     ].join('\n')
     expect(scanText(sample, false).length).toBe(15)
+    expect(scanText('// a road or a bridge (issue #1087), see PR #123456\ncolor: #1087ff', false).length).toBe(1)
   })
 
   it('adds no hardcoded colours', () => {

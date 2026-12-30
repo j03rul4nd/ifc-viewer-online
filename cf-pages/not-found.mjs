@@ -83,14 +83,17 @@ const home = (l) => (l === 'en' ? '/' : `/${l}/`)
 
 /**
  * The query parameters the app reads on any address when it starts.
+ * `go` and `guest` belong to /billing: a payment link with the path mistyped still opens the app.
  * pages-routes.test.ts reads them out of src/ and fails when one is missing here.
  */
 export const APP_PARAMS = [
-  'accent', 'analysis', 'analytics', 'anchor', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera', 'compare',
-  'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag', 'governor',
-  'grid', 'hide', 'home', 'interior', 'internal', 'invite', 'isolate', 'lang', 'layers', 'levels', 'lite', 'look', 'map', 'mapshare', 'tiles', 'model', 'moon', 'mountains',
-  'name', 'openness', 'origin', 'panel', 'panels', 'preview', 'rail', 'rails', 'ref', 'rule', 'scan', 'scene', 'section', 'select', 'shared',
-  'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme', 'toolbar', 'tools', 'tour', 'tree',
+  'accent', 'analysis', 'analytics', 'anchor', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera',
+  'compare', 'controls', 'demo', 'drawings', 'embed', 'expect', 'explore', 'file', 'fill', 'find', 'finish',
+  'flood', 'frag', 'go', 'governor', 'grid', 'guest', 'hide', 'home', 'interior', 'internal', 'invite', 'isolate',
+  'lang', 'layers', 'levels', 'lite', 'look', 'map', 'mapshare', 'model', 'moon', 'mountains', 'name', 'only',
+  'openness', 'origin', 'panel', 'panels', 'preview', 'profile', 'rail', 'rails', 'ref', 'rule', 'scan', 'scene',
+  'section', 'select', 'set', 'shared', 'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme',
+  'tiles', 'together', 'toolbar', 'tools', 'tour', 'tree',
   'turntable', 'twin', 'ui', 'url', 'validate', 'view', 'wheel',
 ]
 

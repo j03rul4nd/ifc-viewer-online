@@ -59,7 +59,7 @@ for (const [id, s] of Object.entries(SHOTS)) { try {
   // Clean frame: no upsell form, no assistant wording (house rule for figures).
   await p.evaluate(() => {
     for (const b of document.querySelectorAll('button, a, [role="button"]')) if (/\bAI\b/.test(b.textContent ?? '')) b.style.visibility = 'hidden'
-    for (const b of document.querySelectorAll('button')) if (/Keep my price/.test(b.textContent ?? '')) {
+    for (const b of document.querySelectorAll('button')) if (/Tell me when it opens/.test(b.textContent ?? '')) {
       let n = b; while (n.parentElement && !/^Founder price/.test(n.innerText ?? '')) n = n.parentElement
       if (n !== document.body) n.style.display = 'none'
     }

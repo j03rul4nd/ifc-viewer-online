@@ -7,6 +7,7 @@ import { MotionConfig } from 'framer-motion'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { initAnalytics } from './lib/analytics'
 import { analyticsAllowed } from './stores/consentStore'
+import { takeReturnSecrets } from './lib/billing/guest-claim'
 import { captureAttribution, captureEntryReferrer } from './lib/attribution'
 import { leaveRetiredPost } from './lib/retired-landings'
 import { parseAppUrlParams, parseInvitePath } from './lib/url-params'
@@ -16,7 +17,7 @@ import './index.css'
 import { installKeyboardInset } from './lib/keyboard-inset'
 import { bootScene, hasSceneInLocation } from './lib/scene-doc/scene-boot'
 import { loadViewerEngine } from './lib/viewer-engine'
-import { opensWithoutViewer } from './lib/plain-home'
+import { opensWithoutViewer, opensWorkspace } from './lib/plain-home'
 import { sceneLinkValue } from './lib/scene-doc/scene-link'
 
 // The address of a post that became a landing: the page is already leaving, so
@@ -26,6 +27,10 @@ const leaving = leaveRetiredPost()
 // iOS lays the on-screen keyboard over the page instead of resizing it;
 // bottom sheets read --kb-inset to stay above it. See lib/keyboard-inset.
 installKeyboardInset()
+
+// The one-use token and the payment session of a purchase leave the address
+// before analytics can read it.
+takeReturnSecrets()
 
 // Initialize PostHog analytics before first render — but only when the user has
 // not objected (GDPR Art. 21) and the browser is not signalling GPC/DNT.
@@ -136,10 +141,10 @@ const render = (): void => {
 // with, so it is resolved before the app reads its parameters. Every other
 // visit renders at once — the check is a regex on the address.
 //
-// The 3D engine comes first on every address but the plain home page, so a model
-// link, an embed or a workspace starts exactly as when it was part of this file.
+// The 3D engine comes first on every address but the plain home page and the workspace,
+// so a model link or an embed starts exactly as when it was part of this file.
 // If it cannot load, the app still opens and the viewer says what is wrong.
-const engine = leaving || opensWithoutViewer(window.location) ? null : loadViewerEngine().catch(() => undefined)
+const engine = leaving || opensWithoutViewer(window.location) || opensWorkspace(window.location) ? null : loadViewerEngine().catch(() => undefined)
 if (hasSceneInLocation()) void Promise.all([bootScene().catch(() => undefined), engine]).finally(render)
 else if (engine) void engine.finally(render)
 else render()

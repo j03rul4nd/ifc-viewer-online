@@ -170,6 +170,8 @@ export interface UploadOverlayProps {
    * or dropped on the dialog. When not set, an archive is a non-IFC file.
    */
   expandFiles?: (files: File[]) => Promise<File[]>
+  /** Server conversion may be offered here: not in embeds, client mode or a tour. Default: anywhere but an embed. */
+  offers?: boolean
 
   /** @deprecated Unused. Loads go through `loadingController.submitFiles`. */
   onLoad?:       (file: File) => void

@@ -12,6 +12,7 @@ import { identityFromTree } from '../../lib/model-grouping'
 import { findVersionMatch, sampleGuids, type VersionCandidate, type VersionMatch } from '../../lib/honey/version-match'
 import { canShowOffer, type OfferSurface } from '../../lib/honey/offer-gate'
 import { trackHoney } from '../../lib/honey/events'
+import { wasAsked } from '../../lib/compare/any/asked-files'
 import { useRevisionStore, runRevision } from '../compare/revisionStore'
 
 const SEEN_KEY = 'ifc.honey.versionBanner'
@@ -23,11 +24,13 @@ function noteSeen(key: string): void {
   try { sessionStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...seenPairs(), key])])) } catch { /* storage blocked */ }
 }
 
-export default function VersionBanner({ surface, enabled, onOpenCompare }: {
+export default function VersionBanner({ surface, enabled, onOpenCompare, onCompare }: {
   surface: OfferSurface
   /** The revision comparator is available (feature flag). */
   enabled: boolean
   onOpenCompare: () => void
+  /** Compares the two without touching the scene. False: it cannot, and the comparator opens. */
+  onCompare?: (baseId: string, headId: string) => boolean
 }) {
   const { t } = useTranslation('honey-compare')
   const models = useSceneStore((s) => s.models)
@@ -51,11 +54,13 @@ export default function VersionBanner({ surface, enabled, onOpenCompare }: {
   useEffect(() => {
     if (!candidate || match) return
     const key = `${candidate.baseId}>${candidate.headId}`
+    // They said "add it" a moment ago.
+    if (newest && wasAsked(newest.fileName)) return
     if (seenPairs().includes(key)) return
     noteSeen(key)
     setMatch(candidate)
     trackHoney('version_banner_shown', { reason: candidate.reason })
-  }, [candidate, match])
+  }, [candidate, match, newest])
 
   // The models of the pair went away: the banner goes with them.
   useEffect(() => {
@@ -68,6 +73,7 @@ export default function VersionBanner({ surface, enabled, onOpenCompare }: {
     const m = match
     setMatch(null)
     trackHoney('version_banner_accepted', { reason: m.reason })
+    if (onCompare?.(m.baseId, m.headId)) return
     const file = (id: string): File | null => {
       const model = models.find((x) => x.id === id)
       const buf = modelRegistry.getBuffer(id)

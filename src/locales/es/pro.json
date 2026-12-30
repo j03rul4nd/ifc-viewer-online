@@ -1,15 +1,4 @@
 {
-  "batchFolder": {
-    "offer": "{{count}} IFC a la vez. ¿Necesitas revisar la carpeta entera en un solo informe?",
-    "action": "Validar carpeta (Pro)",
-    "title": "Validar una carpeta entera",
-    "soon": "Próximamente.",
-    "body": "Revisar una carpeta entera de IFC de una vez, con un solo informe, todavía no está disponible. Tus archivos se abren uno a uno como siempre.",
-    "notifyLabel": "Déjame tu email y te aviso una vez, cuando esté listo.",
-    "submit": "Avisarme",
-    "thanks": "Gracias. Te escribiré una vez, cuando esté listo.",
-    "error": "No se pudo guardar. Inténtalo de nuevo."
-  },
   "title": "Cuenta",
   "close": "Cerrar",
   "signInIntro": "Inicia sesión para guardar el histórico de tus certificados, sincronizar perfiles de reglas entre dispositivos y gestionar API keys. El validador gratuito sigue siendo gratis — no hace falta cuenta para usarlo.",
@@ -21,14 +10,16 @@
     "pastDue": "Tu último pago falló — Pro sigue activo 14 días mientras actualizas tu tarjeta.",
     "benefitHistory": "Histórico de tus certificados emitidos",
     "benefitSync": "Perfiles de reglas sincronizados entre dispositivos",
-    "benefitBranding": "Tu logo en los informes imprimibles",
+    "benefitBranding": "Tu logo en los certificados que verifica tu cliente",
     "upgrade": "Pásate a Pro",
     "manage": "Gestionar suscripción",
     "redirecting": "Redirigiendo…",
     "pastDueTitle": "Tu último pago ha fallado",
     "pastDueUntil": "Pro sigue activo hasta el {{date}}. Actualiza tu tarjeta para conservarlo.",
     "pastDueNoDate": "Pro sigue activo unos días. Actualiza tu tarjeta para conservarlo.",
-    "pastDueCta": "Actualizar tarjeta"
+    "pastDueCta": "Actualizar tarjeta",
+    "priceLine": "{{m}} / mes, o {{y}} / mes con pago anual ({{t}} al año)",
+    "yearly": "Pagar anual: {{amount}}"
   },
   "billing": {
     "notYet": "Los pagos aún no están activados — Pro llegará muy pronto.",
@@ -36,9 +27,9 @@
     "waitlistFailed": "No hemos podido apuntarte a la lista de Pro. Inténtalo más tarde."
   },
   "reserve": {
-    "title": "Reserva Pro a precio de lanzamiento",
-    "body": "Pro cuesta {{price}} al mes. Los pagos aún no están abiertos: resérvalo ahora y te escribiremos cuando abra. Sin tarjeta ni compromiso.",
-    "cta": "Reservar Pro",
+    "title": "Pro abre pronto",
+    "body": "Pro cuesta {{price}} al mes. Los pagos aún no están abiertos. Apúntate a la lista y te escribiremos cuando abran. Sin tarjeta ni compromiso.",
+    "cta": "Avisadme cuando abra",
     "sending": "Guardando…",
     "done": "Estás en la lista: te escribiré cuando abra Pro.",
     "failed": "No se ha podido guardar ahora. Inténtalo de nuevo en un momento."
@@ -46,7 +37,7 @@
   "welcomeNew": {
     "title": "Bienvenido: tu cuenta está lista",
     "freeTitle": "Lo que te da hoy tu cuenta gratuita:",
-    "call": "Reservar una llamada de 15 minutos",
+    "call": "Reservar una llamada",
     "dismiss": "Cerrar"
   },
   "keys": {
@@ -142,7 +133,6 @@
     "proofBrowser": "Funciona en tu navegador",
     "proofLocal": "Los archivos se quedan en tu equipo salvo que los envíes",
     "proofIds": "Comprobaciones IDS 1.0",
-    "founder": "Precio de fundador desde enero de 2027: {{pct}} % de descuento el primer año en planes anuales.",
     "founderLink": "Ver planes y precios",
     "hint": "Tu cuenta está tras el botón Cuenta de la barra del visor.",
     "dashboardLink": "Abrir tu panel"
@@ -257,7 +247,7 @@
       "51+": "Más de 50"
     },
     "beta": "Quiero probarlo con un proyecto real en cuanto esté listo",
-    "call": "Puedo hablar 15 minutos por videollamada",
+    "call": "Puedo hablar por videollamada",
     "contactOk": "Puedes escribirme al email sobre esto",
     "privacy": "Guardo tu respuesta con tu cuenta y tu email solo para entenderla y, si me dejas, escribirte. No la publico ni la comparto.",
     "send": "Enviar",
@@ -308,7 +298,7 @@
     "updateOne": "«{{feature}}»: {{status}}.",
     "updateMany": "Novedades en {{count}} de tus peticiones.",
     "updateCta": "Ver",
-    "callBook": "Puedo hablar 15 minutos por videollamada (eliges hora al enviar)",
+    "callBook": "Puedo hablar por videollamada (eliges hora al enviar)",
     "updateReply": "Joel ha contestado a tu petición «{{feature}}».",
     "mineLinkReply": "Tus peticiones · {{count}} · tienes respuesta",
     "mineEmpty": "Aún no has enviado ninguna.",
@@ -431,14 +421,14 @@
       "free3": "Informe de entrega y BCF",
       "free4": "Los archivos no se suben salvo que tú lo elijas",
       "perMonth": "{{amount}} / mes",
-      "proNote": "Pago anual · {{amount}} mes a mes · IVA incluido",
+      "proNote": "o {{y}} / mes con pago anual ({{t}} al año) · IVA incluido",
       "pro1": "Certificados verificables con tu logo",
       "pro2": "Historial de certificados en tu cuenta",
       "pro3": "Proyectos con cada versión y su nota",
       "pro4": "Enlace para el cliente con contraseña y caducidad",
-      "pro5": "Archivos de hasta 150 MB revisados en servidores de la UE",
+      "pro5": "Conversión en servidor de hasta 600 MB, 20 al mes",
       "perEditor": "{{amount}} / proyecto / mes",
-      "teamNote": "Pago anual · {{amount}} mes a mes · {{min}} puestos incluidos · las subcontratas entregan gratis · IVA incluido",
+      "teamNote": "o {{y}} con pago anual ({{t}} al año) · {{min}} puestos incluidos · las subcontratas entregan gratis · IVA incluido",
       "team1": "Todo lo de Pro para el equipo del proyecto",
       "team2": "Incidencias BCF compartidas con responsable y plazo",
       "team3": "Comprobación automática en cada subida con las reglas de tu empresa",
@@ -446,7 +436,7 @@
       "cta": "Pasar a Pro",
       "compare": "Comparar todos los planes",
       "forTeams": "Planes para equipos",
-      "call": "Hablar 15 minutos",
+      "call": "Reservar una llamada",
       "waitlist": "El pago abre pronto. Te llevo a la lista de espera, sin compromiso."
     },
     "fb": {
@@ -458,8 +448,7 @@
       "title": "Tu equipo",
       "body": "Añade o quita editores y descarga facturas en el portal de facturación. Revisores e invitados son gratis.",
       "cta": "Gestionar puestos",
-      "upsell": "¿Trabajáis {{min}} personas o más? Project añade incidencias BCF compartidas y una comprobación en cada subida.",
-      "upsellCta": "Ver Project"
+      "upsell": "¿Trabajáis {{min}} personas o más? Project añade incidencias BCF compartidas y una comprobación en cada subida."
     },
     "billing": {
       "title": "Facturación",

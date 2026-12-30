@@ -6,7 +6,7 @@
 // them. In the preview everything stays on this device (localStorage +
 // IndexedDB) behind CdeStore, which the paid backend implements later.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import {
   Folder, Building2, Layers, Ruler, FileText, Sheet, Camera, Archive, Star, Wrench, Pin, Flag, Upload, FolderPlus,
   List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download,
@@ -16,6 +16,11 @@ import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass, notifyNav, NAV_EVENT } from '../ui'
 import { MenuItem, Pop } from '../Pop'
+import { page } from '../page'
+import { useRoundOn } from './round/on'
+import { isSiteOn } from '../../../lib/evidence/flag'
+import { isRoundOn } from '../../../lib/workspace/round/flag'
+import { useW } from '../clean/strings'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { MEMBERS, ME } from './team/sample'
 import { personOf } from '../work/roster'
@@ -36,8 +41,15 @@ import { detectService, serviceName } from '../../../lib/workspace/cde/geo-files
 import { localCdeStore, type CdeStore } from '../../../lib/workspace/cde/store'
 import { sampleCdeState } from '../../../lib/workspace/cde/sample'
 import { FileCover, QuickLook, FullViewer, TYPE_ICON } from './FilePreview'
+import { dropCovers } from '../../../lib/covers/store'
+import { OldFiles } from '../together/Newer'
+import { newestFirst } from '../../../lib/workspace/projects/newer'
+import { useProjects } from '../../../lib/workspace/projects/store'
+import { FunctionPicture } from '../../covers/WhatItDoes'
 import { localDate } from '../../../lib/site/local-date'
 
+const FromProjects = page(() => import('../attach/FromProjects'), true)
+const CompareFileItem = page(() => import('./round/ask/CompareWith').then((m) => ({ default: m.CompareFileItem })), true)
 const ICONS: Record<FolderIcon, LucideIcon> = {
   folder: Folder, building: Building2, layers: Layers, ruler: Ruler, 'file-text': FileText, sheet: Sheet,
   camera: Camera, archive: Archive, star: Star, wrench: Wrench,
@@ -46,7 +58,7 @@ const STATUS_TONE: Record<CdeStatus, string> = { wip: 'var(--text-faint)', share
 const TYPES: FileType[] = ['ifc', 'pointcloud', 'vector', 'raster', 'tiles', 'service', 'sheet', 'pdf', 'drawing', 'image', 'doc', 'archive', 'other']
 
 function statusLabel(tx: Tx, s: CdeStatus) {
-  return { wip: tx('WIP'), shared: tx('Shared'), published: tx('Published'), archived: tx('Archived') }[s]
+  return { wip: isRoundOn() ? tx('In progress') : tx('WIP'), shared: tx('Shared'), published: tx('Published'), archived: tx('Archived') }[s]
 }
 /** A service link has no bytes: its "download" opens the link. */
 const open_ = (url: string) => { window.open(url, '_blank', 'noopener,noreferrer') }
@@ -114,7 +126,7 @@ type Dlg =
   | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
 
 export function FilesView({ store, empty = false, samples = !empty, go }: { store: CdeStore; empty?: boolean; samples?: boolean; go?: SectionProps['actions']['go'] }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn(), w = useW()
   const [state, setState] = useState<CdeState | null>(null)
   const [folder, setFolder] = useState<string | null>(null)
   const [mine, setMine] = useState(false)
@@ -147,14 +159,16 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
     return () => removeEventListener(FILES_EVENT, on)
   }, [store])
 
-  const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
+  // Made from what this screen shows: what somebody else kept meanwhile is joined to it, never written over.
+  const commit = useCallback((next: CdeState) => { setState(next); void store.save(next, state ?? undefined).then((saved) => { if (saved !== next) setState((s) => (s === next ? saved : s)) }) }, [store, state])
   const work = useWork({ sample: samples })
   const { scenes, save: saveScene } = useScenes(samples)
   const [draft, setDraft] = useState<FileScene | null>(null)
   /** Models and scans open in the studio: the scene they are already in, or a new one kept only if it is worth it. */
   const inStudio = (f: CdeFile) => ['model', 'cloud'].includes(sceneRole(f)?.role ?? '')
   const studio = draft ?? undefined
-  const s = state ?? emptyState()
+  const s = state ?? emptyState(), kept = (id: string): boolean => s.nodes[id]?.kind === 'file'
+  const openFile = (id: string): void => { const f = s.nodes[id] as CdeFile; if (inStudio(f)) { setViewing(null); setDraft({ ...newFileScene(f.name, [f.id], s), map: false, terrain: false }) } else { setDraft(null); setViewing(f.id) } }
 
   // /workspace/files/<id>: a task, the palette or a teammate points at one file.
   useEffect(() => {
@@ -175,11 +189,14 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
   // A folder that was deleted (or never existed) falls back to the root.
   useEffect(() => { if (folder && state && !state.nodes[folder]) setFolder(null) }, [folder, state])
 
-  const rows = useMemo(() => list(s, {
-    folder, sort, desc, type, assignee, importantOnly, search,
-    assignedTo: mine ? ME : undefined,
-  }), [s, folder, sort, desc, type, assignee, importantOnly, search, mine])
+  const projects = useProjects(), rows = useMemo(() => {
+    const l = list(s, { folder, sort, desc, type, assignee, importantOnly, search, assignedTo: mine ? ME : undefined })
+    // Two drawings of the same thing: the last one is on top, and not the one whose name comes first.
+    return round && sort === 'name' ? newestFirst(l, projects) : l
+  }, [s, folder, sort, desc, type, assignee, importantOnly, search, mine, round, projects])
   const crumbs = pathTo(s, folder)
+  /** Everything under the folder that is open, for the papers of its projects. */
+  const inFolder = useMemo(() => { if (!folder) return null; const under = (id: string | null, left = 40): boolean => id === folder || (!!id && left > 0 && under(s.nodes[id]?.parent ?? null, left - 1)); return new Set(Object.values(s.nodes).filter((n) => under(n.parent)).map((n) => n.id)) }, [s, folder])
   const selected = [...sel].filter((id) => s.nodes[id])
   const selFiles = selected.filter((id) => s.nodes[id].kind === 'file')
   const myCount = openAssignments(s, ME)
@@ -252,21 +269,25 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
 
   const filterCount = Number(type !== 'all') + Number(assignee !== 'all') + Number(importantOnly)
   const filtersOn = type !== 'all' || assignee !== 'all' || importantOnly || !!search
+  // With nothing kept there is nothing to search or to filter, and the button is in the middle of the page.
+  const none = round && state !== null && !Object.keys(s.nodes).length
   const here = mine ? tx('Assigned to me') : crumbs[crumbs.length - 1]?.name ?? tx('All files')
 
   return (
     <div className="space-y-4">
       <Head
         title={tx('Files')}
-        sub={tx('Your project files in one place: drop files, folders or ZIP archives, keep them tidy and hand them to the team. In this preview, files stay on this device.')}
+        help="files"
+        sub={round ? undefined : tx('Your project files in one place: drop files, folders or ZIP archives, keep them tidy and hand them to the team. In this preview, files stay on this device.')}
         action={
           <div className="flex gap-2">
-            <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary>
-            <Pop label={tx('More ways to add')} width={230} align="end" button={({ toggle, ref, open: o }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={o} aria-label={tx('More ways to add')} title={tx('More ways to add')} className="w-[38px] h-[38px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><MoreHorizontal aria-hidden size={17} /></button>}>
+            {!none && <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary>}
+            <Pop label={tx('More ways to add')} width={230} align="end" button={({ toggle, ref, open: o }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={o} aria-label={tx('More ways to add')} title={tx('More ways to add')} className={`${round ? 'max-sm:!w-[44px] max-sm:!h-[44px] ' : ''}w-[38px] h-[38px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]`}><MoreHorizontal aria-hidden size={17} /></button>}>
               {(close) => <div className="py-1.5">
                 <MenuItem icon={<FolderPlus size={16} aria-hidden />} disabled={mine} onClick={() => { close(); setDlg({ kind: 'folder' }) }}>{tx('New folder')}</MenuItem>
                 <MenuItem icon={<FolderUp size={16} aria-hidden />} disabled={mine} onClick={() => { close(); dirInput.current?.click() }}>{tx('Upload folder')}</MenuItem>
                 <MenuItem icon={<Link2 size={16} aria-hidden />} disabled={mine} onClick={() => { close(); setDlg({ kind: 'link' }) }}>{tx('Add service link')}</MenuItem>
+                {round && <p className="mt-1.5 border-t border-[var(--border)] px-4 pt-2.5 pb-1 text-[12.5px] text-[var(--text-dim)]">{w('Files stay on this device.')}</p>}
               </div>}
             </Pop>
           </div>
@@ -275,13 +296,13 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
       <input ref={fileInput} type="file" multiple hidden onChange={(e) => { void onPick(e.target.files); e.target.value = '' }} />
       <input ref={dirInput} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => { void onPick(e.target.files); e.target.value = '' }} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => { setMine(false); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
+      {!none && <div className={`flex flex-wrap items-center gap-2${round ? ' max-sm:[&_button]:!h-[44px]' : ''}`}>
+        {(!round || mine || myCount > 0) && <><button onClick={() => { setMine(false); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
         <button onClick={() => { setMine(true); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
           <UserCheck size={13} aria-hidden /> {tx('Assigned to me')}
           {myCount > 0 && <span className="tabular-nums text-[12px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
-        </button>
-        <span className="flex-1" />
+        </button></>}
+        {(!round || mine || myCount > 0) && <span className="flex-1" />}
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} min-w-[140px] flex-1 sm:flex-none sm:!w-[240px]`} data-tour="files-search" />
         <Pop label={tx('Filters')} width={290} align="end" button={({ toggle: flip, ref, open: o }) => (
           <button ref={ref} type="button" onClick={flip} aria-expanded={o} className="h-[40px] sm:h-[34px] px-3 inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">
@@ -320,10 +341,10 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
           </div>}
         </Pop>
         <div className="inline-flex rounded-[7px] border border-[var(--border)] overflow-hidden" role="group" aria-label={tx('View')}>
-          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[40px] w-[40px] sm:h-[32px] sm:w-[34px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'list' ? 'bg-[var(--surface-2)]' : ''}`}><ListIcon size={14} aria-hidden /></button>
-          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[40px] w-[40px] sm:h-[32px] sm:w-[34px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'grid' ? 'bg-[var(--surface-2)]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[40px] w-[40px] sm:h-[32px] sm:w-[34px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'list' ? 'bg-[var(--chosen,var(--surface-2))]' : ''}`}><ListIcon size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[40px] w-[40px] sm:h-[32px] sm:w-[34px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'grid' ? 'bg-[var(--chosen,var(--surface-2))]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
         </div>
-      </div>
+      </div>}
 
       {/* At the top level the tab above already says where you are. */}
       {(mine || crumbs.length > 0) && <nav aria-label={tx('Folder path')} className="flex items-center flex-wrap gap-1 text-[13px]">
@@ -374,8 +395,9 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
         >
           {state === null ? null : rows.length === 0 ? (
             <Empty
-              title={mine ? tx('Nothing assigned to you') : filtersOn ? tx('No files match these filters') : tx('This folder is empty')}
-              body={mine ? tx('When someone hands you a file it shows up here, with their comment and the due date.') : tx('Drop files, folders or a ZIP here. ZIP archives are unpacked into a folder, on this device.')}
+              picture={none && <FunctionPicture id="files" small className="rounded-[10px] border border-[var(--border-subtle)]" />}
+              title={mine ? tx('Nothing assigned to you') : filtersOn ? tx('No files match these filters') : none ? w('No files yet') : tx('This folder is empty')}
+              body={mine ? tx('When someone hands you a file it shows up here, with their comment and the due date.') : round && !filtersOn ? w('Drop files, folders or a ZIP here.') : tx('Drop files, folders or a ZIP here. ZIP archives are unpacked into a folder, on this device.')}
               action={!mine && !filtersOn ? <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary> : undefined}
             />
           ) : view === 'list' ? (
@@ -387,18 +409,19 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
           {over && <div className="absolute inset-0 grid place-items-center pointer-events-none text-[14px] font-medium text-[var(--accent-text)]">{tx('Drop to add to {{folder}}', { folder: here })}</div>}
         </div>
       </Panel>
+      {round && isSiteOn() && state && !mine && <Suspense fallback={null}><FromProjects files={inFolder} search={search} /></Suspense>}
 
       {look && s.nodes[look]?.kind === 'file' && (
-        <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)}
-          onOpen={() => { const f = s.nodes[look] as CdeFile; setLook(null); if (inStudio(f)) setDraft({ ...newFileScene(f.name, [f.id], s), map: false, terrain: false }); else setViewing(f.id) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
+        <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)} old={round && <OldFiles ids={[look]} has={kept} onFile={setLook} />}
+          onOpen={() => { setLook(null); openFile(look) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
       )}
-      {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} />}
+      {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} old={round && <OldFiles ids={[viewing]} has={kept} onFile={openFile} />} />}
       {studio && (
-        <Studio key={studio.id} scene={scenes.find((x) => x.id === studio.id) ?? studio} draft={!scenes.some((x) => x.id === studio.id)} cde={s} store={store} work={work} onChange={saveScene} onClose={() => setDraft(null)}
+        <Studio key={studio.id} scene={scenes.find((x) => x.id === studio.id) ?? studio} draft={!scenes.some((x) => x.id === studio.id)} cde={s} store={store} work={work} onChange={saveScene} onClose={() => setDraft(null)} onFile={openFile}
           onOpenWork={(n) => { setDraft(null); go?.('work'); history.replaceState(null, '', `/workspace/work/${n}${location.search}`); notifyNav() }} onData={() => { setDraft(null); go?.('data') }} />
       )}
       {dlg?.kind === 'link' && state && <ServiceLinkDialog close={() => setDlg(null)} add={(name, service) => { commit(addService(s, folder, { name, service, by: ME })[0]); setDlg(null) }} />}
-      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} work={work} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
+      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} work={work} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) { void store.deleteBlobs(gone); void dropCovers({ files: gone }) }; clearSel() }} />}
     </div>
   )
 }
@@ -469,7 +492,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
   mine: boolean; actions: RowActions
 }) {
   const tx = useTx()
-  const all = rows.length > 0 && rows.every((r) => sel.has(r.id))
+  const all = rows.length > 0 && rows.every((r) => sel.has(r.id)), round = useRoundOn()
   return (
     <table className="w-full table-fixed text-[13px]">
       <thead>
@@ -490,10 +513,10 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
             <tr key={n.id} draggable onDragStart={(e) => dragStart(e, n.id)}
               onDragOver={n.kind === 'folder' ? (e) => e.preventDefault() : undefined}
               onDrop={n.kind === 'folder' ? (e) => void onDrop(e, n.id) : undefined}
-              className={`group border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'bg-[var(--surface-2)]' : ''}`}>
+              className={`group border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'bg-[var(--chosen,var(--surface-2))]' : ''}`}>
               <td className="p-0"><PickBox label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></td>
               <td className="py-2 pr-2 min-w-0">
-                <button onClick={() => open(n)} className="flex w-full min-h-[28px] items-center gap-2 text-left min-w-0">
+                <button onClick={() => open(n)} className={`flex w-full min-h-[28px] items-center gap-2 text-left min-w-0${round ? ' max-sm:min-h-[44px]' : ''}`}>
                   {n.kind === 'file' ? <FileCover store={store} f={n} size="sm" /> : <NodeIcon node={n} />}
                   <span className="truncate font-medium">{n.name}</span>
                   {n.pinned && <Pin size={12} className="text-[var(--accent-text)] shrink-0" aria-label={tx('Pinned')} />}
@@ -501,6 +524,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
                 </button>
                 <span className={`block text-[13px] text-[var(--text-faint)] ${n.kind === 'file' ? 'pl-[48px]' : 'pl-6'}`}>
                   {stats ? tx('{{count}} files', { count: stats.files }) : where ?? null}
+                  {round && n.kind === 'file' && <OldFiles ids={[n.id]} only className="block" />}
                   {n.kind === 'file' && n.assignment?.comment && <span className="block truncate max-w-[420px]">“{n.assignment.comment}”</span>}
                 </span>
               </td>
@@ -515,6 +539,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
                   <Pop label={n.name} width={220} align="end" button={({ toggle: flip, ref, open: o }) => <button ref={ref} type="button" onClick={flip} aria-expanded={o} aria-label={tx('Options for {{name}}', { name: n.name })} className="w-[40px] h-[40px] sm:w-[32px] sm:h-[32px] grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><MoreHorizontal size={17} aria-hidden /></button>}>
                     {(close) => <div className="py-1.5">
                       {n.kind === 'file' && <MenuItem icon={<Download size={16} aria-hidden />} onClick={() => { close(); actions.download(n) }}>{tx('Download')}</MenuItem>}
+                      {n.kind === 'file' && round && <Suspense fallback={null}><CompareFileItem f={n} close={close} /></Suspense>}
                       <MenuItem icon={<Pencil size={16} aria-hidden />} onClick={() => { close(); actions.setDlg({ kind: 'rename', id: n.id }) }}>{tx('Rename')}</MenuItem>
                       <MenuItem icon={<Pin size={16} aria-hidden />} onClick={() => { close(); actions.commit(setPinned(s, [n.id], !n.pinned)) }}>{n.pinned ? tx('Unpin') : tx('Pin to top')}</MenuItem>
                       {n.kind === 'file'
@@ -535,7 +560,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
 function IconBtn({ label, onClick, children, active }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active}
-      className={`w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent-text)]' : 'text-[var(--text-dim)]'}`}>
+      className={`${useRoundOn() ? 'w-11 h-11' : 'w-[40px] h-[40px]'} sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent-text)]' : 'text-[var(--text-dim)]'}`}>
       {children}
     </button>
   )
@@ -545,7 +570,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
   store: CdeStore; rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void
   open: (n: CdeNode) => void; onDrop: (e: DragEvent, t: string | null) => void; dragStart: (e: DragEvent, id: string) => void
 }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   return (
     <div className="grid gap-3 p-3 grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
       {rows.map((n) => (
@@ -562,6 +587,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
             {n.kind === 'file' ? <FileCover store={store} f={n} size="lg" /> : <div className="h-[110px] grid place-items-center"><NodeIcon node={n} size={44} /></div>}
             <span className="text-[12.5px] font-medium break-all line-clamp-2">{n.name}</span>
           </button>
+          {round && n.kind === 'file' && <OldFiles ids={[n.id]} only className="text-[12px]" />}
           {n.kind === 'file'
             ? <span className="flex items-center gap-1.5"><StatusChip status={n.status} />{n.assignment && <span className="text-[10px] font-semibold">{personOf(n.assignment.to).initials}</span>}</span>
             : <span className="text-[12px] text-[var(--text-faint)]">{tx('{{count}} files', { count: folderStats(s, n.id).files })}</span>}

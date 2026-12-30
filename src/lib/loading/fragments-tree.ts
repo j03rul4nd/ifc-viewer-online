@@ -7,7 +7,7 @@
 
 import type { SpatialElement, SpatialNode } from '../../types'
 import type { SpatialItemLike } from '../site/storey-index'
-import { ifcClassNameFromUpper } from '../ifc-type-names'
+import { ifcClassNameFromUpper } from '../ifc-class-names'
 
 export interface TreeFragmentsLike {
   getSpatialStructure(): Promise<unknown>

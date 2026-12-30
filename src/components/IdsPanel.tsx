@@ -52,6 +52,7 @@ type PanelRow =
       fraction: GroupFraction
       facets: string[]
       detail?: string
+      leftOut?: number
       expandable: boolean
     }
   | { kind: 'failure'; key: string; expressId: number; name: string; ifcClass: string; globalId?: string | null; reasons: IdsReason[]; context?: string }
@@ -395,7 +396,6 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
       {result && !stale && !busy && idsFails(result.failedSpecs) && (
         <PainUpgradeCard
           kind="ids_fail"
-          panel="ids"
           score={result.score}
           failed={result.failedSpecs}
           total={result.totalSpecs}
@@ -579,9 +579,10 @@ function buildRows(
         status: spec.status,
         severity: eirSeverity(spec.identifier),
         title: spec.name,
-        fraction: { type: 'spec', status: spec.status, skipped: spec.skippedReason === 'ifcVersion', passed: spec.passedCount, applicable: spec.applicableCount },
+        fraction: { type: 'spec', status: spec.status, skipped: !!spec.skippedReason, passed: spec.passedCount, applicable: spec.applicableCount },
         facets: specFacets?.[i] ?? [],
         detail: spec.description,
+        leftOut: spec.leftOut,
         expandable: spec.failures.length > 0 || !!spec.description,
       })
       if (!expanded.has(key)) continue
@@ -687,6 +688,7 @@ function RowView({ row, focused, expanded, onClick }: {
         <span className="font-mono text-[12px] w-3.5 text-center shrink-0" style={{ color }}>{icon}</span>
         <span className="text-[11.5px] text-[var(--text)] truncate">{row.title}</span>
         {row.facets.map((k) => <FacetChip key={k} kind={k} />)}
+        {!!row.leftOut && <span className="text-[9.5px] text-[var(--text-dim)] shrink-0">{t('leftOut', { count: row.leftOut })}</span>}
         {row.detail && <span className="text-[9.5px] text-[var(--text-faint)] truncate hidden md:inline">{row.detail}</span>}
         <span className="ml-auto text-[10px] font-mono shrink-0" style={{ color }}>{fractionLabel(t, row.fraction)}</span>
         {row.expandable && (

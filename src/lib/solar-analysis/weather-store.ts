@@ -1,5 +1,5 @@
 // ─── weather-store ────────────────────────────────────────────────────────────
-// Hour-by-hour weather on the device (IndexedDB): the years of ERA5 hours a
+// Hour-by-hour weather on the device (IndexedDB): the years of NASA POWER hours a
 // place was fetched with, so the next visit pairs real hours again without a
 // new request to the weather service. ~0.9 MB a place for five years — too
 // big for localStorage, where the 12 × 24 typical sky lives — and the typed
@@ -25,9 +25,9 @@ interface Row {
   weather: HourlyWeather
 }
 
-/** The cache key of a place's ERA5 hours: the request's own rounding (~1 km). */
-export function era5Key(lat: number, lon: number): string {
-  return `era5:${lat.toFixed(2)},${lon.toFixed(2)}`
+/** The cache key of a place's NASA POWER hours: the request's own rounding (~1 km). */
+export function observedKey(lat: number, lon: number): string {
+  return `power:${lat.toFixed(2)},${lon.toFixed(2)}`
 }
 
 function open(): Promise<IDBDatabase> {

@@ -1,0 +1,18 @@
+/* The pictures on the map: square, with a white edge, as a print left on a table. */
+.photo-map { background: var(--surface-2); font: inherit; isolation: isolate; }
+.photo-map .leaflet-control-attribution { font-size: 11px; background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--text-dim); }
+.photo-map .leaflet-control-attribution a { color: inherit; }
+.photo-pin { width: 58px; height: 58px; cursor: pointer; outline: none; }
+.photo-pin > i { font-style: normal; position: absolute; inset: 0; display: block; transition: transform 320ms cubic-bezier(.2, .8, .25, 1), opacity 220ms; }
+/* theme-allow-color: the edge of a printed photo is white in both themes */
+.photo-pin > i > b { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 9px; border: 3px solid #fff; background: #d9d9d6; box-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 5px 14px rgba(0, 0, 0, .26); transition: transform 160ms cubic-bezier(.2, .8, .25, 1), box-shadow 160ms; }
+.photo-pin img { display: block; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+/* theme-allow-color: a second print under the first one */
+.photo-pin[data-many] > i::before { content: ''; position: absolute; inset: 0; border-radius: 9px; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .3); transform: rotate(6deg); }
+/* theme-allow-color: the number is read on any photo and on any map */
+.photo-pin > i > u { position: absolute; top: -9px; right: -9px; min-width: 24px; height: 24px; padding: 0 7px; display: grid; place-items: center; border-radius: 12px; background: var(--accent); color: var(--accent-contrast, #fff); border: 2px solid #fff; font-size: 12.5px; font-weight: 650; line-height: 1; text-decoration: none; font-variant-numeric: tabular-nums; }
+.photo-pin:hover > i > b { transform: scale(1.06); }
+/* theme-allow-color: the shadow of the chosen print, over any map */
+.photo-pin:focus-visible > i > b, .photo-pin[data-on] > i > b { box-shadow: 0 0 0 3px var(--accent), 0 6px 18px rgba(0, 0, 0, .34); }
+.photo-pin[data-on] { z-index: 9000 !important; }
+@media (prefers-reduced-motion: reduce) { .photo-pin > i, .photo-pin > i > b { transition: none; } }

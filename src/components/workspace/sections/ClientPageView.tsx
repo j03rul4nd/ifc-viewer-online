@@ -7,15 +7,20 @@
 // and only marks the accent (button, links, focus, a 3 px rule); it never fills
 // a large area or reaches the workspace theme. `narrow` lays it out for a phone.
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, XCircle } from 'lucide-react'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { STATUS_COLORS, brandVars, keyFigures, typeCss, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import type { WorkspaceData } from '../sample-data'
+import { modelText } from '../../../lib/workspace/round-send/name'
+import { trFor } from '../../../lib/workspace/round-send/strings'
 import { ViewThumb } from '../studio/ViewThumb'
+import { countedIn, isOpen } from '../../../lib/workspace/issues/model'
+import { useProjects } from '../../../lib/workspace/projects/store'
+import { useIssues } from '../../../lib/workspace/issues/store'
 
-type Data = Pick<WorkspaceData, 'projects' | 'certificates'>
+type Data = Pick<WorkspaceData, 'projects' | 'certificates' | 'own'>
 export type EditField = 'welcomeTitle' | 'welcome'
 export interface ClientPageProps {
   page: ClientPage
@@ -26,7 +31,10 @@ export interface ClientPageProps {
   narrow?: boolean
   /** In the builder, text is written on the page itself. */
   onEdit?: (field: EditField, value: string) => void
+  /** Without it, nothing offers to open the model. */
   onOpenScene?: (id: string) => void
+  /** Open issues, already counted: a page on the net has nobody to ask. */
+  openPoints?: number
 }
 
 const fmtDate = (d: string, style: 'medium' | 'long' = 'medium') => { try { return new Intl.DateTimeFormat(wsLocale(), { dateStyle: style }).format(new Date(d.length === 10 ? `${d}T00:00:00` : d)) } catch { return d } }
@@ -137,7 +145,7 @@ function Scene({ scene, onOpen, tx, className = '', strip = true, button = true 
     <figure className={className}>
       <div className="relative overflow-hidden rounded-[6px] ring-1 ring-[var(--cp-border)]">
         <ViewThumb view={views[0]} />
-        {button && <button type="button" onClick={() => onOpen?.(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[length:var(--cp-fs-1)] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
+        {button && onOpen && <button type="button" onClick={() => onOpen(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[length:var(--cp-fs-1)] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
       </div>
       {strip && views.length > 1 && <div className="mt-2 grid grid-cols-4 gap-2">{views.slice(1, 5).map((v) => <span key={v.id} className="min-w-0"><ViewThumb view={v} className="rounded-[4px] ring-1 ring-[var(--cp-border)]" /><span className="block mt-1 truncate text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{v.name}</span></span>)}</div>}
     </figure>
@@ -160,11 +168,11 @@ function Hero({ page, scene, className = '' }: { page: ClientPage; scene: FileSc
 }
 
 /** Three numbers a client reads at a glance: open points, quality and its change, the next date. */
-function Figures({ projects, page, tx, narrow, className = '' }: { projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
+function Figures({ projects, page, tx, narrow, open, one = false, className = '' }: { /** One project of several models: it has no score of its own, and the one of its last file is not it. */ one?: boolean; /** Of one's own projects: the issues somebody follows. What the check of a file counts (names repeated 466 times) is not for a client. */ open?: number; projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
   const k = keyFigures(projects, page.milestones)
   const cells: Array<[string, string, string]> = [
-    [tx('Open points'), String(k.open), ''],
-    ...(k.score != null ? [[tx('Quality score'), `${k.score}`, k.delta ? (k.delta > 0 ? `+${k.delta}` : `${k.delta}`) : '']] as Array<[string, string, string]> : []),
+    [tx('Open points'), String(open ?? k.open), ''],
+    ...(k.score != null && !one ? [[tx('Quality score'), `${k.score}`, k.delta ? (k.delta > 0 ? `+${k.delta}` : `${k.delta}`) : '']] as Array<[string, string, string]> : []),
     ...(k.next ? [[tx('Next milestone'), fmtDate(k.next.date), k.next.name]] as Array<[string, string, string]> : []),
   ]
   if (!projects.length) return null
@@ -178,11 +186,18 @@ function Figures({ projects, page, tx, narrow, className = '' }: { projects: Wor
   )
 }
 
+/** A project of several models, one after another: a version is compared with the one before of its own model, and never with one of another. */
+export function byModel(p: WorkspaceData['projects'][number], named: boolean, lang: string): WorkspaceData['projects'] {
+  const keys = [...new Set(p.versions.flatMap((v) => v.stream ?? []))]
+  if (keys.length < 2) return [p]
+  return keys.map((k) => { const versions = p.versions.filter((v) => v.stream === k), model = modelText(trFor(lang), versions[0].model!); return { ...p, id: `${p.id}|${k}`, name: [named && p.name, model || p.name].filter(Boolean).join(' · '), discipline: '', versions } })
+}
+
 // ── The page ──────────────────────────────────────────────────────────────────
 
-export default function ClientPageView({ page, data, scenes = [], owner, narrow = false, onEdit, onOpenScene }: ClientPageProps) {
+export default function ClientPageView({ page, data, scenes = [], owner, narrow = false, onEdit, onOpenScene, openPoints }: ClientPageProps) {
   const tx = useTx()
-  const { projects, certificates } = pageData(page, data)
+  const lang = wsLocale(), { projects: shown, certificates } = pageData(page, data), projects = useMemo(() => shown.flatMap((p) => byModel(p, shown.length > 1, lang)), [shown, lang])
   const scene = pageScene(page, scenes)
   const last = (p: WorkspaceData['projects'][number]) => p.versions[p.versions.length - 1]
   const vars = brandVars(page)
@@ -196,12 +211,15 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
     backgroundColor: 'var(--cp-bg)', color: 'var(--cp-text)', colorScheme: page.surface,
   } as CSSProperties
 
-  const modelRows: Row[] = projects.map((p) => ({ id: p.id, name: p.name, meta: p.discipline, rev: last(p)?.label, date: last(p) ? fmtDate(last(p).date) : undefined, action: tx('Open') }))
-  const certRows: Row[] = certificates.map((c) => ({ id: c.id, name: c.file, meta: c.profile, rev: c.id, date: fmtDate(c.issuedAt), action: tx('Check') }))
-  const docRows: Row[] = projects.flatMap((p) => p.versions.slice(-2).reverse().map((v) => ({ id: `${p.id}-${v.label}`, name: tx('Quality report'), meta: p.name, rev: v.label, date: fmtDate(v.date), action: tx('Read') })))
+  // In the samples they show what could be there. In a page of one's own nothing looks like a link without being one.
+  const does = (what: string): string | undefined => (data.own ? undefined : what)
+  const modelRows: Row[] = projects.map((p) => ({ id: p.id, name: p.name, meta: p.discipline, rev: last(p)?.label, date: last(p) ? fmtDate(last(p).date) : undefined, action: does(tx('Open')) }))
+  const certRows: Row[] = certificates.map((c) => ({ id: c.id, name: c.file, meta: c.profile, rev: c.id, date: fmtDate(c.issuedAt), action: does(tx('Check')) }))
+  const docRows: Row[] = projects.flatMap((p) => p.versions.slice(-2).reverse().map((v) => ({ id: `${p.id}-${v.label}`, name: tx('Quality report'), meta: p.name, rev: v.label, date: fmtDate(v.date), action: does(tx('Read')) })))
 
-  const changes = changeFeed(projects)
-  const blocks = storyOrder(page.blocks)
+  const issues = useIssues(), all = useProjects(), open = openPoints ?? (data.own ? countedIn((issues ?? []).filter((i) => isOpen(i) && shown.some((p) => p.id === i.projectId)), all).ours.length : undefined)
+  const changes = changeFeed(projects).filter((c) => !data.own || c.kind !== 'fixed')
+  const blocks = storyOrder(data.own ? page.blocks.filter((b) => b !== 'documents') : page.blocks)
   const title = (b: BlockId): string => ({ verdict: tx('Where we are'), changes: tx('What has changed'), scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Questions') })[b]
 
   const body = (b: BlockId): ReactNode => {
@@ -227,7 +245,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <ul className="mt-2">{projects.map((p) => { const v = last(p); if (!v) return null; return (
           <li key={p.id} className="border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]">
             <p className="font-medium [overflow-wrap:anywhere]">{p.name}</p>
-            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}{(() => { const prev = p.versions[p.versions.length - 2]; const d = prev ? v.score - prev.score : 0; return d ? ` ${tx('{{delta}} on {{version}}.', { delta: d > 0 ? `+${d}` : `${d}`, version: prev!.label })}` : '' })()}</p>
+            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{data.own ? `${v.label}.` : v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}{(() => { const prev = p.versions[p.versions.length - 2]; const d = prev ? v.score - prev.score : 0; return d ? ` ${tx('{{delta}} on {{version}}.', { delta: d > 0 ? `+${d}` : `${d}`, version: prev!.label })}` : '' })()}</p>
             <Bar value={v.score} label={tx('Quality {{score}} of 100.', { score: v.score })} />
           </li>) })}</ul>
       ) : <None>{tx('Nothing to show yet.')}</None>
@@ -238,7 +256,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       )
     }
   }
-  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'milestones' && !page.milestones.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
+  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'milestones' && !page.milestones.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote) || (data.own && ((b === 'scene' && !scene) || (b === 'certificates' && !certRows.length))))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
   const newest = projects.map(last).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0]
   const project = projects.length === 1 ? projects[0] : undefined
   const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold text-balance [overflow-wrap:anywhere] ${cls}`} />
@@ -254,7 +272,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <aside className={narrow ? 'px-5 pt-6 pb-6' : 'px-12 py-12 border-r border-[var(--cp-border)]'} style={{ ...pattern, backgroundColor: 'var(--cp-card)' }}>
           <Mark page={page} owner={owner} />
           <dl className={`text-[length:var(--cp-fs-1)] ${narrow ? 'mt-5 grid grid-cols-2 gap-4' : 'mt-14 space-y-5'}`}>
-            {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+            {([project ? [tx('Project'), project.name] : [tx('Models'), tx('{{count}} models', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
           </dl>
           {page.blocks.includes('contact') && !narrow && <div className="mt-14">{block('contact')}</div>}
         </aside>
@@ -271,16 +289,18 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       const lead: BlockId[] = blocks.filter((b) => b === 'verdict' || b === 'changes')
       const rest = blocks.filter((b) => b !== 'milestones' && b !== 'asks' && !lead.includes(b))
       const asks = page.blocks.includes('asks') && (!!onEdit || page.asks.length > 0)
+      // With nothing to say on the left, what changed does not leave half a page empty.
+      const left = asks || (lead.includes('verdict') && (!!onEdit || page.status !== 'none' || !!page.statusNote))
       return root(<>
         <header className={narrow ? 'px-5 pt-6' : 'px-12 pt-10'}><div className="flex items-center justify-between gap-6"><Mark page={page} owner={owner} />{project && !narrow && <span className="text-[length:var(--cp-fs-1)] text-right" style={{ color: 'var(--cp-dim)' }}>{project.name}</span>}</div></header>
         <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 py-12'}`}>
           {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
           {(page.welcome || onEdit) && welcome(`${narrow ? 'mt-4' : 'mt-5'} text-[length:var(--cp-fs-2)] leading-[1.4]`)}
           <Hero page={page} scene={page.blocks.includes('scene') ? undefined : scene} className={narrow ? 'mt-7' : 'mt-10'} />
-          <Figures projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
+          <Figures open={open} one={shown.length === 1 && projects.length > 1} projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
           {/* The story first: verdict and what we need on the left, what changed on the right (one column on a phone, in that order). */}
-          {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-12 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)] gap-x-14 gap-y-10'}>
-            {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
+          {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : left ? 'mt-12 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)] gap-x-14 gap-y-10' : 'mt-12 max-w-[860px]'}>
+            {narrow || !left ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
               : <><div className="space-y-10 min-w-0">{lead.includes('verdict') && block('verdict')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div><div className="min-w-0">{lead.includes('changes') && block('changes')}</div></>}
           </div>}
           {page.blocks.includes('milestones') && (!!onEdit || page.milestones.length > 0) && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
@@ -301,7 +321,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
           <div className={narrow ? '' : 'relative -mt-[92px] w-[min(760px,78%)] pr-12 pt-9 rounded-tr-[10px]'} style={{ background: 'var(--cp-bg)' }}>
             {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-[1.08]' : 'text-[length:var(--cp-fs-5)] leading-[1.02]', project?.name ?? tx('A first look at your project'))}
             {welcome(narrow ? 'mt-4 text-[length:var(--cp-fs-1)]' : 'mt-5 text-[length:var(--cp-fs-2)]')}
-            {page.blocks.includes('scene') && scene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[length:var(--cp-fs-1)] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
+            {page.blocks.includes('scene') && scene && onOpenScene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[length:var(--cp-fs-1)] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
             {!scene && onEdit && <p className="mt-4 text-[length:var(--cp-fs-1)]" style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</p>}
           </div>
           {page.blocks.includes('scene') && views.length > 1 && (
@@ -324,13 +344,13 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
               <div className="min-w-0">
                 {heading(narrow ? 'text-[length:var(--cp-fs-2)] leading-tight' : 'text-[length:var(--cp-fs-3)] leading-[1.15]', project?.name ?? tx('Project record'))}
                 {welcome('mt-3 text-[length:var(--cp-fs-1)]')}
-                {page.blocks.includes('scene') && <div data-testid="cp-block-scene"><Scene scene={scene} onOpen={onOpenScene} tx={tx} className="mt-8" strip={!narrow} /></div>}
+                {page.blocks.includes('scene') && (scene || onEdit || !data.own) && <div data-testid="cp-block-scene"><Scene scene={scene} onOpen={onOpenScene} tx={tx} className="mt-8" strip={!narrow} /></div>}
               </div>
               <div className={`min-w-0 space-y-9 ${narrow ? 'mt-8' : ''}`}>{rest.map((b) => block(b))}</div>
             </div>
             <dl className={`border-t border-[var(--cp-text)] text-[length:var(--cp-fs-small)] ${narrow ? 'grid grid-cols-2' : 'ml-auto grid w-[620px] grid-cols-[1.6fr_1fr_1fr] border-l'}`}>
               <div className={`${cell} ${narrow ? 'col-span-2 border-b' : 'row-span-2 border-r'} flex items-center`}><dt className="sr-only">{tx('Author')}</dt><dd><Mark page={page} owner={owner} size={32} /></dd></div>
-              {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+              {([project ? [tx('Project'), project.name] : [tx('Models'), tx('{{count}} models', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
             </dl>
           </div>
           <p className="pt-2 text-right text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{tx('Quality checks by IFC Viewer Online')}</p>

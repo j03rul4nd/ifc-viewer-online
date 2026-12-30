@@ -11,6 +11,15 @@ describe('sanitizeAnalyticsUrl', () => {
     expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/r#report=abc&lang=es')).toBe('https://www.ifcvieweronline.eu/r#report&lang')
   })
 
+  it('never sends the claim token or the payment session of a guest purchase', () => {
+    const claim = 'k'.repeat(43)
+    expect(sanitizeAnalyticsUrl(`https://www.ifcvieweronline.eu/billing/return?guest=1&claim=${claim}`)).toBe('https://www.ifcvieweronline.eu/billing/return?guest&claim')
+    expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/billing/return?status=success&guest=1&session_id=cs_live_abc')).toBe('https://www.ifcvieweronline.eu/billing/return?status&guest&session_id')
+    expect(sanitizeAnalyticsUrl(`https://www.ifcvieweronline.eu/sign-in?redirect_url=${encodeURIComponent('/billing/return?session_id=cs_live_abc')}`)).toBe('https://www.ifcvieweronline.eu/sign-in?redirect_url')
+    // The SDK repeats the entry address in properties of its own.
+    expect(URL_PROPERTIES).toEqual(expect.arrayContaining(['$current_url', '$referrer', '$session_entry_url', '$session_entry_referrer']))
+  })
+
   it('keeps the campaign of a link, never the id of a shared deliverable', () => {
     const id = 'AbCdEfGhIjKlMnOpQrSt_-'
     expect(sanitizeAnalyticsUrl(`https://www.ifcvieweronline.eu/?frag=${id}`)).toBe('https://www.ifcvieweronline.eu/?frag')
@@ -48,5 +57,10 @@ describe('sanitizeAnalyticsUrl', () => {
     expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/blog/ifc-validation')).toBe('https://www.ifcvieweronline.eu/blog/ifc-validation')
     expect(sanitizeAnalyticsUrl('not a url')).toBe('')
     expect(sanitizeAnalyticsUrl('$direct')).toBe('$direct')
+  })
+  it('a fragment that is only content leaves nothing', () => {
+    const packed = 'H4sIAAAAAAAAA62Y3XLiNhTHX0WjyUV2xmwlSza2'.repeat(3)
+    expect(sanitizeAnalyticsUrl(`https://x.eu/round/?round=1#${packed}`)).toBe('https://x.eu/round/?round')
+    expect(sanitizeAnalyticsUrl(`https://x.eu/round/#l=${packed}`)).toBe('https://x.eu/round/#l')
   })
 })

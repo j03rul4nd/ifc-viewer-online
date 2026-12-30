@@ -6,7 +6,7 @@
 // exposure; which glazing will overheat and which earns winter heat; and where
 // on the plan each kind of room belongs.
 //
-// The weather comes from ERA5 (one request, after a click) or from an EPW file
+// The weather comes from NASA POWER (one request, after a click) or from an EPW file
 // read on the device. With the air's temperature known, the Sun pane also
 // shows Mojtaba Samimi's SOLARCHVISION views: Active (the plain irradiation)
 // and Passive (each hour's sun weighted by base − outdoor temperature).
@@ -28,7 +28,7 @@ import type { AnalysisRun, HoverInfo } from '../../lib/solar-analysis/analysis-s
 import type { SensorSet, SensorKind } from '../../lib/solar-analysis/sensors'
 import type { AnalysisPeriod, SunPathOptions } from '../../lib/solar-analysis/sun-paths'
 import { KEY_DATES } from '../../lib/solar-analysis/sun-paths'
-import { fetchClimate, fetchEra5Weather, cachedTypicalSky, cachedEra5Hourly, skyAt, seasonRange, type ClimateSummary } from '../../lib/solar-analysis/climate'
+import { climateKey, fetchClimate, fetchHourlyWeather, cachedTypicalSky, cachedHourlyWeather, skyAt, seasonRange, type ClimateSummary } from '../../lib/solar-analysis/climate'
 import { metricValue, metricUnit, rampCss, SOLAR_METRICS, type ElementStat, type SolarMetric } from '../../lib/solar-analysis/results'
 import { PASSIVE_BASE_PRESETS, passiveCss, passivePerDay, passiveScore } from '../../lib/solar-analysis/passive'
 import { hourlyAt, typicalFromHourly, climateFromHourly, distanceKm, type HourlyWeather } from '../../lib/solar-analysis/weather'
@@ -125,8 +125,8 @@ function kindAverages(r: AnalysisRun, metric: SolarMetric): Array<{ kind: Sensor
   })
 }
 
-/** Within this distance an ERA5 climate still describes the site (its grid cell is ~10 km). */
-const ERA5_NEAR_KM = 10
+/** Within this distance a NASA POWER climate still describes the site (its cells are ~50 km wide). */
+const OBSERVED_NEAR_KM = 10
 /**
  * A weather station farther than this is another climate: its hours would
  * pair this site's sun with someone else's clouds and air.
@@ -156,7 +156,7 @@ interface RunWeather {
   sky: SkyModel
   /** The hours that drove the radiation (null: typical hours, the clearness or a clear sky). */
   hourly: HourlyWeather | null
-  /** Label of the radiation's source when measured ("ERA5 2021–2025", a station). */
+  /** Label of the radiation's source when measured ("NASA POWER 2021–2025", a station). */
   radiationLabel: string | null
   /** Where the passive weights' air temperature came from. */
   temperature: 'hourly' | 'typical' | null
@@ -176,9 +176,9 @@ function weatherNow(): RunWeather {
   return {
     sky,
     hourly,
-    radiationLabel: hourly ? hourly.label : sky === 'measured' && st.sky ? `ERA5 ${yearsText(st.sky.years)}` : null,
+    radiationLabel: hourly ? hourly.label : sky === 'measured' && st.sky ? `NASA POWER ${yearsText(st.sky.years)}` : null,
     temperature: st.hourly ? 'hourly' : st.sky ? 'typical' : null,
-    temperatureLabel: st.hourly ? st.hourly.label : st.sky ? `ERA5 ${yearsText(st.sky.years)}` : null,
+    temperatureLabel: st.hourly ? st.hourly.label : st.sky ? `NASA POWER ${yearsText(st.sky.years)}` : null,
     source: st.climateSource,
   }
 }
@@ -202,24 +202,23 @@ function demHorizonFor(lat: number, lon: number, signal?: AbortSignal): Promise<
   return p
 }
 
-const CLIMATE_KEY = (lat: number, lon: number) => `ifc.climate.v1.${lat.toFixed(2)},${lon.toFixed(2)}`
 
 /**
- * What this device already holds of a place's ERA5 weather, into the store:
+ * What this device already holds of a place's NASA POWER weather, into the store:
  * the daily climate and the typical sky (localStorage) at once, the real
  * hours (IndexedDB) when they come. No network. Nothing replaces a weather
  * file in use, and hours that arrive after the study moved elsewhere are
  * dropped.
  */
-async function restoreCachedEra5(at: { lat: number; lon: number }): Promise<void> {
+async function restoreCachedWeather(at: { lat: number; lon: number }): Promise<void> {
   const st = useSolarAnalysisStore.getState()
   if (st.climateSource?.kind === 'epw') return
   if (!st.climate) {
     try {
-      const hit = localStorage.getItem(CLIMATE_KEY(at.lat, at.lon))
+      const hit = localStorage.getItem(climateKey(at.lat, at.lon))
       if (hit) {
         st.setClimate(JSON.parse(hit) as ClimateSummary, 'done')
-        if (!st.climateSource) st.setClimateSource({ kind: 'era5' })
+        if (!st.climateSource) st.setClimateSource({ kind: 'observed' })
       }
     } catch { /* no storage */ }
   }
@@ -228,10 +227,10 @@ async function restoreCachedEra5(at: { lat: number; lon: number }): Promise<void
     if (sky) st.setSky(sky)
   }
   if (st.hourly) return
-  const w = await cachedEra5Hourly(at.lat, at.lon)
+  const w = await cachedHourlyWeather(at.lat, at.lon)
   const now = useSolarAnalysisStore.getState()
   const here = useSolarStore.getState().location
-  if (w && !now.hourly && now.climateSource?.kind !== 'epw' && here && distanceKm(here, w) <= ERA5_NEAR_KM) now.setHourly(w)
+  if (w && !now.hourly && now.climateSource?.kind !== 'epw' && here && distanceKm(here, w) <= OBSERVED_NEAR_KM) now.setHourly(w)
 }
 
 /** A signed figure: "+1.2", "−0.4", "0.0"; a dash when unknown. */
@@ -296,7 +295,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
   const [hoursLoad, setHoursLoad] = useState<{ status: 'loading' } | { status: 'error'; message: string; at: { lat: number; lon: number } } | null>(null)
 
   /**
-   * Fetch this place's ERA5 climate — only ever from a click. Says why each
+   * Fetch this place's NASA POWER climate — only ever from a click. Says why each
    * half did not come (null when it did, or was not needed).
    */
   const loadClimate = useCallback(async (): Promise<{ climateError: string | null; hoursError: string | null }> => {
@@ -318,38 +317,38 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
     // typical 12 × 24 sky the daylight and PV tools read, and the real years
     // the analysis pairs hour by hour. They are a bonus — without them the
     // analysis falls back to the monthly clearness.
-    const [c, era5] = await Promise.allSettled([had ? Promise.resolve(had) : fetchClimate(at.lat, at.lon), fetchEra5Weather(at.lat, at.lon)])
+    const [c, observed] = await Promise.allSettled([had ? Promise.resolve(had) : fetchClimate(at.lat, at.lon), fetchHourlyWeather(at.lat, at.lon)])
     const st = useSolarAnalysisStore.getState()
     const here = useSolarStore.getState().location
     const why = (r: unknown) => (r instanceof Error ? r.message : String(r))
     // A weather file read meanwhile wins; a study that moved meanwhile does
     // not want this place's climate.
-    if (st.climateSource?.kind === 'epw' || !here || distanceKm(here, at) > ERA5_NEAR_KM) {
+    if (st.climateSource?.kind === 'epw' || !here || distanceKm(here, at) > OBSERVED_NEAR_KM) {
       if (st.climateStatus === 'loading') st.setClimate(st.climate, st.climate ? 'done' : 'idle')
       setHoursLoad(null)
       return none
     }
     let hoursError: string | null = null
-    if (era5.status === 'fulfilled') {
-      st.setSky(era5.value.sky)
-      st.setHourly(era5.value.hourly)
+    if (observed.status === 'fulfilled') {
+      st.setSky(observed.value.sky)
+      st.setHourly(observed.value.hourly)
       setHoursLoad(null)
     } else {
       // Said under "Load the real hours" (and on a link's card): without it
       // every further click would fail the same way in silence.
-      hoursError = why(era5.reason)
+      hoursError = why(observed.reason)
       setHoursLoad({ status: 'error', message: hoursError, at })
     }
     let climateError: string | null = null
     if (c.status === 'fulfilled') st.setClimate(c.value, 'done')
     else { climateError = why(c.reason); st.setClimate(null, 'error', climateError) }
-    if (c.status === 'fulfilled' || era5.status === 'fulfilled') st.setClimateSource({ kind: 'era5' })
+    if (c.status === 'fulfilled' || observed.status === 'fulfilled') st.setClimateSource({ kind: 'observed' })
     return { climateError, hoursError }
   }, [location])
 
   // The climate belongs to a place. When the study moves (another model, a
   // manual location, a link's site), whatever was loaded for somewhere else
-  // is dropped — an ERA5 cell more than ~10 km away, a weather station more
+  // is dropped — a NASA POWER cell more than ~10 km away, a weather station more
   // than 100 km away — and what this device holds for the new place comes
   // back without asking (no network: the cache only).
   useEffect(() => {
@@ -363,11 +362,11 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
       st.setClimate(null, 'idle')
       st.setClimateSource(null)
     } else {
-      if (far(st.climate, ERA5_NEAR_KM)) { st.setClimate(null, 'idle'); st.setClimateSource(null) }
-      if (far(st.sky, ERA5_NEAR_KM)) st.setSky(null)
-      if (far(st.hourly, ERA5_NEAR_KM)) st.setHourly(null)
+      if (far(st.climate, OBSERVED_NEAR_KM)) { st.setClimate(null, 'idle'); st.setClimateSource(null) }
+      if (far(st.sky, OBSERVED_NEAR_KM)) st.setSky(null)
+      if (far(st.hourly, OBSERVED_NEAR_KM)) st.setHourly(null)
     }
-    void restoreCachedEra5(location)
+    void restoreCachedWeather(location)
   }, [location?.lat, location?.lon, s.climateSource?.kind]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Weather files ────────────────────────────────────────────────────────
@@ -432,8 +431,8 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
     setWeatherNote(null)
   }, [weatherNote, applyWeather])
 
-  /** Drop the weather file: the place's ERA5 comes back from the device if it was loaded once. */
-  const backToEra5 = useCallback(() => {
+  /** Drop the weather file: the place's NASA POWER comes back from the device if it was loaded once. */
+  const backToObserved = useCallback(() => {
     const st = useSolarAnalysisStore.getState()
     st.setHourly(null)
     st.setSky(null)
@@ -839,7 +838,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
       const sc = useSceneStore.getState()
       const active = sc.models.find((m) => m.id === sc.activeModelId) ?? sc.models[0]
       const r = useSolarReportStore.getState()
-      // Which climate the report's card shows: the ERA5 years, or the file
+      // Which climate the report's card shows: the NASA POWER years, or the file
       // (and what a file may not record: rain, wind).
       const st = useSolarAnalysisStore.getState()
       const src = st.climateSource
@@ -992,7 +991,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
       setTab('sun')
       // Nowhere to stand: the panel says so (and how to place it).
       if (!loc) return
-      await restoreCachedEra5(loc)
+      await restoreCachedWeather(loc)
       if (linkReady()) await runLink(link)
       else setLinkAsk(link)
     })()
@@ -1090,7 +1089,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
   const passiveStale = !!(ref.last && shownPassive && Number.isFinite(shownPassive.baseC) && Math.abs(shownPassive.baseC - s.passiveBaseC) > 1e-9)
   const passiveMissing = !!(ref.last && !shownPassive)
   const temperatureLine = s.hourly
-    ? (epw ? t('analysis.passive.tempEpw', { station: epw.station }) : t('analysis.passive.tempEra5', { years: yearsText(s.hourly.years) }))
+    ? (epw ? t('analysis.passive.tempEpw', { station: epw.station }) : t('analysis.passive.tempObserved', { years: yearsText(s.hourly.years) }))
     : s.sky ? t('analysis.passive.tempTypical', { years: yearsText(s.sky.years) }) : t('analysis.passive.tempNone')
   const valueText = (v: number) => (passiveShown ? signed(v, 2) : v.toFixed(1))
 
@@ -1275,7 +1274,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
                     {s.climateStatus === 'error' && <p className="text-[#E9A23B] text-[10.5px]">{t('analysis.climate.error', { message: s.climateError ?? '' })}</p>}
                   </div>
                 )}
-                {/* An ERA5 climate cached before the hours were kept: one more click pairs them. */}
+                {/* A NASA POWER climate cached before the hours were kept: one more click pairs them. */}
                 {!epw && s.climateStatus === 'done' && s.climate && !s.hourly && (
                   <div className="flex flex-col gap-1">
                     <div className="flex items-start gap-2">
@@ -1285,7 +1284,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
                       </button>
                     </div>
                     {/* The hours' own failure: the daily climate above came, the hours did not. */}
-                    {hoursLoad?.status === 'error' && distanceKm(location, hoursLoad.at) <= ERA5_NEAR_KM && (
+                    {hoursLoad?.status === 'error' && distanceKm(location, hoursLoad.at) <= OBSERVED_NEAR_KM && (
                       <p role="alert" className="text-[#E9A23B] text-[10px] leading-snug">{t('analysis.climate.hoursError', { message: hoursLoad.message })}</p>
                     )}
                   </div>
@@ -1295,7 +1294,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
                   {epw ? (
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[10px] leading-snug mr-auto">{t('analysis.climate.epwActive', { station: epw.station, file: epw.fileName })}</span>
-                      <button onClick={backToEra5} className="px-2 py-1 rounded-[7px] border border-[var(--border-strong)] hover:bg-[var(--surface-2)]">{t('analysis.climate.backToEra5')}</button>
+                      <button onClick={backToObserved} className="px-2 py-1 rounded-[7px] border border-[var(--border-strong)] hover:bg-[var(--surface-2)]">{t('analysis.climate.backToObserved')}</button>
                       <button disabled={weatherBusy} onClick={() => fileRef.current?.click()} className="px-2 py-1 rounded-[7px] border border-[var(--border-strong)] hover:bg-[var(--surface-2)] disabled:opacity-50">
                         {weatherBusy ? t('analysis.climate.reading') : t('analysis.climate.anotherFile')}
                       </button>
@@ -1897,7 +1896,7 @@ function ClimateCard({ c, monthName, t, source, hourly }: { c: ClimateSummary; m
           ? t('analysis.climate.sourceEpw', { file: epw.fileName, station: epw.station, years: yearsText(c.years) })
           : t('analysis.climate.source', { from: c.years.from, to: c.years.to })}
       </div>
-      {!epw && hourly && <div className="text-[9.5px] text-[var(--text-faint)]">{t('analysis.climate.hourlyEra5', { years: yearsText(hourly.years) })}</div>}
+      {!epw && hourly && <div className="text-[9.5px] text-[var(--text-faint)]">{t('analysis.climate.hourlyObserved', { years: yearsText(hourly.years) })}</div>}
     </div>
   )
 }

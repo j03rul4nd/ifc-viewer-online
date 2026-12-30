@@ -118,7 +118,7 @@ for (const [id, s] of Object.entries(SHOTS)) { try {
       for (const n of hit) { let top = n; while (top.parentElement && re.test(top.parentElement.innerText ?? '')) top = top.parentElement; if (top !== document.body) top.style.display = 'none' }
     }
     for (const b of document.querySelectorAll('button, a, [role="button"], span, div')) if (/\bAI\b/.test(b.textContent ?? '') && (b.textContent ?? '').length < 30) b.style.visibility = 'hidden'
-    for (const b of document.querySelectorAll('button')) if (/Keep my price/.test(b.textContent ?? '')) {
+    for (const b of document.querySelectorAll('button')) if (/Tell me when it opens/.test(b.textContent ?? '')) {
       let n = b; while (n.parentElement && !/^Founder price/.test(n.innerText ?? '')) n = n.parentElement
       if (n !== document.body) n.style.display = 'none'
     }

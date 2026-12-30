@@ -192,10 +192,10 @@ export interface WindAccess {
   serverUrl?: string | null
 }
 
-/** The paid server for Pro users; the free Open-Meteo path only in our demo scene or dev; else null. */
+/** The paid server for Pro users; the free Open-Meteo path (non-commercial) only in dev; else null. */
 export function resolveWindProvider(a: WindAccess, fetchImpl?: typeof fetch): WindGridProvider | null {
   if (a.serverUrl && planIncludes(a.plan, 'pro') && a.scene !== DEMO_SCENE) return createServerWindProvider(a.serverUrl, fetchImpl)
-  if (a.dev || a.scene === DEMO_SCENE) return createOpenMeteoWindProvider(fetchImpl)
+  if (a.dev) return createOpenMeteoWindProvider(fetchImpl)
   return null
 }
 

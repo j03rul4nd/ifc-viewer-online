@@ -370,8 +370,8 @@ Accesso anticipato: la fatturazione non è ancora attiva. Il visualizzatore grat
 | Piano | Prezzo | Cosa aggiunge |
 |---|---|---|
 | **Report singolo** | 19 € | Un report verificabile, senza abbonamento |
-| **Pro** | 29 €/mese (24 €/mese annuale) | Una persona: clash detection, file grandi elaborati sul server, progetti cloud, link privati, certificati con il tuo logo |
-| **Progetto** | 149 €/mese (119 €/mese annuale) per progetto, 5 postazioni | Gestione condivisa delle issue, validazione a ogni caricamento, standard aziendale (EIR/IDS, nomenclatura), portale consegne e registro di audit |
+| **Pro** | 29 €/mese (24 €/mese annuale) | Una persona: clash detection, certificati con il tuo logo, file grandi elaborati sul server (in arrivo), progetti cloud (in arrivo), link privati (in arrivo) |
+| **Progetto** | 149 €/mese (119 €/mese annuale) per tutta la tua azienda, con tutti i progetti, 5 postazioni | Interferenze con un responsabile e una scadenza, gestione condivisa delle issue (in arrivo), validazione a ogni caricamento (in arrivo), standard aziendale condiviso per EIR/IDS e nomenclatura (in arrivo), portale consegne (in arrivo) e registro di audit (in arrivo) |
 | **Organizzazione** | da 490 €/mese | Progetti di un intero portafoglio |
 | **API** | 99 €/mese + 0,05 € per controllo | API di validazione ospitata per piattaforme e CDE |
 | **Enterprise** | da 12.000 €/anno | SSO, DPA, SLA e distribuzione isolata / on-premise |

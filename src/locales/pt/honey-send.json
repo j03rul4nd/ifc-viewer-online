@@ -1,12 +1,12 @@
 {
   "title": "Vai enviá-lo?",
   "body": "Envie-o certificado: IFC corrigido + relatório com o seu logótipo + link verificável.",
-  "reserve": "Avise-me / reservar",
+  "reserve": "Avise-me",
   "dismiss": "Agora não",
   "emailPlaceholder": "O seu email",
   "consent": "Aceito receber um email sobre o envio certificado. Posso cancelar quando quiser.",
-  "submit": "Reservar",
+  "submit": "Avisem-me quando abrir",
   "sending": "A enviar…",
-  "done": "Reservado. Escreveremos quando estiver pronto. A sua exportação ou link não muda.",
+  "done": "Feito. Escreveremos quando estiver pronto. A sua exportação ou link não muda.",
   "error": "Não foi possível enviar. Verifique o email e tente novamente."
 }

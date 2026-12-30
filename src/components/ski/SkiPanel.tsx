@@ -41,7 +41,7 @@ const PeakOverlay = React.lazy(() => import('./PeakOverlay'))
 const SKI_FILE_RE = /\/models\/ski\/grandvalira-(runs|lifts|peaks)\.geojson/
 
 /** Credits the panel always lists (data the twin may draw: radar, weather/snow model). */
-export const SKI_DATA_CREDITS = [RAINVIEWER_ATTRIBUTION, 'Weather and snow model: Open-Meteo.com (CC BY 4.0)'] as const
+export const SKI_DATA_CREDITS = [RAINVIEWER_ATTRIBUTION, ...(import.meta.env.DEV ? ['Weather and snow model: Open-Meteo.com (CC BY 4.0)'] : [])]
 
 /** The flat data layers the scene document loads stay as the fallback; hidden while the 3D layer stands. */
 function setFlatFallbackVisible(visible: boolean): void {

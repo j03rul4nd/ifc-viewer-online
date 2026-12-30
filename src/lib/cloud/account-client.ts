@@ -7,6 +7,7 @@
 import type { Result } from '../result'
 import { isCloudEnabled, type ApiError } from './api-client'
 import type { StoredPlan } from '../plans/entitlements'
+import { readBillingLang } from '../billing/billing-lang'
 
 export interface EntitlementResponse {
   plan: StoredPlan
@@ -15,8 +16,31 @@ export interface EntitlementResponse {
   orgId: string | null
   orgRole: string | null
   /** The active company's own plan (Project is the company's). Absent on older Workers. */
-  org?: { id: string; plan: StoredPlan; status: 'active' | 'past_due' | 'canceled'; seats: number } | null
+  org?: {
+    id: string; plan: StoredPlan; status: 'active' | 'past_due' | 'canceled'; seats: number
+    /** Heavy files a month for the whole company. */
+    cloudMonth?: number
+    /** Set when the company only sees and downloads what it has, and until when. */
+    readUntil?: string | null
+    trial?: TrialInfo | null
+  } | null
 }
+/** A free trial: `asked`, its three questions are waiting; `paused`, nobody answered them in a week. */
+export interface TrialInfo { state: 'running' | 'asked' | 'paused' | 'ended'; endsAt: string; asksAt: string; dueAt: string }
+
+/**
+ * The plan somebody works with: their company's when it has one, or else their own.
+ * `plan` in the answer is only the person's: whoever reads that one alone shuts out
+ * a company that pays.
+ */
+export function planInUse(e: EntitlementResponse): { plan: StoredPlan; planStatus: 'active' | 'past_due' | 'canceled' } {
+  const c = e.org
+  if (c && c.plan !== 'free' && (c.status !== 'canceled' || c.readUntil)) return { plan: c.plan, planStatus: c.readUntil ? 'active' : c.status }
+  if (e.plan !== 'free' || !c) return { plan: e.plan, planStatus: e.planStatus }
+  return { plan: 'free', planStatus: c.status }
+}
+/** What a screen needs to know of the company besides its plan. */
+export const companyIs = (e: EntitlementResponse): { readUntil: string | null; trial: TrialInfo | null } | null => (e.org ? { readUntil: e.org.readUntil ?? null, trial: e.org.trial ?? null } : null)
 
 export interface ApiKeySummary {
   id: string
@@ -36,6 +60,7 @@ const KNOWN_CODES = new Set([
   'invalid_payload', 'unknown_rule_id', 'not_found', 'rate_limited',
   'internal', 'unauthorized', 'quota_exceeded', 'service_disabled',
   'upgrade_required', 'conflict', 'forbidden', 'company_required', 'orgs_unavailable',
+  'claim_available', 'daily_cap', 'payment_pending', 'payment_processing', 'contact_support',
 ])
 
 /**
@@ -50,7 +75,8 @@ function codeFromStatus(status: number): string {
 }
 
 async function request<T>(
-  token: string,
+  /** null: a route anyone may call (no Authorization header). */
+  token: string | null,
   path: string,
   init?: RequestInit,
 ): Promise<Result<T, ApiError>> {
@@ -62,18 +88,21 @@ async function request<T>(
   try {
     const res = await fetch(`${base}${path}`, {
       ...init,
-      headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${token}` },
+      headers: { ...(init?.headers ?? {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       signal: controller.signal,
     })
     if (res.ok) return { ok: true, value: (await res.json()) as T }
     let code = codeFromStatus(res.status)
     let message: string | undefined
+    let payUrl: unknown
     try {
-      const body = (await res.json()) as { error?: { code?: string; message?: string } }
+      const body = (await res.json()) as { error?: { code?: string; message?: string; payUrl?: unknown } }
       if (body?.error?.code && KNOWN_CODES.has(body.error.code)) code = body.error.code
       message = body?.error?.message
+      if (code === 'payment_pending') payUrl = body.error?.payUrl
     } catch { /* non-JSON error body */ }
-    const error: ApiError = { code: code as ApiError['code'], message }
+    const error: ApiError & { payUrl?: string } = { code: code as ApiError['code'], message }
+    if (typeof payUrl === 'string') error.payUrl = payUrl
     const retryAfter = Number(res.headers.get('retry-after'))
     if (code === 'rate_limited' && Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterSeconds = retryAfter
     return { ok: false, error }
@@ -116,12 +145,45 @@ export interface CheckoutSession {
   founderApplied?: boolean
 }
 
+/** The language of the purchase, for Stripe's page and our mail. An API that does not know the field drops it. */
+const purchaseLang = (): { lang?: string } => { const lang = readBillingLang(); return lang ? { lang } : {} }
+
 export const createCheckout = (token: string, order: CheckoutOrder) =>
   request<CheckoutSession>(token, '/billing/checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     // The API still takes a quantity for Project: always one, since the price does not depend on the projects.
-    body: JSON.stringify(order.plan === 'project' ? { ...order, projects: 1 } : order),
+    body: JSON.stringify({ ...order, ...(order.plan === 'project' ? { projects: 1 } : {}), ...purchaseLang() }),
+  })
+
+// ── Pro without an account (T-499) ────────────────────────────────────────────
+
+/** Stripe Checkout for Pro with no session: the account comes after paying. */
+export const createGuestCheckout = (interval: 'month' | 'year') =>
+  request<CheckoutSession>(null, '/billing/guest-checkout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ interval, ...purchaseLang() }),
+  })
+
+export interface GuestSession {
+  /** pending: the payment has not reached the Worker yet (or the id is unknown). */
+  status: 'pending' | 'ready' | 'claimed'
+  /** Always masked: `j***@example.com`. */
+  emailHint: string | null
+}
+
+export const getGuestSession = (id: string) =>
+  request<GuestSession>(null, `/billing/guest-session?id=${encodeURIComponent(id)}`)
+
+/** Put a purchase made without an account on the caller's: by their verified email, or by the token of the mailed link.
+ *  `sessionId`: Stripe's session, so a payment is found even if its webhook is late. */
+export const claimPurchase = (token: string, claimToken?: string | null, sessionId?: string | null) =>
+  request<{ claimed: boolean; plan?: StoredPlan }>(token, '/billing/claim', {
+    method: 'POST',
+    ...(claimToken || sessionId
+      ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(claimToken ? { token: claimToken } : {}), ...(sessionId ? { sessionId } : {}) }) }
+      : {}),
   })
 
 export const createPortal = (token: string) =>

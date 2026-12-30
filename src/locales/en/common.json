@@ -270,7 +270,7 @@
     "welcome": "You’re in! I’ll keep every validation run safe for you.",
     "signin": "Welcome back! Sign in and I’ll fetch your history.",
     "signup": "Create your account and I’ll remember every model you check.",
-    "proPitch": "Pro keeps your history, syncs your rules and puts your logo on reports.",
+    "proPitch": "Pro keeps your history, syncs your rules and puts your logo on verifiable certificates.",
     "proLater": "No worries, the free viewer stays free.",
     "newsPrompt": "I only write when there’s something worth reading.",
     "emailThanks": "Thanks! You’re on the list.",
@@ -374,6 +374,7 @@
   },
   "externalData": {
     "title": "This link brings data from other servers",
+    "titleMine": "This scene brings data from other servers",
     "body": {
       "layers": "To show its data layers, data will be requested from these servers:",
       "layersUrl": "To show its data layers, its configuration will be read from this server, and then the servers that configuration lists:",

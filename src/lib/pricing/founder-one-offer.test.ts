@@ -11,6 +11,8 @@ import { FOUNDER_COPY } from '../founder/founder-list'
 import { FOUNDER_TERMS_LANGS, founderClosingDay, founderTerms } from './founder-terms'
 import { founderOfferEnd } from './founder-offer'
 import { PRICES } from './plans'
+// @ts-expect-error plain JS module
+import { FOUNDER, STRINGS } from '../../../cf-jobs/emails.js'
 
 const ROOT = join(__dirname, '../../..')
 const END = founderOfferEnd()
@@ -46,6 +48,14 @@ describe('one founder offer', () => {
     expect(found).toEqual([])
   }, 120_000)
 
+  it('the closing day and the number are not typed in the texts', () => {
+    const days = FOUNDER_TERMS_LANGS.map((l) => founderClosingDay(l))
+    const typed = ['src/lib/founder', 'src/lib/leads', 'src/locales', 'src/components', 'scripts/seo'].flatMap((d) =>
+      execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', d, ':!*.test.*'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter((f) => /\.(tsx?|json)$/.test(f)))
+      .filter((f) => { const s = readFileSync(join(ROOT, f), 'utf8'); return days.some((d) => s.includes(d)) })
+    expect(typed).toEqual([])
+  }, 60_000)
+
   it('is stated whole in the ten languages: discount, plans, yearly, number and day', () => {
     expect([...FOUNDER_TERMS_LANGS].sort()).toEqual(Object.keys(FOUNDER_COPY).sort())
     expect(founderTerms('en').full).toBe('−30 % on the first year of Pro or Project. Yearly payment only, for the first 50 purchases or until 31 January 2027, whichever comes first. After that year, the normal price.')
@@ -75,5 +85,10 @@ describe('the mails', () => {
     for (const l of MAIL_LANGS) for (const now of [new Date(END - 1000), new Date(END)]) {
       expect(renderLeadMail('payments_open', l, { ...O, now }).text, l).toContain('utm_campaign=payments_open')
     }
+  })
+
+  it('the trial mails (plain JS) have the same figures and words for it', () => {
+    expect(FOUNDER).toEqual({ discountPct: PRICES.founder.discountPct, customers: PRICES.founder.customers })
+    for (const l of FOUNDER_TERMS_LANGS) for (const v of ['{d}', '{n}', '{date}', 'Pro']) expect(STRINGS[l].offer, l).toContain(v)
   })
 })

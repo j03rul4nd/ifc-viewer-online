@@ -5,7 +5,8 @@ import { useState } from 'react'
 import { Primary, Quiet, inputClass } from '../../ui'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
-import { STATUSES, people, patchIssue, type Issue, type Patch, type Status } from '../../../../lib/workspace/issues/model'
+import { STATUSES, patchIssue, type Issue, type Patch, type Status } from '../../../../lib/workspace/issues/model'
+import { everybody } from '../all-work/names'
 import { changeIssues } from '../../../../lib/workspace/issues/store'
 import { statusText } from './shared'
 
@@ -28,7 +29,7 @@ export default function BulkBar({ picked, issues, me, onClear, onFailed }: { pic
         <option value="">{tt('Status')}: {j('no change')}</option>{STATUSES.map((s) => <option key={s} value={s}>{statusText(tt, s)}</option>)}
       </select>
       <input aria-label={tt('Assignee')} className={`${inputClass} sm:!w-[180px]`} list="bulk-people" maxLength={120} value={who} placeholder={tt('Assignee')} onChange={(e) => setWho(e.target.value)} />
-      <datalist id="bulk-people">{people(issues, me).map((p) => <option key={p} value={p} />)}</datalist>
+      <datalist id="bulk-people">{everybody(issues, me).map((p) => <option key={p} value={p} />)}</datalist>
       <input aria-label={tt('Due')} type="date" className={`${inputClass} sm:!w-auto`} value={due} onChange={(e) => setDue(e.target.value)} />
       <div className="flex gap-2 sm:ml-auto"><Quiet onClick={onClear}>{tt('Cancel')}</Quiet><Primary disabled={busy || !Object.keys(patch).length} onClick={() => void apply()}>{j('Apply')}</Primary></div>
     </div>

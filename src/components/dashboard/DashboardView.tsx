@@ -18,6 +18,7 @@
 // tokens only (--bg, --surface, --border, --text*, --accent, --ok, --warn,
 // --danger), so `.lp-light` flips the whole page.
 
+import { proConversionLive } from '../../lib/plans/conversion-limits'
 import { PRICES, planName } from '../../lib/pricing/plans'
 import SiteHeader from '../site-header/SiteHeader'
 import DashboardNav, { type DashboardTab as Tab } from './DashboardNav'
@@ -41,6 +42,8 @@ import { toast } from '../../stores/toastStore'
 import { pageState, type DashboardState } from './dashboard-state'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { openPortal } from '../../lib/billing/billing-actions'
+import WithdrawalLink from '../billing/WithdrawalLink'
+import { CALL_PATH } from '../../lib/pricing/pricing-paths'
 import { billingBuyUrl } from '../../lib/billing/buy'
 import PastDueBanner from '../account/PastDueBanner'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from '../account/ProReserve'
@@ -78,7 +81,7 @@ const ic = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 
 const Check = () => (<svg {...ic} aria-hidden><path d="m5 12 5 5 9-10" /></svg>)
 const Arrow = () => (<svg {...ic} width={14} height={14} aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>)
 
-function PlanCol({ name, price, note, items, currentLabel, soonLabel }: { name: string; price: string; note: string; items: [string, boolean][]; currentLabel?: string; soonLabel: string }) {
+function PlanCol({ name, price, note, items, currentLabel, soonLabel, action }: { action?: React.ReactNode; name: string; price: string; note: string; items: [string, boolean][]; currentLabel?: string; soonLabel: string }) {
   return (
     <div className="p-5 flex flex-col gap-3" style={{ background: 'var(--surface)' }}>
       <div className="flex items-baseline justify-between gap-2">
@@ -94,6 +97,7 @@ function PlanCol({ name, price, note, items, currentLabel, soonLabel }: { name: 
           </li>
         ))}
       </ul>
+      {action}
     </div>
   )
 }
@@ -197,24 +201,26 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const prices = useMemo(() => {
     const pro = planDef('pro'), team = planDef('reception')
     return {
-      pro: fmtEur(Math.round((pro.yearlyEur ?? 0) / 12), lang), proMonthly: fmtEur(pro.monthlyEur ?? 0, lang),
-      team: fmtEur(Math.round((team.yearlyEur ?? 0) / 12), lang), teamMonthly: fmtEur(team.monthlyEur ?? 0, lang),
+      pro: fmtEur(pro.monthlyEur ?? 0, lang), proYearly: { y: fmtEur(Math.round((pro.yearlyEur ?? 0) / 12), lang), t: fmtEur(pro.yearlyEur ?? 0, lang) },
+      team: fmtEur(team.monthlyEur ?? 0, lang), teamYearly: { y: fmtEur(Math.round((team.yearlyEur ?? 0) / 12), lang), t: fmtEur(team.yearlyEur ?? 0, lang) },
       teamMin: PRICES.project.seats,
     }
   }, [lang])
   const pricing = (role: 'solo' | 'team') => `${pricingPath((i18n.language ?? 'en').slice(0, 2))}?role=${role}`
 
   const openViewer = () => { cta('open_viewer'); onOpenViewer() }
-  const handleCheckout = async () => {
+  const handleCheckout = async (interval: 'month' | 'year') => {
     cta('checkout')
     // No API at all: keep the interest inline (reserve block).
     const toWaitlist = () => setBillingOff(true)
     const token = await getToken?.()
     if (!token || !cloud) { toWaitlist(); return }
-    // The buy page shows the exact price, the founder offer while it is open,
-    // and handles every answer (already on Pro, wait, payments off).
-    onNavigate(billingBuyUrl({ plan: 'pro', interval: 'year' }))
+    // Payment opens by itself; the buy page handles every other answer
+    // (already on Pro, wait, payments off).
+    onNavigate(billingBuyUrl({ plan: 'pro', interval }, { go: true }))
   }
+  // Project is sold with a call (T-500): never the waitlist, never checkout.
+  const goCall = () => { cta('call'); onNavigate(CALL_PATH) }
   const handlePortal = async () => {
     cta('billing_portal')
     const token = await getToken?.(); if (!token) return
@@ -326,10 +332,11 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
       <div className="grid gap-px md:grid-cols-3" style={{ background: 'var(--border)' }}>
         <PlanCol name="Free" price={fmtEur(0, lang)} note={t('dash.plan.freeNote')} currentLabel={t('dash.plan.current')} soonLabel={t('dash.plan.soon')}
           items={[[t('dash.plan.free1'), false], [t('dash.plan.free2'), false], [t('dash.plan.free3'), false], [t('dash.plan.free4'), false]]} />
-        <PlanCol name="Pro" price={t('dash.plan.perMonth', { amount: prices.pro })} note={t('dash.plan.proNote', { amount: prices.proMonthly })} soonLabel={t('dash.plan.soon')}
-          items={[[t('dash.plan.pro1'), false], [t('dash.plan.pro2'), false], [t('dash.plan.pro3'), true], [t('dash.plan.pro4'), true], [t('dash.plan.pro5'), true]]} />
-        <PlanCol name={planName('project', lang)} price={t('dash.plan.perEditor', { amount: prices.team })} note={t('dash.plan.teamNote', { amount: prices.teamMonthly, min: prices.teamMin })} soonLabel={t('dash.plan.soon')}
-          items={[[t('dash.plan.team1'), false], [t('dash.plan.team2'), true], [t('dash.plan.team3'), true], [t('dash.plan.team4'), true]]} />
+        <PlanCol name="Pro" price={t('dash.plan.perMonth', { amount: prices.pro })} note={t('dash.plan.proNote', prices.proYearly)} soonLabel={t('dash.plan.soon')}
+          items={[[t('dash.plan.pro1'), false], [t('dash.plan.pro2'), false], [t('dash.plan.pro3'), true], [t('dash.plan.pro4'), true], [t('dash.plan.pro5'), !proConversionLive()]]} />
+        <PlanCol name={planName('project', lang)} price={t('dash.plan.perEditor', { amount: prices.team })} note={t('dash.plan.teamNote', { ...prices.teamYearly, min: prices.teamMin })} soonLabel={t('dash.plan.soon')}
+          items={[[t('dash.plan.team1'), false], [t('dash.plan.team2'), true], [t('dash.plan.team3'), true], [t('dash.plan.team4'), true]]}
+          action={<button onClick={goCall} data-testid="dash-project-call" className={`${btn} self-start mt-auto`} style={S.secondary}>{t('dash.plan.call')}</button>} />
       </div>
       <div className="p-5 border-t flex flex-wrap items-center gap-x-5 gap-y-3" style={{ borderColor: 'var(--border)' }}>
         {/* Free with history: the plan is the next step, so it gets the primary button.
@@ -337,13 +344,13 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
         {billingOff ? (
           !showWelcome && <div className="w-full"><ProReserveBlock surface="dashboard" /></div>
         ) : (
-          <button onClick={() => void handleCheckout()} disabled={busy === 'checkout'} className={btn} style={state === 'free_active' ? S.primary : S.secondary}>
-            {busy === 'checkout' ? t('plan.redirecting') : t('dash.plan.cta')}
-          </button>
+          <>
+            <button onClick={() => void handleCheckout('month')} data-testid="dash-buy-pro" className={btn} style={state === 'free_active' ? S.primary : S.secondary}>{t('dash.plan.cta')}</button>
+            <button onClick={() => void handleCheckout('year')} data-testid="dash-buy-pro-year" className={link} style={{ color: 'var(--text)' }}>{t('plan.yearly', { amount: prices.proYearly.t })}</button>
+          </>
         )}
         <a href={pricing('solo')} onClick={() => cta('compare_plans')} className={`${link} inline-flex items-center gap-1`} style={{ color: 'var(--text)' }}>{t('dash.plan.compare')} <Arrow /></a>
         <a href={pricing('team')} onClick={() => cta('compare_plans')} className={link} style={S.dim}>{t('dash.plan.forTeams')}</a>
-        <button onClick={() => { cta('call'); onNavigate('/call') }} className={link} style={S.dim}>{t('dash.plan.call')}</button>
       </div>
     </section>
   )
@@ -361,7 +368,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const teamUpsell = state === 'pro' && (
     <p className="text-[13px] px-1" style={S.dim}>
       {t('dash.team.upsell', { min: prices.teamMin })}{' '}
-      <a href={pricing('team')} onClick={() => cta('team_upsell')} className={link} style={{ color: 'var(--dash-link)' }}>{t('dash.team.upsellCta')}</a>
+      <button onClick={() => { cta('team_upsell'); onNavigate(CALL_PATH) }} data-testid="dash-team-call" className={link} style={{ color: 'var(--dash-link)' }}>{t('dash.plan.call')}</button>
     </p>
   )
 
@@ -396,6 +403,8 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
           </button>
         </section>
       )}
+      {/* Also without a plan: a report is bought without one. */}
+      {!billingOff && <p className="text-[13px]" style={S.dim}><WithdrawalLink /></p>}
 
       <section className="rounded-lg border p-5" style={S.panel} aria-labelledby={isPaid ? 'dash-brand' : undefined}>
         {!isPaid ? <Locked title={t('dash.locked.logoTitle')} body={t('dash.locked.logoBody')} cta={t('dash.locked.cta')} onClick={goPlan} /> : (

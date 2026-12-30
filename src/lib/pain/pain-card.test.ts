@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { claimPainSlot, dismissPainSlot, idsFails, scoreFails, PAIN_SCORE_THRESHOLD } from './pain-card'
+import { idsFails, scoreFails, PAIN_SCORE_THRESHOLD } from './pain-card'
 import { deliveryPrefillUrl, readDeliveryPrefill } from '../delivery/prefill'
 import en from '../../locales/en/validation.json'
 
@@ -22,19 +22,6 @@ describe('pain card triggers', () => {
     expect(scoreFails(undefined)).toBe(false)
     expect(idsFails(1)).toBe(true)
     expect(idsFails(0)).toBe(false)
-  })
-
-  it('shows once per session: first panel owns the slot, dismiss closes it', () => {
-    const s = mem()
-    expect(claimPainSlot('validation', s)).toBe(true)
-    expect(claimPainSlot('validation', s)).toBe(true)
-    expect(claimPainSlot('ids', s)).toBe(false)
-    dismissPainSlot(s)
-    expect(claimPainSlot('validation', s)).toBe(false)
-  })
-
-  it('without storage it never shows', () => {
-    expect(claimPainSlot('ids', null)).toBe(false)
   })
 })
 

@@ -15,6 +15,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { validateIfc, checkIds, DamagedIfcError } from '../../mcp/src/engine'
+import { VALIDATION_PROFILES } from '../../src/types'
 import { looksLikeIfc, summarize } from './summarize'
 
 const API = (process.env.IFC_API_URL ?? 'http://127.0.0.1:8787').replace(/\/$/, '')
@@ -39,7 +40,10 @@ if (VALIDATE < 0 && TOKEN.length < 32) { console.error('RUNNER_TOKEN (≥ 32 cha
 
 const auth = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }
 
-interface Claim { job: { id: string; file_hash: string; size_bytes: number; min_score: number }; file_url: string; requirements: string }
+/** Tried again later, and a person looks at it in the end: the file is not blamed. */
+class OurFault extends Error {}
+
+interface Claim { job: { id: string; file_hash: string; size_bytes: number; min_score: number }; file_url: string; requirements: string; /** One of the viewer's own profiles, or the usual rules. */ profile?: string | null }
 
 async function post(path: string, body: unknown): Promise<Response> {
   return fetch(`${API}${path}`, { method: 'POST', headers: auth, body: JSON.stringify(body) })
@@ -65,14 +69,18 @@ export async function runOnce(): Promise<boolean> {
     } else {
       // A file the engine cannot read is the supplier's problem, not a reason to retry forever.
       try {
-        const report = await validateIfc(bytes)
-        let failedSpecs = 0
+        const report = await validateIfc(bytes, VALIDATION_PROFILES.find((p) => p.id === claim.profile)?.rules)
+        let failedSpecs = 0, names: string[] = []
         if (claim.requirements.trimStart().startsWith('<')) {
-          const ids = await checkIds(bytes, claim.requirements)
+          // The file has just been read whole: what fails here is ours, and never the fault of whoever sent it.
+          const ids = await checkIds(bytes, claim.requirements).catch((e: Error) => { throw new OurFault(e.message) })
           failedSpecs = ids.result.failedSpecs
+          names = ids.result.specs.filter((s) => s.status === 'fail').map((s) => s.name)
         }
-        body = summarize(report.result, report.healthScore, failedSpecs, ENGINE)
+        body = summarize(report.result, report.healthScore, failedSpecs, ENGINE, names)
       } catch (e) {
+        // Too slow for this machine is not a broken file either.
+        if (e instanceof OurFault || /^No answer after/.test((e as Error).message)) throw e
         body = e instanceof DamagedIfcError
           ? { outcome: 'damaged', code: e.integrity.code, reason: e.integrity.reason.slice(0, 300) }
           : { outcome: 'invalid_file', reason: `the validator could not read it: ${(e as Error).message}`.slice(0, 300) }

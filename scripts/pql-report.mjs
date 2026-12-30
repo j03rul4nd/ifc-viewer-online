@@ -103,7 +103,7 @@ export function pqlQuery(days) {
   any(person.properties.email) AS email,
   countIf(event = 'account_created' AND properties.email_domain_type = 'corporate') AS corporate,
   countIf(event = 'dfy_requested') AS dfy,
-  countIf(event IN ('paid_intent', 'pricing_intent')) AS paidIntent,
+  countIf(event IN ('paid_notice_clicked', 'paid_intent', 'pricing_intent')) AS paidIntent,
   countIf(event = 'honey_delivered') AS delivered,
   countIf(event = 'honey_shared_open') AS sharedOpen,
   countIf(event IN ('compare_completed', 'version_revalidated')) AS compared,

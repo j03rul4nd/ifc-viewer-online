@@ -30,8 +30,8 @@ function lines(series, labels, colors) {
 
 function sources(f) {
   if (f.status !== 'ok') return '';
-  const r = f.founderRate;
-  const head = r ? `<div><b>Founder card → email:</b> ${r.emails} / ${r.seen} = ${(r.rate * 100).toFixed(1)} %</div>` : '<div class="muted">Founder card not seen yet</div>';
+  const r = f.noticeRate;
+  const head = r ? `<div><b>Paid notice → email:</b> ${r.emails} / ${r.seen} = ${(r.rate * 100).toFixed(1)} %</div>` : '<div class="muted">No paid notice seen yet</div>';
   const rows = (f.emailsBySource || []).map((e) => `<li>${esc(e.source)}: ${e.count}</li>`).join('');
   return head + (rows ? `<div class="muted">Emails by source (30 d)</div><ul>${rows}</ul>` : '');
 }

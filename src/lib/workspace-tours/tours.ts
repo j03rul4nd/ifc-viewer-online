@@ -28,6 +28,16 @@ export interface Tour {
   steps: TourStep[]
 }
 
+/** The first screen with the round on: another screen, and none of the anchors of the one of always but the button. */
+export const TODAY_TOUR: Tour = {
+  id: 'overview', section: 'overview', title: 'Your workspace', summary: 'Where to look first, and how to begin.',
+  steps: [
+    { target: 'today-list', title: 'What waits for you', body: 'The most urgent goes first, and each line says why. The button takes you to the exact place.' },
+    { target: 'today-checked', title: 'What was looked at', body: 'When and what was looked at to say so. If something could not be known, it says so here.' },
+    { target: 'page-action', title: 'Bring the next version', body: 'Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.' },
+  ],
+}
+
 export const TOURS: Tour[] = [
   {
     id: 'overview', section: 'overview', title: 'Your workspace', summary: 'Where to look first, and how to begin.',
@@ -162,12 +172,11 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'support', section: 'support', title: 'Help & support', summary: 'Answers, status and your requests.',
+    id: 'support', section: 'support', title: 'Help & support', summary: 'Answers, and how to write to us.',
     steps: [
       { target: 'help-search', title: 'Search first', body: 'Short answers to the usual questions, without leaving the page.' },
-      { target: 'status', title: 'Is it us?', body: 'If cloud jobs, certificates or payments have a problem, it shows here before you ask.' },
-      { target: 'page-action', title: 'Write to a person', body: '“Report a problem” attaches the technical details we need — you see them and can remove them before sending.' },
-      { target: 'requests', title: 'Conversations stay here', body: 'Every request and reply, so you never dig through email. Amber means we’re waiting for you.' },
+      { target: 'status', title: 'Our email', body: 'A person reads what you write.' },
+      { target: 'page-action', title: 'Write to a person', body: '“Report a problem” attaches the technical details we need — you see them and can remove them. It goes out from your own email.' },
     ],
   },
 ]

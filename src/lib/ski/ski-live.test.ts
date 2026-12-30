@@ -120,7 +120,7 @@ describe('live source on the timeline', () => {
   it('demo: scrubbing reuses one fixture and one model fetch', async () => {
     const hourly = { time: Array.from({ length: 96 }, (_, i) => new Date(Date.now() - 48 * HOUR_MS + i * HOUR_MS).toISOString().slice(0, 16)), snow_depth: Array(96).fill(0.3), snowfall: Array(96).fill(0) }
     const f = vi.fn(async (url: string) => (String(url).includes('open-meteo') ? okJson([{ elevation: 2000, hourly }]) : okJson({ resortId: 'grandvalira', updatedAt: '2026-12-04T08:00:00Z', lifts: [], runs: [] })))
-    const s = new SkiLiveSource({ mode: 'demo', fetchImpl: f as unknown as typeof fetch })
+    const s = new SkiLiveSource({ mode: 'demo', openMeteo: true, fetchImpl: f as unknown as typeof fetch })
     for (const h of [-24, -10, 0, 20]) {
       const t = new Date(Date.now() + h * HOUR_MS)
       await s.status(t)
@@ -128,6 +128,13 @@ describe('live source on the timeline', () => {
       expect(snow.data.profile?.[0]?.depthCm).toBeCloseTo(30)
     }
     expect(f).toHaveBeenCalledTimes(2)
+  })
+
+  it('demo on the live site: no snow model, and nothing asked to Open-Meteo', async () => {
+    const f = vi.fn()
+    const r = await new SkiLiveSource({ mode: 'demo', openMeteo: false, fetchImpl: f as unknown as typeof fetch }).snow()
+    expect(r.data.profile).toBeUndefined()
+    expect(f).not.toHaveBeenCalled()
   })
 
   it('server: a past hour reads the stored status history', async () => {

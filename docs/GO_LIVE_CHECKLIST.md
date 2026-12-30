@@ -16,7 +16,6 @@ Read these first. Each one blocks or limits what you can sell.
 |---|---|---|
 | **The backend is in three stacked PRs**, not in `main`: `ifc-cloud-api` #10 (paid backend, flags off), #11 (sell Project, to a company), #12 (client mail, go-live check). | `ifc-cloud-api` | Merge them in that order. **Run the migrations first**: Cloudflare deploys `main` on each merge, without migrations. |
 | **Pro and Project are two subscriptions.** Someone on Pro who buys Project pays both until they cancel Pro. | `ifc-cloud-api` `src/routes/billing.ts` | Tell them, or cancel Pro by hand. |
-| **Founder discount (−30 %, first year only)** is not in the checkout code. | Stripe | Use a Stripe coupon / promotion code limited to 12 months. Checkout Sessions are created with `allow_promotion_codes: true`, so a code works without code changes. |
 | **Slack/Teams (W4)** go through webhooks; Google Chat gets plain signed JSON, not a formatted card. | `lib/webhook-format.ts` | W4 is marked *preview* in `features.ts`. |
 | **Workspace visibility** is a separate decision: `VITE_FEATURE_PRICING`. | `src/lib/pricing/pricing-preview.ts` | Turning it on also shows the design-preview controls (persona, plan, checkout-outcome pickers) in the workspace. Hide those before making the workspace public. |
 
@@ -60,9 +59,9 @@ Read these first. Each one blocks or limits what you can sell.
 
 The code is written for **Stripe** (Checkout Session, Customer Portal, webhook). `docs-planning/08` weighs a merchant of record (Lemon Squeezy / Paddle) to avoid handling EU VAT OSS yourself; switching means a new `CheckoutProvider` in `src/lib/pricing/` and a new backend route + webhook — not done. Decide before January.
 
-1. Stripe dashboard → Products: **Pro** and **Project** (per unit: one unit is one active project), monthly and yearly, prices from `src/lib/pricing/catalog.ts` (VAT-inclusive for consumers, docs-planning/09 §2). Copy the two Price ids into step 1.4.
-2. Coupon for the founder offer: −30 %, duration *repeating, 12 months*; a promotion code for it.
-3. Tax: turn on Stripe Tax (or register for OSS) — the SPA shows VAT by country and the B2B reverse charge (`src/lib/pricing/checkout.ts`), Stripe must charge the same.
+1. Stripe dashboard → Products: **Pro** and **Project** (Project is one flat price for the whole company with all its projects: quantity always 1, and the quantity cannot be changed by the customer), monthly and yearly, prices from `src/lib/pricing/catalog.ts` (VAT included, for everybody). Copy the two Price ids into step 1.4.
+2. Coupon for the founder offer: −30 %, duration *once* (on a yearly price, the first year), only the Pro and Project products, `max_redemptions` = `PRICES.founder.customers` (50) and `redeem_by` the end of `PRICES.founder.closesOn` in Madrid. No promotion code: the API applies it by itself (`STRIPE_FOUNDER_COUPON`). It is the only founder offer.
+3. Tax: do **not** turn on Stripe Tax. As built, every price includes VAT (create the Stripe prices as tax inclusive), Stripe adds or takes off nothing, there is no reverse charge, and the workspace checkout shows the same total to everybody (`src/lib/pricing/checkout.ts`). Stripe's page asks for the billing address and, optionally, the business name and tax ID (`tax_id_collection`, in the API). **Open, for the accountant:** how to invoice and declare sales to companies in other EU countries, and to customers outside Spain in general (OSS).
 4. Customer Portal: enable it (cancel, change card, invoices).
 5. Webhook endpoint `https://<api>/webhooks/stripe`, events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 6. Do steps 1–5 in **test mode** first, then repeat in live mode.

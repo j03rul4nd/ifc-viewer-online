@@ -4,17 +4,20 @@
 // pt, ja, zh, th. rules.test.ts checks every key used is here, with nine
 // translations and the same {{params}}.
 
+import { own } from '../../../../lib/workspace/theirs/words'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RULES_DICT_V2 } from './rules-i18n-v2'
 import { RULES_DICT_V3 } from './rules-i18n-v3'
+import { RULES_DICT_V4 } from './rules-i18n-v4'
+import { RULES_DICT_V5 } from './rules-i18n-v5'
 
 export const RULES_LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th'] as const
 type Row = readonly [string, string, string, string, string, string, string, string, string]
 
 /** Keys passed as variables (tab labels, sample data), so the test finds them. */
 export const RULES_DYNAMIC_KEYS = [
-  'Editor', 'Tests', 'Coverage', 'Templates', 'Geometry and relations',
+  'What your client asks', 'Editor', 'Tests', 'Coverage', 'Templates', 'Geometry and relations',
   'All', 'Architecture', 'Facility management', 'Structure', 'MEP', 'Imported',
   'First version from CTE DB-SI.', 'Slabs added; GuBIMClass on walls.', 'EI30 allowed on load-bearing walls of parking.',
   'COBie basics for the client.', 'Draft, not reviewed.', 'Imported from IDS 1.0.',
@@ -69,7 +72,7 @@ export const RULES_DICT: Record<string, Row> = {
   'Add to the company set': ['Añadir al conjunto de la empresa', 'Afegeix al conjunt de l’empresa', 'Ajouter au jeu de l’entreprise', 'Zum Unternehmenssatz hinzufügen', 'Aggiungi al set aziendale', 'Adicionar ao conjunto da empresa', '会社のセットに追加', '添加到公司规则集', 'เพิ่มในชุดของบริษัท'],
   'Save as new draft version': ['Guardar como nueva versión borrador', 'Desa com a nova versió esborrany', 'Enregistrer comme nouvelle version brouillon', 'Als neue Entwurfsversion speichern', 'Salva come nuova versione bozza', 'Salvar como nova versão rascunho', '新しい下書き版として保存', '保存为新的草稿版本', 'บันทึกเป็นฉบับร่างใหม่'],
   'Saved as a draft. It needs a reviewer before anyone uses it.': ['Guardada como borrador. Necesita un revisor antes de que nadie la use.', 'Desada com a esborrany. Necessita un revisor abans que ningú la faci servir.', 'Enregistrée en brouillon. Un relecteur doit la valider avant usage.', 'Als Entwurf gespeichert. Vor der Nutzung muss jemand sie prüfen.', 'Salvata come bozza. Serve un revisore prima che qualcuno la usi.', 'Salva como rascunho. Precisa de um revisor antes que alguém a use.', '下書きとして保存しました。使用前にレビュー担当者の確認が必要です。', '已保存为草稿。使用前需要审核人审核。', 'บันทึกเป็นฉบับร่างแล้ว ต้องมีผู้ตรวจก่อนใช้งาน'],
-  'Live preview': ['Vista previa en vivo', 'Vista prèvia en directe', 'Aperçu en direct', 'Live-Vorschau', 'Anteprima dal vivo', 'Prévia ao vivo', 'ライブプレビュー', '实时预览', 'ตัวอย่างสด'],
+  'Live preview': ['Vista previa en vivo', 'Vista prèvia en directe', 'Aperçu en direct', 'Live-Vorschau', 'Anteprima dal vivo', 'Pré-visualização em direto', 'ライブプレビュー', '实时预览', 'ตัวอย่างสด'],
   '{{n}} elements': ['{{n}} elementos', '{{n}} elements', '{{n}} éléments', '{{n}} Elemente', '{{n}} elementi', '{{n}} elementos', '{{n}} 要素', '{{n}} 个构件', '{{n}} องค์ประกอบ'],
   'This rule is not complete yet.': ['Esta regla aún no está completa.', 'Aquesta regla encara no està completa.', 'Cette règle n’est pas encore complète.', 'Diese Regel ist noch nicht vollständig.', 'Questa regola non è ancora completa.', 'Esta regra ainda não está completa.', 'このルールはまだ未完成です。', '此规则尚未完成。', 'กฎนี้ยังไม่สมบูรณ์'],
   'Checked': ['Comprobados', 'Comprovats', 'Vérifiés', 'Geprüft', 'Verificati', 'Verificados', 'チェック', '已检查', 'ตรวจแล้ว'],
@@ -132,7 +135,6 @@ export const RULES_DICT: Record<string, Row> = {
   'Draft': ['Borrador', 'Esborrany', 'Brouillon', 'Entwurf', 'Bozza', 'Rascunho', '下書き', '草稿', 'ฉบับร่าง'],
   'Imported as a draft. {{n}} parts could not be turned into rules.': ['Importado como borrador. {{n}} partes no se pudieron convertir en reglas.', 'Importat com a esborrany. {{n}} parts no s’han pogut convertir en regles.', 'Importé en brouillon. {{n}} parties n’ont pas pu devenir des règles.', 'Als Entwurf importiert. {{n}} Teile ließen sich nicht in Regeln umwandeln.', 'Importato come bozza. {{n}} parti non sono diventate regole.', 'Importado como rascunho. {{n}} partes não puderam virar regras.', '下書きとして取り込みました。{{n}} 件はルールに変換できませんでした。', '已作为草稿导入。{{n}} 部分无法转换为规则。', 'นำเข้าเป็นฉบับร่างแล้ว {{n}} ส่วนแปลงเป็นกฎไม่ได้'],
   'Imported as a draft.': ['Importado como borrador.', 'Importat com a esborrany.', 'Importé en brouillon.', 'Als Entwurf importiert.', 'Importato come bozza.', 'Importado como rascunho.', '下書きとして取り込みました。', '已作为草稿导入。', 'นำเข้าเป็นฉบับร่างแล้ว'],
-  'This file is not a valid IDS 1.0.': ['Este archivo no es un IDS 1.0 válido.', 'Aquest fitxer no és un IDS 1.0 vàlid.', 'Ce fichier n’est pas un IDS 1.0 valide.', 'Diese Datei ist kein gültiges IDS 1.0.', 'Questo file non è un IDS 1.0 valido.', 'Este arquivo não é um IDS 1.0 válido.', 'このファイルは有効な IDS 1.0 ではありません。', '此文件不是有效的 IDS 1.0。', 'ไฟล์นี้ไม่ใช่ IDS 1.0 ที่ถูกต้อง'],
   'Import IDS 1.0': ['Importar IDS 1.0', 'Importa IDS 1.0', 'Importer un IDS 1.0', 'IDS 1.0 importieren', 'Importa IDS 1.0', 'Importar IDS 1.0', 'IDS 1.0 を取り込む', '导入 IDS 1.0', 'นำเข้า IDS 1.0'],
   'Version {{v}} by {{author}} on {{date}}': ['Versión {{v}} de {{author}} el {{date}}', 'Versió {{v}} de {{author}} el {{date}}', 'Version {{v}} par {{author}} le {{date}}', 'Version {{v}} von {{author}} am {{date}}', 'Versione {{v}} di {{author}} il {{date}}', 'Versão {{v}} de {{author}} em {{date}}', 'バージョン {{v}} · {{author}} · {{date}}', '版本 {{v}} · {{author}} · {{date}}', 'เวอร์ชัน {{v}} โดย {{author}} เมื่อ {{date}}'],
   'Suppliers check against v{{v}}.': ['Los proveedores comprueban con la v{{v}}.', 'Els proveïdors comproven amb la v{{v}}.', 'Les fournisseurs vérifient avec la v{{v}}.', 'Lieferanten prüfen gegen v{{v}}.', 'I fornitori verificano con la v{{v}}.', 'Os fornecedores verificam com a v{{v}}.', '取引先は v{{v}} でチェックします。', '供应商按 v{{v}} 检查。', 'ซัพพลายเออร์ตรวจตาม v{{v}}'],
@@ -184,7 +186,7 @@ const RULES_DICT_MODEL: Record<string, Row> = {
 }
 
 Object.assign(RULES_DICT, RULES_DICT_V2)
-Object.assign(RULES_DICT, RULES_DICT_V3)
+Object.assign(RULES_DICT, RULES_DICT_V3, RULES_DICT_V4, RULES_DICT_V5)
 Object.assign(RULES_DICT, RULES_DICT_MODEL)
 
 function fill(text: string, vars?: Record<string, unknown>): string {
@@ -194,7 +196,7 @@ function fill(text: string, vars?: Record<string, unknown>): string {
 export function rulesT(lang: string, text: string, vars?: Record<string, unknown>): string {
   const i = (RULES_LANGS as readonly string[]).indexOf(lang.slice(0, 2))
   const row = RULES_DICT[text]
-  return fill(i >= 0 && row ? row[i] : text, vars)
+  return fill(own(lang, text, i >= 0 && row ? row[i] : text), vars)
 }
 
 /** `const r = useR()` — follows the app language; English is the key itself. */

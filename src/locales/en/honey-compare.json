@@ -7,13 +7,13 @@
   "offer": {
     "title": "Change report to send to site (PDF + BCF)",
     "body": "We prepare it from this comparison and email it to you, ready to forward. The PDF and BCF buttons above stay free.",
-    "reserve": "Notify me / reserve",
+    "reserve": "Notify me",
     "dismiss": "Not now",
     "emailPlaceholder": "Your email",
     "consent": "I agree to receive an email about the change report. Unsubscribe at any time.",
-    "submit": "Reserve",
+    "submit": "Tell me when it opens",
     "sending": "Sending…",
-    "done": "Reserved. We will email you when it is ready.",
+    "done": "Done. We will email you when it is ready.",
     "error": "Could not send. Check the email and try again."
   }
 }

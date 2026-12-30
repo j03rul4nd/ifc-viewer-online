@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: "Preço",
         h2: "Um preço, todos os projetos",
         rows: [
-          ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), 150 verificações por mês, histórico do projeto e relatórios partilhados"],
-          "founder",
+          ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), verificações no navegador sem limite, histórico do projeto e relatórios partilhados"],
+          'founder',
           ["Fornecedores", "0 €", "Verificam no navegador sem conta. É essa a ideia."],
         ],
-        after: "Hoje não é cobrado nenhum pagamento: o acesso antecipado é gratuito enquanto decorrem os pilotos. Preços sem IVA. Veja todos os planos em [preços](pricing).",
+        after: "Hoje não é cobrado nenhum pagamento: o acesso antecipado é gratuito enquanto decorrem os pilotos. Os preços incluem IVA. Veja todos os planos em [preços](pricing).",
       },
       objections: {
         label: "Objeções",
@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           "As verificações correm localmente no navegador: o ficheiro IFC não é carregado para ser verificado.",
           "Alojamento na UE e analítica sem cookies, pensada para o RGPD.",
           "Acordo de tratamento de dados a pedido para os pilotos.",
-          "Sem cartão para entrar no piloto; pode sair a qualquer momento e manter o histórico durante 30 dias.",
+          "Sem cartão para entrar no piloto; pode sair a qualquer momento e manter o histórico durante 90 dias.",
           "IDS 1.0 e BCF, normas abertas da buildingSMART, por isso nada fica preso.",
         ],
       },
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ["Pack de 5", "{{price.report.pack5}}", "Cinco relatórios para usar em 12 meses"],
           ["Pro", "{{price.pro.monthly}} / mês ({{price.pro.perMonthYearly}} com faturação anual)", "Se entrega todas as semanas: projetos guardados, relatórios com a sua marca e ficheiros grandes"],
         ],
-        after: "Hoje não é cobrado nenhum pagamento: o relatório alojado está em acesso antecipado. Preços sem IVA. Veja todos os planos em [preços](pricing).",
+        after: "Hoje não é cobrado nenhum pagamento: o relatório alojado está em acesso antecipado. Os preços incluem IVA. Veja todos os planos em [preços](pricing).",
       },
       objections: {
         label: "Objeções",

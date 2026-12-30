@@ -100,11 +100,11 @@ export const copy: LangCopy = {
         label: "Prezzo",
         h2: "Un prezzo, tutti i progetti",
         rows: [
-          ["Project", "{{price.project.monthly}} / mese ({{price.project.perMonthYearly}} con fatturazione annuale)", "5 utenti, link fornitore illimitati (i fornitori non contano come utenti), 150 verifiche al mese, storico del progetto e report condivisi"],
-          "founder",
+          ["Project", "{{price.project.monthly}} / mese ({{price.project.perMonthYearly}} con fatturazione annuale)", "5 utenti, link fornitore illimitati (i fornitori non contano come utenti), verifiche nel browser senza limiti, storico del progetto e report condivisi"],
+          'founder',
           ["Fornitori", "0 €", "Verificano nel browser senza account. È proprio questo il punto."],
         ],
-        after: "Oggi non viene addebitato alcun pagamento: l'accesso anticipato è gratuito per tutta la durata dei pilota. Prezzi IVA esclusa. Vedi tutti i piani nei [prezzi](pricing).",
+        after: "Oggi non viene addebitato alcun pagamento: l'accesso anticipato è gratuito per tutta la durata dei pilota. I prezzi includono l’IVA. Vedi tutti i piani nei [prezzi](pricing).",
       },
       objections: {
         label: "Obiezioni",
@@ -123,7 +123,7 @@ export const copy: LangCopy = {
           "Le verifiche avvengono in locale nel browser: il file IFC non viene caricato per essere verificato.",
           "Hosting nell'UE e analisi senza cookie, nel rispetto del GDPR.",
           "Accordo sul trattamento dei dati su richiesta per i pilota.",
-          "Nessuna carta per entrare nel pilota; puoi uscire quando vuoi e conservare lo storico per 30 giorni.",
+          "Nessuna carta per entrare nel pilota; puoi uscire quando vuoi e conservare lo storico per 90 giorni.",
           "IDS 1.0 e BCF, standard aperti di buildingSMART, quindi nessun vincolo.",
         ],
       },
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ["Pacchetto da 5", "{{price.report.pack5}}", "Cinque report da usare entro 12 mesi"],
           ["Pro", "{{price.pro.monthly}} / mese ({{price.pro.perMonthYearly}} con fatturazione annuale)", "Se consegni ogni settimana: progetti salvati, report con il tuo marchio e file di grandi dimensioni"],
         ],
-        after: "Oggi non viene addebitato alcun pagamento: il report ospitato è in accesso anticipato. Prezzi IVA esclusa. Vedi tutti i piani nei [prezzi](pricing).",
+        after: "Oggi non viene addebitato alcun pagamento: il report ospitato è in accesso anticipato. I prezzi includono l’IVA. Vedi tutti i piani nei [prezzi](pricing).",
       },
       objections: {
         label: "Obiezioni",

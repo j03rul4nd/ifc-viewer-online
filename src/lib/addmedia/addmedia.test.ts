@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { ADD_KINDS, ADD_OPTIONS, CAMERA_OPTIONS, classifyAddFile, compatIssue, isHeicFile, isQuickTimeFile, matchSidecar, planAdd } from './add-kinds'
+import { ADD_KINDS, ADD_OPTIONS, CAMERA_OPTIONS, classifyAddFile, compatIssue, isQuickTimeFile, matchSidecar, planAdd } from './add-kinds'
 import { parseDjiSrt, parseDjiXmp, trackSummary } from './dji-track'
 import { addSheetReducer, isOpen, type AddSheetState } from './add-sheet-state'
 import { exampleFileName, localized, parseExamplesManifest, pickVariant } from './examples'
 import { coverKey, heightColour, projectIsometric, readCover, writeCover } from './cover'
 
 const f = (name: string, type = ''): File => new File(['x'], name, { type })
-const SAFARI = { canHeic: true, canHevc: true }
-const CHROME = { canHeic: false, canHevc: false }
+const SAFARI = { canHevc: true }
+const CHROME = { canHevc: false }
 
 describe('add kinds', () => {
   it('lists the seven kinds and none needs a model', () => {
@@ -34,22 +34,20 @@ describe('add kinds', () => {
     expect(classifyAddFile(f('house.IFC'))).toBe('ifc')
     expect(classifyAddFile(f('notes.docx'))).toBe('other')
   })
-  it('flags HEIC and QuickTime only where the browser cannot show them', () => {
-    expect(isHeicFile(f('a.heif'))).toBe(true)
+  it('flags QuickTime only where the browser cannot show it, and never a HEIC', () => {
     expect(isQuickTimeFile(f('clip', 'video/quicktime'))).toBe(true)
-    expect(compatIssue(f('a.heic'), SAFARI)).toBeNull()
-    expect(compatIssue(f('a.heic'), CHROME)).toBe('heic-unsupported')
+    expect(compatIssue(f('a.heic'), CHROME)).toBeNull()
     expect(compatIssue(f('a.mov'), CHROME)).toBe('hevc-maybe')
     expect(compatIssue(f('a.mp4'), CHROME)).toBeNull()
   })
-  it('plans a drone pick: video + SRT split, HEIC dropped on Chrome', () => {
+  it('plans a drone pick: video + SRT split, a HEIC goes on like any photo', () => {
     const p = planAdd('drone', [f('DJI_0001.MP4'), f('DJI_0001.SRT')], CHROME)
     expect(p.droneVideos.map((x) => x.name)).toEqual(['DJI_0001.MP4'])
     expect(p.sidecars.map((x) => x.name)).toEqual(['DJI_0001.SRT'])
     expect(p.route).toEqual([])
     const q = planAdd('photo', [f('a.heic'), f('b.jpg')], CHROME)
-    expect(q.route.map((x) => x.name)).toEqual(['b.jpg'])
-    expect(q.issues).toEqual([{ file: 'a.heic', issue: 'heic-unsupported' }])
+    expect(q.route.map((x) => x.name)).toEqual(['a.heic', 'b.jpg'])
+    expect(q.issues).toEqual([])
     const v = planAdd('video', [f('a.mp4')], SAFARI)
     expect(v.route.length).toBe(1)
     expect(v.droneVideos.length).toBe(0)

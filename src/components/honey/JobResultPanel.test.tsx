@@ -7,7 +7,7 @@ vi.mock('react-i18next', () => ({
 }))
 vi.mock('../account/ProReserve', () => ({ ProReserveBlock: () => <div data-testid="pro-reserve">waitlist</div> }))
 
-import { JobResultPanel, DELIVERABLES_PATH } from './JobResultPanel'
+import { JobResultPanel, DELIVERABLES_PATH, resultTextParams } from './JobResultPanel'
 import type { JobKind, JobResult } from '../../lib/honey/jobs-client'
 
 const render = (result: JobResult, kind: JobKind = 'honey_compare') =>
@@ -65,6 +65,49 @@ describe('JobResultPanel', () => {
     const html = render({ ok: false, reason: 'capacity', action: 'waitlist', message: 'Back at 9' }, 'large_frag')
     expect(html).toContain('result.capacity')
     expect(html).not.toContain('Back at 9')
+  })
+
+  it('the month is used up: says when it starts again, in the date format of the language', () => {
+    const resetsAt = Date.UTC(2027, 1, 1, 12)
+    const r = { ok: false, reason: 'monthly_cap', action: 'none', limit: 20, resetsAt } as const
+    expect(render(r, 'large_frag')).toContain('convertResult.monthlyCap')
+    expect(resultTextParams(r, 'es')).toEqual({ limit: 20, date: '1 de febrero de 2027' })
+    expect(resultTextParams(r, 'de')).toEqual({ limit: 20, date: '1. Februar 2027' })
+    expect(resultTextParams(r, 'en').date).toBe('February 1, 2027')
+  })
+
+  it('the day is used up: says when it opens again, in the time of the reader', () => {
+    const resetsAt = new Date(2027, 1, 1, 1, 0).getTime()
+    const r = { ok: false, reason: 'daily_cap', action: 'none', limit: 10, resetsAt } as const
+    expect(render(r)).toContain('result.dailyCap:')
+    expect(render({ ...r, company: true }, 'large_frag')).toContain('result.dailyCapCompany:')
+    const { limit, date } = resultTextParams(r, 'es')
+    expect(limit).toBe(10)
+    expect(date).toMatch(/^1 de febrero.*0?1:00$/)
+  })
+
+  it('too many uploads at once: says when one ends, and leads to where they are cancelled', () => {
+    const r = { ok: false, reason: 'uploads_open', action: 'none', limit: 2, resetsAt: new Date(2027, 1, 1, 9, 5).getTime() } as const
+    expect(render(r, 'large_frag')).toContain('result.uploadsOpen:')
+    expect(render(r)).toContain(`href="${DELIVERABLES_PATH}"`)
+    expect(resultTextParams(r, 'es')).toMatchObject({ limit: 2, date: expect.stringMatching(/^1 de febrero.*0?9:05$/) })
+  })
+
+  it('the storage is full: says how much, and leads to where results are deleted', () => {
+    const r = { ok: false, reason: 'storage_full', action: 'none', usedBytes: 1020 * 1_048_576, limitBytes: 1024 * 1_048_576 } as const
+    expect(resultTextParams(r, 'en')).toEqual({ used: 1020, limit: 1024 })
+    const html = render(r)
+    expect(html).toContain('result.storageFull:')
+    expect(html).toContain(`href="${DELIVERABLES_PATH}"`)
+    expect(html).not.toContain('pro-reserve')
+    expect(render({ ...r, company: true })).toContain('result.storageFullCompany:')
+  })
+
+  it.each(['capacity', 'paused'] as const)('%s for a paying customer: come back later, no waitlist', (reason) => {
+    const html = renderToStaticMarkup(<JobResultPanel result={{ ok: false, reason, action: 'waitlist' }} kind="large_frag" paid onRetry={() => {}} onClose={() => {}} />)
+    expect(html).toContain('convertResult.laterPaid')
+    expect(html).toContain('panel.retry')
+    expect(html).not.toContain('pro-reserve')
   })
 
   it.each(['en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])('%s: has every conversion text', (l) => {

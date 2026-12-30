@@ -538,11 +538,13 @@
     "offer": "Verifique cada entrega dos subempreiteiros com estes requisitos antes de a aceitar.",
     "product": "Controlo de entregas IFC (acesso antecipado)",
     "cta": "Configurar controlo de entregas",
-    "emailLabel": "Ou deixe o seu email para o acesso antecipado:",
-    "submit": "Pedir acesso",
-    "thanks": "Obrigado, vamos escrever-lhe sobre o acesso antecipado.",
+    "emailLabel": "O Project abre em janeiro. Deixe o seu email e avisamos:",
+    "submit": "Avisem-me",
+    "thanks": "Obrigado. Escrevemos-lhe quando abrir.",
     "error": "Não foi possível guardar. Tente novamente.",
-    "dismiss": "Fechar"
+    "dismiss": "Fechar",
+    "price": "Incluído no Project: {{price}} por mês para a sua empresa, com todos os seus projetos.",
+    "call": "Marcar uma chamada"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} desde a última verificação",
@@ -551,10 +553,7 @@
     "firstRun": "Verificação guardada para {{project}}. Verifique a próxima versão para ver a evolução.",
     "deviceOnly": "Apenas este dispositivo",
     "deviceOnlyTitle": "Guardado neste navegador. Nada é enviado.",
-    "synced": "Sincronizado",
-    "offer": "Mantenha este histórico em todos os seus dispositivos. Grátis.",
-    "offerCta": "Iniciar sessão",
-    "offerDismiss": "Agora não"
+    "synced": "Sincronizado"
   },
   "autoFix": {
     "headline_one": "Este modelo tem {{count}} problema pelo qual o podem devolver",
@@ -565,26 +564,13 @@
     "fixAll": "Corrigir tudo + certificado pronto a enviar",
     "packTitle": "O pack «corrigir tudo»",
     "packBody": "Um IFC corrigido, um certificado PDF com o seu logótipo e um link verificável que o seu cliente pode abrir. Abre em janeiro de 2027.",
-    "anchor": "O mesmo no Solibri: desde 1.428 €/ano",
-    "reserve": "Avise-me / reservar o meu pack",
+    "anchor": "No Solibri, a verificação de modelos começa no Essential, 1.428 €/ano",
+    "reserve": "Avise-me",
     "emailPlaceholder": "voce@empresa.com",
     "consent": "Aceito receber um email quando o pack abrir. Posso cancelar a qualquer momento.",
     "done": "Feito. Escreveremos quando abrir.",
     "error": "Não foi possível guardar. Tente novamente.",
     "dismiss": "Ocultar"
-  },
-  "founder": {
-    "title": "Preço de fundador",
-    "offer": "O Pro abre em janeiro de 2027. Deixe o seu email e guardamos −30 % no primeiro ano.",
-    "placeholder": "voce@empresa.com",
-    "emailLabel": "Email",
-    "submit": "Guardar o meu preço",
-    "thanks": "Feito — o seu preço de fundador está guardado. Escreveremos quando o Pro abrir.",
-    "already": "Já está na lista — o seu preço de fundador está guardado.",
-    "error": "Não foi possível guardar. Tente novamente.",
-    "disabled": "As inscrições não estão abertas neste site de momento.",
-    "consent": "Usamos este email apenas para avisar quando o Pro abrir. Cancele com um clique.",
-    "aria": "Oferta de preço de fundador"
   },
   "brandLogo": {
     "title": "O seu logótipo nos relatórios",

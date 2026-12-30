@@ -17,7 +17,7 @@ export default function Certificates({ data, actions }: SectionProps) {
   const [tab, setTab] = useState<'issued' | 'brand'>('issued')
   return (
     <>
-      <Head title={tx("Certificates")} sub={tx("Anyone with the link can check the file fingerprint and the result. The model itself is never published.")} />
+      <Head title={tx("Certificates")} help="certificates" sub={tx("Anyone with the link can check the file fingerprint and the result. The model itself is never published.")} />
       <Tabs label={tx("Certificates")} tabs={[{ id: 'issued', label: p('Issued'), count: own.length || data.certificates.length }, { id: 'brand', label: p('Brand') }]} value={tab} onChange={setTab} />
       {/* For real work, the brand that is kept and printed; the other is the design of it, on a made-up certificate. */}
       {tab === 'brand' ? (data.own || own.length > 0 ? <BrandSettings plan={data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => actions.go(s as never)} /> : <CertificateBrand />) : own.length > 0 ? <RealCertificates certs={own} /> : data.certificates.length === 0 ? (

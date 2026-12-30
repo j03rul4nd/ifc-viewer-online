@@ -1,0 +1,64 @@
+{
+  "_": "What is wrong on purpose in the building of the example, and what became of it. Written by hand before the code that reads it (docs/FIRST_MINUTE.md). Each thing is named by its Tag. The program has to find this and nothing else.",
+  "building": {
+    "storeys": ["Level -1", "Level 0", "Level 1", "Level 2", "Roof"],
+    "disciplines": ["A", "S", "M"],
+    "columns": { "Level -1": 12, "Level 0": 11, "Level 1": 12, "Level 2": 10 },
+    "teethOfTheRoof": 5,
+    "trees": ["T-01", "T-02"]
+  },
+  "versions": {
+    "A1": {
+      "general": { "RULE_DUPLICATE_NAME": ["V-1.02", "V-1.03"], "RULE_MISSING_MATERIAL": ["W-1.12", "W-1.13"] },
+      "asked": { "rooms": ["1.02", "1.03"] }
+    },
+    "S1": {
+      "general": {},
+      "asked": { "columns": ["C-0.05", "C-0.06"] }
+    },
+    "M1": {
+      "general": { "RULE_MISSING_TYPE": ["K-2.05"] },
+      "asked": {}
+    },
+    "A2": {
+      "general": { "RULE_MISSING_MATERIAL": ["W-1.13"] },
+      "asked": { "fireDoors": ["D-0.03"], "windows": ["V-1.14"] }
+    },
+    "S2": {
+      "general": {},
+      "asked": {}
+    }
+  },
+  "changes": {
+    "A": { "added": ["O-V-1.14", "V-1.14"], "removed": ["W-1.14"], "moved": [], "data": ["1.02", "1.03", "D-0.03", "V-1.03", "W-1.01", "W-1.12"] },
+    "S": { "added": [], "removed": [], "moved": ["B-1.01", "C-0.02", "C-1.12"], "data": ["C-0.05", "C-0.06"] }
+  },
+  "clashes": {
+    "_": "The first is the one that anybody sees. The pipe is there from the first installations: nobody had looked. A column, a beam and another column moved in the second structure; each file alone is right.",
+    "before": [["E-0.02", "Q-0.03"]],
+    "after": [["B-1.01", "V-1.01"], ["C-0.02", "D-0.06"], ["C-1.12", "K-1.04"], ["E-0.02", "Q-0.03"]],
+    "movedCm": { "C-0.02": 80, "C-1.12": 90, "B-1.01": 120 }
+  },
+  "everyday": {
+    "_": "What it is for who has never built anything. In the next version of the two models (S3 and M2, that do not travel with the example) none is left.",
+    "door": { "column": "C-0.02", "door": "D-0.06", "says": "a column in front of the door" },
+    "stair": { "pipe": "Q-0.03", "flight": "E-0.02", "over": "E-0.01", "headCm": [160, 180], "says": "a pipe across the stair, at the height of a head" },
+    "window": { "beam": "B-1.01", "window": "V-1.01", "says": "a beam in front of the window" },
+    "afterNext": []
+  },
+  "client": { "asks": 6, "metByA2": 4, "metByS2": 6, "metByM1": 6 },
+  "site": {
+    "photos": 8,
+    "days": 2,
+    "sameCorner": 3,
+    "papers": ["plan", "note", "minutes"],
+    "people": ["Marta", "Jonas", "Leila"]
+  },
+  "_corrected": "27 Dec, on the first run: a name that is twice is a fault of both windows; and the piece without a type is a duct, because the rule does not look at radiators. The building was corrected in all the rest. A new window also brings the hole where it goes, and changes the area of its wall.",
+  "plan": {
+    "_": "Working days counted from the day on which the example is opened.",
+    "plans": 2,
+    "endMovedDays": 9
+  },
+  "limits": { "bytes": 1500000, "msToFirstTrueThing": 3000 }
+}

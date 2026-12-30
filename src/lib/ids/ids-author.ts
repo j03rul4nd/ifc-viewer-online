@@ -192,6 +192,7 @@ export function normalizeIds(doc: IdsDocument): unknown {
     id: s.identifier, d: s.description, i: s.instructions,
     a: s.applicability.map(normFacet),
     q: s.requirements.map((r: IdsRequirement) => ({ c: r.cardinality, f: normFacet(r.facet) })),
+    x: s.except?.map((g) => g.map((c) => (c.kind === 'storey' ? { k: c.kind, v: normValue(c.name) } : normFacet(c)))),
   }))
 }
 

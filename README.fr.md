@@ -370,8 +370,8 @@ Accès anticipé : la facturation n'est pas encore active. Le visualiseur gratui
 | Offre | Prix | Ce qu'elle ajoute |
 |---|---|---|
 | **Rapport ponctuel** | 19 € | Un rapport vérifiable, sans abonnement |
-| **Pro** | 29 €/mois (24 €/mois en annuel) | Une personne : détection de conflits, gros fichiers traités sur serveur, projets cloud, liens privés, certificats à votre logo |
-| **Projet** | 149 €/mois (119 €/mois en annuel) par projet, 5 places | Gestion partagée des problèmes, validation à chaque dépôt, standard d'entreprise (EIR/IDS, nommage), portail de livraison et journal d'audit |
+| **Pro** | 29 €/mois (24 €/mois en annuel) | Une personne : détection de conflits, certificats à votre logo, gros fichiers traités sur serveur (bientôt), projets cloud (bientôt), liens privés (bientôt) |
+| **Projet** | 149 €/mois (119 €/mois en annuel) pour toute votre entreprise, tous vos projets inclus, 5 places | Conflits avec un responsable et une échéance, gestion partagée des problèmes (bientôt), validation à chaque dépôt (bientôt), standard d'entreprise partagé pour EIR/IDS et nommage (bientôt), portail de livraison (bientôt) et journal d'audit (bientôt) |
 | **Organisation** | à partir de 490 €/mois | Projets de tout un portefeuille |
 | **API** | 99 €/mois + 0,05 € par contrôle | API de validation hébergée pour plateformes et CDE |
 | **Enterprise** | à partir de 12 000 €/an | SSO, DPA, SLA et déploiement isolé / sur site |

@@ -7,6 +7,7 @@
   "home": "Tornar a la portada",
   "account": "Anar al teu compte",
   "openViewer": "Obrir el visor",
+  "openProjects": "Obrir els teus projectes",
   "pricing": "Veure plans i preus",
   "retry": "Tornar-ho a provar",
   "manage": "Gestionar la facturació",
@@ -104,7 +105,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Comprar {{plan}}",
     "intro": {
-      "pro": "Per a qui envia models: cada revisió comprovada i cada informe amb el teu nom.",
+      "pro": "Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML.",
       "project": "Per a l'empresa que rep models en una obra: els proveïdors comproven contra els teus requisits abans d'enviar.",
       "report": "Un informe certificat per a un model que lliures, en un sol pagament. Sense subscripció.",
       "api": "Comprova fitxers IFC des del teu propi programari amb l'API."
@@ -119,14 +120,14 @@
       "pack5": "Paquet de {{n}}",
       "single": "Un informe"
     },
-    "seats": "{{n}} usuaris i tots els projectes inclosos",
+    "seats": "{{n}} usuaris i tots els projectes inclosos. Les invitacions i els rols arribaran aviat.",
     "saving": "Dotze pagaments mensuals serien {{amount}}.",
     "apiChecks": "{{n}} comprovacions al mes incloses; després, {{c}} per comprovació.",
     "reportKept": "Cada informe es guarda al teu compte durant {{n}} mesos.",
     "founder": {
       "badge": "Oferta de fundador",
+      "notApplied": "L'oferta de fundador no s'aplica a aquest pagament. El preu és {{amount}} l'any.",
       "firstYear": "{{amount}} el primer any; després, {{list}} l'any. IVA inclòs.",
-      "line": "−{{pct}} % el primer any · queden {{left}} de {{total}} places · fins al {{date}}",
       "monthlyHint": "Paga anualment per tenir l'oferta de fundador: −{{pct}} % el primer any."
     },
     "company": "Nom de l'empresa",
@@ -140,11 +141,67 @@
     "companyRequired": "Projecte el compra una empresa: escriu-ne el nom a dalt.",
     "orgsUnavailable": "La compra per a empreses encara no està oberta. Escriu-nos i ho preparem per tu.",
     "forbidden": "Només el propietari de l'empresa li pot comprar un pla.",
-    "continue": "Continuar al pagament",
     "opening": "Obrint la pàgina de pagament segura…",
     "signIn": "Inicia sessió per continuar",
     "secure": "Pagues a la pàgina segura de Stripe. Cancel·la quan vulguis des del teu compte; el pla continua actiu fins al final del període pagat.",
     "secureOnce": "Pagues una vegada a la pàgina segura de Stripe. La factura arriba al teu correu.",
-    "questions": "Dubtes abans de comprar? Escriu a"
+    "questions": "Dubtes abans de comprar? Escriu a",
+    "pay": "Comprar i pagar",
+    "renews": {"month": "Es renova cada mes per {{amount}} fins que cancel·lis.", "year": "Es renova cada any per {{amount}} fins que cancel·lis.", "auto": "Es renova sol en cada període fins que cancel·lis."},
+    "withdraw": "Si compres com a consumidor, tens 14 dies per desistir, sense donar motius.",
+    "limits": {
+      "soon": " (aviat)",
+      "pro": "Fitxers IFC de fins a {{max}} MB convertits als nostres servidors{{soon}}: {{month}} al mes. Pots enviar fitxers fins a {{day}} vegades al dia, comptant els enviaments cancel·lats, i pujar-ne {{uploads}} alhora. Els resultats es guarden {{days}} dies i poden ocupar fins a {{gb}} GB en total. Si arribes al límit del dia o del mes, podràs tornar a enviar quan comenci el següent. Si s’omple l’espai, pots eliminar resultats antics quan vulguis a Els meus lliurables.",
+      "project": "Fitxers IFC de fins a {{max}} MB convertits als nostres servidors{{soon}}: {{month}} al mes per a tota l’empresa. Entre tots podeu enviar fitxers fins a {{day}} vegades al dia, comptant els enviaments cancel·lats, i pujar-ne {{uploads}} alhora. Els resultats es guarden {{days}} dies i poden ocupar fins a {{gb}} GB en total. Si arribeu al límit del dia o del mes, podreu tornar a enviar quan comenci el següent. Si s’omple l’espai, cada persona pot eliminar els seus resultats antics quan vulgui a Els meus lliurables."
+    },
+    "haveAccount": "Ja tinc compte",
+    "guestHint": "No cal cap compte per pagar: el crees després, en un minut.",
+    "notOpened": "La pàgina de pagament no s'ha obert. No s'ha cobrat res: torna-ho a provar amb el botó de sota.",
+    "perMonth": "{{amount}} al mes, amb pagament anual.",
+    "guestLimit": "Avui hi ha hagut massa pagaments sense compte des d'aquesta connexió. Inicia sessió i podràs pagar ara mateix.",
+    "pending": {
+      "title": "Tens un pagament a mitges",
+      "body": "Vas començar un pagament per a aquest pla i no està complet. Acaba aquest: no se n'obrirà cap altre.",
+      "cta": "Acabar el pagament",
+      "opened": "El pagament s'ha obert en una altra pestanya. Quan hagis pagat, torna aquí.",
+      "blocked": "El teu navegador no ha obert la pestanya nova. Obre el pagament amb aquest enllaç i torna aquí quan hagis pagat.",
+      "paid": "Ja he pagat",
+      "notYet": "Encara no veiem el pagament. Torna-ho a provar d'aquí a un moment: no cal que paguis dues vegades."
+    },
+    "processing": {
+      "title": "Estem confirmant el teu pagament",
+      "body": "Una targeta triga uns minuts i un càrrec bancari, uns dies. No cal que tornis a pagar."
+    },
+    "support": {
+      "title": "No hem pogut completar la compra",
+      "body": "Escriu-nos i ho resolem:"
+    },
+    "bought": {
+      "title": "Ja has pagat Pro",
+      "body": "En aquest navegador hi ha un pagament de Pro que encara no és a cap compte. Activa'l: no has de pagar res més.",
+      "activate": "Activar la meva compra",
+      "maybe": "Ja has pagat? Activar la meva compra"
+    },
+    "otherTab": "Una altra pestanya ja està obrint la pàgina de pagament. Continua allà o torna-ho a provar d'aquí a un moment."
+  },
+  "guest": {
+    "checkingBody": "Sol trigar uns segons.",
+    "slowTitle": "La confirmació del pagament encara no ha arribat",
+    "slowBody": "Si acabes de pagar, no s'ha perdut res: la confirmació pot trigar un parell de minuts. Torna-ho a comprovar o fes servir l'enllaç que enviem al correu amb què has pagat.",
+    "receivedTitle": "Pagament rebut. Queda un pas",
+    "receivedBody": "Has pagat amb {{email}}. Crea el teu compte o inicia sessió amb aquesta adreça i Pro s'activa.",
+    "receivedBodyLink": "Crea el teu compte o inicia sessió i Pro s'activa.",
+    "cta": "Crear compte o iniciar sessió",
+    "claimingTitle": "Activant Pro…",
+    "differentTitle": "Has pagat amb un altre correu",
+    "differentBody": "Has iniciat sessió com a {{account}} i el pagament es va fer amb {{email}}. Per tenir Pro en aquest compte, obre en aquest navegador l'enllaç que hem enviat a aquella adreça. O inicia sessió amb ella.",
+    "switch": "Fer servir un altre compte",
+    "claimedTitle": "Aquesta compra ja és en un compte",
+    "claimedBody": "Inicia sessió amb el compte on la vas afegir i hi tens Pro. Si no saps quin és, escriu-nos.",
+    "conflictTitle": "Aquest compte ja tenia una subscripció",
+    "conflictBody": "La que tenies continua igual i el pagament nou no s'hi ha afegit. Escriu-nos i et retornem el nou.",
+    "failedTitle": "No hem pogut activar Pro ara mateix",
+    "failedBody": "El teu pagament està segur i no ha canviat res. Torna-ho a provar d'aquí a un moment.",
+    "write": "Escriu-nos"
   }
 }

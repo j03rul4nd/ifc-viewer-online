@@ -117,7 +117,7 @@ describe('videos page', () => {
     expect(sm.split(SITEMAP_START).length).toBe(2)
     expect(sm).toContain(sitemapBlock())
     expect(updateSitemap(sm)).toBe(sm)
-    const ll = readFileSync(join(PUBLIC, 'llms.txt'), 'utf8')
+    const ll = readFileSync(join(PUBLIC, 'llms.txt'), 'utf8').replace(/\r\n/g, '\n')
     expect(ll).toContain('https://www.ifcvieweronline.eu/videos/')
     expect(updateLlms(ll)).toBe(ll)
   })

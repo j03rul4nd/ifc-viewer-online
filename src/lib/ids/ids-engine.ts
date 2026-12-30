@@ -9,6 +9,7 @@ import type {
   IdsFacet, IdsReason, IdsSpecification,
 } from './ids-types'
 import { evalFacet, reasonFor } from './ids-engine-facets'
+import { isLeftOut } from './ids-except'
 import { MAX_FAILURES_PER_SPEC, MoreFailures } from './ids-failures'
 
 /**
@@ -44,7 +45,8 @@ export interface IdsCheckOptions {
   moreLimit?: number
 }
 
-function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
+/** Is this element one that the specification is about? */
+export function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
   // Element applies if every supported applicability facet is satisfied.
   let anySupported = false
   for (const f of applicability) {
@@ -60,7 +62,7 @@ function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
 export function checkSpec(spec: IdsSpecification, elements: IdsElement[], options: IdsCheckOptions = {}): IdsSpecResult {
   // All six IDS 1.0 facets are evaluated since P3-4. The set stays in the result
   // shape for forward compatibility (a future IDS version may add facet kinds).
-  const unsupported = new Set<string>()
+  const unsupported = new Set<string>([...(spec.unread?.applicability ?? []), ...(spec.unread?.requirements ?? [])])
 
   // ifcVersion gate (P2-4, OPT-IN — see IdsCheckOptions.filterByIfcVersion):
   // the spec targets other schemas → honest skip, never a silent pass/fail.
@@ -80,9 +82,31 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
     }
   }
 
+  const notRead = (): IdsSpecResult => ({
+    name: spec.name,
+    description: spec.description,
+    ...(spec.identifier ? { identifier: spec.identifier } : {}),
+    status: 'na',
+    skippedReason: 'unread',
+    applicableCount: 0,
+    passedCount: 0,
+    failedCount: 0,
+    failures: [],
+    unsupported: [...unsupported],
+  })
+  // Which elements it is about is not known: anything said of them would be a guess.
+  if (spec.unread?.applicability.length) return notRead()
+
   const cardinality = spec.cardinality ?? 'required'
   const rest = new MoreFailures(options.moreLimit ?? 0)
-  const applicable = elements.filter((el) => applies(el, spec.applicability))
+  let leftOut = 0
+  const applicable = elements.filter((el) => {
+    if (!applies(el, spec.applicability)) return false
+    if (!spec.except || !isLeftOut(el, spec.except)) return true
+    leftOut++
+    return false
+  })
+  const out = leftOut ? { leftOut } : {}
 
   // Prohibited specification (P2-3): the model must contain NO applicable
   // elements — requirements play no role (the IDS schema forbids them here).
@@ -106,6 +130,7 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
       applicableCount: applicable.length,
       passedCount: 0,
       failedCount: applicable.length,
+      ...out,
       failures,
       ...(more ? { more } : {}),
       unsupported: [...unsupported],
@@ -135,7 +160,8 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
   // Required specification with nothing applicable (P2-3): "the model must
   // contain such elements" → synthetic failure row (expressId -1) that also
   // counts as one failed check in the score.
-  if (applicable.length === 0 && cardinality === 'required') {
+  // Left out on purpose, they are in the model all the same.
+  if (applicable.length === 0 && !leftOut && cardinality === 'required') {
     return {
       name: spec.name,
       description: spec.description,
@@ -150,6 +176,8 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
   }
 
   const failedCount = applicable.length - passed
+  // What could be read is met, and there is more that could not: not a pass.
+  if (spec.unread?.requirements.length && failedCount === 0 && applicable.length > 0) return notRead()
   const more = rest.done()
   const status: IdsSpecResult['status'] = applicable.length === 0 ? 'na' : failedCount === 0 ? 'pass' : 'fail'
   return {
@@ -159,6 +187,7 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
     applicableCount: applicable.length,
     passedCount: passed,
     failedCount,
+    ...out,
     failures,
     ...(more ? { more } : {}),
     unsupported: [...unsupported],

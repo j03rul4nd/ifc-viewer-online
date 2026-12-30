@@ -7,6 +7,9 @@
 // yet is labelled "coming" in every language.
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
+import { fillConversionDeep } from '../../../src/lib/plans/conversion-limits'
+import { BUY_ONLINE } from '../buy-online'
+import { whenReady } from '../workspace-ready'
 import type { GroupId, Plan, Role, RowId, TablePlan } from './pricing-data'
 
 export interface PricingCopy {
@@ -44,7 +47,7 @@ export interface PricingCopy {
   rows: Record<RowId, { label: string; note?: string; pro?: string; project?: string }>
   included: string
   notIncluded: string
-  cta: { free: string; waitlist: string; talk: string; reserve: string }
+  cta: { free: string; waitlist: string; talk: string }
   reception: {
     h2: string; sub: string; org: string; orgBody: string; body: string
     steps: { b: string; t: string }[]
@@ -63,7 +66,7 @@ const en: PricingCopy = {
   "htmlLang": "en",
   "meta": {
     "title": "Pricing — IFC Viewer Online",
-    "description": "Free in your browser: IFC viewer, Health Score, IDS, BCF. One-off report and Pro on sale from January 2027; Project, Organization and API as guided pilots."
+    "description": 'Check an IFC for free, send a verifiable report or manage revisions and team submissions.'
   },
   "nav": {
     "validator": "Validator",
@@ -74,7 +77,7 @@ const en: PricingCopy = {
   },
   "h1": "Free in your browser. Paid when our servers work for you.",
   "lead": "Opening, measuring and checking IFC files stays free for good. Paid plans add a report your client can verify, heavy files opened for you and, on a project, a check on every file you receive.",
-  "status": "Paid plans are not on sale yet: they are in early access. Features marked as coming are being built; the waitlist gets them first, with the founding offer.",
+  "status": "Paid plans are not on sale yet: they are in early access. Features marked as coming are being built; we write to the waitlist when they open.",
   "pick": {
     "legend": "What do you do with IFC files?",
     "roles": {
@@ -87,7 +90,7 @@ const en: PricingCopy = {
     "why": {
       "free": "Free covers it: viewer, Health Score, IDS and BCF. Your file is not uploaded unless you choose to.",
       "report": "One-off report: one model checked in your browser, with a link your client can open and verify.",
-      "pro": "Pro: every revision checked, every change marked, every report with your name on it. Heavy files up to 150 MB opened for you.",
+      "pro": "Pro: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report. Heavy files up to {convMax} MB opened for you{soon| · coming}.",
       "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, with a call.",
       "organization": "Organization: the same delivery control for a team of 25, with company templates. Guided pilot, with a call.",
       "api": "API: the same IFC and IDS checks, called from your platform, priced per check. Guided pilot, with a call. The client SDK stays free.",
@@ -120,9 +123,9 @@ const en: PricingCopy = {
     "month": "{p} / month",
     "projectMonth": "{p} a month for your company, all projects included",
     "yearly": "{y} / month billed yearly ({t} a year)",
-    "seats": "{n} seats included",
+    "seats": "{n} people included; invitations and roles · coming",
     "soon": "Early access: not on sale yet",
-    "founder": "Founding customers: {n}% off the first year on yearly Pro or Project. {t} places, and the offer closes on 31 January 2027. After the first year, the normal price applies."
+    "founder": "Founding customers: {n}% off the first year on yearly Pro or Project. {t} places, and the offer closes on {date}. After the first year, the normal price applies."
   },
   "groups": {
     "files": "Files and storage",
@@ -137,18 +140,18 @@ const en: PricingCopy = {
     },
     "storage": {
       "label": "Kept online, in the EU",
-      "pro": "Your deliverables; 20 GB for your projects · coming",
+      "pro": "Your deliverables for 90 days; 20 GB for your projects · coming",
       "project": "50 GB · coming"
     },
     "checks": {
       "label": "Heavy files opened for you",
-      "pro": "Up to 150 MB, 20 a month; larger files · coming",
-      "project": "150 a month"
+      "pro": "Up to {convMax} MB, {convMonth} a month{soon| · coming}. You can try it free today with files up to {freeMax} MB",
+      "project": "{projectMonth} a month{soon| · coming}"
     },
     "link": {
       "label": "A link your client can open and verify",
-      "pro": "Reports with your logo",
-      "project": "One upload link per project that checks each file before it reaches you"
+      "pro": "Verifiable certificates with your logo",
+      "project": "A link with your requirements: subcontractors check their own file free, with no account, before sending it. Uploading through the link · coming"
     },
     "guests": {
       "label": "Subcontractors",
@@ -175,13 +178,12 @@ const en: PricingCopy = {
     "free": "Open the viewer",
     "waitlist": "Join the waitlist",
     "talk": "Ask for a guided pilot",
-    "reserve": "Reserve launch price"
   },
   "reception": {
     "h2": "For larger teams",
     "sub": "Contractors, developers and owners with more than five people receiving models.",
     "org": "From {p} / month",
-    "orgBody": "25 seats, company IDS templates, roles and portfolio reports, for all your projects.",
+    "orgBody": "25 seats, for all your projects. Company IDS templates, roles and portfolio reports · coming.",
     "body": "Stop receiving models you have to send back. Your subcontractors check their files free against your requirements before sending; you only receive what complies. The same flow as Project, for a larger team.",
     "steps": [
       {
@@ -221,7 +223,7 @@ const en: PricingCopy = {
     "items": [
       {
         "q": "Which plan is right for me?",
-        "a": "If you open and check models, Free. If you need to prove one model to a client, a one-off report. If you send models to clients regularly, Pro. If you receive models from subcontractors, Project: one price for your company, with all its projects. For more than five people, Organization."
+        "a": 'Check a model for free. Choose a one-off report to document one delivery, Pro to track your own projects and revisions, or Project to assign work and approve deliveries as a team.'
       },
       {
         "q": "Will the free viewer stay free?",
@@ -238,6 +240,18 @@ const en: PricingCopy = {
       {
         "q": "Do my subcontractors pay?",
         "a": "No. Subcontractors check their files against your requirements free, in their browser, and never take a seat. Project is paid by whoever receives the deliveries."
+      },
+      {
+        "q": "Does the price include VAT?",
+        "a": "Yes. The price you see is the price you pay."
+      },
+      {
+        "q": "Can I get my money back?",
+        "a": "Yes. Write to us within 30 days of your first payment and we return all of it. You do not have to give a reason."
+      },
+      {
+        "q": "What happens to my work if I cancel?",
+        "a": "You keep the plan until the end of the time you have paid. After that you have 90 days to see and download what you had online; then we delete it, and we tell you before. What lives in your browser stays there."
       }
     ]
   },
@@ -271,7 +285,7 @@ const es: PricingCopy = {
   "htmlLang": "es",
   "meta": {
     "title": "Precios — IFC Viewer Online",
-    "description": "Gratis en tu navegador: visor IFC, Health Score, IDS y BCF. Informe y Pro desde enero de 2027; Proyecto, Organización y API como pilotos guiados."
+    "description": 'Revisa un IFC gratis, entrega un informe verificable o gestiona tus versiones y las entregas del equipo.'
   },
   "nav": {
     "validator": "Validador",
@@ -282,7 +296,7 @@ const es: PricingCopy = {
   },
   "h1": "Gratis en tu navegador. De pago cuando trabajan nuestros servidores.",
   "lead": "Abrir, medir y revisar archivos IFC sigue siendo gratis para siempre. Los planes de pago añaden un informe que tu cliente puede verificar, archivos pesados abiertos por ti y, en un proyecto, una comprobación de cada archivo que recibes.",
-  "status": "Los planes de pago aún no están a la venta: están en acceso anticipado. Lo marcado como «próximamente» se está construyendo; la lista de espera lo recibe primero, con la oferta de fundador.",
+  "status": "Los planes de pago aún no están a la venta: están en acceso anticipado. Lo marcado como «próximamente» se está construyendo; escribimos a la lista de espera cuando abra.",
   "pick": {
     "legend": "¿Qué haces con los IFC?",
     "roles": {
@@ -295,7 +309,7 @@ const es: PricingCopy = {
     "why": {
       "free": "Te basta el gratuito: visor, Health Score, IDS y BCF. Tu archivo no se sube salvo que tú lo elijas.",
       "report": "Informe puntual: un modelo revisado en tu navegador, con un enlace que tu cliente puede abrir y verificar.",
-      "pro": "Pro: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre. Archivos pesados de hasta 150 MB abiertos por ti.",
+      "pro": "Pro: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe HTML. Archivos pesados de hasta {convMax} MB abiertos por ti{soon| · próximamente}.",
       "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, con una llamada.",
       "organization": "Organización: el mismo control de entregas para un equipo de 25, con plantillas de empresa. Piloto guiado, con una llamada.",
       "api": "API: las mismas comprobaciones IFC e IDS, llamadas desde tu plataforma, con precio por comprobación. Piloto guiado, con una llamada. El SDK de cliente sigue gratis.",
@@ -328,9 +342,9 @@ const es: PricingCopy = {
     "month": "{p} / mes",
     "projectMonth": "{p} al mes para tu empresa, con todos tus proyectos",
     "yearly": "{y} / mes con pago anual ({t} al año)",
-    "seats": "{n} usuarios incluidos",
+    "seats": "{n} personas incluidas; invitaciones y roles · próximamente",
     "soon": "Acceso anticipado: aún no está a la venta",
-    "founder": "Clientes fundadores: un {n} % de descuento el primer año en Pro o Proyecto con pago anual. {t} plazas, y la oferta se cierra el 31 de enero de 2027. Después del primer año se aplica el precio normal."
+    "founder": "Clientes fundadores: un {n} % de descuento el primer año en Pro o Proyecto con pago anual. {t} plazas, y la oferta se cierra el {date}. Después del primer año se aplica el precio normal."
   },
   "groups": {
     "files": "Archivos y almacenamiento",
@@ -345,18 +359,18 @@ const es: PricingCopy = {
     },
     "storage": {
       "label": "Guardado en línea, en la UE",
-      "pro": "Tus entregables; 20 GB para tus proyectos · próximamente",
+      "pro": "Tus entregables durante 90 días; 20 GB para tus proyectos · próximamente",
       "project": "50 GB · próximamente"
     },
     "checks": {
       "label": "Archivos pesados abiertos por ti",
-      "pro": "Hasta 150 MB, 20 al mes; archivos más grandes · próximamente",
-      "project": "150 al mes"
+      "pro": "Hasta {convMax} MB, {convMonth} al mes{soon| · próximamente}. Hoy puedes probarlo gratis con archivos de hasta {freeMax} MB",
+      "project": "{projectMonth} al mes{soon| · próximamente}"
     },
     "link": {
       "label": "Un enlace que tu cliente puede abrir y verificar",
-      "pro": "Informes con tu logo",
-      "project": "Un enlace de subida por proyecto que comprueba cada archivo antes de que te llegue"
+      "pro": "Certificados verificables con tu logo",
+      "project": "Un enlace con tus requisitos: la subcontrata comprueba gratis su archivo, sin cuenta, antes de enviártelo. Subirlo por el enlace · próximamente"
     },
     "guests": {
       "label": "Subcontratas",
@@ -383,13 +397,12 @@ const es: PricingCopy = {
     "free": "Abrir el visor",
     "waitlist": "Apuntarme a la lista",
     "talk": "Pedir un piloto guiado",
-    "reserve": "Reservar precio de lanzamiento"
   },
   "reception": {
     "h2": "Para equipos más grandes",
     "sub": "Constructoras, promotoras y propiedades con más de cinco personas recibiendo modelos.",
     "org": "Desde {p} / mes",
-    "orgBody": "25 usuarios, plantillas IDS de empresa, roles e informes de cartera, para todas tus obras.",
+    "orgBody": "25 usuarios, para todas tus obras. Plantillas IDS de empresa, roles e informes de cartera · próximamente.",
     "body": "Deja de recibir modelos que tienes que devolver. Tus subcontratas comprueban gratis sus archivos contra tus requisitos antes de enviarlos; solo recibes lo que cumple. El mismo flujo que Proyecto, para un equipo más grande.",
     "steps": [
       {
@@ -429,7 +442,7 @@ const es: PricingCopy = {
     "items": [
       {
         "q": "¿Qué plan me conviene?",
-        "a": "Si abres y revisas modelos, Gratis. Si necesitas demostrar un modelo a un cliente, un informe puntual. Si entregas modelos a clientes con frecuencia, Pro. Si recibes modelos de subcontratas, Proyecto: un precio para tu empresa, con todas sus obras. Si sois más de cinco personas, Organización."
+        "a": 'Revisa un modelo gratis. Elige el informe puntual para documentar una entrega, Pro para organizar tus proyectos y versiones o Proyecto para repartir tareas y aprobar entregas en equipo.'
       },
       {
         "q": "¿El visor gratuito seguirá siendo gratis?",
@@ -446,6 +459,18 @@ const es: PricingCopy = {
       {
         "q": "¿Pagan mis subcontratas?",
         "a": "No. Las subcontratas comprueban gratis sus archivos contra tus requisitos, en su navegador, y nunca ocupan un usuario. Proyecto lo paga quien recibe las entregas."
+      },
+      {
+        "q": "¿El precio lleva IVA?",
+        "a": "Sí. El precio que ves es el que pagas."
+      },
+      {
+        "q": "¿Puedo recuperar mi dinero?",
+        "a": "Sí. Escríbenos en los 30 días siguientes a tu primer pago y te lo devolvemos entero. No tienes que dar ningún motivo."
+      },
+      {
+        "q": "¿Qué pasa con mi trabajo si cancelo?",
+        "a": "Mantienes el plan hasta que termine el tiempo pagado. Después tienes 90 días para ver y descargar lo que tenías en línea; luego lo borramos, y te avisamos antes. Lo que está en tu navegador se queda ahí."
       }
     ]
   },
@@ -479,7 +504,7 @@ const de: PricingCopy = {
   "htmlLang": "de",
   "meta": {
     "title": "Preise — IFC Viewer Online",
-    "description": "Kostenlos im Browser: IFC-Viewer, Health Score, IDS, BCF. Einzelbericht und Pro ab Januar 2027; Projekt, Organisation und API als Pilotprojekt."
+    "description": 'IFC kostenlos prüfen, Berichte liefern oder Versionen und Abgaben im Team verwalten.'
   },
   "nav": {
     "validator": "Validator",
@@ -490,7 +515,7 @@ const de: PricingCopy = {
   },
   "h1": "Kostenlos im Browser. Kostenpflichtig, wenn unsere Server arbeiten.",
   "lead": "IFC-Dateien öffnen, messen und prüfen bleibt dauerhaft kostenlos. Bezahlte Pläne bringen einen Bericht, den Ihr Kunde prüfen kann, schwere Dateien, die wir für Sie öffnen, und im Projekt eine Prüfung jeder Datei, die Sie erhalten.",
-  "status": "Die bezahlten Pläne sind noch nicht im Verkauf, sondern im Early Access. Als „demnächst“ markierte Funktionen sind in Entwicklung; die Warteliste bekommt sie zuerst, mit dem Gründerangebot.",
+  "status": "Die bezahlten Pläne sind noch nicht im Verkauf, sondern im Early Access. Als „demnächst“ markierte Funktionen sind in Entwicklung; wir schreiben der Warteliste, sobald sie verfügbar sind.",
   "pick": {
     "legend": "Was machen Sie mit IFC-Dateien?",
     "roles": {
@@ -503,7 +528,7 @@ const de: PricingCopy = {
     "why": {
       "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF. Ihre Datei wird nur hochgeladen, wenn Sie es wollen.",
       "report": "Einzelbericht: ein Modell, in Ihrem Browser geprüft, mit einem Link, den Ihr Kunde öffnen und verifizieren kann.",
-      "pro": "Pro: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen. Schwere Dateien bis 150 MB öffnen wir für Sie.",
+      "pro": "Pro: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder HTML-Bericht exportieren. Schwere Dateien bis {convMax} MB, für Sie geöffnet{soon| · demnächst}.",
       "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "organization": "Organisation: dieselbe Lieferkontrolle für ein Team von 25, mit Firmenvorlagen. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "api": "API: dieselben IFC- und IDS-Prüfungen, aus Ihrer Plattform aufgerufen, pro Prüfung bezahlt. Begleitetes Pilotprojekt, mit einem Gespräch. Das Client-SDK bleibt kostenlos.",
@@ -536,9 +561,9 @@ const de: PricingCopy = {
     "month": "{p} / Monat",
     "projectMonth": "{p} im Monat für Ihr Unternehmen, alle Projekte inklusive",
     "yearly": "{y} / Monat bei jährlicher Zahlung ({t} pro Jahr)",
-    "seats": "{n} Nutzer inklusive",
+    "seats": "{n} Personen inklusive; Einladungen und Rollen · demnächst",
     "soon": "Early Access: noch nicht im Verkauf",
-    "founder": "Gründerkunden: {n} % Rabatt im ersten Jahr auf Pro oder Projekt bei jährlicher Zahlung. {t} Plätze; das Angebot endet am 31. Januar 2027. Nach dem ersten Jahr gilt der normale Preis."
+    "founder": "Gründerkunden: {n} % Rabatt im ersten Jahr auf Pro oder Projekt bei jährlicher Zahlung. {t} Plätze; das Angebot endet am {date}. Nach dem ersten Jahr gilt der normale Preis."
   },
   "groups": {
     "files": "Dateien und Speicher",
@@ -553,18 +578,18 @@ const de: PricingCopy = {
     },
     "storage": {
       "label": "Online gespeichert, in der EU",
-      "pro": "Ihre Liefergegenstände; 20 GB für Ihre Projekte · demnächst",
+      "pro": "Ihre Liefergegenstände 90 Tage lang; 20 GB für Ihre Projekte · demnächst",
       "project": "50 GB · demnächst"
     },
     "checks": {
       "label": "Schwere Dateien, für Sie geöffnet",
-      "pro": "Bis 150 MB, 20 pro Monat; größere Dateien · demnächst",
-      "project": "150 pro Monat"
+      "pro": "Bis {convMax} MB, {convMonth} pro Monat{soon| · demnächst}. Heute kostenlos testen mit Dateien bis {freeMax} MB",
+      "project": "{projectMonth} pro Monat{soon| · demnächst}"
     },
     "link": {
       "label": "Ein Link, den Ihr Kunde öffnen und verifizieren kann",
-      "pro": "Berichte mit Ihrem Logo",
-      "project": "Ein Upload-Link pro Projekt, der jede Datei prüft, bevor sie bei Ihnen ankommt"
+      "pro": "Prüfbare Zertifikate mit Ihrem Logo",
+      "project": "Ein Link mit Ihren Anforderungen: Nachunternehmer prüfen ihre Datei kostenlos und ohne Konto, bevor sie sie senden. Hochladen über den Link · demnächst"
     },
     "guests": {
       "label": "Nachunternehmer",
@@ -591,13 +616,12 @@ const de: PricingCopy = {
     "free": "Viewer öffnen",
     "waitlist": "Auf die Warteliste",
     "talk": "Begleitetes Pilotprojekt anfragen",
-    "reserve": "Startpreis sichern"
   },
   "reception": {
     "h2": "Für größere Teams",
     "sub": "Bauunternehmen, Projektentwickler und Bauherren, bei denen mehr als fünf Personen Modelle erhalten.",
     "org": "Ab {p} / Monat",
-    "orgBody": "25 Nutzer, firmenweite IDS-Vorlagen, Rollen und Portfolio-Berichte, für alle Ihre Projekte.",
+    "orgBody": "25 Nutzer, für alle Ihre Projekte. Firmenweite IDS-Vorlagen, Rollen und Portfolio-Berichte · demnächst.",
     "body": "Schluss mit Modellen, die Sie zurückschicken müssen. Ihre Nachunternehmer prüfen ihre Dateien kostenlos gegen Ihre Anforderungen, bevor sie liefern; Sie erhalten nur, was passt. Derselbe Ablauf wie bei Projekt, für ein größeres Team.",
     "steps": [
       {
@@ -637,7 +661,7 @@ const de: PricingCopy = {
     "items": [
       {
         "q": "Welcher Plan passt zu mir?",
-        "a": "Wenn Sie Modelle öffnen und prüfen: Kostenlos. Wenn Sie einem Auftraggeber ein Modell belegen müssen: ein Einzelbericht. Wenn Sie regelmäßig Modelle liefern: Pro. Wenn Sie Modelle von Nachunternehmern erhalten: Projekt, ein Preis für Ihr Unternehmen mit allen Projekten. Bei mehr als fünf Personen: Organisation."
+        "a": 'Prüfen Sie kostenlos. Wählen Sie den Einzelbericht für eine Abgabe, Pro für Ihre Projekte und Versionen oder Project für Aufgaben und Freigaben im Team.'
       },
       {
         "q": "Bleibt der kostenlose Viewer kostenlos?",
@@ -654,6 +678,18 @@ const de: PricingCopy = {
       {
         "q": "Zahlen meine Nachunternehmer?",
         "a": "Nein. Nachunternehmer prüfen ihre Dateien kostenlos gegen Ihre Anforderungen, im Browser, und belegen nie einen Nutzerplatz. Projekt zahlt, wer die Lieferungen erhält."
+      },
+      {
+        "q": "Ist die Mehrwertsteuer im Preis enthalten?",
+        "a": "Ja. Sie zahlen den Preis, den Sie sehen."
+      },
+      {
+        "q": "Bekomme ich mein Geld zurück?",
+        "a": "Ja. Schreiben Sie uns innerhalb von 30 Tagen nach Ihrer ersten Zahlung, und wir erstatten den vollen Betrag. Einen Grund müssen Sie nicht nennen."
+      },
+      {
+        "q": "Was passiert mit meiner Arbeit, wenn ich kündige?",
+        "a": "Sie behalten den Plan bis zum Ende der bezahlten Zeit. Danach können Sie 90 Tage lang ansehen und herunterladen, was online lag; dann löschen wir es und sagen Ihnen vorher Bescheid. Was in Ihrem Browser liegt, bleibt dort."
       }
     ]
   },
@@ -687,7 +723,7 @@ const fr: PricingCopy = {
   "htmlLang": "fr",
   "meta": {
     "title": "Tarifs — IFC Viewer Online",
-    "description": "Gratuit dans votre navigateur : visionneuse IFC, Health Score, IDS, BCF. Rapport et Pro dès janvier 2027 ; Projet, Organisation et API en pilote."
+    "description": 'Vérifiez un IFC gratuitement, livrez un rapport vérifiable ou gérez les versions et les livraisons en équipe.'
   },
   "nav": {
     "validator": "Validateur",
@@ -698,7 +734,7 @@ const fr: PricingCopy = {
   },
   "h1": "Gratuit dans votre navigateur. Payant quand nos serveurs travaillent.",
   "lead": "Ouvrir, mesurer et vérifier des fichiers IFC reste gratuit pour de bon. Les offres payantes ajoutent un rapport que votre client peut vérifier, des fichiers lourds ouverts pour vous et, sur un projet, une vérification de chaque fichier reçu.",
-  "status": "Les offres payantes ne sont pas encore en vente : elles sont en accès anticipé. Les fonctions marquées « bientôt » sont en cours de développement ; la liste d’attente les reçoit en premier, avec l’offre fondateur.",
+  "status": "Les offres payantes ne sont pas encore en vente : elles sont en accès anticipé. Les fonctions marquées « bientôt » sont en cours de développement ; nous écrivons à la liste d’attente à leur ouverture.",
   "pick": {
     "legend": "Que faites-vous avec des fichiers IFC ?",
     "roles": {
@@ -711,7 +747,7 @@ const fr: PricingCopy = {
     "why": {
       "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF. Votre fichier n’est pas envoyé, sauf si vous le choisissez.",
       "report": "Rapport ponctuel : un modèle vérifié dans votre navigateur, avec un lien que votre client peut ouvrir et vérifier.",
-      "pro": "Pro : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom. Fichiers lourds jusqu’à 150 Mo ouverts pour vous.",
+      "pro": "Pro : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML. Fichiers lourds jusqu’à {convMax} Mo ouverts pour vous{soon| · bientôt}.",
       "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, avec un appel.",
       "organization": "Organisation : le même contrôle des livraisons pour une équipe de 25, avec des modèles d’entreprise. Pilote accompagné, avec un appel.",
       "api": "API : les mêmes vérifications IFC et IDS, appelées depuis votre plateforme, facturées à la vérification. Pilote accompagné, avec un appel. Le SDK client reste gratuit.",
@@ -744,9 +780,9 @@ const fr: PricingCopy = {
     "month": "{p} / mois",
     "projectMonth": "{p} par mois pour votre entreprise, tous vos projets inclus",
     "yearly": "{y} / mois en paiement annuel ({t} par an)",
-    "seats": "{n} utilisateurs inclus",
+    "seats": "{n} personnes incluses ; invitations et rôles · bientôt",
     "soon": "Accès anticipé : pas encore en vente",
-    "founder": "Clients fondateurs : {n} % de remise la première année sur Pro ou Projet en paiement annuel. {t} places, et l’offre se termine le 31 janvier 2027. Après la première année, le prix normal s’applique."
+    "founder": "Clients fondateurs : {n} % de remise la première année sur Pro ou Projet en paiement annuel. {t} places, et l’offre se termine le {date}. Après la première année, le prix normal s’applique."
   },
   "groups": {
     "files": "Fichiers et stockage",
@@ -761,18 +797,18 @@ const fr: PricingCopy = {
     },
     "storage": {
       "label": "Conservé en ligne, dans l’UE",
-      "pro": "Vos livrables ; 20 Go pour vos projets · bientôt",
+      "pro": "Vos livrables pendant 90 jours ; 20 Go pour vos projets · bientôt",
       "project": "50 Go · bientôt"
     },
     "checks": {
       "label": "Fichiers lourds ouverts pour vous",
-      "pro": "Jusqu’à 150 Mo, 20 par mois ; fichiers plus gros · bientôt",
-      "project": "150 par mois"
+      "pro": "Jusqu’à {convMax} Mo, {convMonth} par mois{soon| · bientôt}. À essayer gratuitement dès aujourd’hui avec des fichiers jusqu’à {freeMax} Mo",
+      "project": "{projectMonth} par mois{soon| · bientôt}"
     },
     "link": {
       "label": "Un lien que votre client peut ouvrir et vérifier",
-      "pro": "Rapports avec votre logo",
-      "project": "Un lien de dépôt par projet qui vérifie chaque fichier avant qu’il vous parvienne"
+      "pro": "Des certificats vérifiables à votre logo",
+      "project": "Un lien avec vos exigences : le sous-traitant vérifie son fichier gratuitement, sans compte, avant de l’envoyer. Déposer via le lien · bientôt"
     },
     "guests": {
       "label": "Sous-traitants",
@@ -799,13 +835,12 @@ const fr: PricingCopy = {
     "free": "Ouvrir la visionneuse",
     "waitlist": "Rejoindre la liste",
     "talk": "Demander un pilote accompagné",
-    "reserve": "Réserver le prix de lancement"
   },
   "reception": {
     "h2": "Pour les équipes plus grandes",
     "sub": "Entreprises générales, promoteurs et maîtres d’ouvrage où plus de cinq personnes reçoivent des modèles.",
     "org": "À partir de {p} / mois",
-    "orgBody": "25 utilisateurs, modèles IDS d’entreprise, rôles et rapports de portefeuille, pour tous vos projets.",
+    "orgBody": "25 utilisateurs, pour tous vos projets. Modèles IDS d’entreprise, rôles et rapports de portefeuille · bientôt.",
     "body": "Arrêtez de recevoir des modèles à renvoyer. Vos sous-traitants vérifient gratuitement leurs fichiers selon vos exigences avant l’envoi ; vous ne recevez que ce qui est conforme. Le même parcours que Projet, pour une équipe plus grande.",
     "steps": [
       {
@@ -845,7 +880,7 @@ const fr: PricingCopy = {
     "items": [
       {
         "q": "Quelle offre me convient ?",
-        "a": "Si vous ouvrez et vérifiez des modèles : Gratuit. Si vous devez prouver un modèle à un client : un rapport ponctuel. Si vous livrez régulièrement des modèles : Pro. Si vous recevez des modèles de sous-traitants : Projet, un prix pour votre entreprise avec tous ses projets. Au-delà de cinq personnes : Organisation."
+        "a": 'Vérifiez gratuitement. Choisissez un rapport ponctuel pour une livraison, Pro pour suivre vos versions ou Projet pour répartir les tâches et valider les livraisons en équipe.'
       },
       {
         "q": "La visionneuse gratuite restera-t-elle gratuite ?",
@@ -862,6 +897,18 @@ const fr: PricingCopy = {
       {
         "q": "Mes sous-traitants paient-ils ?",
         "a": "Non. Les sous-traitants vérifient gratuitement leurs fichiers selon vos exigences, dans leur navigateur, et n’occupent jamais de place utilisateur. Projet est payé par celui qui reçoit les livraisons."
+      },
+      {
+        "q": "Le prix comprend-il la TVA ?",
+        "a": "Oui. Le prix affiché est le prix que vous payez."
+      },
+      {
+        "q": "Puis-je être remboursé ?",
+        "a": "Oui. Écrivez-nous dans les 30 jours qui suivent votre premier paiement et nous vous remboursons en totalité. Vous n’avez pas à donner de raison."
+      },
+      {
+        "q": "Que devient mon travail si je résilie ?",
+        "a": "Vous gardez l’offre jusqu’à la fin de la période payée. Ensuite, vous avez 90 jours pour consulter et télécharger ce que vous aviez en ligne ; puis nous le supprimons, en vous prévenant avant. Ce qui est dans votre navigateur y reste."
       }
     ]
   },
@@ -895,7 +942,7 @@ const pt: PricingCopy = {
   "htmlLang": "pt",
   "meta": {
     "title": "Preços — IFC Viewer Online",
-    "description": "Grátis no seu navegador: visualizador IFC, Health Score, IDS, BCF. Relatório e Pro a partir de janeiro de 2027; Projeto, Organização e API em piloto."
+    "description": 'Verifique um IFC grátis, entregue um relatório verificável ou faça a gestão de versões e entregas em equipa.'
   },
   "nav": {
     "validator": "Validador",
@@ -906,7 +953,7 @@ const pt: PricingCopy = {
   },
   "h1": "Gratuito no navegador. Pago quando nossos servidores trabalham.",
   "lead": "Abrir, medir e verificar arquivos IFC continua gratuito para sempre. Os planos pagos adicionam um relatório que o seu cliente pode verificar, arquivos pesados abertos por você e, num projeto, uma verificação de cada arquivo que recebe.",
-  "status": "Os planos pagos ainda não estão à venda: estão em acesso antecipado. O que está marcado como “em breve” está sendo construído; a lista de espera recebe primeiro, com a oferta de fundador.",
+  "status": "Os planos pagos ainda não estão à venda: estão em acesso antecipado. O que está marcado como “em breve” está sendo construído; escrevemos à lista de espera quando abrir.",
   "pick": {
     "legend": "O que você faz com arquivos IFC?",
     "roles": {
@@ -919,7 +966,7 @@ const pt: PricingCopy = {
     "why": {
       "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF. O seu ficheiro não é enviado, a menos que o escolha.",
       "report": "Relatório avulso: um modelo verificado no seu navegador, com um link que o seu cliente pode abrir e verificar.",
-      "pro": "Pro: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome. Arquivos pesados de até 150 MB abertos por você.",
+      "pro": "Pro: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório HTML. Arquivos pesados de até {convMax} MB abertos por você{soon| · em breve}.",
       "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, com uma chamada.",
       "organization": "Organização: o mesmo controle de entregas para uma equipe de 25, com modelos da empresa. Piloto guiado, com uma chamada.",
       "api": "API: as mesmas verificações IFC e IDS, chamadas a partir da sua plataforma, com preço por verificação. Piloto guiado, com uma chamada. O SDK de cliente continua gratuito.",
@@ -952,9 +999,9 @@ const pt: PricingCopy = {
     "month": "{p} / mês",
     "projectMonth": "{p} por mês para a sua empresa, com todos os projetos",
     "yearly": "{y} / mês no plano anual ({t} por ano)",
-    "seats": "{n} usuários incluídos",
+    "seats": "{n} pessoas incluídas; convites e funções · em breve",
     "soon": "Acesso antecipado: ainda não está à venda",
-    "founder": "Clientes fundadores: {n}% de desconto no primeiro ano no Pro ou Projeto com pagamento anual. {t} vagas, e a oferta termina em 31 de janeiro de 2027. Depois do primeiro ano aplica-se o preço normal."
+    "founder": "Clientes fundadores: {n}% de desconto no primeiro ano no Pro ou Projeto com pagamento anual. {t} vagas, e a oferta termina em {date}. Depois do primeiro ano aplica-se o preço normal."
   },
   "groups": {
     "files": "Arquivos e armazenamento",
@@ -969,18 +1016,18 @@ const pt: PricingCopy = {
     },
     "storage": {
       "label": "Guardado online, na UE",
-      "pro": "Os seus entregáveis; 20 GB para os seus projetos · em breve",
+      "pro": "Os seus entregáveis durante 90 dias; 20 GB para os seus projetos · em breve",
       "project": "50 GB · em breve"
     },
     "checks": {
       "label": "Arquivos pesados abertos por você",
-      "pro": "Até 150 MB, 20 por mês; arquivos maiores · em breve",
-      "project": "150 por mês"
+      "pro": "Até {convMax} MB, {convMonth} por mês{soon| · em breve}. Hoje pode experimentar grátis com arquivos até {freeMax} MB",
+      "project": "{projectMonth} por mês{soon| · em breve}"
     },
     "link": {
       "label": "Um link que o seu cliente pode abrir e verificar",
-      "pro": "Relatórios com o seu logotipo",
-      "project": "Um link de envio por projeto que verifica cada arquivo antes de chegar a você"
+      "pro": "Certificados verificáveis com o seu logótipo",
+      "project": "Um link com os seus requisitos: o subempreiteiro verifica o arquivo grátis, sem conta, antes de enviar. Enviar pelo link · em breve"
     },
     "guests": {
       "label": "Subempreiteiros",
@@ -1007,13 +1054,12 @@ const pt: PricingCopy = {
     "free": "Abrir o visualizador",
     "waitlist": "Entrar na lista",
     "talk": "Pedir um piloto guiado",
-    "reserve": "Reservar preço de lançamento"
   },
   "reception": {
     "h2": "Para equipes maiores",
     "sub": "Construtoras, incorporadoras e proprietários com mais de cinco pessoas recebendo modelos.",
     "org": "A partir de {p} / mês",
-    "orgBody": "25 usuários, modelos IDS da empresa, funções e relatórios de portfólio, para todas as obras.",
+    "orgBody": "25 usuários, para todas as obras. Modelos IDS da empresa, funções e relatórios de portfólio · em breve.",
     "body": "Pare de receber modelos que precisa devolver. Os seus subempreiteiros verificam gratuitamente os arquivos contra os seus requisitos antes de enviar; você só recebe o que está conforme. O mesmo fluxo do Projeto, para uma equipe maior.",
     "steps": [
       {
@@ -1053,7 +1099,7 @@ const pt: PricingCopy = {
     "items": [
       {
         "q": "Qual plano é o certo para mim?",
-        "a": "Se você abre e verifica modelos, Gratuito. Se precisa comprovar um modelo para um cliente, um relatório avulso. Se entrega modelos a clientes com frequência, Pro. Se recebe modelos de subempreiteiros, Projeto: um preço para a sua empresa, com todas as obras. Para mais de cinco pessoas, Organização."
+        "a": 'Verifique grátis. Escolha um relatório pontual para uma entrega, Pro para gerir as suas versões ou Projeto para distribuir tarefas e aprovar entregas em equipa.'
       },
       {
         "q": "O visualizador gratuito vai continuar gratuito?",
@@ -1070,6 +1116,18 @@ const pt: PricingCopy = {
       {
         "q": "Os meus subempreiteiros pagam?",
         "a": "Não. Os subempreiteiros verificam gratuitamente os arquivos contra os seus requisitos, no navegador, e nunca ocupam um usuário. O Projeto é pago por quem recebe as entregas."
+      },
+      {
+        "q": "O preço inclui IVA?",
+        "a": "Sim. O preço que vê é o que paga."
+      },
+      {
+        "q": "Posso recuperar o meu dinheiro?",
+        "a": "Sim. Escreva-nos nos 30 dias seguintes ao primeiro pagamento e devolvemos tudo. Não precisa de indicar o motivo."
+      },
+      {
+        "q": "O que acontece ao meu trabalho se cancelar?",
+        "a": "Mantém o plano até ao fim do período pago. Depois tem 90 dias para ver e descarregar o que tinha online; a seguir apagamos, avisando antes. O que está no seu navegador fica lá."
       }
     ]
   },
@@ -1103,7 +1161,7 @@ const it: PricingCopy = {
   "htmlLang": "it",
   "meta": {
     "title": "Prezzi — IFC Viewer Online",
-    "description": "Gratis nel browser: visualizzatore IFC, Health Score, IDS, BCF. Report e Pro da gennaio 2027; Progetto, Organizzazione e API come pilota guidato."
+    "description": 'Verifica un IFC gratis, invia un report verificabile o gestisci le versioni e le consegne del gruppo.'
   },
   "nav": {
     "validator": "Validatore",
@@ -1114,7 +1172,7 @@ const it: PricingCopy = {
   },
   "h1": "Gratis nel browser. A pagamento quando lavorano i nostri server.",
   "lead": "Aprire, misurare e verificare file IFC resta gratuito per sempre. I piani a pagamento aggiungono un report che il tuo cliente può verificare, file pesanti aperti per te e, in un progetto, un controllo su ogni file che ricevi.",
-  "status": "I piani a pagamento non sono ancora in vendita: sono in accesso anticipato. Le funzioni segnate come «in arrivo» sono in sviluppo; la lista d’attesa le riceve per prima, con l’offerta fondatori.",
+  "status": "I piani a pagamento non sono ancora in vendita: sono in accesso anticipato. Le funzioni segnate come «in arrivo» sono in sviluppo; scriviamo alla lista d’attesa quando aprono.",
   "pick": {
     "legend": "Cosa fai con i file IFC?",
     "roles": {
@@ -1127,7 +1185,7 @@ const it: PricingCopy = {
     "why": {
       "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF. Il tuo file non viene caricato, a meno che non lo scelga tu.",
       "report": "Report singolo: un modello verificato nel tuo browser, con un link che il tuo cliente può aprire e verificare.",
-      "pro": "Pro: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome. File pesanti fino a 150 MB aperti per te.",
+      "pro": "Pro: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report HTML. File pesanti fino a {convMax} MB aperti per te{soon| · in arrivo}.",
       "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, con una chiamata.",
       "organization": "Organizzazione: lo stesso controllo delle consegne per un team di 25, con modelli aziendali. Pilota guidato, con una chiamata.",
       "api": "API: le stesse verifiche IFC e IDS, chiamate dalla tua piattaforma, con prezzo per verifica. Pilota guidato, con una chiamata. L’SDK client resta gratuito.",
@@ -1160,9 +1218,9 @@ const it: PricingCopy = {
     "month": "{p} / mese",
     "projectMonth": "{p} al mese per la tua azienda, con tutti i progetti",
     "yearly": "{y} / mese con pagamento annuale ({t} l’anno)",
-    "seats": "{n} utenti inclusi",
+    "seats": "{n} persone incluse; inviti e ruoli · in arrivo",
     "soon": "Accesso anticipato: non ancora in vendita",
-    "founder": "Clienti fondatori: {n}% di sconto il primo anno su Pro o Progetto con pagamento annuale. {t} posti, e l’offerta chiude il 31 gennaio 2027. Dopo il primo anno si applica il prezzo normale."
+    "founder": "Clienti fondatori: {n}% di sconto il primo anno su Pro o Progetto con pagamento annuale. {t} posti, e l’offerta chiude il {date}. Dopo il primo anno si applica il prezzo normale."
   },
   "groups": {
     "files": "File e archiviazione",
@@ -1177,18 +1235,18 @@ const it: PricingCopy = {
     },
     "storage": {
       "label": "Conservato online, nell’UE",
-      "pro": "Le tue consegne; 20 GB per i tuoi progetti · in arrivo",
+      "pro": "Le tue consegne per 90 giorni; 20 GB per i tuoi progetti · in arrivo",
       "project": "50 GB · in arrivo"
     },
     "checks": {
       "label": "File pesanti aperti per te",
-      "pro": "Fino a 150 MB, 20 al mese; file più grandi · in arrivo",
-      "project": "150 al mese"
+      "pro": "Fino a {convMax} MB, {convMonth} al mese{soon| · in arrivo}. Oggi puoi provarlo gratis con file fino a {freeMax} MB",
+      "project": "{projectMonth} al mese{soon| · in arrivo}"
     },
     "link": {
       "label": "Un link che il tuo cliente può aprire e verificare",
-      "pro": "Report con il tuo logo",
-      "project": "Un link di caricamento per progetto che verifica ogni file prima che ti arrivi"
+      "pro": "Certificati verificabili con il tuo logo",
+      "project": "Un link con i tuoi requisiti: il subappaltatore verifica gratis il suo file, senza account, prima di inviarlo. Caricarlo dal link · in arrivo"
     },
     "guests": {
       "label": "Subappaltatori",
@@ -1215,13 +1273,12 @@ const it: PricingCopy = {
     "free": "Apri il visualizzatore",
     "waitlist": "Iscriviti alla lista",
     "talk": "Chiedi un pilota guidato",
-    "reserve": "Prenota il prezzo di lancio"
   },
   "reception": {
     "h2": "Per team più grandi",
     "sub": "Imprese, sviluppatori immobiliari e committenti con più di cinque persone che ricevono modelli.",
     "org": "Da {p} / mese",
-    "orgBody": "25 utenti, modelli IDS aziendali, ruoli e report di portafoglio, per tutti i tuoi progetti.",
+    "orgBody": "25 utenti, per tutti i tuoi progetti. Modelli IDS aziendali, ruoli e report di portafoglio · in arrivo.",
     "body": "Smetti di ricevere modelli da rimandare indietro. I tuoi subappaltatori verificano gratis i file rispetto ai tuoi requisiti prima di inviarli; ricevi solo ciò che è conforme. Lo stesso flusso di Progetto, per un team più grande.",
     "steps": [
       {
@@ -1261,7 +1318,7 @@ const it: PricingCopy = {
     "items": [
       {
         "q": "Quale piano fa per me?",
-        "a": "Se apri e controlli modelli, Gratis. Se devi dimostrare un modello a un cliente, un report singolo. Se consegni modelli ai clienti con regolarità, Pro. Se ricevi modelli dai subappaltatori, Progetto: un prezzo per la tua azienda, con tutti i progetti. Oltre le cinque persone, Organizzazione."
+        "a": 'Verifica gratis. Scegli un report singolo per una consegna, Pro per organizzare le versioni o Progetto per assegnare attività e approvare le consegne in gruppo.'
       },
       {
         "q": "Il visualizzatore gratuito resterà gratuito?",
@@ -1278,6 +1335,18 @@ const it: PricingCopy = {
       {
         "q": "I miei subappaltatori pagano?",
         "a": "No. I subappaltatori verificano gratis i file rispetto ai tuoi requisiti, nel browser, e non occupano mai un posto utente. Progetto lo paga chi riceve le consegne."
+      },
+      {
+        "q": "Il prezzo comprende l’IVA?",
+        "a": "Sì. Il prezzo che vedi è quello che paghi."
+      },
+      {
+        "q": "Posso riavere i miei soldi?",
+        "a": "Sì. Scrivici entro 30 giorni dal primo pagamento e ti restituiamo tutto. Non devi dare motivazioni."
+      },
+      {
+        "q": "Che cosa succede al mio lavoro se disdico?",
+        "a": "Mantieni il piano fino alla fine del periodo pagato. Poi hai 90 giorni per vedere e scaricare ciò che avevi online; dopo lo cancelliamo, avvisandoti prima. Ciò che è nel tuo browser resta lì."
       }
     ]
   },
@@ -1311,7 +1380,7 @@ const ca: PricingCopy = {
   "htmlLang": "ca",
   "meta": {
     "title": "Preus — IFC Viewer Online",
-    "description": "Gratis al navegador: visor IFC, Health Score, IDS i BCF. Informe i Pro des del gener de 2027; Projecte, Organització i API com a pilots guiats."
+    "description": 'Revisa un IFC de franc, lliura un informe verificable o gestiona les versions i els lliuraments de l’equip.'
   },
   "nav": {
     "validator": "Validador",
@@ -1322,7 +1391,7 @@ const ca: PricingCopy = {
   },
   "h1": "Gratuït al navegador. De pagament quan treballen els nostres servidors.",
   "lead": "Obrir, mesurar i revisar fitxers IFC continua sent gratuït per sempre. Els plans de pagament afegeixen un informe que el teu client pot verificar, fitxers pesants oberts per tu i, en un projecte, una comprovació de cada fitxer que reps.",
-  "status": "Els plans de pagament encara no estan a la venda: són en accés anticipat. El que està marcat com a «aviat» s’està construint; la llista d’espera ho rep primer, amb l’oferta de fundador.",
+  "status": "Els plans de pagament encara no estan a la venda: són en accés anticipat. El que està marcat com a «aviat» s’està construint; escrivim a la llista d’espera quan obri.",
   "pick": {
     "legend": "Què fas amb els IFC?",
     "roles": {
@@ -1335,7 +1404,7 @@ const ca: PricingCopy = {
     "why": {
       "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF. El teu fitxer no es puja si tu no ho decideixes.",
       "report": "Informe puntual: un model revisat al teu navegador, amb un enllaç que el teu client pot obrir i verificar.",
-      "pro": "Pro: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom. Fitxers pesants de fins a 150 MB oberts per tu.",
+      "pro": "Pro: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML. Fitxers pesants de fins a {convMax} MB oberts per tu{soon| · aviat}.",
       "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, amb una trucada.",
       "organization": "Organització: el mateix control de lliuraments per a un equip de 25, amb plantilles d’empresa. Pilot guiat, amb una trucada.",
       "api": "API: les mateixes comprovacions IFC i IDS, cridades des de la teva plataforma, amb preu per comprovació. Pilot guiat, amb una trucada. L’SDK de client continua gratuït.",
@@ -1368,9 +1437,9 @@ const ca: PricingCopy = {
     "month": "{p} / mes",
     "projectMonth": "{p} al mes per a la teva empresa, amb tots els projectes",
     "yearly": "{y} / mes amb pagament anual ({t} l’any)",
-    "seats": "{n} usuaris inclosos",
+    "seats": "{n} persones incloses; invitacions i rols · aviat",
     "soon": "Accés anticipat: encara no està a la venda",
-    "founder": "Clients fundadors: un {n} % de descompte el primer any a Pro o Projecte amb pagament anual. {t} places, i l’oferta es tanca el 31 de gener de 2027. Després del primer any s’aplica el preu normal."
+    "founder": "Clients fundadors: un {n} % de descompte el primer any a Pro o Projecte amb pagament anual. {t} places, i l’oferta es tanca el {date}. Després del primer any s’aplica el preu normal."
   },
   "groups": {
     "files": "Fitxers i emmagatzematge",
@@ -1385,18 +1454,18 @@ const ca: PricingCopy = {
     },
     "storage": {
       "label": "Desat en línia, a la UE",
-      "pro": "Els teus lliurables; 20 GB per als teus projectes · aviat",
+      "pro": "Els teus lliurables durant 90 dies; 20 GB per als teus projectes · aviat",
       "project": "50 GB · aviat"
     },
     "checks": {
       "label": "Fitxers pesants oberts per tu",
-      "pro": "Fins a 150 MB, 20 al mes; fitxers més grans · aviat",
-      "project": "150 al mes"
+      "pro": "Fins a {convMax} MB, {convMonth} al mes{soon| · aviat}. Avui ho pots provar gratis amb fitxers de fins a {freeMax} MB",
+      "project": "{projectMonth} al mes{soon| · aviat}"
     },
     "link": {
       "label": "Un enllaç que el teu client pot obrir i verificar",
-      "pro": "Informes amb el teu logo",
-      "project": "Un enllaç de pujada per projecte que comprova cada fitxer abans que t’arribi"
+      "pro": "Certificats verificables amb el teu logo",
+      "project": "Un enllaç amb els teus requisits: la subcontracta comprova gratis el seu fitxer, sense compte, abans d’enviar-te’l. Pujar-lo per l’enllaç · aviat"
     },
     "guests": {
       "label": "Subcontractes",
@@ -1423,13 +1492,12 @@ const ca: PricingCopy = {
     "free": "Obrir el visor",
     "waitlist": "Apuntar-me a la llista",
     "talk": "Demanar un pilot guiat",
-    "reserve": "Reservar preu de llançament"
   },
   "reception": {
     "h2": "Per a equips més grans",
     "sub": "Constructores, promotores i propietats amb més de cinc persones rebent models.",
     "org": "Des de {p} / mes",
-    "orgBody": "25 usuaris, plantilles IDS d’empresa, rols i informes de cartera, per a totes les obres.",
+    "orgBody": "25 usuaris, per a totes les obres. Plantilles IDS d’empresa, rols i informes de cartera · aviat.",
     "body": "Deixa de rebre models que has de retornar. Les teves subcontractes comproven gratis els fitxers contra els teus requisits abans d’enviar-los; només reps el que compleix. El mateix flux que Projecte, per a un equip més gran.",
     "steps": [
       {
@@ -1469,7 +1537,7 @@ const ca: PricingCopy = {
     "items": [
       {
         "q": "Quin pla em convé?",
-        "a": "Si obres i revises models, Gratuït. Si has de demostrar un model a un client, un informe puntual. Si lliures models a clients sovint, Pro. Si reps models de subcontractes, Projecte: un preu per a la teva empresa, amb totes les obres. Si sou més de cinc persones, Organització."
+        "a": 'Revisa el model de franc. Tria l’informe puntual per documentar un lliurament, Pro per organitzar les versions o Projecte per repartir tasques i aprovar lliuraments en equip.'
       },
       {
         "q": "El visor gratuït continuarà sent gratuït?",
@@ -1486,6 +1554,18 @@ const ca: PricingCopy = {
       {
         "q": "Paguen les meves subcontractes?",
         "a": "No. Les subcontractes comproven gratis els fitxers contra els teus requisits, al seu navegador, i mai no ocupen un usuari. Projecte el paga qui rep els lliuraments."
+      },
+      {
+        "q": "El preu porta IVA?",
+        "a": "Sí. El preu que veus és el que pagues."
+      },
+      {
+        "q": "Puc recuperar els diners?",
+        "a": "Sí. Escriu-nos dins dels 30 dies següents al primer pagament i t’ho tornem tot. No has de donar cap motiu."
+      },
+      {
+        "q": "Què passa amb la meva feina si cancel·lo?",
+        "a": "Mantens el pla fins que s’acabi el temps pagat. Després tens 90 dies per veure i descarregar el que tenies en línia; llavors ho esborrem, i t’avisem abans. El que hi ha al teu navegador s’hi queda."
       }
     ]
   },
@@ -1519,7 +1599,7 @@ const zh: PricingCopy = {
   "htmlLang": "zh",
   "meta": {
     "title": "价格 — IFC Viewer Online",
-    "description": "浏览器中的一切都免费：IFC 查看器、Health Score、IDS、BCF。单次报告和 Pro 于 2027 年 1 月开售；项目、组织和 API 以有人陪同的试点开始。"
+    "description": '免费检查 IFC，提交可验证的报告，管理模型版本与团队交付。'
   },
   "nav": {
     "validator": "验证器",
@@ -1530,7 +1610,7 @@ const zh: PricingCopy = {
   },
   "h1": "在浏览器中免费。用到我们的服务器时才付费。",
   "lead": "打开、测量和检查 IFC 文件永远免费。付费方案增加：客户可验证的报告、由我们为您打开的大文件，以及在项目中对您收到的每个文件的检查。",
-  "status": "付费方案尚未开售，目前处于抢先体验阶段。标注“即将推出”的功能正在开发中；候补名单将优先获得，并享受创始优惠。",
+  "status": "付费方案尚未开售，目前处于抢先体验阶段。标注“即将推出”的功能正在开发中；开放时我们会写信通知候补名单。",
   "pick": {
     "legend": "你用 IFC 文件做什么？",
     "roles": {
@@ -1543,7 +1623,7 @@ const zh: PricingCopy = {
     "why": {
       "free": "免费版就够用：查看器、Health Score、IDS 和 BCF。除非您选择上传，否则文件不会上传。",
       "report": "单次报告：在您的浏览器中检查一个模型，附带一个客户可以打开并验证的链接。",
-      "pro": "Pro：每次修订都检查，每处改动都标出，每份报告都署您的名字。最大 150 MB 的大文件由我们为您打开。",
+      "pro": "Pro：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或 HTML 报告。最大 {convMax} MB 的大文件由我们为您打开{soon| · 即将推出}。",
       "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，先通一次电话。",
       "organization": "组织：为 25 人团队提供同样的交付控制，配公司模板。有人陪同的试点，先通一次电话。",
       "api": "API：同样的 IFC 与 IDS 检查，从您的平台调用，按次计费。有人陪同的试点，先通一次电话。客户端 SDK 依然免费。",
@@ -1576,9 +1656,9 @@ const zh: PricingCopy = {
     "month": "{p} / 月",
     "projectMonth": "每家公司 {p} / 月，含所有项目",
     "yearly": "按年付费 {y} / 月（每年 {t}）",
-    "seats": "含 {n} 个席位",
+    "seats": "含 {n} 人；邀请和角色 · 即将推出",
     "soon": "抢先体验：尚未开售",
-    "founder": "创始客户：选择年付的 Pro 或项目方案，第一年享 {n}% 折扣。名额 {t} 个，优惠于 2027 年 1 月 31 日截止。第一年之后恢复正常价格。"
+    "founder": "创始客户：选择年付的 Pro 或项目方案，第一年享 {n}% 折扣。名额 {t} 个，优惠于 {date}截止。第一年之后恢复正常价格。"
   },
   "groups": {
     "files": "文件与存储",
@@ -1593,18 +1673,18 @@ const zh: PricingCopy = {
     },
     "storage": {
       "label": "在线保存于欧盟",
-      "pro": "您的交付文件；项目 20 GB · 即将推出",
+      "pro": "您的交付文件保存 90 天；项目 20 GB · 即将推出",
       "project": "50 GB · 即将推出"
     },
     "checks": {
       "label": "为您打开大文件",
-      "pro": "最大 150 MB，每月 20 次；更大的文件 · 即将推出",
-      "project": "每月 150 次"
+      "pro": "最大 {convMax} MB，每月 {convMonth} 次{soon| · 即将推出}。现在可免费试用，文件最大 {freeMax} MB",
+      "project": "每月 {projectMonth} 次{soon| · 即将推出}"
     },
     "link": {
       "label": "客户可以打开并验证的链接",
-      "pro": "带您标志的报告",
-      "project": "每个项目一个上传链接，每个文件到您手上之前先检查"
+      "pro": "带您标志的可验证证书",
+      "project": "一个包含您要求的链接：分包商无需账户，发送前免费自查文件。通过链接上传 · 即将推出"
     },
     "guests": {
       "label": "分包商",
@@ -1631,13 +1711,12 @@ const zh: PricingCopy = {
     "free": "打开查看器",
     "waitlist": "加入候补名单",
     "talk": "申请陪同试点",
-    "reserve": "锁定首发价格"
   },
   "reception": {
     "h2": "面向更大的团队",
     "sub": "有五人以上接收模型的总包、开发商和业主。",
     "org": "{p} / 月起",
-    "orgBody": "25 个席位、企业 IDS 模板、角色和项目组合报告，适用于您的所有项目。",
+    "orgBody": "25 个席位，适用于您的所有项目。企业 IDS 模板、角色和项目组合报告 · 即将推出。",
     "body": "不再接收需要退回的模型。分包商在发送前免费按你的要求检查文件；你只接收合格的内容。与项目方案相同的流程，适合更大的团队。",
     "steps": [
       {
@@ -1677,7 +1756,7 @@ const zh: PricingCopy = {
     "items": [
       {
         "q": "哪个方案适合我？",
-        "a": "如果你打开并检查模型，选免费版。如果需要向业主证明一个模型，选单次报告。如果经常向业主交付模型，选 Pro。如果接收分包商的模型，选项目：一家公司一个价格，含所有项目。超过五人，选组织。"
+        "a": '免费检查模型。单次报告适合一次交付，Pro 适合个人管理项目和版本，Project 适合团队分配任务和审批交付。'
       },
       {
         "q": "免费查看器会一直免费吗？",
@@ -1694,6 +1773,18 @@ const zh: PricingCopy = {
       {
         "q": "我的分包商需要付费吗？",
         "a": "不需要。分包商在浏览器中免费按你的要求检查文件，且不占用席位。项目方案由接收交付的一方付费。"
+      },
+      {
+        "q": "价格含增值税吗？",
+        "a": "含。您看到的价格就是您支付的价格。"
+      },
+      {
+        "q": "可以退款吗？",
+        "a": "可以。在首次付款后 30 天内写信给我们，我们全额退还，无需说明理由。"
+      },
+      {
+        "q": "如果取消，我的工作成果会怎样？",
+        "a": "方案会保留到已付费的期限结束。之后您有 90 天时间查看和下载在线内容；然后我们会删除，并在删除前通知您。保存在您浏览器中的内容不受影响。"
       }
     ]
   },
@@ -1727,7 +1818,7 @@ const ja: PricingCopy = {
   "htmlLang": "ja",
   "meta": {
     "title": "料金 — IFC Viewer Online",
-    "description": "ブラウザで動くものはすべて無料：IFC ビューア、Health Score、IDS、BCF。単発レポートと Pro は 2027 年 1 月に販売開始。プロジェクト、組織、API はガイド付きパイロットから始めます。"
+    "description": 'IFC の無料チェック、検証可能なレポートの提出、版の管理とチームの納品に対応します。'
   },
   "nav": {
     "validator": "バリデータ",
@@ -1738,7 +1829,7 @@ const ja: PricingCopy = {
   },
   "h1": "ブラウザでは無料。サーバーを使うときだけ有料。",
   "lead": "IFC ファイルを開く、測る、チェックするのはずっと無料です。有料プランでは、顧客が検証できるレポート、重いファイルの代行オープン、そしてプロジェクトでは受け取るすべてのファイルのチェックが加わります。",
-  "status": "有料プランはまだ販売していません。アーリーアクセス中です。「近日公開」と表示した機能は開発中で、ウェイトリストの方に創業者特典付きで先行提供します。",
+  "status": "有料プランはまだ販売していません。アーリーアクセス中です。「近日公開」と表示した機能は開発中で、開始時にウェイトリストの方へご連絡します。",
   "pick": {
     "legend": "IFC ファイルで何をしていますか？",
     "roles": {
@@ -1751,7 +1842,7 @@ const ja: PricingCopy = {
     "why": {
       "free": "無料で十分です：ビューア、Health Score、IDS、BCF。ご自身で選ばない限り、ファイルはアップロードされません。",
       "report": "単発レポート：ブラウザで 1 つのモデルをチェックし、顧客が開いて検証できるリンクを付けます。",
-      "pro": "Pro：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。150 MB までの重いファイルは当社が開きます。",
+      "pro": "Pro：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・HTML レポートに書き出せます。{convMax} MB までの重いファイルの代行オープン{soon| · 近日公開}。",
       "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。通話付きのガイド付きパイロット。",
       "organization": "組織：25 人のチームで同じ納品管理を、会社テンプレートとともに。通話付きのガイド付きパイロット。",
       "api": "API：同じ IFC・IDS チェックをあなたのプラットフォームから呼び出し、チェックごとに課金。通話付きのガイド付きパイロット。クライアント SDK は無料のままです。",
@@ -1784,9 +1875,9 @@ const ja: PricingCopy = {
     "month": "{p} / 月",
     "projectMonth": "1 社 {p} / 月、全プロジェクト込み",
     "yearly": "年払いで {y} / 月（年 {t}）",
-    "seats": "{n} 席を含む",
+    "seats": "{n} 人分を含む；招待とロール · 近日公開",
     "soon": "アーリーアクセス：まだ販売していません",
-    "founder": "創業者顧客：Pro またはプロジェクトを年払いで契約すると初年度 {n}% オフ。枠は {t} 社、2027 年 1 月 31 日で締め切ります。2 年目以降は通常価格です。"
+    "founder": "創業者顧客：Pro またはプロジェクトを年払いで契約すると初年度 {n}% オフ。枠は {t} 社、{date}で締め切ります。2 年目以降は通常価格です。"
   },
   "groups": {
     "files": "ファイルと保存",
@@ -1801,18 +1892,18 @@ const ja: PricingCopy = {
     },
     "storage": {
       "label": "EU 内でオンライン保管",
-      "pro": "納品物；プロジェクト用 20 GB · 近日公開",
+      "pro": "納品物を 90 日間；プロジェクト用 20 GB · 近日公開",
       "project": "50 GB · 近日公開"
     },
     "checks": {
       "label": "重いファイルを代わりに開く",
-      "pro": "150 MB まで、月 20 回；それ以上のファイル · 近日公開",
-      "project": "月 150 回"
+      "pro": "{convMax} MB まで月 {convMonth} 回{soon| · 近日公開}。今は {freeMax} MB までのファイルを無料でお試しいただけます",
+      "project": "月 {projectMonth} 回{soon| · 近日公開}"
     },
     "link": {
       "label": "顧客が開いて検証できるリンク",
-      "pro": "自社ロゴ入りレポート",
-      "project": "プロジェクトごとのアップロードリンク。届く前に各ファイルをチェック"
+      "pro": "自社ロゴ入りの検証可能な証明書",
+      "project": "あなたの要件を入れたリンク：協力会社は送る前に、アカウントなしで無料で自分のファイルをチェックできます。リンクからのアップロード · 近日公開"
     },
     "guests": {
       "label": "協力会社",
@@ -1839,13 +1930,12 @@ const ja: PricingCopy = {
     "free": "ビューアを開く",
     "waitlist": "ウェイティングリストに登録",
     "talk": "ガイド付きパイロットを依頼",
-    "reserve": "発売記念価格を予約"
   },
   "reception": {
     "h2": "より大きなチーム向け",
     "sub": "5 人を超えるチームでモデルを受け取るゼネコン、デベロッパー、発注者。",
     "org": "{p} / 月から",
-    "orgBody": "25 席、全社共通の IDS テンプレート、ロール、ポートフォリオレポート。すべてのプロジェクトで使えます。",
+    "orgBody": "25 席、すべてのプロジェクトで使えます。全社共通の IDS テンプレート、ロール、ポートフォリオレポート · 近日公開。",
     "body": "差し戻しが必要なモデルを受け取るのはもう終わりです。協力会社は送信前にあなたの要件で無料でファイルを検査し、あなたは適合したものだけを受け取ります。プロジェクトと同じ流れを、より大きなチームで。",
     "steps": [
       {
@@ -1885,7 +1975,7 @@ const ja: PricingCopy = {
     "items": [
       {
         "q": "どのプランが合っていますか？",
-        "a": "モデルを開いて確認するなら無料。発注者に 1 つのモデルを証明するなら単発レポート。定期的にモデルを納品するなら Pro。協力会社からモデルを受け取るならプロジェクト（1 社ひとつの料金で全プロジェクト込み）、5 人を超えるなら組織です。"
+        "a": 'モデルの確認は無料です。1 回の納品には単発レポート、個人の履歴管理には Pro、チームでの作業分担と承認には Project を選べます。'
       },
       {
         "q": "無料のビューアはずっと無料ですか？",
@@ -1902,6 +1992,18 @@ const ja: PricingCopy = {
       {
         "q": "協力会社は料金を払いますか？",
         "a": "いいえ。協力会社はブラウザで無料であなたの要件に照らしてファイルを検査し、席を使いません。プロジェクトの料金は納品を受け取る側が支払います。"
+      },
+      {
+        "q": "価格に税は含まれますか？",
+        "a": "はい。表示価格がお支払い額です。"
+      },
+      {
+        "q": "返金してもらえますか？",
+        "a": "はい。最初のお支払いから30日以内にご連絡いただければ、全額返金します。理由は不要です。"
+      },
+      {
+        "q": "解約したら、作業内容はどうなりますか？",
+        "a": "お支払い済みの期間が終わるまでプランを利用できます。その後90日間は、オンラインにあった内容の閲覧とダウンロードができます。その後、事前にお知らせしたうえで削除します。ブラウザー内のデータはそのまま残ります。"
       }
     ]
   },
@@ -1935,7 +2037,7 @@ const th: PricingCopy = {
   "htmlLang": "th",
   "meta": {
     "title": "ราคา — IFC Viewer Online",
-    "description": "ใช้ฟรีในเบราว์เซอร์: โปรแกรมดู IFC, Health Score, IDS, BCF รายงานและ Pro เริ่มขายมกราคม 2027 ส่วนโครงการ องค์กร และ API เริ่มแบบนำร่อง"
+    "description": 'ตรวจ IFC ฟรี ส่งรายงานที่ตรวจสอบได้ หรือจัดการรุ่นและการส่งมอบของทีม'
   },
   "nav": {
     "validator": "ตัวตรวจสอบ",
@@ -1946,7 +2048,7 @@ const th: PricingCopy = {
   },
   "h1": "ฟรีในเบราว์เซอร์ จ่ายเมื่อใช้เซิร์ฟเวอร์ของเรา",
   "lead": "การเปิด วัด และตรวจไฟล์ IFC ยังฟรีตลอดไป แผนแบบชำระเงินเพิ่มรายงานที่ลูกค้าตรวจสอบได้ ไฟล์ขนาดใหญ่ที่เราเปิดให้ และในโครงการ การตรวจทุกไฟล์ที่คุณได้รับ",
-  "status": "แผนแบบชำระเงินยังไม่เปิดขาย อยู่ในช่วงทดลองใช้ก่อนเปิดตัว ฟีเจอร์ที่ระบุว่า “เร็ว ๆ นี้” กำลังพัฒนาอยู่ ผู้ที่อยู่ในรายชื่อรอจะได้รับก่อน พร้อมข้อเสนอผู้ก่อตั้ง",
+  "status": "แผนแบบชำระเงินยังไม่เปิดขาย อยู่ในช่วงทดลองใช้ก่อนเปิดตัว ฟีเจอร์ที่ระบุว่า “เร็ว ๆ นี้” กำลังพัฒนาอยู่ เราจะเขียนถึงผู้ที่อยู่ในรายชื่อรอเมื่อเปิด",
   "pick": {
     "legend": "คุณใช้ไฟล์ IFC ทำอะไร",
     "roles": {
@@ -1959,7 +2061,7 @@ const th: PricingCopy = {
     "why": {
       "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง",
       "report": "รายงานครั้งเดียว: ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ พร้อมลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
-      "pro": "Pro: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ ไฟล์ใหญ่สูงสุด 150 MB เราเปิดให้",
+      "pro": "Pro: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงาน HTML ไฟล์ใหญ่สูงสุด {convMax} MB ที่เราเปิดให้{soon| · เร็ว ๆ นี้}",
       "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันสำหรับทีม 25 คน พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "api": "API: การตรวจ IFC และ IDS แบบเดียวกัน เรียกจากแพลตฟอร์มของคุณ คิดราคาต่อครั้ง โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย SDK ฝั่งไคลเอนต์ยังฟรี",
@@ -1992,9 +2094,9 @@ const th: PricingCopy = {
     "month": "{p} / เดือน",
     "projectMonth": "{p} ต่อบริษัท / เดือน รวมทุกโครงการ",
     "yearly": "{y} / เดือน เมื่อชำระรายปี ({t} ต่อปี)",
-    "seats": "รวมผู้ใช้ {n} คน",
+    "seats": "รวม {n} คน; การเชิญและบทบาท · เร็ว ๆ นี้",
     "soon": "ทดลองใช้ก่อนเปิดตัว: ยังไม่เปิดขาย",
-    "founder": "ลูกค้าผู้ก่อตั้ง: ส่วนลด {n}% ในปีแรกสำหรับ Pro หรือโครงการแบบชำระรายปี มี {t} ที่ และข้อเสนอปิดวันที่ 31 มกราคม 2027 หลังปีแรกใช้ราคาปกติ"
+    "founder": "ลูกค้าผู้ก่อตั้ง: ส่วนลด {n}% ในปีแรกสำหรับ Pro หรือโครงการแบบชำระรายปี มี {t} ที่ และข้อเสนอปิดวันที่ {date} หลังปีแรกใช้ราคาปกติ"
   },
   "groups": {
     "files": "ไฟล์และพื้นที่เก็บ",
@@ -2009,18 +2111,18 @@ const th: PricingCopy = {
     },
     "storage": {
       "label": "เก็บออนไลน์ใน EU",
-      "pro": "ไฟล์ส่งมอบของคุณ; 20 GB สำหรับโครงการของคุณ · เร็ว ๆ นี้",
+      "pro": "ไฟล์ส่งมอบของคุณ 90 วัน; 20 GB สำหรับโครงการของคุณ · เร็ว ๆ นี้",
       "project": "50 GB · เร็ว ๆ นี้"
     },
     "checks": {
       "label": "ไฟล์ใหญ่ที่เราเปิดให้",
-      "pro": "สูงสุด 150 MB, 20 ครั้งต่อเดือน; ไฟล์ที่ใหญ่กว่า · เร็ว ๆ นี้",
-      "project": "150 ครั้งต่อเดือน"
+      "pro": "สูงสุด {convMax} MB, {convMonth} ครั้งต่อเดือน{soon| · เร็ว ๆ นี้} วันนี้ลองใช้ได้ฟรีกับไฟล์สูงสุด {freeMax} MB",
+      "project": "{projectMonth} ครั้งต่อเดือน{soon| · เร็ว ๆ นี้}"
     },
     "link": {
       "label": "ลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
-      "pro": "รายงานพร้อมโลโก้ของคุณ",
-      "project": "ลิงก์อัปโหลดหนึ่งลิงก์ต่อโครงการ ตรวจทุกไฟล์ก่อนถึงมือคุณ"
+      "pro": "ใบรับรองที่ตรวจสอบได้พร้อมโลโก้ของคุณ",
+      "project": "ลิงก์ที่มีข้อกำหนดของคุณ: ผู้รับเหมาช่วงตรวจไฟล์ของตนฟรีก่อนส่ง โดยไม่ต้องมีบัญชี การอัปโหลดผ่านลิงก์ · เร็ว ๆ นี้"
     },
     "guests": {
       "label": "ผู้รับเหมาช่วง",
@@ -2047,13 +2149,12 @@ const th: PricingCopy = {
     "free": "เปิดตัวดู",
     "waitlist": "เข้ารายชื่อรอ",
     "talk": "ขอโครงการนำร่อง",
-    "reserve": "จองราคาเปิดตัว"
   },
   "reception": {
     "h2": "สำหรับทีมที่ใหญ่ขึ้น",
     "sub": "ผู้รับเหมาหลัก ผู้พัฒนาโครงการ และเจ้าของ ที่มีคนรับโมเดลมากกว่าห้าคน",
     "org": "เริ่มต้น {p} / เดือน",
-    "orgBody": "ผู้ใช้ 25 คน เทมเพลต IDS ขององค์กร บทบาทผู้ใช้ และรายงานภาพรวมสำหรับทุกโครงการของคุณ",
+    "orgBody": "ผู้ใช้ 25 คน สำหรับทุกโครงการของคุณ เทมเพลต IDS ขององค์กร บทบาทผู้ใช้ และรายงานภาพรวม · เร็ว ๆ นี้",
     "body": "เลิกรับโมเดลที่ต้องส่งกลับไปแก้ ผู้รับเหมาช่วงตรวจไฟล์ของตนกับข้อกำหนดของคุณฟรีก่อนส่ง คุณจะได้รับเฉพาะไฟล์ที่ผ่าน ขั้นตอนเดียวกับแผนโครงการ สำหรับทีมที่ใหญ่ขึ้น",
     "steps": [
       {
@@ -2093,7 +2194,7 @@ const th: PricingCopy = {
     "items": [
       {
         "q": "แผนไหนเหมาะกับฉัน?",
-        "a": "ถ้าคุณเปิดและตรวจโมเดล ใช้แผนฟรี ถ้าต้องพิสูจน์โมเดลหนึ่งไฟล์ให้ลูกค้า ใช้รายงานครั้งเดียว ถ้าส่งมอบโมเดลให้ลูกค้าเป็นประจำ ใช้ Pro ถ้ารับโมเดลจากผู้รับเหมาช่วง ใช้แผนโครงการ: ราคาเดียวต่อบริษัท รวมทุกโครงการ หากมีมากกว่าห้าคน ใช้แผนองค์กร"
+        "a": 'ตรวจโมเดลได้ฟรี เลือกรายงานครั้งเดียวสำหรับส่งงานหนึ่งครั้ง ใช้ Pro เพื่อจัดการรุ่นของไฟล์ส่วนตัว หรือ Project เพื่อมอบหมายงานและอนุมัติร่วมกัน'
       },
       {
         "q": "โปรแกรมดูฟรีจะฟรีต่อไปไหม?",
@@ -2110,6 +2211,18 @@ const th: PricingCopy = {
       {
         "q": "ผู้รับเหมาช่วงของฉันต้องจ่ายไหม?",
         "a": "ไม่ต้อง ผู้รับเหมาช่วงตรวจไฟล์กับข้อกำหนดของคุณได้ฟรีในเบราว์เซอร์ และไม่นับเป็นผู้ใช้ แผนโครงการชำระโดยฝ่ายที่รับการส่งมอบ"
+      },
+      {
+        "q": "ราคารวมภาษีมูลค่าเพิ่มหรือไม่?",
+        "a": "รวมแล้ว ราคาที่เห็นคือราคาที่คุณจ่าย"
+      },
+      {
+        "q": "ขอเงินคืนได้หรือไม่?",
+        "a": "ได้ เขียนถึงเราภายใน 30 วันหลังการชำระเงินครั้งแรก แล้วเราจะคืนเงินให้เต็มจำนวน โดยไม่ต้องบอกเหตุผล"
+      },
+      {
+        "q": "ถ้ายกเลิก งานของฉันจะเป็นอย่างไร?",
+        "a": "คุณใช้แผนได้จนสิ้นสุดระยะเวลาที่ชำระไว้ หลังจากนั้นมีเวลา 90 วันในการดูและดาวน์โหลดสิ่งที่เก็บไว้ออนไลน์ แล้วเราจะลบออกโดยจะแจ้งล่วงหน้า ส่วนที่อยู่ในเบราว์เซอร์ของคุณจะยังคงอยู่"
       }
     ]
   },
@@ -2139,4 +2252,17 @@ const th: PricingCopy = {
   }
 }
 
-export const COPY: Record<PricingLang, PricingCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
+// {convMax}, {convMonth} and {soon|…}: src/lib/plans/conversion-limits.ts.
+export const COPY: Record<PricingLang, PricingCopy> = fillConversionDeep(whenReady({ en, es, de, fr, pt, it, ca, zh, ja, th }, 'pricing'), BUY_ONLINE)
+
+/** Last general question, in the languages that have it. */
+export const IDS_FAQ: Partial<Record<PricingLang, { q: string; a: string }>> = {
+  en: {
+    q: 'What can I check with an IDS file?',
+    a: 'An IDS file contains rules you can check automatically. A tender document or EIR may also include requirements that need evidence or manual review.',
+  },
+  es: {
+    q: '¿Qué puedo comprobar con un IDS?',
+    a: 'Un archivo IDS contiene reglas que puedes comprobar automáticamente. Si recibes un pliego o EIR, identifica también qué requisitos necesitan documentación o revisión manual.',
+  },
+}

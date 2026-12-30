@@ -8,6 +8,7 @@
 // file computes is only what the buyer reads before leaving for Stripe.
 
 import { PRICES } from '../pricing/plans'
+import { founderOfferOpen } from '../pricing/founder-offer'
 import type { CheckoutOrder, FounderStatus } from '../cloud/account-client'
 import { BILLING_BUY_PATH, isBuyPlan, type BuyPlan } from './billing-paths'
 
@@ -15,23 +16,50 @@ export { BILLING_BUY_PATH, BUY_PLANS, isBillingBuyPath, isBuyPlan, type BuyPlan 
 
 /**
  * The order a /billing/buy URL asks for. Unknown or missing values fall back
- * to the plain choice (Pro, yearly — the one with the founder offer).
+ * to the plain choice (Pro, yearly — the one with the founder offer). A report
+ * without a pack is one report: the price every page announces.
  */
 export function parseBuyParams(search: string): CheckoutOrder {
   const p = new URLSearchParams(search)
   const plan = isBuyPlan(p.get('plan')) ? (p.get('plan') as BuyPlan) : 'pro'
   const interval = p.get('interval') === 'month' ? 'month' : 'year'
-  if (plan === 'report') return { plan, pack: p.get('pack') === 'single' ? 'single' : 'pack5' }
+  if (plan === 'report') return { plan, pack: p.get('pack') === 'pack5' ? 'pack5' : 'single' }
   if (plan === 'api') return { plan, interval: 'month' }
   return { plan, interval }
 }
 
-/** The URL of the buy page for an order (company names never go in a URL). */
-export function billingBuyUrl(order: CheckoutOrder): string {
+/**
+ * The URL of the buy page for an order (company names never go in a URL).
+ * `go`: payment opens by itself (Pro only; the other plans need an account).
+ * `lang`: the language of the page with the link; inside the app the screen keeps its own.
+ */
+export function billingBuyUrl(order: CheckoutOrder, opts: { go?: boolean; lang?: string } = {}): string {
   const p = new URLSearchParams({ plan: order.plan })
   if (order.plan === 'pro' || order.plan === 'project') p.set('interval', order.interval)
   if (order.plan === 'report') p.set('pack', order.pack)
+  if (opts.go && order.plan === 'pro') p.set('go', '1')
+  if (opts.lang) p.set('lang', opts.lang.slice(0, 2))
   return `${BILLING_BUY_PATH}?${p.toString()}`
+}
+
+const LAST_ORDER_KEY = 'ifc.billing.order'
+
+/** What this tab is about to pay for, so that coming back without paying opens the same choice. No company name. */
+export function rememberOrder(order: CheckoutOrder): void {
+  try { sessionStorage.setItem(LAST_ORDER_KEY, billingBuyUrl(order)) } catch { /* private mode */ }
+}
+
+/** The buy page to go back to: the remembered choice when it is for that plan, or the plan's plain one. */
+export function buyUrlAgain(plan: BuyPlan | null): string {
+  let last: string | null = null
+  try { last = sessionStorage.getItem(LAST_ORDER_KEY) } catch { /* private mode */ }
+  const order = parseBuyParams(last?.split('?')[1] ?? '')
+  return billingBuyUrl(last && (!plan || order.plan === plan) ? order : parseBuyParams(plan ? `plan=${plan}` : ''))
+}
+
+/** The URL asks for payment to open by itself: `go=1`, and only for Pro. */
+export function wantsAutoStart(search: string): boolean {
+  return new URLSearchParams(search).get('go') === '1' && parseBuyParams(search).plan === 'pro'
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -85,8 +113,7 @@ export function founderOffer(order: CheckoutOrder, status: FounderStatus | null,
   if (order.plan !== 'pro' && order.plan !== 'project') return null
   if (f.yearlyOnly && order.interval !== 'year') return null
   const closesOn = status.closesOn || f.closesOn
-  // Open through the whole closing day, Madrid time (UTC+1 in January).
-  if (now.getTime() > Date.parse(`${closesOn}T23:59:59+01:00`)) return null
+  if (!founderOfferOpen(now, closesOn)) return null
   const listEur = orderPrice(order).amountEur
   return {
     discountPct: f.discountPct,
@@ -109,7 +136,7 @@ export function formatClosesOn(iso: string, lang: string): string {
 
 // ── navigation (SPA: pushState + popstate, like goToBillingReturn) ───────────
 
-export function goToBillingBuy(order: CheckoutOrder): void {
-  history.pushState(null, '', billingBuyUrl(order))
+export function goToBillingBuy(order: CheckoutOrder, opts: { go?: boolean } = {}): void {
+  history.pushState(null, '', billingBuyUrl(order, opts))
   window.dispatchEvent(new PopStateEvent('popstate'))
 }

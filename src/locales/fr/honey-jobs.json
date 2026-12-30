@@ -4,6 +4,11 @@
   "sending": "Envoi…",
   "uploadNote": "L'envoi charge ces fichiers sur notre serveur. Toute personne ayant le lien peut les télécharger jusqu'à son expiration.",
   "result": {
+    "uploadsOpen": "{{limit}} envois sont déjà en cours, le maximum à la fois. Attendez la fin de l'un d'eux, supprimez-le dans Mes livrables ou réessayez à partir du {{date}}.",
+    "dailyCap": "La limite du jour ({{limit}}) est atteinte ; les envois annulés comptent aussi. Vous pourrez recommencer à partir du {{date}}.",
+    "dailyCapCompany": "Votre entreprise a atteint la limite du jour ({{limit}}) ; les envois annulés comptent aussi. Vous pourrez recommencer à partir du {{date}}.",
+    "storageFull": "Vos résultats enregistrés occupent {{used}} Mo sur {{limit}}. Supprimez ceux dont vous n'avez plus besoin dans Mes livrables pour libérer de la place.",
+    "storageFullCompany": "Les résultats enregistrés de votre entreprise occupent {{used}} Mo sur {{limit}}. Chacun peut supprimer les siens dans Mes livrables pour libérer de la place.",
     "sent": "Envoyé. Votre équipe reçoit un lien par e-mail.",
     "signIn": "Connectez-vous pour l'envoyer à votre équipe.",
     "paused": "L'envoi est en pause. Inscrivez-vous sur la liste d'attente et nous vous écrirons.",
@@ -12,13 +17,19 @@
     "rate": "Trop d'envois d'affilée. Réessayez dans une minute.",
     "upload": "Le téléversement a échoué. Réessayez.",
     "network": "Impossible de joindre le serveur. Réessayez.",
-    "failed": "Impossible d'envoyer ce fichier."
+    "failed": "Impossible d'envoyer ce fichier.",
+    "month": "Votre entreprise a déjà converti {{limit}} fichiers lourds ce mois-ci. Le compteur repart le {{date}}.",
+    "account": "Nous n’avons pas pu lire l’offre de votre entreprise. Réessayez dans une minute."
   },
   "convertResult": {
     "signIn": "Connectez-vous pour convertir ce fichier.",
     "paused": "La conversion est en pause. Inscrivez-vous sur la liste d'attente et nous vous écrirons.",
     "upgrade": "Votre conversion gratuite est utilisée. Inscrivez-vous sur la liste d'attente pour en avoir plus.",
-    "failed": "Impossible de convertir ce fichier."
+    "failed": "Impossible de convertir ce fichier.",
+    "monthlyCap": "Vous avez utilisé vos {{limit}} conversions de ce mois. Le compteur repart le {{date}}.",
+    "monthlyCapCompany": "Votre entreprise a utilisé ses {{limit}} conversions de ce mois. Le compteur repart le {{date}}.",
+    "laterPaid": "Nous ne pouvons pas accepter d'autres fichiers pour le moment. Cela n'utilise pas vos conversions du mois. Réessayez dans quelques heures.",
+    "syncing": "Votre Pro est actif, mais notre serveur de conversion ne le sait pas encore. Réessayez dans une minute."
   },
   "panel": {
     "copy": "Copier le lien",
@@ -33,7 +44,8 @@
   "quota": {
     "left": "{{left}} envois restants sur {{limit}}",
     "none": "Plus aucun envoi",
-    "paused": "L'envoi est en pause"
+    "paused": "L'envoi est en pause",
+    "company": "Votre entreprise : {{used}} fichiers lourds sur {{limit}} ce mois-ci"
   },
   "list": {
     "title": "Mes livrables",
@@ -45,9 +57,9 @@
     "sent": "Envoyé le {{date}}",
     "expires": "Expire le {{date}}",
     "opens": "Ouvert {{count}} fois",
-    "revoke": "Révoquer",
-    "revokeConfirm": "Révoquer ce lien ? Personne ne pourra plus l'ouvrir.",
-    "revoked": "Lien révoqué"
+    "revoke": "Supprimer",
+    "revokeConfirm": "Supprimer ? Les fichiers sont effacés et le lien cesse de fonctionner pour tous.",
+    "revoked": "Supprimé"
   },
   "kind": {
     "compare": "Rapport de révision",
@@ -56,14 +68,15 @@
     "other": "Livrable"
   },
   "status": {
+    "uploading": "Envoi en cours",
     "revoked": "Révoqué",
     "failed": "Échec",
     "pending": "En cours",
     "expired": "Expiré"
   },
   "large": {
-    "offer": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Connectez-vous et nous le convertissons sur notre serveur (fichiers jusqu'à {{max}} Mo). Vous recevez un e-mail quand c'est prêt.",
-    "offerSignedIn": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Nous pouvons le convertir sur notre serveur (fichiers jusqu'à {{max}} Mo). Vous recevez un e-mail quand c'est prêt.",
+    "offer": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Connectez-vous et nous le convertissons sur notre serveur (fichiers jusqu'à {{free}} Mo). Vous recevez un e-mail quand c'est prêt.",
+    "offerSignedIn": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Nous pouvons le convertir sur notre serveur (fichiers jusqu'à {{free}} Mo). Vous recevez un e-mail quand c'est prêt.",
     "convert": "Le convertir pour moi",
     "uploadNote": "Le fichier est envoyé sur notre serveur. Nous supprimons votre IFC après la conversion, et la copie convertie à l'expiration du lien. Toute personne ayant le lien peut l'ouvrir.",
     "uploading": "Envoi…",
@@ -75,12 +88,29 @@
     "failed": "La conversion a échoué. Réessayez plus tard ou contactez-nous.",
     "tooHeavy": "Nous avons arrêté cette conversion : le fichier demandait plus de temps ou de mémoire que notre serveur ne le permet. Il est peut-être endommagé ou trop complexe ; le renvoyer ne changera rien.",
     "counted": "Elle a compté parmi vos conversions gratuites.",
-    "overLimit": "« {{name}} » fait {{size}} Mo. La conversion sur serveur accepte les fichiers jusqu'à {{max}} Mo. Laissez votre e-mail et nous vous préviendrons quand les fichiers plus lourds seront pris en charge.",
+    "overLimit": "« {{name}} » fait {{size}} Mo. La conversion sur serveur accepte les fichiers jusqu'à {{free}} Mo. Laissez votre e-mail et nous vous préviendrons quand les fichiers plus lourds seront pris en charge.",
     "opening": "Ouverture du modèle converti…",
     "openFailed": "Impossible d'ouvrir le modèle converti. Le lien a peut-être expiré.",
     "waitlistLabel": "Votre e-mail",
     "waitlistSubmit": "Me prévenir",
     "waitlistThanks": "Merci, nous vous écrirons.",
-    "waitlistError": "Enregistrement impossible. Réessayez."
+    "waitlistError": "Enregistrement impossible. Réessayez.",
+    "offerPro": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Votre offre comprend sa conversion sur notre serveur (fichiers jusqu'à {{max}} Mo). Vous recevez un e-mail quand c'est prêt.",
+    "checking": "Vérification de votre offre…",
+    "buy": "« {{name}} » fait {{size}} Mo. Pro le convertit sur notre serveur : fichiers jusqu'à {{max}} Mo, {{perMonth}} par mois, pour {{price}} par mois.",
+    "buyMore": "Vos conversions gratuites sont utilisées. Pro convertit « {{name}} » ({{size}} Mo) sur notre serveur : fichiers jusqu'à {{max}} Mo, {{perMonth}} par mois, pour {{price}} par mois.",
+    "buyCta": "Prendre Pro",
+    "buyNote": "Le paiement s'ouvre dans un nouvel onglet. Gardez celui-ci ouvert : votre fichier reste ici et nous reprenons à votre retour.",
+    "buyCheck": "J'ai payé",
+    "buySignIn": "Déjà payé ? Connectez-vous avec l'e-mail du paiement et nous continuons avec ce fichier.",
+    "buyPending": "Nous ne voyons pas encore le paiement sur votre compte. Cela peut prendre une minute.",
+    "unlocked": "Votre Pro est actif. « {{name}} » ({{size}} Mo) est prêt à être converti.",
+    "soon": "« {{name}} » fait {{size}} Mo. La conversion gratuite accepte les fichiers jusqu'à {{free}} Mo. Pro prendra en charge les fichiers jusqu'à {{max}} Mo, {{perMonth}} par mois, et ouvre en janvier. Laissez votre e-mail et nous vous préviendrons à l'ouverture.",
+    "tooBig": "« {{name}} » fait {{size}} Mo, trop pour notre serveur aujourd'hui. Exportez-le par étage ou par discipline et ouvrez les parties ensemble.",
+    "tooBigPrecheck": "« {{name}} » ({{size}} Mo) s'ouvrira peut-être sur cet appareil, mais il est trop lourd pour notre serveur. Exportez-le par étage ou par discipline et ouvrez les parties ensemble.",
+    "tooBigEmail": "Pour savoir quand les fichiers plus lourds seront pris en charge, laissez votre e-mail (facultatif).",
+    "retrying": "La connexion a été coupée. Nouvel essai…",
+    "cancel": "Annuler",
+    "keepOpen": "Gardez cet onglet ouvert jusqu'à la fin de l'envoi. Vous pouvez fermer cette fenêtre ; nous vous écrivons quand le modèle est prêt."
   }
 }

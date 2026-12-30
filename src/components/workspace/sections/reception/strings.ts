@@ -6,6 +6,7 @@
 
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { own } from '../../../../lib/workspace/theirs/words'
 import es from './locales/es.json'
 import ca from './locales/ca.json'
 import fr from './locales/fr.json'
@@ -24,7 +25,7 @@ const fill = (text: string, vars?: Record<string, unknown>) => (vars ? text.repl
 
 export function rxFor(lang: string): Rx {
   const dict = RX_LOCALES[lang.split('-')[0]]
-  return (text, vars) => fill(dict?.[text] ?? text, vars)
+  return (text, vars) => fill(own(lang, text, dict?.[text] ?? text), vars)
 }
 
 export function useRx(): { rx: Rx; lang: string } {

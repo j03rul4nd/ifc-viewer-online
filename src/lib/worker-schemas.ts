@@ -407,12 +407,17 @@ export const IdsDocumentSchema: z.ZodType<IdsDocument> = z.object({
       facet:       IdsFacetSchema,
       cardinality: z.enum(['required', 'optional', 'prohibited']),
     })),
+    // Same trap: without it, a rule we could not read reaches the engine as if
+    // we had read all of it, and comes back as passed.
+    unread:        z.object({ applicability: z.array(z.string()), requirements: z.array(z.string()) }).optional(),
+    except:        z.array(z.array(z.union([IdsFacetSchema, z.object({ kind: z.literal('storey'), name: IdsValueSchema })]))).optional(),
   })).min(1),
 })
 
 const IdsReasonSchema = z.object({
   code:   z.enum(IDS_REASON_CODES),
   params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  found:  z.string().optional(),
 })
 
 const IdsSpecResultSchema = z.object({
@@ -421,7 +426,8 @@ const IdsSpecResultSchema = z.object({
   identifier:      z.string().optional(),
   status:          z.enum(['pass', 'fail', 'na']),
   // MUST be declared or the worker's result parse strips the skip honesty flag.
-  skippedReason:   z.literal('ifcVersion').optional(),
+  skippedReason:   z.enum(['ifcVersion', 'unread']).optional(),
+  leftOut:         z.number().int().nonnegative().optional(),
   applicableCount: z.number().int().nonnegative(),
   passedCount:     z.number().int().nonnegative(),
   failedCount:     z.number().int().nonnegative(),
@@ -466,7 +472,8 @@ export const IdsCheckMsgSchema = z.object({
   /** returnElements: also send back the gathered elements (the rules studio tests rules on them). */
   /** fullList: keep the failures beyond the first 200 of each spec, for the exports. */
   /** profile: skip the checks and send back only a per-class ModelProfile (the IDS editor's "learn from model"). */
-  options: z.object({ modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional(), profile: z.boolean().optional(), fullList: z.boolean().optional() }).optional(),
+  /** anyVersion: a rule for IFC2x3 also finds what IFC4 calls otherwise, and the other way round (ids-other-version.ts). */
+  options: z.object({ anyVersion: z.boolean().optional(), modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional(), profile: z.boolean().optional(), fullList: z.boolean().optional() }).optional(),
 })
 
 export const IdsCancelMsgSchema = z.object({

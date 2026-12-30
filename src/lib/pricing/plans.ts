@@ -33,17 +33,20 @@ export type PublicPlanId = (typeof PLAN_IDS)[number]
 
 /** Display names. Same in every language except where a translation is listed. */
 export const PLAN_NAMES: Record<PublicPlanId, string> = {
-  free: 'Free', report: 'Report', pro: 'Pro', project: 'Project',
+  free: 'Free', report: 'One-off report', pro: 'Pro', project: 'Project',
   organization: 'Organization', api: 'API', enterprise: 'Enterprise',
 }
 
 export const PLAN_NAMES_I18N: Partial<Record<string, Partial<Record<PublicPlanId, string>>>> = {
-  es: { project: 'Proyecto', organization: 'Organización' },
-  de: { project: 'Projekt', organization: 'Organisation' },
-  fr: { project: 'Projet', organization: 'Organisation' },
-  pt: { project: 'Projeto', organization: 'Organização' },
-  it: { project: 'Progetto', organization: 'Organizzazione' },
-  ca: { project: 'Projecte', organization: 'Organització' },
+  es: { report: 'Informe puntual', project: 'Proyecto', organization: 'Organización' },
+  de: { report: 'Einzelbericht', project: 'Projekt', organization: 'Organisation' },
+  fr: { report: 'Rapport ponctuel', project: 'Projet', organization: 'Organisation' },
+  pt: { report: 'Relatório avulso', project: 'Projeto', organization: 'Organização' },
+  it: { report: 'Report singolo', project: 'Progetto', organization: 'Organizzazione' },
+  ca: { report: 'Informe puntual', project: 'Projecte', organization: 'Organització' },
+  zh: { report: '单次报告', project: '项目', organization: '组织' },
+  ja: { report: '単発レポート', project: 'プロジェクト', organization: '組織' },
+  th: { report: 'รายงานครั้งเดียว', project: 'โครงการ', organization: 'องค์กร' },
 }
 
 export function planName(id: PublicPlanId, lang = 'en'): string {

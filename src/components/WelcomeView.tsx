@@ -13,7 +13,8 @@ import SiteHeader from './site-header/SiteHeader'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
 import { trackWelcomeIntent } from '../lib/analytics'
-import { PRICES } from '../lib/pricing/plans'
+import { founderOfferOpen } from '../lib/pricing/founder-offer'
+import { founderTerms } from '../lib/pricing/founder-terms'
 import { localizedSrc } from '../lib/blog-image-lang'
 
 export type WelcomeIntent = 'validate' | 'compare' | 'send'
@@ -40,7 +41,7 @@ export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' 
   const status = useCloudAccountStore((s) => s.status)
   const light = theme === 'light'
   const signedIn = status === 'signed-in'
-  const founderPct = PRICES.founder.discountPct
+  const founder = founderTerms(i18n.language || 'en')
 
   const choose = (intent: WelcomeIntent): void => {
     trackWelcomeIntent({ intent, signed_in: signedIn })
@@ -123,7 +124,7 @@ export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' 
 
         {/* 4 — founder offer */}
         <p className="mt-8 text-[14px] leading-relaxed" style={{ color: 'var(--text)' }}>
-          {t('welcomePage.founder', { pct: founderPct })}{' '}
+          {founderOfferOpen() && <>{founder.label}: {founder.full}{' '}</>}
           <a href="/pricing/" className="font-semibold underline underline-offset-4">
             {t('welcomePage.founderLink')}
           </a>

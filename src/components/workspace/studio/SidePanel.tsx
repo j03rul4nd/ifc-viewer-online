@@ -42,7 +42,7 @@ export function SidePanel({ tab, setTab, onClose, scene, cde, store, contents, p
         <div role="tablist" className="flex-1 min-w-0 flex gap-1">
           {tabs.map((t) => (
             <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-              className={`min-w-0 truncate h-[36px] sm:h-[30px] px-2.5 rounded-[7px] text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${tab === t.id ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>
+              className={`min-w-0 truncate h-[36px] sm:h-[30px] px-2.5 rounded-[7px] text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${tab === t.id ? 'bg-[var(--chosen,var(--surface-2))] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>
               {t.label}{!!t.n && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{t.n}</span>}
             </button>
           ))}

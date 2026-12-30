@@ -538,11 +538,13 @@
     "offer": "Comprova cada entrega dels subcontractistes amb aquests requisits abans d'acceptar-la.",
     "product": "Control d'entregues IFC (accés anticipat)",
     "cta": "Configura el control d'entregues",
-    "emailLabel": "O deixa el teu correu per a l'accés anticipat:",
-    "submit": "Demana accés",
-    "thanks": "Gràcies, t'escriurem sobre l'accés anticipat.",
+    "emailLabel": "Project obre al gener. Deixa el teu correu i t'avisem:",
+    "submit": "Aviseu-me",
+    "thanks": "Gràcies. T'escriurem quan obri.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
-    "dismiss": "Descarta"
+    "dismiss": "Descarta",
+    "price": "Inclòs a Project: {{price}} al mes per empresa, amb tots els seus projectes.",
+    "call": "Reservar una trucada"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} des de l'última revisió",
@@ -551,10 +553,7 @@
     "firstRun": "Revisió desada per a {{project}}. Comprova la propera versió per veure l'evolució.",
     "deviceOnly": "Només aquest dispositiu",
     "deviceOnlyTitle": "Desat en aquest navegador. No es puja res.",
-    "synced": "Sincronitzat",
-    "offer": "Conserva aquest historial a tots els teus dispositius. Gratis.",
-    "offerCta": "Inicia sessió",
-    "offerDismiss": "Ara no"
+    "synced": "Sincronitzat"
   },
   "autoFix": {
     "headline_one": "Aquest model té {{count}} problema pel qual te'l podrien retornar",
@@ -565,26 +564,13 @@
     "fixAll": "Arreglar-ho tot + certificat a punt per enviar",
     "packTitle": "El pack «arreglar-ho tot»",
     "packBody": "Un IFC corregit, un certificat PDF amb el teu logo i un enllaç verificable que el teu client pot obrir. Obre el gener de 2027.",
-    "anchor": "El mateix a Solibri: des de 1.428 €/any",
-    "reserve": "Avisa'm / reservar el meu pack",
+    "anchor": "A Solibri, la verificació de models comença a Essential, 1.428 €/any",
+    "reserve": "Avisa'm",
     "emailPlaceholder": "tu@empresa.com",
     "consent": "Accepto rebre un correu quan obri el pack. Em puc donar de baixa quan vulgui.",
     "done": "Fet. T'escriurem quan obri.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "dismiss": "Amagar"
-  },
-  "founder": {
-    "title": "Preu de fundador",
-    "offer": "Pro obre el gener de 2027. Deixa el teu correu i et guardem −30 % el primer any.",
-    "placeholder": "tu@empresa.com",
-    "emailLabel": "Correu",
-    "submit": "Guardar el meu preu",
-    "thanks": "Fet: el teu preu de fundador queda guardat. T'escriurem quan obri Pro.",
-    "already": "Ja ets a la llista: el teu preu de fundador està guardat.",
-    "error": "No s'ha pogut guardar. Torna-ho a provar.",
-    "disabled": "Les altes no estan obertes en aquest lloc ara mateix.",
-    "consent": "Només fem servir aquest correu per avisar-te quan obri Pro. Baixa amb un clic.",
-    "aria": "Oferta de preu de fundador"
   },
   "brandLogo": {
     "title": "El teu logo als informes",

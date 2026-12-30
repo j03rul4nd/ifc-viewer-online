@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { jobsEnabled, listJobs, revokeJob, type JobSummary } from '../../lib/honey/jobs-client'
+import { cancelUpload, jobsEnabled, listJobs, revokeJob, type JobSummary } from '../../lib/honey/jobs-client'
 import { isTooHeavy } from '../../lib/honey/large-frag'
 import { trackHoney } from '../../lib/honey/events'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
@@ -41,7 +41,7 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
   const revoke = async (j: JobSummary) => {
     if (!window.confirm(t('list.revokeConfirm'))) return
     setBusy(j.id)
-    const r = await revokeJob(j.id, { getToken })
+    const r = await (j.status === 'uploading' ? cancelUpload : revokeJob)(j.id, { getToken })
     setBusy(null)
     if (r.ok) {
       trackHoney('honey_revoked', { kind: j.kind })
@@ -50,9 +50,14 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
       void refresh()
     } else setLoad({ phase: 'error' })
   }
+  const size = (j: JobSummary): string => {
+    const mb = j.files.reduce((s, f) => s + f.bytes, 0) / 1_048_576
+    return `${mb.toLocaleString(i18n.language, { maximumFractionDigits: mb < 10 ? 1 : 0 })} MB`
+  }
   const statusLabel = (j: JobSummary): string | null => {
     if (j.status === 'revoked') return t('status.revoked')
     if (j.status === 'failed') return t('status.failed')
+    if (j.status === 'uploading') return t('status.uploading')
     if (j.status !== 'done') return t('status.pending')
     if (j.expiresAt && j.expiresAt < now()) return t('status.expired')
     return null
@@ -78,6 +83,7 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
                     <p className="font-medium">{t(KIND[j.kind] ?? 'kind.other')}{label && <span className="ml-2 text-[11px] font-normal" style={{ color: 'var(--text-faint)' }}>{label}</span>}</p>
                     <p className="text-[11.5px] tabular-nums" style={{ color: 'var(--text-faint)' }}>
                       {t('list.sent', { date: date(j.createdAt) })}
+                      {live && <> · {size(j)}</>}
                       {j.expiresAt && live && <> · {t('list.expires', { date: date(j.expiresAt) })}</>}
                       {j.opens != null && <> · {t('list.opens', { count: j.opens })}</>}
                     </p>
@@ -85,6 +91,9 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
                       <p className="text-[11.5px]" style={{ color: 'var(--text-dim)' }}>{t('large.tooHeavy')}{j.counted && <> {t('large.counted')}</>}</p>
                     )}
                   </div>
+                  {j.status === 'uploading' && (
+                    <button type="button" onClick={() => void revoke(j)} disabled={busy === j.id} className={`${btn} disabled:opacity-50`}>{t('list.revoke')}</button>
+                  )}
                   {live && (
                     <div className="flex gap-1.5">
                       <button type="button" onClick={() => void copy(j)} className={btn}>{copied === j.id ? t('panel.copied') : t('panel.copy')}</button>

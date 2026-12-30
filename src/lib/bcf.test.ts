@@ -10,15 +10,15 @@
 // trip through a writer and a parser that both forget to convert passes too.
 
 import { describe, it, expect } from 'vitest'
-import { strToU8, zipSync } from 'fflate'
-import { buildBcfTextEntries, exportBcfZip } from './bcf'
+import { strToU8, unzipSync, zipSync } from 'fflate'
+import { buildBcfTextEntries, exportBcfZip, issuesToBcfTopics } from './bcf'
 import {
   clippingPlanesFromCuts, cutsFromClippingPlanes, sceneUpFor, viewpointFromBcf, viewpointToBcf,
   shiftViewpoint, setSceneDatumProvider,
 } from './bcf-viewpoint'
 import { parseBcfParserMsg } from './worker-schemas'
 import { bytesToBase64, parseBcfZip, parseViewpoint } from '../workers/bcf-parser.worker'
-import type { BcfTopic, BcfViewpoint, Vec3Like } from '../types'
+import type { BcfTopic, BcfViewpoint, ValidationIssue, Vec3Like } from '../types'
 
 function sampleTopic(): BcfTopic {
   return {
@@ -120,6 +120,22 @@ describe('buildBcfTextEntries', () => {
     expect(topicChildren(markup30)).toEqual([
       'Title', 'Priority', 'Labels', 'CreationDate', 'CreationAuthor', 'AssignedTo', 'Description', 'Comments', 'Viewpoints',
     ])
+  })
+
+  it('says that the rest of the model is seen: 2.1 requires <Visibility> after <Selection>', () => {
+    const topic = { ...sampleTopic(), viewpoints: [{ guid: 'vp-1', componentGuids: ['0aBcDeFgHiJkLmNoPqRsTu'] }] }
+    for (const version of ['2.1', '3.0'] as const) {
+      const xml = buildBcfTextEntries([topic], version)[`${topic.guid}/viewpoint_0.bcfv`]
+      expect(xml).toMatch(/<\/Selection>\s*<Visibility DefaultVisibility="true" \/>\s*<\/Components>/)
+    }
+  })
+
+  it('a comment with no text, that only points at a view: 3.0 does not allow an empty one, 2.1 requires it', () => {
+    const topic: BcfTopic = { ...sampleTopic(), comments: [{ guid: 'c-1', date: '2026-01-04T10:00:00Z', author: 'Pau', text: '', viewpointGuid: 'vp-1' }] }
+    const of = (version: '2.1' | '3.0'): string => buildBcfTextEntries([topic], version)[`${topic.guid}/markup.bcf`]
+    expect(of('3.0')).not.toContain('<Comment></Comment>')
+    expect(of('2.1')).toContain('<Comment></Comment>')
+    expect(parseBcfZip(exportBcfZip([topic], '3.0').slice().buffer as ArrayBuffer).topics[0].comments).toMatchObject([{ text: '', viewpointGuid: 'vp-1' }])
   })
 
   it('markup never references a snapshot file when the viewpoint has none', () => {
@@ -410,6 +426,10 @@ describe('BCF import (parseBcfZip)', () => {
     }
   })
 
+  it('a text inside a CDATA is read as it is, and beside it the rest is decoded', () => {
+    const { topics } = parseBcfZip(zipOf({ 'bcf.version': '<Version VersionId="2.1" />', 'topic-with-cdata/markup.bcf': '<Markup><Topic Guid="topic-with-cdata" TopicType="Issue" TopicStatus="Open"><Title><![CDATA[a < b &amp; c]]></Title><Description>x &amp; <![CDATA[<y>]]> &lt; z</Description></Topic></Markup>' }))
+    expect([topics[0].title, topics[0].description]).toEqual(['a < b &amp; c', 'x & <y> < z'])
+  })
   it('3.0: takes the viewpoint Guid from the markup <ViewPoint>, the one comments point at', () => {
     const topic = 'eeeeeeee-0000-0000-0000-000000000005'
     const { topics } = parseBcfZip(zipOf({
@@ -690,5 +710,34 @@ describe('BCF and the scene datum (map coordinates in the geometry)', () => {
   it('no datum changes nothing', () => {
     expect(shiftViewpoint(sceneVp, null)).toBe(sceneVp)
     expect(shiftViewpoint(sceneVp, { x: 0, y: 0, z: 0 })).toBe(sceneVp)
+  })
+})
+
+describe('a view that is only a picture', () => {
+  const png = 'data:image/png;base64,iVBORw0KGgo='
+  const topic = (vp: Partial<BcfViewpoint>): BcfTopic => ({ guid: '11111111-1111-4111-8111-111111111111', title: 'Wall', status: 'Open', topicType: 'Error', creationDate: '2026-12-26T10:00:00Z', creationAuthor: 'A', viewpoints: [{ guid: '22222222-2222-4222-8222-222222222222', ...vp }], comments: [], source: 'generated' } as BcfTopic)
+  // Every file that the markup names is in the zip: a name without its file breaks the topic in other programs.
+  const named = (xml: string): string[] => [...xml.matchAll(/<(?:Viewpoint|Snapshot)>([^<]+)</g)].map((m) => m[1])
+  it.each(['2.1', '3.0'] as const)('names no file that is not there (%s)', (version) => {
+    for (const vp of [{ snapshotBase64: png }, { snapshotBase64: png, componentGuids: ['0abc'] }, { cameraPosition: { x: 0, y: 0, z: 0 }, cameraDirection: { x: 0, y: 0, z: 1 }, snapshotBase64: png }]) {
+      const t = topic(vp), files = Object.keys(unzipSync(exportBcfZip([t], version))), names = named(buildBcfTextEntries([t], version)[`${t.guid}/markup.bcf`])
+      expect(names).toContain('snapshot_0.png')
+      for (const n of names) expect(files).toContain(`${t.guid}/${n}`)
+    }
+  })
+})
+
+describe('a problem of the check, as a topic', () => {
+  const issue = (globalId: string | null): ValidationIssue => ({ id: '11111111-1111-4111-8111-111111111111', ruleId: 'RULE_NO_MATERIAL', severity: 'error', expressId: 5, globalId, ifcClass: 'IfcWall', elementName: 'Wall', message: 'No material', path: [], autoFixable: false })
+  it('says which element it is, with a picture and without', () => {
+    const id = '1lOKL7s1bRHKma8Inh8bEs'
+    for (const png of [undefined, 'data:image/png;base64,iVBORw0KGgo=']) for (const version of ['2.1', '3.0'] as const) {
+      const files = buildBcfTextEntries(issuesToBcfTopics([issue(id)], png), version)
+      expect(files['11111111-1111-4111-8111-111111111111/viewpoint_0.bcfv']).toContain(`IfcGuid="${id}"`)
+    }
+  })
+  it('without an element, or with an id that is not valid, it writes none', () => {
+    expect(issuesToBcfTopics([issue(null)])[0].viewpoints).toEqual([])
+    expect(issuesToBcfTopics([issue('not valid')])[0].viewpoints).toEqual([])
   })
 })

@@ -24,7 +24,7 @@ function PhasePicker({ value, onChange }: { value: Phase; onChange: (p: Phase) =
     <div role="radiogroup" aria-label={r('ISO 19650 status')} className="flex flex-wrap gap-1.5">
       {PHASES.map((p) => (
         <button key={p} role="radio" aria-checked={value === p} onClick={() => onChange(p)}
-          className={`h-[34px] sm:h-[30px] px-3 rounded-[8px] border text-[12.5px] tabular-nums ${value === p ? 'border-[var(--text-dim)] bg-[var(--surface-2)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{p}</button>
+          className={`h-[var(--tap,34px)] sm:h-[30px] px-3 rounded-[8px] border text-[12.5px] tabular-nums ${value === p ? 'border-[var(--text-dim)] bg-[var(--surface-2)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{p}</button>
       ))}
     </div>
   )
@@ -106,7 +106,10 @@ export function AdvancedTab() {
 
 const names = (l: IdsElement[]): string => `${l.slice(0, 20).map((e) => e.name || `#${e.expressId}`).join(', ')}${l.length > 20 ? ` +${l.length - 20}` : ''}`
 
-export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: string; model: { name: string; elements: IdsElement[] } | null }) {
+interface ExtrasProps { set: RuleSet; issuer: string; own: boolean; model: { name: string; elements: IdsElement[] } | null }
+export const LibraryExtras = (p: ExtrasProps): JSX.Element => <><Impact set={p.set} model={p.model} /><GiveLink {...p} /></>
+
+export function Impact({ set, model }: Pick<ExtrasProps, 'set' | 'model'>) {
   const r = useR()
   const cur = latest(set)
   const prev = set.versions.length > 1 ? set.versions[set.versions.length - 2] : null
@@ -114,6 +117,26 @@ export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: st
     const before = prev.rules.find((x) => x.id === after.id)
     return before && JSON.stringify(before) !== JSON.stringify(after) ? [{ id: after.id, entity: after.entity, d: compareRuleVersions(before, after, model?.elements) }] : []
   }), [cur, prev, model])
+  if (!impacts.length || !prev) return null
+  return (
+    <Panel className="p-4">
+      <p className="text-[13px] font-semibold">{r('Effect on {{model}}', { model: model?.name ?? SAMPLE_MODEL_NAME })}</p>
+      <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('Same model, v{{a}} against v{{b}}: who starts or stops failing before you approve.', { a: prev.version, b: cur.version })}</p>
+      {impacts.map(({ id, entity, d }) => (
+        <div key={id} className="mt-3 text-[12.5px]">
+          <p className="font-medium">{entity} · {r('{{a}} fail → {{b}} fail', { a: d.before, b: d.after })}</p>
+          {d.newlyPassing.length > 0 && <p className="text-[var(--warn)]">{r('Stop failing:')} {names(d.newlyPassing)}</p>}
+          {d.newlyFailing.length > 0 && <p className="text-[var(--danger)]">{r('Start failing:')} {names(d.newlyFailing)}</p>}
+          {d.newlyFailing.length + d.newlyPassing.length === 0 && <p className="text-[var(--text-faint)]">{r('No element changes on this model.')}</p>}
+        </div>
+      ))}
+    </Panel>
+  )
+}
+
+/** `bare`: inside a dialog, that already says what it is. */
+export function GiveLink({ set, issuer, own, bare }: Omit<ExtrasProps, 'model'> & { bare?: boolean }) {
+  const r = useR()
   const ok = approved(set)
   const [phase, setPhase] = useState<Phase>('S4')
   const [link, setLink] = useState<{ ok: boolean; text: string } | null>(null)
@@ -122,32 +145,17 @@ export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: st
   async function make() {
     if (!ok) return
     const base = typeof location !== 'undefined' ? location.origin + '/' : 'https://www.ifcvieweronline.eu/'
-    const res = await subcontractorLink(base, set.name, issuer, ok.rules, phase)
+    const res = await subcontractorLink(base, set.name, issuer, ok.rules, phase, !own)
     setCopied(false)
     setLink(res.ok ? { ok: true, text: res.url } : { ok: false, text: r('The rule set is too long for a link. Split it by discipline.') })
   }
 
   return (
-    <>
-      {impacts.length > 0 && prev && (
-        <Panel className="p-4">
-          <p className="text-[13px] font-semibold">{r('Effect on {{model}}', { model: model?.name ?? SAMPLE_MODEL_NAME })}</p>
-          <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('Same model, v{{a}} against v{{b}}: who starts or stops failing before you approve.', { a: prev.version, b: cur.version })}</p>
-          {impacts.map(({ id, entity, d }) => (
-            <div key={id} className="mt-3 text-[12.5px]">
-              <p className="font-medium">{entity} · {r('{{a}} fail → {{b}} fail', { a: d.before, b: d.after })}</p>
-              {d.newlyPassing.length > 0 && <p className="text-[var(--warn)]">{r('Stop failing:')} {names(d.newlyPassing)}</p>}
-              {d.newlyFailing.length > 0 && <p className="text-[var(--danger)]">{r('Start failing:')} {names(d.newlyFailing)}</p>}
-              {d.newlyFailing.length + d.newlyPassing.length === 0 && <p className="text-[var(--text-faint)]">{r('No element changes on this model.')}</p>}
-            </div>
-          ))}
-        </Panel>
-      )}
-      <Panel className="p-4">
-        <p className="text-[13px] font-semibold">{r('Give it to your subcontractors')}</p>
+    <Panel className={bare ? '!border-0' : 'p-4'}>
+        {!bare && <p className="text-[13px] font-semibold">{r('Give it to your subcontractors')}</p>}
         <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('A requirements link with the approved version for one status. They check their model free in their browser, without an account. Geometry rules stay here.')}</p>
         {!ok ? <p className="text-[12px] text-[var(--text-faint)] mt-2">{r('Approve a version first.')}</p> : <>
-          <div className="flex flex-col sm:flex-row gap-3 sm:items-end mt-3">
+          <div className={`flex flex-col sm:flex-row gap-3 sm:items-end mt-3 ${bare ? 'sm:justify-between sm:[&_[role=radio]]:h-[34px]' : ''}`}>
             <Field label={r('ISO 19650 status')}><PhasePicker value={phase} onChange={(p) => { setPhase(p); setLink(null) }} /></Field>
             <Primary onClick={() => void make()}>{r('Create link for v{{v}}', { v: ok.version })}</Primary>
           </div>
@@ -155,7 +163,6 @@ export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: st
             ? <div className="flex gap-2 mt-3"><input readOnly aria-label={r('Link')} className={`${inputClass} font-mono text-[12px]`} value={link.text} /><Quiet onClick={() => { void navigator.clipboard?.writeText(link.text); setCopied(true) }}>{copied ? r('Copied') : r('Copy')}</Quiet></div>
             : <p className="text-[12px] mt-2 text-[var(--danger)]">{link.text}</p>)}
         </>}
-      </Panel>
-    </>
+    </Panel>
   )
 }

@@ -1,15 +1,4 @@
 {
-  "batchFolder": {
-    "offer": "{{count}} IFC files at once. Need the whole folder checked in one report?",
-    "action": "Validate folder (Pro)",
-    "title": "Validate a whole folder",
-    "soon": "Coming soon.",
-    "body": "Checking a whole folder of IFC files in one go, with one report, is not available yet. Your files open one by one as usual.",
-    "notifyLabel": "Leave your email and I will tell you once, when it is ready.",
-    "submit": "Notify me",
-    "thanks": "Thanks. I will email you once, when it is ready.",
-    "error": "Could not save it. Try again."
-  },
   "title": "Account",
   "close": "Close",
   "signInIntro": "Sign in to keep a history of your certificates, sync rule profiles across devices and manage API keys. The free validator stays free — no account needed to use it.",
@@ -21,14 +10,16 @@
     "pastDue": "Your last payment failed — Pro stays active for 14 days while you update your card.",
     "benefitHistory": "History of your issued certificates",
     "benefitSync": "Rule profiles synced across devices",
-    "benefitBranding": "Your logo on printable reports",
+    "benefitBranding": "Your logo on the certificates your client verifies",
     "upgrade": "Upgrade to Pro",
     "manage": "Manage subscription",
     "redirecting": "Redirecting…",
     "pastDueTitle": "Your last payment failed",
     "pastDueUntil": "Pro stays active until {{date}}. Update your card to keep it.",
     "pastDueNoDate": "Pro stays active for a few days. Update your card to keep it.",
-    "pastDueCta": "Update card"
+    "pastDueCta": "Update card",
+    "priceLine": "{{m}} / month, or {{y}} / month billed yearly ({{t}} a year)",
+    "yearly": "Pay yearly: {{amount}}"
   },
   "billing": {
     "notYet": "Payments aren't enabled yet — Pro is coming soon.",
@@ -36,9 +27,9 @@
     "waitlistFailed": "We could not save you on the Pro list. Please try again later."
   },
   "reserve": {
-    "title": "Reserve Pro at launch price",
-    "body": "Pro is {{price}} a month. Payments are not open yet — reserve it now and we will write to you when it opens. No card, no commitment.",
-    "cta": "Reserve Pro",
+    "title": "Pro opens soon",
+    "body": "Pro is {{price}} a month. Payments are not open yet. Leave your email on the list and we will write to you when they open. No card, no commitment.",
+    "cta": "Tell me when it opens",
     "sending": "Saving…",
     "done": "You're on the list — I'll write to you when Pro opens.",
     "failed": "Couldn't save it right now. Try again in a moment."
@@ -46,7 +37,7 @@
   "welcomeNew": {
     "title": "Welcome — your account is ready",
     "freeTitle": "What your free account gives you today:",
-    "call": "Book a 15-minute call",
+    "call": "Book a call",
     "dismiss": "Close"
   },
   "keys": {
@@ -142,7 +133,6 @@
     "proofBrowser": "Runs in your browser",
     "proofLocal": "Files stay on your device unless you send them",
     "proofIds": "IDS 1.0 checks",
-    "founder": "Founder price from January 2027: {{pct}} % off the first year on yearly plans.",
     "founderLink": "See plans and prices",
     "hint": "Your account lives behind the Account button in the viewer toolbar.",
     "dashboardLink": "Open your dashboard"
@@ -385,7 +375,7 @@
       "51+": "Over 50"
     },
     "beta": "I want to try it on a real project as soon as it is ready",
-    "call": "I can do a 15-minute video call",
+    "call": "I can do a video call",
     "contactOk": "You can email me about this",
     "privacy": "I keep your answer with your account and email only to understand it and, if you let me, write to you. I never publish or share it.",
     "send": "Send",
@@ -436,7 +426,7 @@
     "updateOne": "“{{feature}}”: {{status}}.",
     "updateMany": "Updates on {{count}} of your requests.",
     "updateCta": "View",
-    "callBook": "I can do a 15-minute video call (you pick a time after sending)",
+    "callBook": "I can do a video call (you pick a time after sending)",
     "updateReply": "Joel replied to your request “{{feature}}”.",
     "mineLinkReply": "Your requests · {{count}} · you have a reply",
     "mineEmpty": "You have not sent any yet.",
@@ -559,14 +549,14 @@
       "free3": "Delivery report and BCF",
       "free4": "Files are not uploaded unless you choose to",
       "perMonth": "{{amount}} / month",
-      "proNote": "Billed yearly · {{amount}} month to month · VAT included",
+      "proNote": "or {{y}} / month billed yearly ({{t}} a year) · VAT included",
       "pro1": "Verifiable certificates with your logo",
       "pro2": "Certificate history saved to your account",
       "pro3": "Projects with every version and its score",
       "pro4": "Client link with password and expiry",
-      "pro5": "Files up to 150 MB checked on EU servers",
+      "pro5": "Server conversion up to 600 MB, 20 a month",
       "perEditor": "{{amount}} / project / month",
-      "teamNote": "Billed yearly · {{amount}} month to month · {{min}} seats included · subcontractors deliver free · VAT included",
+      "teamNote": "or {{y}} billed yearly ({{t}} a year) · {{min}} seats included · subcontractors deliver free · VAT included",
       "team1": "Everything in Pro, for the whole project team",
       "team2": "Shared BCF issues with owners and due dates",
       "team3": "Automatic check on every upload with your company's rules",
@@ -574,7 +564,7 @@
       "cta": "Upgrade to Pro",
       "compare": "Compare all plans",
       "forTeams": "Plans for teams",
-      "call": "Talk for 15 minutes",
+      "call": "Book a call",
       "waitlist": "Payments open soon. Taking you to the waiting list — no commitment."
     },
     "fb": {
@@ -586,8 +576,7 @@
       "title": "Your team",
       "body": "Add or remove editors and download invoices in the billing portal. Reviewers and guests are free.",
       "cta": "Manage seats",
-      "upsell": "Working with {{min}} or more people? Project adds shared BCF issues and a check on every upload.",
-      "upsellCta": "See Project"
+      "upsell": "Working with {{min}} or more people? Project adds shared BCF issues and a check on every upload."
     },
     "billing": {
       "title": "Billing",

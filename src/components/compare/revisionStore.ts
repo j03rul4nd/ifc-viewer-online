@@ -122,6 +122,15 @@ export const useRevisionStore = create<RevisionStore>()((set, get) => ({
   }),
 }))
 
+/** The two files are already known (compare/any): the comparator begins when it opens, as when they are dropped. Taken once. */
+let beginOnOpen = false
+export function giveRevision(before: File, after: File): void {
+  const s = useRevisionStore.getState()
+  s.reset(); s.setSource('own'); s.setSide('a', { files: [before] }); s.setSide('b', { files: [after] })
+  beginOnOpen = true
+}
+export const takeRevision = (): boolean => { const was = beginOnOpen; beginOnOpen = false; return was }
+
 // ── Runner ───────────────────────────────────────────────────────────────────
 
 /** Recompute the diff from the snapshots in memory (tolerance panel, M5). */

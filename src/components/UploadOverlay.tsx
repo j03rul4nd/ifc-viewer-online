@@ -23,13 +23,14 @@ import FederationFileControls from './FederationFileControls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { trackServerProcessingInterest, trackServerProcessingOffered } from '../lib/analytics'
 import { isEmbedded } from '../lib/url-params'
-import { isIfcName, largeConvertEnabled, largeOfferDecision } from '../lib/honey/large-frag'
+import { isIfcName, largeConvertEnabled, largeOfferDecision, sizeBand, type LargeOfferDecision } from '../lib/honey/large-frag'
 import LargeFragOffer from './honey/LargeFragOffer'
 import { SheetGrip } from './mobile/SheetGrip'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import * as Icons from './Icons'
 import Bimo from './mascot/Bimo'
+import DoorSlot, { hasMine } from './open-mine/door'
 import { useIfcUploadFlow }       from '../hooks/useIfcUploadFlow'
 import { UPLOAD_ACCEPT }          from '../lib/loading/scan-entry'
 import type {
@@ -135,18 +136,22 @@ function IdleView({
   const { t } = useTranslation('common')
   const { t: tLanding } = useTranslation('landing')
   const { t: tToolbar } = useTranslation('toolbar')
+  // Who has projects sees their models first; everybody else, the window of always.
+  const [mine] = useState(hasMine)
   return (
     <motion.div key="idle" {...VIEW_MOTION} className="p-5 sm:p-8 min-h-0 overflow-y-auto">
       {/* Header */}
       <div className="flex justify-between items-start mb-4 sm:mb-6">
         <div>
           <h2 className="text-[17px] font-semibold tracking-tight">{t('upload.idle.title')}</h2>
-          <p className="text-[12.5px] text-[var(--text-dim)] mt-1">
+          {!mine && <p className="text-[12.5px] text-[var(--text-dim)] mt-1">
             {t('upload.idle.subtitle')}
-          </p>
+          </p>}
         </div>
         <CloseButton onClose={onClose} />
       </div>
+
+      {mine && <div className="mb-4"><DoorSlot onOpened={onClose} /></div>}
 
       {/* Drop zone — the drag handlers live on the backdrop, so a drop anywhere
           over the dialog counts; this only shows it. */}
@@ -156,7 +161,7 @@ function IdleView({
         tabIndex={0}
         onKeyDown={e => e.key === 'Enter' && openFilePicker()}
         aria-label={t('upload.idle.dropAriaLabel')}
-        className="relative py-8 sm:py-14 px-5 rounded-xl text-center cursor-pointer transition-all overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        className={`relative ${mine ? 'py-5' : 'py-8 sm:py-14'} px-5 rounded-xl text-center cursor-pointer transition-all overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`}
         style={{
           border:     `2px dashed ${isDragging ? 'var(--accent)' : 'var(--border-strong)'}`,
           background: isDragging ? 'color-mix(in srgb, var(--accent) 6%, transparent)' : 'var(--surface-2)',
@@ -166,7 +171,7 @@ function IdleView({
           <div className="absolute inset-0 shimmer pointer-events-none" />
         )}
         {/* Bimo waits for the file and cheers when one is dragged over. */}
-        <Bimo emotion={isDragging ? 'excited' : 'curious'} size={60} className="mx-auto mb-2.5" />
+        {!mine && <Bimo emotion={isDragging ? 'excited' : 'curious'} size={60} className="mx-auto mb-2.5" />}
         <p className="text-[14px] font-medium mb-1">
           {isDragging ? t('upload.idle.releaseToOpen') : t('upload.idle.dropHintMulti')}
         </p>
@@ -365,9 +370,11 @@ function EntryRow({
 function ReviewView({
   state,
   flow,
+  offers,
 }: {
   state: SelectionView
   flow:  Flow
+  offers: boolean
 }) {
   const { t } = useTranslation('common')
   const { entries } = state
@@ -400,6 +407,8 @@ function ReviewView({
   }
   const showLoadAll = multi && !summary.selectionIsAll && summary.allCount > 0
 
+  const large = largeOffer(entries)
+  const tooBig = offers && large.decision === 'offer' && sizeBand(large.file!.size) === '>600'
   const defaultName = suggested ?? t('upload.review.defaultBatchName', { count: Math.max(1, primary.count) })
 
   return (
@@ -427,16 +436,17 @@ function ReviewView({
         >
           <Icons.Warn size={14} className="flex-none mt-px text-[var(--warn)]" />
           <div className="min-w-0">
-            <p className="text-[var(--text)]">{t('upload.large.banner')}</p>
-            {summary.hasVeryLarge && (
+            {/* Over the server's limit the offer says it all, in one short text. */}
+            {!tooBig && <p className="text-[var(--text)]">{t('upload.large.banner')}</p>}
+            {!tooBig && summary.hasVeryLarge && (
               <p className="mt-1 text-[var(--text-dim)]">{t('upload.large.memoryWarning')}</p>
             )}
-            {!isEmbedded() && <LargeOfferSlot entries={entries} veryLarge={summary.hasVeryLarge} />}
+            {offers && <LargeOfferSlot entries={entries} veryLarge={summary.hasVeryLarge} />}
           </div>
         </div>
       )}
       {/* 50–200 MB: no warning banner, but the server conversion is still offered. */}
-      {!summary.hasLarge && !isEmbedded() && (
+      {!summary.hasLarge && offers && (
         <div className="mx-5 sm:mx-6 mt-4 empty:hidden"><LargeOfferSlot entries={entries} veryLarge={false} /></div>
       )}
 
@@ -760,7 +770,7 @@ export default function UploadOverlay(props: UploadOverlayProps) {
 
           {/* REVIEW (and later rounds of preparing) */}
           {(state.id === 'review' || state.id === 'preparing') && showList && (
-            <ReviewView key="review" state={state} flow={flow} />
+            <ReviewView key="review" state={state} flow={flow} offers={props.offers ?? !isEmbedded()} />
           )}
 
           {/* DUPLICATE */}
@@ -784,15 +794,18 @@ export default function UploadOverlay(props: UploadOverlayProps) {
   )
 }
 
+/** The biggest file of the selection, and whether converting it is offered. */
+function largeOffer(entries: readonly { file: File }[]): { file: File | null; decision: LargeOfferDecision } {
+  const file = entries.reduce<File | null>((b, e) => (!b || e.file.size > b.size ? e.file : b), null)
+  return { file, decision: file ? largeOfferDecision({ sizeBytes: file.size, source: 'precheck', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(file.name) }) : 'none' }
+}
+
 /**
  * With cf-jobs configured, the biggest IFC of the selection gets the real
  * server conversion (T-399); without it, the original fake door.
  */
 function LargeOfferSlot({ entries, veryLarge }: { entries: readonly { file: File }[]; veryLarge: boolean }): React.JSX.Element | null {
-  const biggest = entries.reduce<File | null>((b, e) => (!b || e.file.size > b.size ? e.file : b), null)
-  const decision = biggest
-    ? largeOfferDecision({ sizeBytes: biggest.size, source: 'precheck', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(biggest.name) })
-    : 'none'
+  const { file: biggest, decision } = largeOffer(entries)
   if (decision === 'legacy') return veryLarge ? <ServerProcessingDoor entries={entries} /> : null
   if (decision === 'none' || !biggest) return null
   return <div className="mt-1.5"><LargeFragOffer file={biggest} source="precheck" /></div>

@@ -5,7 +5,7 @@
     "measurements_other": "{{count}} measurements",
     "emptyShort": "Nothing measured yet",
     "empty": "Pick a tool above and click on the model. Points snap to vertices, edge midpoints and edges.",
-    "shortcutHint": "M opens this panel · 1–5 switch tools",
+    "shortcutHint": "M opens this panel · 1–6 switch tools",
     "settings": "Units and snapping",
     "close": "Close"
   },
@@ -431,6 +431,8 @@
   "offer": {
     "logo": "Send the next one with your company logo.",
     "cta": "See Project",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "price": "Project, {{price}} a month for your company.",
+    "soon": "Project opens in January."
   }
 }

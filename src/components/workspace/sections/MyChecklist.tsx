@@ -57,10 +57,17 @@ export function useChecklists() {
   return { ...state, setLists, setGoals }
 }
 
-export function openWorkspace(path: string) {
+/** The same place under another address: the way back does not stop at the old one. */
+export function replaceWorkspace(path: string) {
+  history.replaceState(null, '', `${import.meta.env.BASE_URL ?? '/'}workspace/${path}`)
+  dispatchEvent(new PopStateEvent('popstate'))
+  dispatchEvent(new Event('workspace:navigate'))
+}
+/** `instead`: the way back does not stop at the address of before. */
+export function openWorkspace(path: string, instead = false) {
   const url = `${import.meta.env.BASE_URL ?? '/'}workspace/${path}`
   if (typeof history === 'undefined') return
-  history.pushState(null, '', url)
+  history[instead ? 'replaceState' : 'pushState'](null, '', url)
   dispatchEvent(new PopStateEvent('popstate'))
   dispatchEvent(new Event('workspace:navigate'))
 }

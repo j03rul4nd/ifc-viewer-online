@@ -7,6 +7,7 @@
   "home": "Retour à l'accueil",
   "account": "Aller à votre compte",
   "openViewer": "Ouvrir la visionneuse",
+  "openProjects": "Ouvrir vos projets",
   "pricing": "Voir les offres et les prix",
   "retry": "Réessayer",
   "manage": "Gérer la facturation",
@@ -104,7 +105,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Acheter {{plan}}",
     "intro": {
-      "pro": "Pour qui envoie des maquettes : chaque révision vérifiée et chaque rapport à votre nom.",
+      "pro": "Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML.",
       "project": "Pour l'entreprise qui reçoit des maquettes sur un projet : les fournisseurs vérifient vos exigences avant d'envoyer.",
       "report": "Un rapport certifié pour une maquette que vous livrez, payé une fois. Sans abonnement.",
       "api": "Vérifiez des fichiers IFC depuis votre propre logiciel avec l'API."
@@ -119,14 +120,14 @@
       "pack5": "Pack de {{n}}",
       "single": "Un rapport"
     },
-    "seats": "{{n}} utilisateurs et tous vos projets inclus",
+    "seats": "{{n}} utilisateurs et tous vos projets inclus. Les invitations et les rôles arrivent bientôt.",
     "saving": "Douze paiements mensuels feraient {{amount}}.",
     "apiChecks": "{{n}} vérifications par mois incluses, puis {{c}} par vérification.",
     "reportKept": "Chaque rapport est conservé {{n}} mois dans votre compte.",
     "founder": {
       "badge": "Offre fondateur",
+      "notApplied": "L'offre fondateur ne s'applique pas à ce paiement. Le prix est de {{amount}} par an.",
       "firstYear": "{{amount}} la première année, puis {{list}} par an. TVA incluse.",
-      "line": "−{{pct}} % la première année · {{left}} places sur {{total}} · jusqu'au {{date}}",
       "monthlyHint": "Payez à l'année pour l'offre fondateur : −{{pct}} % la première année."
     },
     "company": "Nom de l'entreprise",
@@ -140,11 +141,67 @@
     "companyRequired": "Projet s'achète au nom d'une entreprise : saisissez son nom ci-dessus.",
     "orgsUnavailable": "L'achat pour une entreprise n'est pas encore ouvert. Écrivez-nous et nous le préparerons pour vous.",
     "forbidden": "Seul le propriétaire de l'entreprise peut lui acheter un plan.",
-    "continue": "Continuer vers le paiement",
     "opening": "Ouverture de la page de paiement sécurisée…",
     "signIn": "Se connecter pour continuer",
     "secure": "Vous payez sur la page sécurisée de Stripe. Résiliable à tout moment depuis votre compte ; le plan reste actif jusqu'à la fin de la période payée.",
     "secureOnce": "Vous payez une fois sur la page sécurisée de Stripe. La facture arrive par e-mail.",
-    "questions": "Des questions avant d'acheter ? Écrivez à"
+    "questions": "Des questions avant d'acheter ? Écrivez à",
+    "pay": "Acheter et payer",
+    "renews": {"month": "Renouvellement chaque mois pour {{amount}}, jusqu'à résiliation.", "year": "Renouvellement chaque année pour {{amount}}, jusqu'à résiliation.", "auto": "Renouvellement automatique à chaque période, jusqu'à résiliation."},
+    "withdraw": "Si vous achetez en tant que consommateur, vous avez 14 jours pour vous rétracter, sans donner de motif.",
+    "limits": {
+      "soon": " (bientôt)",
+      "pro": "Fichiers IFC jusqu’à {{max}} Mo convertis sur nos serveurs{{soon}} : {{month}} par mois. Vous pouvez envoyer des fichiers jusqu’à {{day}} fois par jour, envois annulés compris, et en téléverser {{uploads}} à la fois. Les résultats sont conservés {{days}} jours et peuvent occuper jusqu’à {{gb}} Go au total. Si vous atteignez la limite du jour ou du mois, vous pourrez envoyer de nouveau dès le jour ou le mois suivant. Si l’espace est plein, vous pouvez supprimer d’anciens résultats à tout moment dans Mes livrables.",
+      "project": "Fichiers IFC jusqu’à {{max}} Mo convertis sur nos serveurs{{soon}} : {{month}} par mois pour toute l’entreprise. À vous tous, vous pouvez envoyer des fichiers jusqu’à {{day}} fois par jour, envois annulés compris, et en téléverser {{uploads}} à la fois. Les résultats sont conservés {{days}} jours et peuvent occuper jusqu’à {{gb}} Go au total. Si vous atteignez la limite du jour ou du mois, vous pourrez envoyer de nouveau dès le jour ou le mois suivant. Si l’espace est plein, chacun peut supprimer ses anciens résultats à tout moment dans Mes livrables."
+    },
+    "haveAccount": "J'ai déjà un compte",
+    "guestHint": "Pas besoin de compte pour payer : vous le créez ensuite, en une minute.",
+    "notOpened": "La page de paiement ne s'est pas ouverte. Rien n'a été débité : réessayez avec le bouton ci-dessous.",
+    "perMonth": "{{amount}} par mois, en facturation annuelle.",
+    "guestLimit": "Trop de paiements sans compte depuis cette connexion aujourd'hui. Connectez-vous et vous pourrez payer tout de suite.",
+    "pending": {
+      "title": "Vous avez un paiement à terminer",
+      "body": "Vous avez commencé un paiement pour ce plan et il n'est pas terminé. Terminez celui-ci : aucun autre ne sera ouvert.",
+      "cta": "Terminer le paiement",
+      "opened": "Le paiement s'est ouvert dans un nouvel onglet. Une fois le paiement fait, revenez ici.",
+      "blocked": "Votre navigateur n'a pas ouvert le nouvel onglet. Ouvrez le paiement avec ce lien et revenez ici une fois le paiement fait.",
+      "paid": "J'ai payé",
+      "notYet": "Nous ne voyons pas encore le paiement. Réessayez dans un instant : inutile de payer deux fois."
+    },
+    "processing": {
+      "title": "Votre paiement est en cours de confirmation",
+      "body": "Une carte prend quelques minutes et un prélèvement bancaire quelques jours. Inutile de payer à nouveau."
+    },
+    "support": {
+      "title": "Nous n'avons pas pu finaliser l'achat",
+      "body": "Écrivez-nous et nous réglerons cela :"
+    },
+    "bought": {
+      "title": "Vous avez déjà payé Pro",
+      "body": "Ce navigateur a un paiement Pro qui n'est pas encore rattaché à un compte. Activez-le : il n'y a rien de plus à payer.",
+      "activate": "Activer mon achat",
+      "maybe": "Vous avez déjà payé ? Activer mon achat"
+    },
+    "otherTab": "Un autre onglet ouvre déjà la page de paiement. Continuez là-bas ou réessayez dans un instant."
+  },
+  "guest": {
+    "checkingBody": "Cela prend en général quelques secondes.",
+    "slowTitle": "La confirmation du paiement n'est pas encore arrivée",
+    "slowBody": "Si vous venez de payer, rien n'est perdu : la confirmation peut prendre une minute ou deux. Vérifiez à nouveau ou utilisez le lien que nous envoyons à l'adresse e-mail du paiement.",
+    "receivedTitle": "Paiement reçu. Plus qu'une étape",
+    "receivedBody": "Vous avez payé avec {{email}}. Créez votre compte ou connectez-vous avec cette adresse et Pro s'active.",
+    "receivedBodyLink": "Créez votre compte ou connectez-vous et Pro s'active.",
+    "cta": "Créer un compte ou se connecter",
+    "claimingTitle": "Activation de Pro…",
+    "differentTitle": "Vous avez payé avec une autre adresse",
+    "differentBody": "Vous êtes connecté avec {{account}} et le paiement a été fait avec {{email}}. Pour avoir Pro sur ce compte, ouvrez dans ce navigateur le lien envoyé à cette autre adresse. Ou connectez-vous avec elle.",
+    "switch": "Utiliser un autre compte",
+    "claimedTitle": "Cet achat est déjà sur un compte",
+    "claimedBody": "Connectez-vous avec le compte auquel vous l'avez ajouté : Pro y est actif. Si vous ne savez pas lequel, écrivez-nous.",
+    "conflictTitle": "Ce compte avait déjà un abonnement",
+    "conflictBody": "Celui que vous aviez reste inchangé et le nouveau paiement n'y a pas été ajouté. Écrivez-nous et nous rembourserons le nouveau.",
+    "failedTitle": "Impossible d'activer Pro pour le moment",
+    "failedBody": "Votre paiement est en sécurité et rien n'a changé. Réessayez dans un instant.",
+    "write": "Écrivez-nous"
   }
 }

@@ -176,7 +176,7 @@ export function Thread({ mx, reply, clientName, lang }: { mx: Mx; reply: Reply; 
   return (
     <div className="mt-2 rounded-[8px] border border-[var(--border)] p-2.5">
       <ol className="flex flex-col gap-2">{posts.map((p) => (
-        <li key={p.id} className={`max-w-[85%] rounded-[8px] px-2.5 py-1.5 text-[12.5px] ${p.fromClient ? 'bg-[var(--surface-2)]' : 'self-end bg-[var(--accent)]/15'}`}>
+        <li key={p.id} className={`max-w-[85%] rounded-[8px] px-2.5 py-1.5 text-[12.5px] ${p.fromClient ? 'bg-[var(--chosen,var(--surface-2))]' : 'self-end bg-[var(--accent)]/15'}`}>
           <p className="text-[12px] text-[var(--text-faint)]">{p.author} · {new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(p.at))}</p>
           <p>{mx(p.text)}</p>
         </li>

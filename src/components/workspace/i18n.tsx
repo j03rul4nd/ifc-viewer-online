@@ -10,6 +10,7 @@
 import { Fragment, useCallback, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from 'i18next'
+import { hasTurn, own } from '../../lib/workspace/theirs/words'
 
 export const WS_NS = 'workspace'
 
@@ -22,7 +23,15 @@ export type Tx = (text: string, vars?: Record<string, unknown>) => string
 type LooseT = (key: string, options: Record<string, unknown>) => string
 
 export const wsT: Tx = (text, vars) =>
-  i18n.isInitialized ? (i18n.t as unknown as LooseT)(text, { ...OPTS, ...vars }) : interpolate(text, vars)
+  i18n.isInitialized ? put(i18n.t as unknown as LooseT, text, vars) : interpolate(own('en', text, text), vars)
+
+/** With words of the company, they go in before the values: a name that somebody wrote is never changed. */
+function put(t: LooseT, text: string, vars?: Record<string, unknown>): string {
+  if (!hasTurn()) return t(text, { ...OPTS, ...vars })
+  const { count, context, defaultValue } = vars ?? {}
+  const raw = t(text, { ...OPTS, ...(count === undefined ? {} : { count }), ...(context === undefined ? {} : { context }), ...(defaultValue === undefined ? {} : { defaultValue }), skipInterpolation: true })
+  return interpolate(own(i18n.resolvedLanguage ?? i18n.language ?? 'en', text, raw), vars)
+}
 
 function interpolate(text: string, vars?: Record<string, unknown>): string {
   return vars ? text.replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars[k] ?? '')) : text
@@ -42,7 +51,7 @@ export function useTxMaybe(): (text: string) => string {
 export function useTx(): Tx {
   const { t } = useTranslation(WS_NS as never)
   // Without an initialised i18next (tests, server render) still fill in the values.
-  return useCallback<Tx>((text, vars) => (i18n.isInitialized ? (t as unknown as LooseT)(text, { ...OPTS, ...vars }) : interpolate(text, vars)), [t])
+  return useCallback<Tx>((text, vars) => (i18n.isInitialized ? put(t as unknown as LooseT, text, vars) : interpolate(own('en', text, text), vars)), [t])
 }
 
 /** The language numbers and money are formatted in. */

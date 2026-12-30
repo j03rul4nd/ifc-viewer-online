@@ -2,7 +2,7 @@
 // Sun on each roof, by GUID, with and without the far terrain (DEM horizon).
 // Per roof: its upward faces grouped into planes (normal in east/north/up,
 // area). Hourly over a year: sun position (NOAA), irradiance from the site's
-// typical sky (ERA5 monthly-hourly means) when cached, else Ineichen–Perez
+// typical sky (NASA POWER monthly-hourly means) when cached, else Ineichen–Perez
 // clear sky; beam × cos θ where the sun is above the plane and — "with
 // terrain" — above the DEM horizon; isotropic diffuse × (1 + cos β)/2, times
 // the horizon's sky view "with terrain". No building or neighbour shading:
@@ -43,7 +43,7 @@ export interface RoofSun {
 
 export interface RoofSunResult {
   roofs: RoofSun[]
-  sky: 'era5-typical' | 'clear-sky'
+  sky: 'observed-typical' | 'clear-sky'
   method: string
   limitations: string[]
 }
@@ -92,10 +92,10 @@ export function roofSun(roofs: RoofInput[], mask: Pick<HorizonMask, 'stepDeg' | 
       sunHoursOpen: Math.round(a.hO), sunHoursTerrain: Math.round(a.hT), kWhM2Open: r1(a.whO / 1000), kWhM2Terrain: r1(a.whT / 1000),
     }
   })
-  const skyText = sky ? 'typical sky (ERA5 monthly-hourly means)' : 'Ineichen–Perez clear sky, Linke 3'
+  const skyText = sky ? 'typical sky (NASA POWER monthly-hourly means)' : 'Ineichen–Perez clear sky, Linke 3'
   return {
     roofs: out,
-    sky: sky ? 'era5-typical' : 'clear-sky',
+    sky: sky ? 'observed-typical' : 'clear-sky',
     method: `Per-roof planes from IFC geometry; hourly sun positions ${year}; ${skyText}; DEM horizon blocks the beam and scales the isotropic diffuse by its sky view`,
     limitations: [
       'No shading by the building itself or by neighbouring buildings',

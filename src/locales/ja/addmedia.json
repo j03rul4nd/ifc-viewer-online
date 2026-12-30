@@ -13,7 +13,7 @@
     "ifc": "IFCモデル"
   },
   "hints": {
-    "photo": "写真、ファイル、カメラから。iPhoneのHEICも使えます。",
+    "photo": "写真、ファイル、カメラから。iPhoneの写真も使えます。",
     "video": "MP4またはiPhoneのMOV。シーン内のスクリーンで再生します。",
     "drone": "ドローンの.SRTファイルも追加すると、飛行を地図上に配置します。",
     "pointcloud": "レーザースキャン：E57、LAS、LAZ、COPC、PLY。",
@@ -27,7 +27,6 @@
   },
   "problem": {
     "title": "別の形式が必要なファイルがあります",
-    "heic-unsupported": "{{file}}：このブラウザはiPhoneのHEIC写真を表示できません。iPhoneではSafariで開けます。それ以外ではJPEGで書き出してください（写真 → 共有 → オプション → 互換性優先）。",
     "hevc-maybe": "{{file}}：iPhoneのMOVは多くがHEVCで、Safariでのみ再生できます。黒いままなら、カメラ → フォーマット → 互換性優先にするか、MP4で書き出してください。"
   },
   "drone": {

@@ -25,6 +25,7 @@ import { generateIfcGuid } from '../lib/diffStore'
 import type { SpatialNode } from '../types'
 import { orderTreesByGroups, withGroupRows, type GroupHeaderRow } from '../lib/tree-groups'
 import { useModelGroups } from '../hooks/useModelGroups'
+import { ModelScore } from './ModelScore'
 import { isSelectableRow, pickRow, type PickModifiers, type SelectableRow } from '../lib/tree-selection'
 
 // ── Imperative handle ─────────────────────────────────────────────────────────
@@ -1118,6 +1119,7 @@ function ModelHeaderRow({
       >
         {flat.fileName}
       </span>
+      <ModelScore modelId={flat.modelId} fileName={flat.fileName} />
       <span className="text-[10px] text-[var(--text-faint)] font-mono bg-[var(--surface-2)] px-1.5 py-0.5 rounded-md shrink-0">
         {flat.nodeCount}
       </span>

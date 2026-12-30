@@ -21,6 +21,14 @@ describe('hasFarCoordinatesInChunks', () => {
     'no unit': HEAD + utm,
     'no statement end': 'IFCCARTESIANPOINT((9999999.,1.',
     empty: '',
+    'a point list longer than the pieces': `${HEAD}${metre}#5=IFCCARTESIANPOINTLIST3D((${'(1.,2.,3.),'.repeat(12)}(431000.,4582000.,0.)));\n`,
+    'cut inside a number': `${HEAD}${metre}#5=IFCCARTESIANPOINT((431000`,
+    'only the token': `${HEAD}${metre}#5=IFCCARTESIANPOINT`,
+    'half a token, then a whole one': `${HEAD}${metre}IFCCARTESIANPOIFCCARTESIANPOINT((431000.,0.));\n`,
+    'a number longer than 32 characters': `${HEAD}${metre}#5=IFCCARTESIANPOINT((0.${'0'.repeat(45)}1234567,431000.));\n`,
+    'exponents and signs': `${HEAD}${metre}#5=IFCCARTESIANPOINT((1.5E+2,-4.31E5,0.));\n`,
+    'a big number outside a point': `${HEAD}${metre}#5=IFCREAL(999999999.);\n${near}`,
+    'a long unit line': `${HEAD}#1=IFCSIUNIT(*,${' '.repeat(300)}.LENGTHUNIT.,.MILLI.,.METRE.);\n#5=IFCCARTESIANPOINT((431000.,0.,0.));\n`,
   }
   for (const [name, text] of Object.entries(files)) {
     it(`gives the whole-file answer wherever the pieces are cut: ${name}`, () => {

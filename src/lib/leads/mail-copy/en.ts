@@ -141,7 +141,7 @@ const en: LangPack = {
       subject: 'You are in. Here is what it remembers.',
       pre: 'What your account does today, honestly, and where to start.',
       open: [
-        'Thanks for signing in and reserving Pro. You are one of the first, and I mean that literally.',
+        'Thanks for signing in and joining the Pro list. You are one of the first, and I mean that literally.',
         'Let me be straight about what the account does today, because most welcome emails are not.',
         'It keeps what you choose to keep: rule profiles and certificates. And each project now has its Health Score history in your account, so it follows you to any device. The history keeps only the scores; your files are not uploaded unless you choose to.',
       ],
@@ -150,12 +150,12 @@ const en: LangPack = {
       steps: [
         { lead: 'Get your baseline.', text: 'Open a model, let the validator finish and note the Health Score.', link: { label: 'Validate a model', path: '/' } },
         { lead: 'Write your rules once.', text: 'A package (IDS, minimum score, file name) for your next delivery.', link: { label: 'Set the package', path: '/delivery' } },
-        { lead: 'Or let us look together.', text: '15 minutes, your real model, my screen.', link: { label: 'Book a call', path: '/call' } },
+        { lead: 'Or let us look together.', text: 'Your real model, my screen.', link: { label: 'Book a call', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'An IFC open in the viewer with its Health Score', caption: 'Your first score is not good or bad. It is the line you improve from.' },
       close: [
         'Everything above runs in your browser. Your files are not uploaded unless you choose to.',
-        'Pro is reserved for you; payments are not open. I will write once when they are[[founder:, with the founder terms]]. Nothing else until then.',
+        'Payments for Pro are not open yet. I will write once when they are[[founder:, with the founder terms]]. Nothing else until then.',
       ],
       ps: 'P.S. What do you check models for? Reply with one line and I will tell you what I would set up first.',
     },

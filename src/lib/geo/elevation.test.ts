@@ -54,7 +54,7 @@ describe('one height where the deepest zoom does not exist', () => {
     const asked: string[] = []
     vi.stubGlobal('fetch', async (url: string) => {
       asked.push(url.replace('https://tiles.mapterhorn.com/', '').split('/')[0])
-      return asked.length === 1 ? new Response(null, { status: 404 }) : new Response(new Blob([new Uint8Array(4)]))
+      return asked.length === 1 ? new Response(null, { status: 404 }) : new Response(new Uint8Array(4))
     })
     vi.stubGlobal('createImageBitmap', async () => ({ width: 512, height: 512, close() {} }))
     // Terrarium for -0.5 m: 32767.5 = 127, 255, 128.

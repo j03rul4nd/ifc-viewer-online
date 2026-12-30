@@ -19,6 +19,7 @@ const ALLOW = [
   /^src\/lib\/pointcloud\//,
   /^src\/lib\/solar\//,
   /^src\/lib\/capture\//, // canvases drawn into exported clips/images (content)
+  /^src\/components\/workspace\/sections\/site\/print\.ts$/, // the plan on white paper
   /^src\/lib\/ids\/ids-report\.ts$/,
   /^src\/lib\/delivery-report\.ts$/,
   /^src\/lib\/clash\/(export|trend)\.ts$/,
@@ -87,7 +88,8 @@ export function scanText(text, isCss) {
     if (line.includes(ESCAPE) || (i > 0 && lines[i - 1].includes(ESCAPE))) return
     for (const re of PATTERNS) {
       re.lastIndex = 0
-      for (const m of line.matchAll(re)) hits.push({ line: i + 1, text: m[0], src: line.trim().slice(0, 120) })
+      // "issue #1087" is the number of an issue, not a colour.
+      for (const m of line.replace(/\b(issue|PR) #\d+/gi, '$1').matchAll(re)) hits.push({ line: i + 1, text: m[0], src: line.trim().slice(0, 120) })
     }
   })
   return hits

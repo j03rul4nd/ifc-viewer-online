@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import { page } from '../page'
 import type { SectionProps } from '../registry'
-import { Banner, Field, Head, Panel, Quiet, SectionLabel, fmtInt, inputClass } from '../ui'
+import { Banner, Field, Head, Panel, Quiet, SectionLabel, Skeleton, fmtInt, inputClass } from '../ui'
+import { useTellSource } from '../Connected'
 import { SoonBanner } from '../Soon'
 import { useAccess, valueOf } from '../roles'
 import { paidApi, type ApiValue } from '../../../lib/cloud/paid-client'
-import { usePaidQuery } from '../../../hooks/usePaidQuery'
+import { usePaidLive, usePaidQuery } from '../../../hooks/usePaidQuery'
 import { useTx, wsLocale } from '../i18n'
 import { planMonthlyEur } from '../gain'
 import { activity, monthsOfCost } from '../../../lib/workspace/projects/model'
-import { useProjects } from '../../../lib/workspace/projects/store'
+import { useOwnProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
+import { useRoundOn } from './round/on'
+
+const ValuePage = page(() => import('./round/ValuePage'))
 
 const MONTHS = 3
 const MEASURED = { runs: 96, runMinutes: 1860, rejected: 22, delivered: 61, blocked: 7, closed: 148, medianDays: 4.2 }
@@ -17,15 +22,22 @@ const monthsAgo = (n: number): string => { const d = new Date(); d.setMonth(d.ge
 const eur = (n: number): string => `${fmtInt(n)} €`
 
 /** For whoever signs the renewal: what was measured, what was assumed, and what is left once it is paid for. */
-export default function Value(_: SectionProps) {
+export default function Value(props: SectionProps) {
+  const on = useRoundOn(), live = usePaidLive()
+  // No money with a company behind it either: how much an hour is worth there, nobody here knows.
+  return on && (live || !!props.data.local) ? <Suspense fallback={<Skeleton rows={4} />}><ValuePage shared={live} /></Suspense> : <Estimate />
+}
+
+function Estimate() {
   const tx = useTx()
   const j = useJ()
   const { can } = useAccess()
   const edit = can('automations.manage')
   const q = usePaidQuery<ApiValue | null>(() => paidApi.value(MONTHS), null)
   const real = q.source === 'live' ? q.data : null
+  useTellSource(q.source, q.error)
   // Not connected, but with projects of their own: count those, never the sample.
-  const projects = useProjects()
+  const projects = useOwnProjects()
   const counted = useMemo(() => activity(projects, monthsAgo(MONTHS)), [projects])
   const own = q.source !== 'live' && q.source !== 'loading' && projects.some((p) => p.deliveries.length > 0) ? counted : null
   // Nobody pays for months before they started.

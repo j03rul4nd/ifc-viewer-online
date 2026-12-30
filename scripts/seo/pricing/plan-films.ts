@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { PRODUCT_FILMS, type FilmId } from '../../../src/lib/videos/product-films'
 import { SOON, isNewScreen } from '../../../src/lib/videos/videos-page'
+import { WORKSPACE_READY } from '../workspace-ready'
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
 
 export type FilmPlan = 'report' | 'pro' | 'project'
@@ -31,7 +32,7 @@ export function filmFigure(root: string, lang: PricingLang, plan: FilmPlan, cls 
   const f = planFilm(root, lang, plan)
   if (!f) return ''
   const tall = f.tall ? ` data-tall="${f.tall}" data-tall-poster="${f.tallPoster}"` : ''
-  return `<figure class="frame ${cls}${isNewScreen(f.id) ? ' t45' : ''}"><video class="film" controls playsinline preload="none" width="1920" height="1080" poster="${f.poster}" src="${f.src}"${tall} aria-label="${esc(f.title)}"></video><figcaption><strong>${esc(f.title)}</strong> ${esc(f.line)}${isNewScreen(f.id) ? ` <span>${esc(SOON[lang])}</span>` : ''}</figcaption></figure>`
+  return `<figure class="frame ${cls}${isNewScreen(f.id) ? ' t45' : ''}"><video class="film" controls playsinline preload="none" width="1920" height="1080" poster="${f.poster}" src="${f.src}"${tall} aria-label="${esc(f.title)}"></video><figcaption><strong>${esc(f.title)}</strong> ${esc(f.line)}${isNewScreen(f.id) && !WORKSPACE_READY ? ` <span>${esc(SOON[lang])}</span>` : ''}</figcaption></figure>`
 }
 
 export const FILM_H: Record<PricingLang, string> = {
@@ -51,7 +52,7 @@ export function doorFigure(root: string, lang: PricingLang): string {
   if (![DOOR.loop, DOOR.poster, DOOR.tall, DOOR.tallPoster, `${at}.mp4`, `${at}-vertical.mp4`].every(has)) return ''
   const { title, line } = PRODUCT_FILMS['film-door'][lang]
   return `
-    <figure class="wrap door"><div class="door-in"><video muted loop playsinline preload="none" width="1920" height="1080" poster="${DOOR.poster}" data-clip data-wide="${DOOR.loop}" data-tall="${DOOR.tall}" data-tall-poster="${DOOR.tallPoster}" data-film="${at}.mp4" data-film-tall="${at}-vertical.mp4" aria-label="${esc(title)}. ${esc(line)}"></video><button type="button" class="door-play" data-cta="door_film"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>${esc(PLAY[lang])}</button></div><figcaption>${esc(line)} <span>${esc(SOON[lang])}</span></figcaption></figure>`
+    <figure class="wrap door"><div class="door-in"><video muted loop playsinline preload="none" width="1920" height="1080" poster="${DOOR.poster}" data-clip data-wide="${DOOR.loop}" data-tall="${DOOR.tall}" data-tall-poster="${DOOR.tallPoster}" data-film="${at}.mp4" data-film-tall="${at}-vertical.mp4" aria-label="${esc(title)}. ${esc(line)}"></video><button type="button" class="door-play" data-cta="door_film"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10.4-6.4a.8.8 0 0 0 0-1.4L9.2 4.9A.8.8 0 0 0 8 5.6z"/></svg>${esc(PLAY[lang])}</button></div><figcaption>${esc(line)}${WORKSPACE_READY ? '' : ` <span>${esc(SOON[lang])}</span>`}</figcaption></figure>`
 }
 /** Before the script that starts the loops: pressing puts the film where the loop was. */
 export const DOOR_SCRIPT = `(function(){var b=document.querySelector('.door-play');if(!b)return;b.addEventListener('click',function(){var v=b.parentNode.querySelector('video'),t=matchMedia('(max-width:600px)').matches;v.dataset.done='1';v.removeAttribute('data-clip');v.muted=false;v.loop=false;v.controls=true;v.src=v.getAttribute(t?'data-film-tall':'data-film');b.remove();v.focus();var p=v.play();if(p&&p.catch)p.catch(function(){})})})();`
