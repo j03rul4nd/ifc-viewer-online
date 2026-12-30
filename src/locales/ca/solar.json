@@ -94,11 +94,11 @@
     "locationLine": "{{lat}}, {{lon}} · {{tz}}",
     "climate": {
       "title": "Clima del lloc",
-      "consent": "Carrega el temps observat en aquest lloc des d’Open-Meteo (ERA5): 10 anys de normals diàries i 5 anys de radiació i temperatura de l’aire hora a hora, que es guarden en aquest dispositiu per a la pròxima visita. Només s’envien les coordenades, arrodonides a ~1 km.",
+      "consent": "Carrega el temps observat en aquest lloc des de NASA POWER: 10 anys de normals diàries i 5 anys de radiació i temperatura de l’aire hora a hora, que es guarden en aquest dispositiu per a la pròxima visita. Només s’envien les coordenades, arrodonides a ~1 km.",
       "load": "Carrega el clima",
       "loading": "S’està carregant el clima…",
       "error": "No s’ha pogut carregar el clima: {{message}}",
-      "source": "ERA5 via Open-Meteo, {{from}}–{{to}}",
+      "source": "NASA POWER, {{from}}–{{to}}",
       "hot": "Estació càlida",
       "cold": "Estació freda",
       "none": "cap",
@@ -113,12 +113,12 @@
       "fileHint": "Un any EPW (CWEC, TMYx, IWEC; climate.onebuilding.org en té un per a gairebé totes les estacions meteorològiques) es llegeix en aquest dispositiu i no es puja mai.",
       "reading": "S’està llegint el fitxer climàtic…",
       "sourceEpw": "Fitxer climàtic {{file}} · {{station}} · {{years}}",
-      "hourlyEra5": "Hora a hora: ERA5 {{years}}",
+      "hourlyObserved": "Hora a hora: NASA POWER {{years}}",
       "loadHours": "Carrega les hores reals",
-      "loadHoursHint": "En aquest dispositiu només hi ha hores típiques (una mitjana per mes i hora). Carrega les reals perquè el sol de cada hora es creui amb l’aire d’aquella mateixa hora: una sola petició a Open-Meteo, i només s’envien les coordenades arrodonides.",
+      "loadHoursHint": "En aquest dispositiu només hi ha hores típiques (una mitjana per mes i hora). Carrega les reals perquè el sol de cada hora es creui amb l’aire d’aquella mateixa hora: una sola petició a NASA POWER, i només s’envien les coordenades arrodonides.",
       "hoursError": "No s’han pogut carregar les hores reals: {{message}}",
       "epwActive": "Fitxer climàtic en ús: {{station}} ({{file}}).",
-      "backToEra5": "Torna a ERA5",
+      "backToObserved": "Torna a NASA POWER",
       "anotherFile": "Un altre fitxer"
     },
     "period": {
@@ -220,7 +220,7 @@
       "exportCsv": "Exporta CSV",
       "frame": "Mostra en 3D"
     },
-    "disclaimer": "Sol amb l’algorisme NOAA/SPA; cel amb els mesuraments ERA5 si s’han carregat (si no, cel serè ajustat a la claredat mesurada); difusa Hay–Davies ponderada pel cel que cada punt veu de debò. Serveix per prendre decisions de disseny; no és un certificat energètic.",
+    "disclaimer": "Sol amb l’algorisme NOAA/SPA; cel amb els mesuraments NASA POWER si s’han carregat (si no, cel serè ajustat a la claredat mesurada); difusa Hay–Davies ponderada pel cel que cada punt veu de debò. Serveix per prendre decisions de disseny; no és un certificat energètic.",
     "metricHint": {
       "sunHours": "Hores en què el sol és visible des de cada punt (cel serè): el que compta l’EN 17037",
       "probableSun": "Hores de sol que es poden esperar, amb la probabilitat de sol mesurada al lloc a cada hora",
@@ -230,7 +230,7 @@
     },
     "sky": {
       "label": "Cel",
-      "measured": "Mesurat (ERA5 o un fitxer climàtic)",
+      "measured": "Mesurat (NASA POWER o un fitxer climàtic)",
       "clearness": "Cel serè × claredat mensual",
       "clear": "Cel serè",
       "fallback": "Encara no està carregat: es fa servir {{model}}. Carrega el clima o un fitxer climàtic per tenir el cel mesurat.",
@@ -278,9 +278,9 @@
       "preset18": "Valor per defecte de SOLARCHVISION-BIM",
       "preset21": "Llibre de la TU Berlin: la temperatura base requerida",
       "custom": "Temperatura base, °C (de −10 a 40)",
-      "tempEra5": "Temperatura de l’aire: ERA5, hora a hora, {{years}}.",
+      "tempObserved": "Temperatura de l’aire: NASA POWER, hora a hora, {{years}}.",
       "tempEpw": "Temperatura de l’aire: {{station}}, hora a hora (fitxer climàtic).",
-      "tempTypical": "Temperatura de l’aire: mitjanes d’hores típiques, ERA5 {{years}}. Carrega les hores reals per aparellar el sol de cada hora amb el seu propi aire.",
+      "tempTypical": "Temperatura de l’aire: mitjanes d’hores típiques, NASA POWER {{years}}. Carrega les hores reals per aparellar el sol de cada hora amb el seu propi aire.",
       "tempNone": "Encara no hi ha temperatura de l’aire: carrega el clima o un fitxer climàtic. Fins aleshores el mapa passiu es queda en gris.",
       "explain": "El sol de cada hora sobre una superfície es pondera per la diferència entre la temperatura base i l’aire exterior: sol × (base − °C exterior). El blau és sol que arriba quan fa fred: deixa’l entrar. El vermell és sol que arriba quan fa calor: fes-hi ombra. Bloquejar el sol no desitjat compta com a benefici, i bloquejar el desitjat, com a perjudici. La puntuació és l’efecte net, escalat segons com de descompensat està: (benefici − perjudici) × |benefici − perjudici| ÷ (benefici + perjudici).",
       "credit": "Mètode: Mojtaba Samimi, SOLARCHVISION — Intelligent Design using Solar-Climatic Vision (TU Berlin, 2014). Reimplementat aquí; les xifres no coincidiran amb les de SOLARCHVISION-BIM.",
@@ -299,7 +299,7 @@
     "link": {
       "title": "Aquest enllaç executa una anàlisi solar",
       "what": "{{metric}} · {{period}} · a {{place}}",
-      "needs": "Necessita el clima del lloc: ERA5 hora a hora des d’Open-Meteo; només s’envien les coordenades arrodonides.",
+      "needs": "Necessita el clima del lloc: NASA POWER, hora a hora; només s’envien les coordenades arrodonides.",
       "run": "Carrega el clima i calcula",
       "later": "Ara no"
     },
@@ -442,7 +442,7 @@
     "co2Saved": "CO₂ evitat l’any",
     "monthly": "Producció per mes",
     "note": "Files a les cobertes planes separades perquè el sol de migdia d’hivern les salvi. Producció = irradiació sobre els mòduls × eficiència × performance ratio (inversor, temperatura, brutícia, cablatge). És una estimació d’avantprojecte, no un pressupost d’instal·lador.",
-    "clearSky": "Cel serè: sense el clima mesurat la producció surt un 10–20 % alta. Carrega el clima a dalt per fer servir el cel real (ERA5)."
+    "clearSky": "Cel serè: sense el clima mesurat la producció surt un 10–20 % alta. Carrega el clima a dalt per fer servir el cel real (NASA POWER)."
   },
   "report": {
     "section": "Informe",
@@ -493,7 +493,7 @@
       },
       "sky": {
         "title": "Cel",
-        "body": "Mesurat: reanàlisi ERA5 (Copernicus / ECMWF) a través d’Open-Meteo: 5 anys de radiació directa, difusa i global i d’hores de sol, hora a hora, i 10 anys de clima diari. Sense aquestes dades: cel serè d’Ineichen–Perez, repartit amb Erbs a partir de la claredat mensual mesurada."
+        "body": "Mesurat: NASA POWER (aire de MERRA-2, radiació per satèl·lit de CERES): 5 anys de radiació directa, difusa i global i d’hores de sol, hora a hora, i 10 anys de clima diari. Sense aquestes dades: cel serè d’Ineichen–Perez, repartit amb Erbs a partir de la claredat mensual mesurada."
       },
       "surface": {
         "title": "Sobre cada superfície",
@@ -576,7 +576,7 @@
       "compare": "Variant respecte a «{{a}}»",
       "compareNote": "{{metric}}: millor en el {{better}} de les finestres, pitjor en el {{worse}}.",
       "onlyMaps": "Només s’han calculat mapes: executa les comprovacions per tenir veredictes.",
-      "noClimate": "No s’ha carregat el clima mesurat del lloc: els resultats fan servir cel serè (més assolellat que la realitat). Carrega’l per tenir xifres basades en ERA5.",
+      "noClimate": "No s’ha carregat el clima mesurat del lloc: els resultats fan servir cel serè (més assolellat que la realitat). Carrega’l per tenir xifres basades en NASA POWER.",
       "opt": "Millor protecció: {{design}}",
       "optNote": "ASE des del {{from}} % sense protecció; conserva un DA300 del {{da}} %."
     },
@@ -660,7 +660,7 @@
     "annualSky": "S’estan mirant les 145 zones de cel… {{pct}} %",
     "annualHours": "Hora a hora… {{pct}} %",
     "annualHint": "Basat en el clima: cada hora típica de l’any (12 mesos × 24 h) amb el cel del lloc, sol inclòs. EN 17037 per il·luminància horària, sDA300/50 % i ASE1000,250 h (LEED v4 / IES LM-83).",
-    "annualClearSky": "Sense cel mesurat: es fa servir cel serè × claredat mensual. Carrega el clima per tenir les hores ERA5; els resultats anuals en depenen.",
+    "annualClearSky": "Sense cel mesurat: es fa servir cel serè × claredat mensual. Carrega el clima per tenir les hores NASA POWER; els resultats anuals en depenen.",
     "annualSummary": "{{ok}} de {{n}} estances compleixen l’EN 17037 per hores · {{leed}} compleixen LEED (sDA ≥ 55 %, ASE ≤ 10 %); {{points}} punts cada {{spacing}} m",
     "daHint": "Autonomia de llum natural: part mitjana de les hores de llum amb ≥ 300 lx",
     "sdaHint": "sDA300/50 %: part de l’estança amb ≥ 300 lx la meitat de les hores ocupades (8–18 h); LEED demana ≥ 55 %",
@@ -696,7 +696,7 @@
     }
   },
   "workspace": {
-    "climateOk": "Clima ERA5 {{from}}–{{to}}",
+    "climateOk": "Clima NASA POWER {{from}}–{{to}}",
     "climateOkHint": "Cel i estacions mesurats al lloc",
     "climateMissing": "Cel serè teòric",
     "climateMissingHint": "Carrega el clima (pestanya Sol) per fer servir el cel mesurat i les estacions reals",

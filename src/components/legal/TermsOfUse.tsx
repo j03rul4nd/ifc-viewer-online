@@ -123,7 +123,7 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
       <P>
         We may modify, suspend, or discontinue the Service or these Terms at any time. The "Last
         updated" date at the top reflects the latest version. The Service is a static site hosted on
-        third-party infrastructure (Vercel); its availability depends on that provider, and we do not
+        third-party infrastructure (Cloudflare); its availability depends on that provider, and we do not
         guarantee uninterrupted access.
       </P>
 

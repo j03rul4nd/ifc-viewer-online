@@ -29,7 +29,7 @@ interface Props {
   north: { x: number; z: number }
   lat: number
   yawDeg: number
-  /** True when the sky is the measured ERA5 one (annual results mean most then). */
+  /** True when the sky is the measured NASA POWER one (annual results mean most then). */
   measuredSky: boolean
   ensureSensors(): Promise<SensorSet>
   runPeriod(period: AnalysisPeriod, minAltitudeDeg: number, sensors: SensorSet): Promise<AnalysisRun>

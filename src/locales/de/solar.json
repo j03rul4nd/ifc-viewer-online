@@ -94,11 +94,11 @@
     "locationLine": "{{lat}}, {{lon}} · {{tz}}",
     "climate": {
       "title": "Klima am Standort",
-      "consent": "Beobachtete Wetterdaten für diesen Ort von Open-Meteo (ERA5) laden: 10 Jahre Tagesnormalwerte und 5 Jahre stündliche Strahlung und Lufttemperatur, die für den nächsten Besuch auf diesem Gerät bleiben. Gesendet werden nur die auf ca. 1 km gerundeten Koordinaten.",
+      "consent": "Beobachtete Wetterdaten für diesen Ort von NASA POWER laden: 10 Jahre Tagesnormalwerte und 5 Jahre stündliche Strahlung und Lufttemperatur, die für den nächsten Besuch auf diesem Gerät bleiben. Gesendet werden nur die auf ca. 1 km gerundeten Koordinaten.",
       "load": "Klima laden",
       "loading": "Klima wird geladen…",
       "error": "Das Klima konnte nicht geladen werden: {{message}}",
-      "source": "ERA5 über Open-Meteo, {{from}}–{{to}}",
+      "source": "NASA POWER, {{from}}–{{to}}",
       "hot": "Warme Jahreszeit",
       "cold": "Kalte Jahreszeit",
       "none": "keine",
@@ -113,12 +113,12 @@
       "fileHint": "Ein EPW-Jahr – CWEC, TMYx, IWEC; climate.onebuilding.org bietet eines für die meisten Wetterstationen – wird auf diesem Gerät gelesen und nie hochgeladen.",
       "reading": "Wetterdatei wird gelesen…",
       "sourceEpw": "Wetterdatei {{file}} · {{station}} · {{years}}",
-      "hourlyEra5": "Stunde für Stunde: ERA5 {{years}}",
+      "hourlyObserved": "Stunde für Stunde: NASA POWER {{years}}",
       "loadHours": "Echte Stunden laden",
-      "loadHoursHint": "Auf diesem Gerät liegen nur typische Stunden (ein Mittel je Monat und Stunde). Laden Sie die echten, damit die Sonne jeder Stunde auf die Luft derselben Stunde trifft: eine Anfrage an Open-Meteo, gesendet werden nur die gerundeten Koordinaten.",
+      "loadHoursHint": "Auf diesem Gerät liegen nur typische Stunden (ein Mittel je Monat und Stunde). Laden Sie die echten, damit die Sonne jeder Stunde auf die Luft derselben Stunde trifft: eine Anfrage an NASA POWER, gesendet werden nur die gerundeten Koordinaten.",
       "hoursError": "Die echten Stunden konnten nicht geladen werden: {{message}}",
       "epwActive": "Verwendete Wetterdatei: {{station}} ({{file}}).",
-      "backToEra5": "Zurück zu ERA5",
+      "backToObserved": "Zurück zu NASA POWER",
       "anotherFile": "Andere Datei"
     },
     "period": {
@@ -220,7 +220,7 @@
       "exportCsv": "CSV exportieren",
       "frame": "In 3D zeigen"
     },
-    "disclaimer": "Sonne nach dem NOAA/SPA-Algorithmus; Himmel aus ERA5-Messdaten, falls geladen (sonst klarer Himmel, skaliert mit der gemessenen Klarheit); Diffusstrahlung nach Hay–Davies, gewichtet mit dem Himmel, den jeder Punkt tatsächlich sieht. Für Entwurfsentscheidungen – kein Energieausweis.",
+    "disclaimer": "Sonne nach dem NOAA/SPA-Algorithmus; Himmel aus NASA POWER-Messdaten, falls geladen (sonst klarer Himmel, skaliert mit der gemessenen Klarheit); Diffusstrahlung nach Hay–Davies, gewichtet mit dem Himmel, den jeder Punkt tatsächlich sieht. Für Entwurfsentscheidungen – kein Energieausweis.",
     "metricHint": {
       "sunHours": "Stunden, in denen die Sonne von jedem Punkt aus sichtbar ist (klarer Himmel) – das, was EN 17037 zählt",
       "probableSun": "Zu erwartende Sonnenstunden, mit der am Standort gemessenen Sonnenwahrscheinlichkeit je Stunde",
@@ -230,7 +230,7 @@
     },
     "sky": {
       "label": "Himmel",
-      "measured": "Gemessen (ERA5 oder Wetterdatei)",
+      "measured": "Gemessen (NASA POWER oder Wetterdatei)",
       "clearness": "Klarer Himmel × monatliche Klarheit",
       "clear": "Klarer Himmel",
       "fallback": "Noch nicht geladen – verwendet wird: {{model}}. Laden Sie das Klima oder eine Wetterdatei für den gemessenen Himmel.",
@@ -278,9 +278,9 @@
       "preset18": "Standardwert von SOLARCHVISION-BIM",
       "preset21": "Buch der TU Berlin: erforderliche Basistemperatur",
       "custom": "Basistemperatur, °C (−10 bis 40)",
-      "tempEra5": "Lufttemperatur: ERA5, Stunde für Stunde, {{years}}.",
+      "tempObserved": "Lufttemperatur: NASA POWER, Stunde für Stunde, {{years}}.",
       "tempEpw": "Lufttemperatur: {{station}}, Stunde für Stunde (Wetterdatei).",
-      "tempTypical": "Lufttemperatur: Mittel typischer Stunden, ERA5 {{years}} – laden Sie die echten Stunden, um die Sonne jeder Stunde mit der zugehörigen Luft zu verknüpfen.",
+      "tempTypical": "Lufttemperatur: Mittel typischer Stunden, NASA POWER {{years}} – laden Sie die echten Stunden, um die Sonne jeder Stunde mit der zugehörigen Luft zu verknüpfen.",
       "tempNone": "Noch keine Lufttemperatur: Laden Sie das Klima oder eine Wetterdatei. Bis dahin bleibt die passive Karte grau.",
       "explain": "Die Sonne jeder Stunde auf einer Fläche wird mit der Differenz zwischen Basistemperatur und Außenluft gewichtet: Sonne × (Basis − Außen-°C). Blau ist Sonne, die bei Kälte kommt – hereinlassen. Rot ist Sonne, die bei Wärme kommt – verschatten. Unerwünschte Sonne abzuhalten zählt als Nutzen, erwünschte Sonne abzuhalten als Schaden. Der Wert ist die Nettowirkung, skaliert danach, wie einseitig sie ist: (Nutzen − Schaden) × |Nutzen − Schaden| ÷ (Nutzen + Schaden).",
       "credit": "Methode: Mojtaba Samimi, SOLARCHVISION — Intelligent Design using Solar-Climatic Vision (TU Berlin, 2014). Hier neu implementiert; die Werte weichen von SOLARCHVISION-BIM ab.",
@@ -299,7 +299,7 @@
     "link": {
       "title": "Dieser Link startet eine Solaranalyse",
       "what": "{{metric}} · {{period}} · in {{place}}",
-      "needs": "Dafür wird das Klima am Standort benötigt: ERA5-Stundenwerte von Open-Meteo; gesendet werden nur die gerundeten Koordinaten.",
+      "needs": "Dafür wird das Klima am Standort benötigt: Stundenwerte von NASA POWER; gesendet werden nur die gerundeten Koordinaten.",
       "run": "Klima laden und berechnen",
       "later": "Nicht jetzt"
     },
@@ -442,7 +442,7 @@
     "co2Saved": "Vermiedenes CO₂ pro Jahr",
     "monthly": "Ertrag nach Monat",
     "note": "Reihen auf Flachdächern mit so viel Abstand, dass die Wintersonne mittags darüber hinweg scheint. Ertrag = Einstrahlung auf die Module × Wirkungsgrad × Performance Ratio (Wechselrichter, Temperatur, Verschmutzung, Verkabelung). Eine Schätzung für die Vorplanung – kein Angebot eines Installateurs.",
-    "clearSky": "Klarer Himmel: Ohne das gemessene Klima fällt der Ertrag 10–20 % zu hoch aus. Laden Sie oben das Klima, um den echten Himmel (ERA5) zu verwenden."
+    "clearSky": "Klarer Himmel: Ohne das gemessene Klima fällt der Ertrag 10–20 % zu hoch aus. Laden Sie oben das Klima, um den echten Himmel (NASA POWER) zu verwenden."
   },
   "report": {
     "section": "Bericht",
@@ -493,7 +493,7 @@
       },
       "sky": {
         "title": "Himmel",
-        "body": "Gemessen: ERA5-Reanalyse (Copernicus / ECMWF) über Open-Meteo – 5 Jahre stündliche Direkt-, Diffus- und Globalstrahlung und Sonnenschein sowie 10 Jahre tägliches Klima. Ohne diese Daten: klarer Himmel nach Ineichen–Perez, nach Erbs aufgeteilt anhand der gemessenen monatlichen Klarheit."
+        "body": "Gemessen: NASA POWER (Luft aus MERRA-2, Satellitenstrahlung aus CERES) – 5 Jahre stündliche Direkt-, Diffus- und Globalstrahlung und Sonnenschein sowie 10 Jahre tägliches Klima. Ohne diese Daten: klarer Himmel nach Ineichen–Perez, nach Erbs aufgeteilt anhand der gemessenen monatlichen Klarheit."
       },
       "surface": {
         "title": "Auf jeder Fläche",
@@ -576,7 +576,7 @@
       "compare": "Variante gegenüber „{{a}}“",
       "compareNote": "{{metric}} – besser bei {{better}} der Fenster, schlechter bei {{worse}}.",
       "onlyMaps": "Es wurden nur Karten berechnet: Führen Sie die Prüfungen aus, um Urteile zu erhalten.",
-      "noClimate": "Das gemessene Klima am Standort wurde nicht geladen: Die Ergebnisse gehen von klarem Himmel aus (sonniger als in Wirklichkeit). Laden Sie es für Werte auf ERA5-Basis.",
+      "noClimate": "Das gemessene Klima am Standort wurde nicht geladen: Die Ergebnisse gehen von klarem Himmel aus (sonniger als in Wirklichkeit). Laden Sie es für Werte auf NASA POWER-Basis.",
       "opt": "Bester Sonnenschutz: {{design}}",
       "optNote": "ASE von {{from}} % ohne Sonnenschutz; behält eine DA300 von {{da}} %."
     },
@@ -660,7 +660,7 @@
     "annualSky": "145 Himmelsfelder werden erfasst… {{pct}} %",
     "annualHours": "Stunde für Stunde… {{pct}} %",
     "annualHint": "Klimabasiert: jede typische Stunde des Jahres (12 Monate × 24 h) mit dem Himmel am Standort, Sonne inbegriffen. EN 17037 nach stündlicher Beleuchtungsstärke, sDA300/50 % und ASE1000,250 h (LEED v4 / IES LM-83).",
-    "annualClearSky": "Kein gemessener Himmel: Ersatzweise gilt klarer Himmel × monatliche Klarheit. Laden Sie das Klima für die ERA5-Stunden – die Jahresergebnisse hängen davon ab.",
+    "annualClearSky": "Kein gemessener Himmel: Ersatzweise gilt klarer Himmel × monatliche Klarheit. Laden Sie das Klima für die NASA POWER-Stunden – die Jahresergebnisse hängen davon ab.",
     "annualSummary": "{{ok}} von {{n}} Räumen erfüllen EN 17037 stündlich · {{leed}} erfüllen LEED (sDA ≥ 55 %, ASE ≤ 10 %) – {{points}} Punkte alle {{spacing}} m",
     "daHint": "Tageslichtautonomie: mittlerer Anteil der Tageslichtstunden mit ≥ 300 lx",
     "sdaHint": "sDA300/50 %: Anteil des Raums mit ≥ 300 lx während der Hälfte der Nutzungsstunden (8–18 Uhr); LEED verlangt ≥ 55 %",
@@ -696,7 +696,7 @@
     }
   },
   "workspace": {
-    "climateOk": "ERA5-Klima {{from}}–{{to}}",
+    "climateOk": "NASA POWER-Klima {{from}}–{{to}}",
     "climateOkHint": "Himmel und Jahreszeiten am Standort gemessen",
     "climateMissing": "Theoretischer klarer Himmel",
     "climateMissingHint": "Laden Sie das Klima (Tab „Sonne“), um den gemessenen Himmel und die tatsächlichen Jahreszeiten zu verwenden",

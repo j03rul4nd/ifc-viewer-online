@@ -24,7 +24,7 @@ export interface PassiveResult {
   netWh: Float32Array
   /** Base temperature the run used, °C. */
   baseC: number
-  /** Where the air temperature came from: real hours (an EPW, ERA5 years) or typical-hour means. */
+  /** Where the air temperature came from: real hours (an EPW, NASA POWER years) or typical-hour means. */
   temperature: 'hourly' | 'typical'
 }
 

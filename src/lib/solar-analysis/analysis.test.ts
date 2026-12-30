@@ -3,7 +3,8 @@ import { sampleTriangles, groundGrid, buildSensorSet, orientationOf, sensorKindF
 import { elementStats, rampColor, niceRange, metricValue, metricUnit, type ExposureResult } from './results'
 import { passiveScore } from './passive'
 import { en17037Level, en17037Findings, summarizeEn17037, summerGainFindings, orientationTable } from './findings'
-import { aggregateClimate, seasonRun, seasonRange, climateUrl, type DailySeries } from './climate'
+import { aggregateClimate, seasonRun, seasonRange, type DailySeries } from './climate'
+import { climateUrl } from './power'
 
 const NORTH = { x: 0, z: -1 }
 
@@ -203,7 +204,7 @@ describe('climate', () => {
 
   it('asks for rounded coordinates only', () => {
     const u = new URL(climateUrl(41.387654, 2.170123, 2015, 2024))
-    expect(u.hostname).toBe('archive-api.open-meteo.com')
+    expect(u.hostname).toBe('power.larc.nasa.gov')
     expect(u.searchParams.get('latitude')).toBe('41.39')
     expect(u.searchParams.get('longitude')).toBe('2.17')
   })

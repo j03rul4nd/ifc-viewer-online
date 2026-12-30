@@ -1,6 +1,6 @@
 // ─── irradiance ───────────────────────────────────────────────────────────────
 // PURE: how much solar power reaches a surface, from three sources in order of
-// trust — what the site MEASURED (ERA5 hourly direct and diffuse, climate.ts),
+// trust — what the site MEASURED (NASA POWER hourly direct and diffuse, climate.ts),
 // a clear sky split by the month's measured clearness, or a clear sky.
 //
 //   • Clear sky: Ineichen & Perez (2002) with a Linke turbidity (default 3, a

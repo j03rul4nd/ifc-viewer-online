@@ -1,6 +1,6 @@
 // ─── climate ──────────────────────────────────────────────────────────────────
-// The site's climate, from ten years of daily observations (Open-Meteo's
-// historical archive, ERA5 reanalysis — free, no key, CORS-enabled), folded
+// The site's climate, from ten years of daily observations (NASA POWER — free
+// for any use, no key, CORS-enabled; power.ts reads its answers), folded
 // into monthly normals an architect reads at a glance and the analysis uses:
 //
 //   • which months are hot and which are cold → the overheating season and
@@ -15,11 +15,13 @@
 // same stance) and the result is cached on the device per rounded location.
 
 import { sunAt, wallTimeToUTC } from '../solar/sun-math'
+import { sampleElevation } from '../geo/elevation'
 import { clearSkyDailyGhi } from './irradiance'
+import { cellElevationM, climateUrl, parsePowerDaily, parsePowerHourly, skyUrl } from './power'
 // weather.ts reads aggregateClimate back from here; both only call each other
 // inside functions, so the cycle never runs at load time.
-import { hourlyFromEra5, type HourlyWeather } from './weather'
-import { era5Key, loadHourly, saveHourly } from './weather-store'
+import { hourlyFromSeries, type HourlyWeather } from './weather'
+import { observedKey, loadHourly, saveHourly } from './weather-store'
 
 export interface MonthNormal {
   month: number
@@ -65,24 +67,6 @@ export interface DailySeries {
   wind_speed_10m_max: Array<number | null>
   wind_direction_10m_dominant: Array<number | null>
   precipitation_sum: Array<number | null>
-}
-
-const VARS = [
-  'temperature_2m_mean', 'temperature_2m_max', 'temperature_2m_min', 'sunshine_duration',
-  'shortwave_radiation_sum', 'wind_speed_10m_max', 'wind_direction_10m_dominant', 'precipitation_sum',
-] as const
-
-/** The archive request for a site. Coordinates rounded to ~1 km: enough, and no more. */
-export function climateUrl(lat: number, lon: number, fromYear: number, toYear: number): string {
-  const q = new URLSearchParams({
-    latitude: lat.toFixed(2),
-    longitude: lon.toFixed(2),
-    start_date: `${fromYear}-01-01`,
-    end_date: `${toYear}-12-31`,
-    daily: VARS.join(','),
-    timezone: 'auto',
-  })
-  return `https://archive-api.open-meteo.com/v1/archive?${q}`
 }
 
 /** Clear-sky daily GHI for the 15th of each month at a latitude, kWh/m². */
@@ -173,21 +157,30 @@ export function aggregateClimate(daily: DailySeries, lat: number, lon: number): 
   }
 }
 
-const CACHE_PREFIX = 'ifc.climate.v1.'
+/** v2: NASA POWER. What v1 kept came from another service. */
+export const climateKey = (lat: number, lon: number): string => `ifc.climate.v2.${lat.toFixed(2)},${lon.toFixed(2)}`
+
+/** The ground at the site, asked for at the same rounded place; null when no terrain answers in time. */
+async function siteElevation(lat: number, lon: number): Promise<number | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<null>((r) => { timer = setTimeout(() => r(null), 8000) })
+  const ground = sampleElevation(Number(lat.toFixed(2)), Number(lon.toFixed(2))).then((z) => (Number.isFinite(z) ? z : null), () => null)
+  try { return await Promise.race([ground, late]) } finally { clearTimeout(timer) }
+}
 
 /** Fetch (or read from the device cache) the climate of a site. */
 export async function fetchClimate(lat: number, lon: number, o: { signal?: AbortSignal; now?: Date } = {}): Promise<ClimateSummary> {
-  const key = `${CACHE_PREFIX}${lat.toFixed(2)},${lon.toFixed(2)}`
+  const key = climateKey(lat, lon)
   try {
     const hit = localStorage.getItem(key)
     if (hit) return JSON.parse(hit) as ClimateSummary
   } catch { /* storage unavailable: fetch */ }
   const to = (o.now ?? new Date()).getUTCFullYear() - 1
-  const res = await fetch(climateUrl(lat, lon, to - 9, to), { signal: o.signal })
+  const [res, siteM] = await Promise.all([fetch(climateUrl(lat, lon, to - 9, to), { signal: o.signal }), siteElevation(lat, lon)])
   if (!res.ok) throw new Error(`Climate service answered ${res.status}`)
-  const json = await res.json() as { daily?: DailySeries }
-  if (!json.daily?.time?.length) throw new Error('The climate service returned no data for this place')
-  const summary = aggregateClimate(json.daily, lat, lon)
+  const daily = parsePowerDaily(await res.json(), lat, siteM)
+  if (!daily) throw new Error('The climate service returned no data for this place')
+  const summary = aggregateClimate(daily, lat, lon)
   try { localStorage.setItem(key, JSON.stringify(summary)) } catch { /* full: fine */ }
   return summary
 }
@@ -203,12 +196,12 @@ export function seasonRange(months: number[]): { from: { month: number; day: num
 //
 // The daily normals say how cloudy a month is; they cannot say that the
 // mornings are clear and the afternoons stormy, nor how the sun's energy splits
-// into beam and diffuse. ERA5 does, hourly: global, direct normal and diffuse
+// into beam and diffuse. The hourly series does: global, direct normal and diffuse
 // radiation and minutes of sunshine. Averaged over several years into a
 // 12 months × 24 hours table it is a typical sky the analysis reads at every
 // sun position — the same idea as a TMY weather file, without the file.
 //
-// Hours are UTC, so the table does not care about the site's DST. Open-Meteo
+// Hours are UTC, so the table does not care about the site's DST. The series
 // labels each hourly radiation value with the END of the hour it averages
 // (value at 13:00 = mean of 12:00–13:00); slot h holds [h, h+1). Temperature
 // is not a mean but the air at its label, so a slot's temperature is the
@@ -216,14 +209,14 @@ export function seasonRange(months: number[]): { from: { month: number; day: num
 // label, half to the one starting there.
 //
 // The same request also keeps the hours themselves, year by year
-// (`fetchEra5Weather`): the passive impact pairs each hour's sun with that
+// (`fetchHourlyWeather`): the passive impact pairs each hour's sun with that
 // hour's air, which a table of means cannot (weather.ts says why).
 
 export interface TypicalSky {
   lat: number
   lon: number
   years: { from: number; to: number }
-  /** Ground elevation of the ERA5/DEM cell, m — sets the pressure for refraction and the clear sky. */
+  /** Ground elevation of the site (the weather cell's when it is not known), m — sets the pressure for refraction and the clear sky. */
   elevationM: number
   /** [month 0–11][UTC slot 0–23] means, W/m². */
   ghi: number[][]
@@ -242,20 +235,6 @@ export interface HourlySeries {
   diffuse_radiation: Array<number | null>
   sunshine_duration: Array<number | null>
   temperature_2m: Array<number | null>
-}
-
-const HOURLY_VARS = ['shortwave_radiation', 'direct_normal_irradiance', 'diffuse_radiation', 'sunshine_duration', 'temperature_2m'] as const
-
-export function skyUrl(lat: number, lon: number, fromYear: number, toYear: number): string {
-  const q = new URLSearchParams({
-    latitude: lat.toFixed(2),
-    longitude: lon.toFixed(2),
-    start_date: `${fromYear}-01-01`,
-    end_date: `${toYear}-12-31`,
-    hourly: HOURLY_VARS.join(','),
-    timezone: 'GMT',
-  })
-  return `https://archive-api.open-meteo.com/v1/archive?${q}`
 }
 
 const table = (): number[][] => Array.from({ length: 12 }, () => new Array(24).fill(0))
@@ -319,8 +298,8 @@ export function skyAt(sky: TypicalSky, utcMs: number): { ghi: number; dni: numbe
   return { ghi: lerp(sky.ghi), dni: lerp(sky.dni), dhi: lerp(sky.dhi), sunProb: lerp(sky.sunProb), temp: lerp(sky.temp) }
 }
 
-const SKY_PREFIX = 'ifc.sky.v1.'
-/** Years of hourly data folded into the typical sky (~1 MB of JSON for 5). */
+const SKY_PREFIX = 'ifc.sky.v2.'
+/** Years of hourly data folded into the typical sky (~3 MB of JSON for 5, far less on the wire). */
 const SKY_YEARS = 5
 
 const skyKey = (lat: number, lon: number) => `${SKY_PREFIX}${lat.toFixed(2)},${lon.toFixed(2)}`
@@ -331,28 +310,32 @@ type FetchOptions = { signal?: AbortSignal; now?: Date }
  * The one hourly request, folded both ways: the 12 × 24 typical sky (cached
  * in localStorage) and the hours year by year (cached in IndexedDB).
  */
-async function fetchEra5(lat: number, lon: number, o: FetchOptions): Promise<{ sky: TypicalSky; hourly: HourlyWeather }> {
-  const to = (o.now ?? new Date()).getUTCFullYear() - 1
-  const res = await fetch(skyUrl(lat, lon, to - SKY_YEARS + 1, to), { signal: o.signal })
+async function fetchObserved(lat: number, lon: number, o: FetchOptions): Promise<{ sky: TypicalSky; hourly: HourlyWeather }> {
+  // The hourly radiation comes about three months late: until May, last year is
+  // not whole and the five years end in the one before.
+  const now = o.now ?? new Date()
+  const to = now.getUTCFullYear() - (now.getUTCMonth() < 4 ? 2 : 1)
+  const [res, siteM] = await Promise.all([fetch(skyUrl(lat, lon, to - SKY_YEARS + 1, to), { signal: o.signal }), siteElevation(lat, lon)])
   if (!res.ok) throw new Error(`Climate service answered ${res.status}`)
-  const json = await res.json() as { hourly?: HourlySeries; elevation?: number }
-  if (!json.hourly?.time?.length) throw new Error('The climate service returned no hourly data for this place')
-  const elevationM = typeof json.elevation === 'number' ? json.elevation : 0
-  const sky = aggregateSky(json.hourly, lat, lon, elevationM)
+  const json: unknown = await res.json()
+  const series = parsePowerHourly(json, siteM)
+  if (!series) throw new Error('The climate service returned no hourly data for this place')
+  const elevationM = Math.round(siteM ?? cellElevationM(json))
+  const sky = aggregateSky(series, lat, lon, elevationM)
   // Rounded to whole W/m² before caching: ~6 KB instead of ~20. The fresh
   // sky is the rounded one too, so a cached and a fetched run agree.
   const round = (t: number[][], k = 1) => t.map((r) => r.map((v) => Math.round(v * k) / k))
   const slim: TypicalSky = { ...sky, ghi: round(sky.ghi), dni: round(sky.dni), dhi: round(sky.dhi), sunProb: round(sky.sunProb, 100), temp: round(sky.temp, 10) }
   try { localStorage.setItem(skyKey(lat, lon), JSON.stringify(slim)) } catch { /* full: fine */ }
-  const hourly = hourlyFromEra5(json.hourly, lat, lon, elevationM)
-  await saveHourly(era5Key(lat, lon), hourly)
+  const hourly = hourlyFromSeries(series, lat, lon, elevationM)
+  await saveHourly(observedKey(lat, lon), hourly)
   return { sky: slim, hourly }
 }
 
 export async function fetchTypicalSky(lat: number, lon: number, o: FetchOptions = {}): Promise<TypicalSky> {
   const hit = cachedTypicalSky(lat, lon)
   if (hit) return hit
-  return (await fetchEra5(lat, lon, o)).sky
+  return (await fetchObserved(lat, lon, o)).sky
 }
 
 /** The cached typical sky of a place, if any (no network). */
@@ -368,16 +351,16 @@ export function cachedTypicalSky(lat: number, lon: number): TypicalSky | null {
  * are there, else from one request (the same as `fetchTypicalSky`'s) that
  * refreshes both caches.
  */
-export async function fetchEra5Weather(lat: number, lon: number, o: FetchOptions = {}): Promise<{ sky: TypicalSky; hourly: HourlyWeather }> {
+export async function fetchHourlyWeather(lat: number, lon: number, o: FetchOptions = {}): Promise<{ sky: TypicalSky; hourly: HourlyWeather }> {
   const sky = cachedTypicalSky(lat, lon)
   if (sky) {
-    const hourly = await loadHourly(era5Key(lat, lon))
+    const hourly = await loadHourly(observedKey(lat, lon))
     if (hourly) return { sky, hourly }
   }
-  return fetchEra5(lat, lon, o)
+  return fetchObserved(lat, lon, o)
 }
 
-/** The cached ERA5 hours of a place, if any (IndexedDB only, no network). */
-export function cachedEra5Hourly(lat: number, lon: number): Promise<HourlyWeather | null> {
-  return loadHourly(era5Key(lat, lon))
+/** The cached NASA POWER hours of a place, if any (IndexedDB only, no network). */
+export function cachedHourlyWeather(lat: number, lon: number): Promise<HourlyWeather | null> {
+  return loadHourly(observedKey(lat, lon))
 }

@@ -3,24 +3,26 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 // The hours are cached in IndexedDB, which the test DOM does not have: an
 // in-memory map stands in for it so the cache paths of the fetch can be read.
 const idb = vi.hoisted(() => new Map<string, unknown>())
+// No terrain in the tests: the site's height is the weather cell's.
+vi.mock('../geo/elevation', () => ({ sampleElevation: async () => { throw new Error('no terrain') } }))
 vi.mock('./weather-store', () => ({
-  era5Key: (lat: number, lon: number) => `era5:${lat.toFixed(2)},${lon.toFixed(2)}`,
+  observedKey: (lat: number, lon: number) => `power:${lat.toFixed(2)},${lon.toFixed(2)}`,
   saveHourly: async (key: string, w: unknown) => { idb.set(key, w) },
   loadHourly: async (key: string) => idb.get(key) ?? null,
 }))
 
 import {
-  HOURS_PER_YEAR, hourIndex, hourlyAt, hourlyFromEra5, typicalFromHourly, climateFromHourly, distanceKm,
+  HOURS_PER_YEAR, hourIndex, hourlyAt, hourlyFromSeries, typicalFromHourly, climateFromHourly, distanceKm,
   type HourlyWeather,
 } from './weather'
-import { aggregateSky, fetchEra5Weather, fetchTypicalSky, cachedEra5Hourly, cachedTypicalSky, type HourlySeries } from './climate'
+import { aggregateSky, fetchHourlyWeather, fetchTypicalSky, cachedHourlyWeather, cachedTypicalSky, type HourlySeries } from './climate'
 
 const HOUR = 3_600_000
 
-type Era5Values = { ghi: number | null; dni: number | null; dhi: number | null; sun: number | null; temp: number | null }
+type ObservedValues = { ghi: number | null; dni: number | null; dhi: number | null; sun: number | null; temp: number | null }
 
 /** Whole UTC years of hourly labels, as the archive returns them ("2023-01-01T00:00" …). */
-function era5Series(fromYear: number, toYear: number, f: (labelMs: number) => Era5Values): HourlySeries {
+function observedSeries(fromYear: number, toYear: number, f: (labelMs: number) => ObservedValues): HourlySeries {
   const h: HourlySeries = {
     time: [], shortwave_radiation: [], direct_normal_irradiance: [], diffuse_radiation: [], sunshine_duration: [], temperature_2m: [],
   }
@@ -36,11 +38,21 @@ function era5Series(fromYear: number, toYear: number, f: (labelMs: number) => Er
   return h
 }
 
+/** Whole UTC years as NASA POWER answers them: each hour named by its start. */
+function powerHours(fromYear: number, toYear: number, f: (startMs: number) => { ghi: number; dni: number; dhi: number; temp: number }): unknown {
+  const T2M: Record<string, number> = {}, ALLSKY_SFC_SW_DWN: Record<string, number> = {}, ALLSKY_SFC_SW_DNI: Record<string, number> = {}, ALLSKY_SFC_SW_DIFF: Record<string, number> = {}
+  for (let t = Date.UTC(fromYear, 0, 1); t < Date.UTC(toYear + 1, 0, 1); t += HOUR) {
+    const k = new Date(t).toISOString().slice(0, 13).replace(/[-T]/g, ''), v = f(t)
+    T2M[k] = v.temp; ALLSKY_SFC_SW_DWN[k] = v.ghi; ALLSKY_SFC_SW_DNI[k] = v.dni; ALLSKY_SFC_SW_DIFF[k] = v.dhi
+  }
+  return { geometry: { coordinates: [-79.44, 43.87, 173] }, properties: { parameter: { T2M, ALLSKY_SFC_SW_DWN, ALLSKY_SFC_SW_DNI, ALLSKY_SFC_SW_DIFF } } }
+}
+
 /** Weather of `layers` empty years (zeros), for hand-placed values. */
 function blank(layers: number, tzHours?: number): HourlyWeather {
   const a = () => new Float32Array(layers * HOURS_PER_YEAR)
   return {
-    kind: tzHours === undefined ? 'era5' : 'epw', label: 'test', lat: 43.87, lon: -79.44, elevationM: 0,
+    kind: tzHours === undefined ? 'observed' : 'epw', label: 'test', lat: 43.87, lon: -79.44, elevationM: 0,
     years: { from: 2020, to: 2020 + layers - 1 }, layers,
     ghi: a(), dni: a(), dhi: a(), temp: a(), sun: a(),
     ...(tzHours === undefined ? {} : { station: { name: 'Test', region: '', country: '', source: '', wmo: '', tzHours } }),
@@ -95,23 +107,23 @@ describe('the weather grid', () => {
   })
 })
 
-describe('ERA5 hours', () => {
+describe('NASA POWER hours', () => {
   // Radiation encodes the START of the hour it belongs to: y·10⁶ + month·10⁴ + day·100 + hour.
   const code = (startMs: number) => {
     const d = new Date(startMs)
     return (d.getUTCFullYear() % 10) * 1e6 + (d.getUTCMonth() + 1) * 1e4 + d.getUTCDate() * 100 + d.getUTCHours()
   }
-  const series = era5Series(2023, 2024, (t) => ({
+  const series = observedSeries(2023, 2024, (t) => ({
     ghi: code(t - HOUR), dni: 500, dhi: 100, sun: 1800,
     // The air at the label: its UTC hour.
     temp: new Date(t).getUTCHours(),
   }))
 
   it('puts each value in the hour it ends, one layer per year, 29 February dropped', () => {
-    const w = hourlyFromEra5(series, 43.87, -79.44, 173)
-    expect(w.kind).toBe('era5')
+    const w = hourlyFromSeries(series, 43.87, -79.44, 173)
+    expect(w.kind).toBe('observed')
     expect(w.layers).toBe(2)
-    expect(w.label).toBe('ERA5 2023–2024')
+    expect(w.label).toBe('NASA POWER 2023–2024')
     expect(w.years).toEqual({ from: 2023, to: 2024 })
     expect(w.elevationM).toBe(173)
     expect(w.ghi.length).toBe(2 * HOURS_PER_YEAR)
@@ -131,7 +143,7 @@ describe('ERA5 hours', () => {
   })
 
   it('takes the air at the middle of the hour: the mean of its two ends', () => {
-    const w = hourlyFromEra5(series, 43.87, -79.44, 0)
+    const w = hourlyFromSeries(series, 43.87, -79.44, 0)
     expect(w.temp[hourIndex(Date.UTC(2023, 5, 10, 12))]).toBe(12.5)
     expect(w.temp[hourIndex(Date.UTC(2023, 5, 10, 23))]).toBe(11.5)  // 23 then 0
     // The first hour of the archive has no start value: its end alone.
@@ -139,11 +151,11 @@ describe('ERA5 hours', () => {
   })
 
   it('turns nulls into NaN and keeps the air of the other end', () => {
-    const h = era5Series(2023, 2023, () => ({ ghi: 100, dni: 50, dhi: 50, sun: null, temp: 10 }))
+    const h = observedSeries(2023, 2023, () => ({ ghi: 100, dni: 50, dhi: 50, sun: null, temp: 10 }))
     const i = h.time.indexOf('2023-07-01T13:00')
     h.shortwave_radiation[i] = null
     h.temperature_2m[i] = null
-    const w = hourlyFromEra5(h, 0, 0, 0)
+    const w = hourlyFromSeries(h, 0, 0, 0)
     const k = hourIndex(Date.UTC(2023, 6, 1, 12))
     expect(Number.isNaN(w.ghi[k])).toBe(true)
     expect(Number.isNaN(w.sun[k])).toBe(true)
@@ -155,7 +167,7 @@ describe('ERA5 hours', () => {
   })
 
   it('folds into the same typical sky as the archive itself', () => {
-    const h = era5Series(2022, 2023, (t) => {
+    const h = observedSeries(2022, 2023, (t) => {
       const d = new Date(t)
       const day = Math.floor(t / (24 * HOUR)), hr = d.getUTCHours()
       return {
@@ -164,7 +176,7 @@ describe('ERA5 hours', () => {
       }
     })
     const a = aggregateSky(h, 43.87, -79.44, 12)
-    const b = typicalFromHourly(hourlyFromEra5(h, 43.87, -79.44, 12))
+    const b = typicalFromHourly(hourlyFromSeries(h, 43.87, -79.44, 12))
     expect(b.years).toEqual(a.years)
     expect(b.elevationM).toBe(12)
     for (let m = 0; m < 12; m++) {
@@ -248,9 +260,10 @@ describe('climate from hours', () => {
   })
 })
 
-describe('fetchEra5Weather', () => {
+describe('fetchHourlyWeather', () => {
   const NOW = new Date(Date.UTC(2026, 9, 15))
-  const series = era5Series(2024, 2025, (t) => ({ ghi: 200, dni: 100, dhi: 120, sun: 3600, temp: new Date(t).getUTCHours() }))
+  const series = observedSeries(2024, 2025, (t) => ({ ghi: 200, dni: 120, dhi: 120, sun: 3600, temp: new Date(t).getUTCHours() }))
+  const answer = powerHours(2024, 2025, (t) => ({ ghi: 200, dni: 120, dhi: 120, temp: new Date(t).getUTCHours() + 0.5 }))
   let calls: string[]
 
   beforeEach(() => {
@@ -259,24 +272,24 @@ describe('fetchEra5Weather', () => {
     calls = []
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
       calls.push(String(url))
-      return { ok: true, status: 200, json: async () => ({ hourly: series, elevation: 173 }) }
+      return { ok: true, status: 200, json: async () => answer }
     }))
   })
   afterEach(() => { vi.unstubAllGlobals() })
 
   it('one request gives the typical sky and the hours; the next visit asks nothing', async () => {
-    const a = await fetchEra5Weather(43.8712, -79.4401, { now: NOW })
+    const a = await fetchHourlyWeather(43.8712, -79.4401, { now: NOW })
     expect(calls).toHaveLength(1)
-    expect(calls[0]).toContain('start_date=2021-01-01')
-    expect(calls[0]).toContain('end_date=2025-12-31')
+    expect(calls[0]).toContain('start=20210101')
+    expect(calls[0]).toContain('end=20251231')
     expect(a.sky.elevationM).toBe(173)
     expect(a.sky.ghi[5][12]).toBe(200)
     expect(a.hourly.layers).toBe(2)
     expect(a.hourly.elevationM).toBe(173)
     expect(cachedTypicalSky(43.8712, -79.4401)).toEqual(a.sky)
-    expect(await cachedEra5Hourly(43.8712, -79.4401)).toBe(a.hourly)
+    expect(await cachedHourlyWeather(43.8712, -79.4401)).toBe(a.hourly)
 
-    const b = await fetchEra5Weather(43.8712, -79.4401, { now: NOW })
+    const b = await fetchHourlyWeather(43.8712, -79.4401, { now: NOW })
     expect(calls).toHaveLength(1)
     expect(b.sky).toEqual(a.sky)
     expect(b.hourly).toBe(a.hourly)
@@ -287,18 +300,18 @@ describe('fetchEra5Weather', () => {
 
   it('a typical sky cached without its hours is fetched once more, filling both', async () => {
     const old = aggregateSky(series, 43.87, -79.44, 0)
-    localStorage.setItem('ifc.sky.v1.43.87,-79.44', JSON.stringify(old))
-    expect(await cachedEra5Hourly(43.87, -79.44)).toBeNull()
+    localStorage.setItem('ifc.sky.v2.43.87,-79.44', JSON.stringify(old))
+    expect(await cachedHourlyWeather(43.87, -79.44)).toBeNull()
     expect(await fetchTypicalSky(43.87, -79.44)).toEqual(old)   // the typical sky alone: no request
     expect(calls).toHaveLength(0)
-    const r = await fetchEra5Weather(43.87, -79.44, { now: NOW })
+    const r = await fetchHourlyWeather(43.87, -79.44, { now: NOW })
     expect(calls).toHaveLength(1)
     expect(r.hourly.layers).toBe(2)
-    expect(idb.has('era5:43.87,-79.44')).toBe(true)
+    expect(idb.has('power:43.87,-79.44')).toBe(true)
   })
 
   it('says when the service fails', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })))
-    await expect(fetchEra5Weather(1, 2, { now: NOW })).rejects.toThrow('Climate service answered 503')
+    await expect(fetchHourlyWeather(1, 2, { now: NOW })).rejects.toThrow('Climate service answered 503')
   })
 })

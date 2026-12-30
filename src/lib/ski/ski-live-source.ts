@@ -165,6 +165,8 @@ export interface SkiLiveSourceOptions {
   fetchImpl?: typeof fetch
   /** Where the demo samples the Open-Meteo snow profile (the area's centre). */
   snowPoint?: { lat: number; lon: number }
+  /** Ask Open-Meteo's free service, which is not for a site that sells: a dev build only. */
+  openMeteo?: boolean
 }
 
 /** Within this of now a `time` counts as "now" (live endpoints, not history). */
@@ -259,6 +261,8 @@ export class SkiLiveSource {
       const data = normaliseLiveSnow(await this.json(this.url('/ski/live/snow')))
       return { data, source: SERVER_SOURCE, updatedAt: data.updatedAt, snapshot: !isNow(time) }
     }
+    // The demo on the live site shows no snow model.
+    if (!(this.o.openMeteo ?? import.meta.env.DEV)) return { data: { updatedAt: time.toISOString() }, source: FIXTURE_SOURCE, updatedAt: time.toISOString(), snapshot: true }
     const p = this.o.snowPoint ?? { lat: 42.555, lon: 1.67 }
     const profile = parseOpenMeteoSnow(await this.cached(openMeteoSnowUrl(p.lat, p.lon), POLL_MS.snow), SNOW_PROFILE_ELEVS, time)
     const hour = new Date(Math.round(time.getTime() / 3600_000) * 3600_000).toISOString()

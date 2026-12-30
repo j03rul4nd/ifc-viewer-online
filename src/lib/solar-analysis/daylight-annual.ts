@@ -281,7 +281,7 @@ export function roomAnnual(idx: number[], a: AnnualPoint): RoomAnnual {
  * The typical year as 12 × 24 hours: the 15th of each month at every UTC
  * half-hour, each standing for that hour on every day of the month. Sun from
  * the solar position, sky (direct normal, diffuse) from the analysis' own sky
- * — measured ERA5 when loaded. Occupied: 08–18 h site time.
+ * — measured NASA POWER when loaded. Occupied: 08–18 h site time.
  */
 export function typicalSkyHours(o: SunPathOptions): SkyHour[] {
   const out: SkyHour[] = []

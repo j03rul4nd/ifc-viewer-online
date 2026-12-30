@@ -94,11 +94,11 @@
     "locationLine": "{{lat}}, {{lon}} · {{tz}}",
     "climate": {
       "title": "当地气候",
-      "consent": "从 Open-Meteo（ERA5）加载此地的观测气象：10 年的逐日常年值，以及 5 年的逐时辐射和气温，并保存在此设备上供下次使用。只发送坐标，且已取整到约 1 km。",
+      "consent": "从 NASA POWER 加载此地的观测气象：10 年的逐日常年值，以及 5 年的逐时辐射和气温，并保存在此设备上供下次使用。只发送坐标，且已取整到约 1 km。",
       "load": "加载气候数据",
       "loading": "正在加载气候数据…",
       "error": "无法加载气候数据：{{message}}",
-      "source": "ERA5，经 Open-Meteo，{{from}}–{{to}}",
+      "source": "NASA POWER，{{from}}–{{to}}",
       "hot": "炎热季",
       "cold": "寒冷季",
       "none": "无",
@@ -113,12 +113,12 @@
       "fileHint": "EPW 年度文件（CWEC、TMYx、IWEC；大多数气象站的数据可在 climate.onebuilding.org 找到）在此设备上读取，绝不上传。",
       "reading": "正在读取气象文件…",
       "sourceEpw": "气象文件 {{file}} · {{station}} · {{years}}",
-      "hourlyEra5": "逐时：ERA5 {{years}}",
+      "hourlyObserved": "逐时：NASA POWER {{years}}",
       "loadHours": "加载真实逐时数据",
-      "loadHoursHint": "此设备上只有典型小时数据（每月每小时的平均值）。加载真实数据，可让每小时的日照与同一小时的气温对应：只需向 Open-Meteo 请求一次，且只发送取整后的坐标。",
+      "loadHoursHint": "此设备上只有典型小时数据（每月每小时的平均值）。加载真实数据，可让每小时的日照与同一小时的气温对应：只需向 NASA POWER 请求一次，且只发送取整后的坐标。",
       "hoursError": "无法加载真实逐时数据：{{message}}",
       "epwActive": "正在使用的气象文件：{{station}}（{{file}}）。",
-      "backToEra5": "返回 ERA5",
+      "backToObserved": "返回 NASA POWER",
       "anotherFile": "其他文件"
     },
     "period": {
@@ -220,7 +220,7 @@
       "exportCsv": "导出 CSV",
       "frame": "在 3D 中显示"
     },
-    "disclaimer": "太阳位置采用 NOAA/SPA 算法；天空采用已加载的 ERA5 实测数据（否则为按实测晴空指数修正的晴空）；Hay–Davies 散射按各点实际可见的天空加权。用于设计决策，不是能效证书。",
+    "disclaimer": "太阳位置采用 NOAA/SPA 算法；天空采用已加载的 NASA POWER 实测数据（否则为按实测晴空指数修正的晴空）；Hay–Davies 散射按各点实际可见的天空加权。用于设计决策，不是能效证书。",
     "metricHint": {
       "sunHours": "每个点能看到太阳的小时数（晴空），即 EN 17037 的计算方式",
       "probableSun": "按当地各小时实测的日照概率，预计可获得的日照时数",
@@ -230,7 +230,7 @@
     },
     "sky": {
       "label": "天空",
-      "measured": "实测（ERA5 或气象文件）",
+      "measured": "实测（NASA POWER 或气象文件）",
       "clearness": "晴空 × 月晴空指数",
       "clear": "晴空",
       "fallback": "尚未加载，当前使用：{{model}}。加载气候数据或气象文件即可使用实测天空。",
@@ -278,9 +278,9 @@
       "preset18": "SOLARCHVISION-BIM 默认值",
       "preset21": "TU Berlin 著作：所需基准温度",
       "custom": "基准温度，°C（−10 至 40）",
-      "tempEra5": "气温：ERA5，逐时，{{years}}。",
+      "tempObserved": "气温：NASA POWER，逐时，{{years}}。",
       "tempEpw": "气温：{{station}}，逐时（气象文件）。",
-      "tempTypical": "气温：典型小时平均值，ERA5 {{years}}。加载真实逐时数据，可让每小时的日照与其气温对应。",
+      "tempTypical": "气温：典型小时平均值，NASA POWER {{years}}。加载真实逐时数据，可让每小时的日照与其气温对应。",
       "tempNone": "暂无气温数据：请加载气候数据或气象文件。在此之前，被动影响图显示为灰色。",
       "explain": "表面每小时接收的日照按基准温度与室外气温之差加权：日照 ×（基准 − 室外 °C）。蓝色是冷时到来的日照，应让它进入；红色是热时到来的日照，应加以遮挡。挡住不需要的日照计为收益，挡住需要的日照计为损害。得分为净效果，并按其偏向程度缩放：（收益 − 损害）× |收益 − 损害| ÷（收益 + 损害）。",
       "credit": "方法：Mojtaba Samimi，SOLARCHVISION — Intelligent Design using Solar-Climatic Vision（TU Berlin，2014）。此处为重新实现，数值会与 SOLARCHVISION-BIM 不同。",
@@ -299,7 +299,7 @@
     "link": {
       "title": "此链接会运行日照分析",
       "what": "{{metric}} · {{period}} · {{place}}",
-      "needs": "需要当地气候数据：来自 Open-Meteo 的 ERA5 逐时数据；只发送取整后的坐标。",
+      "needs": "需要当地气候数据：NASA POWER 的逐时数据；只发送取整后的坐标。",
       "run": "加载气候数据并运行",
       "later": "暂不"
     },
@@ -442,7 +442,7 @@
     "co2Saved": "每年减少 CO₂",
     "monthly": "逐月发电量",
     "note": "平屋顶阵列的间距以冬季正午阳光不被前排遮挡为准。发电量 = 组件辐照量 × 效率 × 性能比（逆变器、温度、积灰、线路）。这是方案前期估算，不是安装商报价。",
-    "clearSky": "晴空：没有实测气候数据时，发电量会偏高 10–20 %。请在上方加载气候数据以使用真实天空（ERA5）。"
+    "clearSky": "晴空：没有实测气候数据时，发电量会偏高 10–20 %。请在上方加载气候数据以使用真实天空（NASA POWER）。"
   },
   "report": {
     "section": "报告",
@@ -493,7 +493,7 @@
       },
       "sky": {
         "title": "天空",
-        "body": "实测：ERA5 再分析数据（Copernicus / ECMWF），经 Open-Meteo 获取，包括 5 年逐时直射、散射、总辐射和日照，以及 10 年逐日气候。无实测数据时：采用 Ineichen–Perez 晴空模型，并按实测月晴空指数用 Erbs 模型分离直射与散射。"
+        "body": "实测：NASA POWER（气温来自 MERRA-2，辐射来自 CERES 卫星观测），包括 5 年逐时直射、散射、总辐射和日照，以及 10 年逐日气候。无实测数据时：采用 Ineichen–Perez 晴空模型，并按实测月晴空指数用 Erbs 模型分离直射与散射。"
       },
       "surface": {
         "title": "各表面",
@@ -576,7 +576,7 @@
       "compare": "方案与“{{a}}”对比",
       "compareNote": "{{metric}}：{{better}} 的窗户更好，{{worse}} 更差。",
       "onlyMaps": "只计算了分析图：请运行检查以获得结论。",
-      "noClimate": "未加载当地实测气候：结果采用晴空（比实际日照更多）。加载后可得到基于 ERA5 的数值。",
+      "noClimate": "未加载当地实测气候：结果采用晴空（比实际日照更多）。加载后可得到基于 NASA POWER 的数值。",
       "opt": "最佳遮阳：{{design}}",
       "optNote": "无遮阳时 ASE 为 {{from}} %；保留 DA300 {{da}} %。"
     },
@@ -660,7 +660,7 @@
     "annualSky": "正在分析 145 个天空分区… {{pct}} %",
     "annualHours": "逐时计算中… {{pct}} %",
     "annualHint": "基于气候：采用当地天空（含太阳）计算全年每个典型小时（12 个月 × 24 h）。EN 17037 按逐时照度计算，另含 sDA300/50 % 和 ASE1000,250 h（LEED v4 / IES LM-83）。",
-    "annualClearSky": "没有实测天空：改用晴空 × 月晴空指数。请加载气候数据以使用 ERA5 逐时数据，全年结果取决于它。",
+    "annualClearSky": "没有实测天空：改用晴空 × 月晴空指数。请加载气候数据以使用 NASA POWER 逐时数据，全年结果取决于它。",
     "annualSummary": "{{n}} 个房间中有 {{ok}} 个逐时符合 EN 17037 · {{leed}} 个符合 LEED（sDA ≥ 55 %，ASE ≤ 10 %）；{{points}} 个点，间距 {{spacing}} m",
     "daHint": "全自然采光时间占比（DA）：白天照度 ≥ 300 lx 的平均时间比例",
     "sdaHint": "sDA300/50 %：在一半使用时间（08–18 h）内照度 ≥ 300 lx 的房间面积比例；LEED 要求 ≥ 55 %",
@@ -696,7 +696,7 @@
     }
   },
   "workspace": {
-    "climateOk": "ERA5 气候 {{from}}–{{to}}",
+    "climateOk": "NASA POWER 气候 {{from}}–{{to}}",
     "climateOkHint": "当地实测的天空和季节",
     "climateMissing": "理论晴空",
     "climateMissingHint": "加载气候数据（“太阳”标签页）以使用实测天空和真实季节",

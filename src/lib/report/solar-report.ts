@@ -33,9 +33,9 @@ export interface ReportInput {
   viewImage: string | null
   climate: ClimateSummary | null
   /**
-   * Where the climate came from, for people (the ERA5 years, or the weather
+   * Where the climate came from, for people (the NASA POWER years, or the weather
    * file and its station), and whether it knows rain and wind — a file often
-   * records neither. Omitted: ERA5, everything known.
+   * records neither. Omitted: NASA POWER, everything known.
    */
   climateSource?: { label: string; rain: boolean; wind: boolean; epw: boolean }
   heatmap: HeatmapSection | null

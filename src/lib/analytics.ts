@@ -975,6 +975,7 @@ export function trackSolarError(props: { stage: 'enable' | 'location' }): void {
 export function trackSolarAnalysisCompleted(props: {
   metric: 'sunHours' | 'probableSun' | 'irradiation' | 'skyView' | 'passive'
   period: 'day' | 'range' | 'year'
+  // The era5_ names stay so the counts go on: since 2027 they are the hours of NASA POWER.
   weather: 'era5_hourly' | 'era5_typical' | 'epw' | 'clearness' | 'clear'
   from_link: boolean
 }): void {

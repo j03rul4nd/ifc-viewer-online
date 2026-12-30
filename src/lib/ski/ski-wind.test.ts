@@ -140,7 +140,8 @@ describe('grid providers', () => {
     expect(() => parseServerWind({ times: [], lats: [], lons: [] })).toThrow()
   })
   it('free path only in the demo scene / dev; server for Pro', () => {
-    expect(resolveWindProvider({ plan: 'free', scene: 'grandvalira' })!.id).toBe('open-meteo-wind')
+    expect(resolveWindProvider({ plan: 'free', scene: 'grandvalira', dev: true })!.id).toBe('open-meteo-wind')
+    expect(resolveWindProvider({ plan: 'free', scene: 'grandvalira' })).toBeNull()
     expect(resolveWindProvider({ plan: 'free', scene: null })).toBeNull()
     expect(resolveWindProvider({ plan: 'free', scene: null, serverUrl: 'http://x' })).toBeNull()
     expect(resolveWindProvider({ plan: 'pro', scene: null, serverUrl: 'http://x/' })!.id).toBe('ski-server:http://x/ski/wx/grid')

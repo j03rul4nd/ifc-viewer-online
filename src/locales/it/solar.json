@@ -94,11 +94,11 @@
     "locationLine": "{{lat}}, {{lon}} · {{tz}}",
     "climate": {
       "title": "Clima del sito",
-      "consent": "Carica il meteo osservato in questo luogo da Open-Meteo (ERA5): 10 anni di medie giornaliere e 5 anni di radiazione e temperatura dell'aria ora per ora, conservati su questo dispositivo per la prossima visita. Vengono inviate solo le coordinate, arrotondate a ~1 km.",
+      "consent": "Carica il meteo osservato in questo luogo da NASA POWER: 10 anni di medie giornaliere e 5 anni di radiazione e temperatura dell'aria ora per ora, conservati su questo dispositivo per la prossima visita. Vengono inviate solo le coordinate, arrotondate a ~1 km.",
       "load": "Carica il clima",
       "loading": "Caricamento del clima…",
       "error": "Impossibile caricare il clima: {{message}}",
-      "source": "ERA5 tramite Open-Meteo, {{from}}–{{to}}",
+      "source": "NASA POWER, {{from}}–{{to}}",
       "hot": "Stagione calda",
       "cold": "Stagione fredda",
       "none": "nessuna",
@@ -113,12 +113,12 @@
       "fileHint": "Un anno EPW — CWEC, TMYx, IWEC; climate.onebuilding.org ne ha uno per quasi tutte le stazioni meteo — viene letto su questo dispositivo e mai caricato online.",
       "reading": "Lettura del file climatico…",
       "sourceEpw": "File climatico {{file}} · {{station}} · {{years}}",
-      "hourlyEra5": "Ora per ora: ERA5 {{years}}",
+      "hourlyObserved": "Ora per ora: NASA POWER {{years}}",
       "loadHours": "Carica le ore reali",
-      "loadHoursHint": "Su questo dispositivo ci sono solo ore tipiche (una media per mese e ora). Carica quelle reali, così il sole di ogni ora incontra l'aria di quella stessa ora: una sola richiesta a Open-Meteo, vengono inviate solo le coordinate arrotondate.",
+      "loadHoursHint": "Su questo dispositivo ci sono solo ore tipiche (una media per mese e ora). Carica quelle reali, così il sole di ogni ora incontra l'aria di quella stessa ora: una sola richiesta a NASA POWER, vengono inviate solo le coordinate arrotondate.",
       "hoursError": "Impossibile caricare le ore reali: {{message}}",
       "epwActive": "File climatico in uso: {{station}} ({{file}}).",
-      "backToEra5": "Torna a ERA5",
+      "backToObserved": "Torna a NASA POWER",
       "anotherFile": "Altro file"
     },
     "period": {
@@ -220,7 +220,7 @@
       "exportCsv": "Esporta CSV",
       "frame": "Mostra in 3D"
     },
-    "disclaimer": "Sole dall'algoritmo NOAA/SPA; cielo dalle misure ERA5 se caricate (altrimenti un cielo sereno scalato sulla serenità misurata); diffusa Hay–Davies pesata sul cielo che ogni punto vede davvero. Per decisioni di progetto — non è un certificato energetico.",
+    "disclaimer": "Sole dall'algoritmo NOAA/SPA; cielo dalle misure NASA POWER se caricate (altrimenti un cielo sereno scalato sulla serenità misurata); diffusa Hay–Davies pesata sul cielo che ogni punto vede davvero. Per decisioni di progetto — non è un certificato energetico.",
     "metricHint": {
       "sunHours": "Ore in cui il sole è visibile da ogni punto (cielo sereno) — ciò che conta la EN 17037",
       "probableSun": "Ore di sole da attendersi, con la probabilità di sole misurata nel sito a ogni ora",
@@ -230,7 +230,7 @@
     },
     "sky": {
       "label": "Cielo",
-      "measured": "Misurato (ERA5 o un file climatico)",
+      "measured": "Misurato (NASA POWER o un file climatico)",
       "clearness": "Cielo sereno × serenità mensile",
       "clear": "Cielo sereno",
       "fallback": "Non ancora caricato — in uso: {{model}}. Carica il clima o un file climatico per il cielo misurato.",
@@ -278,9 +278,9 @@
       "preset18": "Predefinito di SOLARCHVISION-BIM",
       "preset21": "Libro TU Berlin: la temperatura base richiesta",
       "custom": "Temperatura base, °C (da −10 a 40)",
-      "tempEra5": "Temperatura dell'aria: ERA5, ora per ora, {{years}}.",
+      "tempObserved": "Temperatura dell'aria: NASA POWER, ora per ora, {{years}}.",
       "tempEpw": "Temperatura dell'aria: {{station}}, ora per ora (file climatico).",
-      "tempTypical": "Temperatura dell'aria: medie di ore tipiche, ERA5 {{years}} — carica le ore reali per abbinare il sole di ogni ora alla sua aria.",
+      "tempTypical": "Temperatura dell'aria: medie di ore tipiche, NASA POWER {{years}} — carica le ore reali per abbinare il sole di ogni ora alla sua aria.",
       "tempNone": "Ancora nessuna temperatura dell'aria: carica il clima o un file climatico. Fino ad allora la mappa passiva resta grigia.",
       "explain": "Il sole di ogni ora su una superficie è pesato con la differenza tra la temperatura base e l'aria esterna: sole × (base − °C esterni). Il blu è sole che arriva quando fa freddo: lascialo entrare. Il rosso è sole che arriva quando fa caldo: scherma. Bloccare il sole indesiderato conta come beneficio, bloccare quello desiderato come danno. Il punteggio è l'effetto netto, scalato in base allo squilibrio: (beneficio − danno) × |beneficio − danno| ÷ (beneficio + danno).",
       "credit": "Metodo: Mojtaba Samimi, SOLARCHVISION — Intelligent Design using Solar-Climatic Vision (TU Berlin, 2014). Reimplementato qui; i valori saranno diversi da quelli di SOLARCHVISION-BIM.",
@@ -299,7 +299,7 @@
     "link": {
       "title": "Questo link esegue un'analisi solare",
       "what": "{{metric}} · {{period}} · a {{place}}",
-      "needs": "Serve il clima del sito: ERA5 ora per ora da Open-Meteo; vengono inviate solo le coordinate arrotondate.",
+      "needs": "Serve il clima del sito: NASA POWER, ora per ora; vengono inviate solo le coordinate arrotondate.",
       "run": "Carica il clima ed esegui",
       "later": "Non ora"
     },
@@ -442,7 +442,7 @@
     "co2Saved": "CO₂ evitata all'anno",
     "monthly": "Produzione per mese",
     "note": "File sulle coperture piane distanziate in modo che il sole di mezzogiorno invernale le superi. Produzione = irraggiamento sui moduli × efficienza × performance ratio (inverter, temperatura, sporco, cablaggio). Una stima preliminare — non il preventivo di un installatore.",
-    "clearSky": "Cielo sereno: senza il clima misurato la produzione risulta più alta del 10–20 %. Carica il clima qui sopra per usare il cielo reale (ERA5)."
+    "clearSky": "Cielo sereno: senza il clima misurato la produzione risulta più alta del 10–20 %. Carica il clima qui sopra per usare il cielo reale (NASA POWER)."
   },
   "report": {
     "section": "Report",
@@ -493,7 +493,7 @@
       },
       "sky": {
         "title": "Cielo",
-        "body": "Misurato: rianalisi ERA5 (Copernicus / ECMWF) tramite Open-Meteo — 5 anni di radiazione diretta, diffusa e globale e di soleggiamento ora per ora, e 10 anni di clima giornaliero. Senza: cielo sereno di Ineichen–Perez, ripartito con Erbs a partire dalla serenità mensile misurata."
+        "body": "Misurato: NASA POWER (aria da MERRA-2, radiazione satellitare da CERES) — 5 anni di radiazione diretta, diffusa e globale e di soleggiamento ora per ora, e 10 anni di clima giornaliero. Senza: cielo sereno di Ineichen–Perez, ripartito con Erbs a partire dalla serenità mensile misurata."
       },
       "surface": {
         "title": "Su ogni superficie",
@@ -576,7 +576,7 @@
       "compare": "Variante rispetto a «{{a}}»",
       "compareNote": "{{metric}} — meglio su {{better}} delle finestre, peggio su {{worse}}.",
       "onlyMaps": "Sono state calcolate solo mappe: esegui le verifiche per avere un esito.",
-      "noClimate": "Il clima misurato del sito non è stato caricato: i risultati usano un cielo sereno (più sole che nella realtà). Caricalo per valori basati su ERA5.",
+      "noClimate": "Il clima misurato del sito non è stato caricato: i risultati usano un cielo sereno (più sole che nella realtà). Caricalo per valori basati su NASA POWER.",
       "opt": "Migliore schermatura: {{design}}",
       "optNote": "ASE da {{from}} % senza schermature; mantiene un DA300 del {{da}} %."
     },
@@ -660,7 +660,7 @@
     "annualSky": "Osservazione delle 145 porzioni di cielo… {{pct}} %",
     "annualHours": "Ora per ora… {{pct}} %",
     "annualHint": "Basato sul clima: ogni ora tipica dell'anno (12 mesi × 24 h) con il cielo del sito, sole compreso. EN 17037 per illuminamento orario, sDA300/50 % e ASE1000,250 h (LEED v4 / IES LM-83).",
-    "annualClearSky": "Nessun cielo misurato: al suo posto un cielo sereno × la serenità mensile. Carica il clima per le ore ERA5 — i risultati annuali dipendono da quelle.",
+    "annualClearSky": "Nessun cielo misurato: al suo posto un cielo sereno × la serenità mensile. Carica il clima per le ore NASA POWER — i risultati annuali dipendono da quelle.",
     "annualSummary": "{{ok}} ambienti su {{n}} conformi alla EN 17037 ora per ora · {{leed}} conformi a LEED (sDA ≥ 55 %, ASE ≤ 10 %) — {{points}} punti ogni {{spacing}} m",
     "daHint": "Autonomia di luce diurna: quota media delle ore di luce con ≥ 300 lx",
     "sdaHint": "sDA300/50 %: quota dell'ambiente con ≥ 300 lx per metà delle ore occupate (08–18 h); LEED chiede ≥ 55 %",
@@ -696,7 +696,7 @@
     }
   },
   "workspace": {
-    "climateOk": "Clima ERA5 {{from}}–{{to}}",
+    "climateOk": "Clima NASA POWER {{from}}–{{to}}",
     "climateOkHint": "Cielo e stagioni misurati nel sito",
     "climateMissing": "Cielo sereno teorico",
     "climateMissingHint": "Carica il clima (scheda Sole) per usare il cielo misurato e le stagioni reali",

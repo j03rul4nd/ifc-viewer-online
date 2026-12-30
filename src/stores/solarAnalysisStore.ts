@@ -16,7 +16,7 @@ export type PeriodChoice =
 
 /**
  * Where the sky's energy comes from, most trusted first: the site's measured
- * hourly direct and diffuse radiation (ERA5), a clear sky split by each
+ * hourly direct and diffuse radiation (NASA POWER), a clear sky split by each
  * month's measured clearness, or a clear sky.
  */
 export type SkyModel = 'measured' | 'clearness' | 'clear'
@@ -27,7 +27,7 @@ export type RunStatus = 'idle' | 'sensors' | 'running' | 'done' | 'error'
 
 /** Where the loaded climate came from. */
 export type ClimateSource =
-  | { kind: 'era5' }
+  | { kind: 'observed' }
   | { kind: 'epw'; fileName: string; station: string }
 
 /** SOLARCHVISION-BIM's own default base temperature (its code: 18 − T). */
@@ -44,7 +44,7 @@ export interface SolarAnalysisState {
   /** The typical hourly sky (12 × 24), loaded with the climate. */
   sky: TypicalSky | null
   setSky: (sky: TypicalSky | null) => void
-  /** Hour-by-hour weather (an EPW, or ERA5's real years). Null: typical hours only. */
+  /** Hour-by-hour weather (an EPW, or NASA POWER's real years). Null: typical hours only. */
   hourly: HourlyWeather | null
   setHourly: (w: HourlyWeather | null) => void
   climateSource: ClimateSource | null

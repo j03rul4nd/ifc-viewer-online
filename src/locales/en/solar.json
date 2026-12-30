@@ -94,11 +94,11 @@
     "locationLine": "{{lat}}, {{lon}} · {{tz}}",
     "climate": {
       "title": "Site climate",
-      "consent": "Load observed weather for this place from Open-Meteo (ERA5): 10 years of daily normals and 5 years of hourly radiation and air temperature, kept on this device for the next visit. Only the coordinates, rounded to ~1 km, are sent.",
+      "consent": "Load observed weather for this place from NASA POWER: 10 years of daily normals and 5 years of hourly radiation and air temperature, kept on this device for the next visit. Only the coordinates, rounded to ~1 km, are sent.",
       "load": "Load the climate",
       "loading": "Loading the climate…",
       "error": "The climate could not be loaded: {{message}}",
-      "source": "ERA5 via Open-Meteo, {{from}}–{{to}}",
+      "source": "NASA POWER, {{from}}–{{to}}",
       "hot": "Hot season",
       "cold": "Cold season",
       "none": "none",
@@ -113,12 +113,12 @@
       "fileHint": "An EPW year — CWEC, TMYx, IWEC; climate.onebuilding.org has one for most weather stations — is read on this device and never uploaded.",
       "reading": "Reading the weather file…",
       "sourceEpw": "Weather file {{file}} · {{station}} · {{years}}",
-      "hourlyEra5": "Hour by hour: ERA5 {{years}}",
+      "hourlyObserved": "Hour by hour: NASA POWER {{years}}",
       "loadHours": "Load the real hours",
-      "loadHoursHint": "Only typical hours are on this device (a mean per month and hour). Load the real ones so each hour's sun meets that hour's air: one request to Open-Meteo, only the rounded coordinates are sent.",
+      "loadHoursHint": "Only typical hours are on this device (a mean per month and hour). Load the real ones so each hour's sun meets that hour's air: one request to NASA POWER, only the rounded coordinates are sent.",
       "hoursError": "The real hours could not be loaded: {{message}}",
       "epwActive": "Weather file in use: {{station}} ({{file}}).",
-      "backToEra5": "Back to ERA5",
+      "backToObserved": "Back to NASA POWER",
       "anotherFile": "Another file"
     },
     "period": {
@@ -220,7 +220,7 @@
       "exportCsv": "Export CSV",
       "frame": "Show in 3D"
     },
-    "disclaimer": "Sun from the NOAA/SPA algorithm; sky from ERA5 measurements when loaded (else a clear sky scaled by measured clearness); Hay–Davies diffuse weighted by the sky each point really sees. For design decisions — not an energy certificate.",
+    "disclaimer": "Sun from the NOAA/SPA algorithm; sky from NASA POWER measurements when loaded (else a clear sky scaled by measured clearness); Hay–Davies diffuse weighted by the sky each point really sees. For design decisions — not an energy certificate.",
     "metricHint": {
       "sunHours": "Hours the sun is visible from each point (clear sky) — what EN 17037 counts",
       "probableSun": "Hours of sun to expect, with the site's measured chance of sunshine at each hour",
@@ -230,7 +230,7 @@
     },
     "sky": {
       "label": "Sky",
-      "measured": "Measured (ERA5 or a weather file)",
+      "measured": "Measured (NASA POWER or a weather file)",
       "clearness": "Clear sky × monthly clearness",
       "clear": "Clear sky",
       "fallback": "Not loaded yet — using: {{model}}. Load the climate or a weather file for the measured sky.",
@@ -278,9 +278,9 @@
       "preset18": "SOLARCHVISION-BIM default",
       "preset21": "TU Berlin book: the required base temperature",
       "custom": "Base temperature, °C (−10 to 40)",
-      "tempEra5": "Air temperature: ERA5, hour by hour, {{years}}.",
+      "tempObserved": "Air temperature: NASA POWER, hour by hour, {{years}}.",
       "tempEpw": "Air temperature: {{station}}, hour by hour (weather file).",
-      "tempTypical": "Air temperature: typical-hour means, ERA5 {{years}} — load the real hours to pair each hour's sun with its own air.",
+      "tempTypical": "Air temperature: typical-hour means, NASA POWER {{years}} — load the real hours to pair each hour's sun with its own air.",
       "tempNone": "No air temperature yet: load the climate or a weather file. Until then the passive map stays grey.",
       "explain": "Each hour's sun on a surface is weighed by the gap between the base temperature and the air outside: sun × (base − outdoor °C). Blue is sun that comes when it is cold — let it in. Red is sun that comes when it is warm — shade it. Blocking unwanted sun counts as a benefit, and blocking wanted sun as a harm. The score is the net effect, scaled by how one-sided it is: (benefit − harm) × |benefit − harm| ÷ (benefit + harm).",
       "credit": "Method: Mojtaba Samimi, SOLARCHVISION — Intelligent Design using Solar-Climatic Vision (TU Berlin, 2014). Reimplemented here; numbers will differ from SOLARCHVISION-BIM.",
@@ -299,7 +299,7 @@
     "link": {
       "title": "This link runs a solar analysis",
       "what": "{{metric}} · {{period}} · at {{place}}",
-      "needs": "It needs the site's climate: ERA5 hourly from Open-Meteo; only the rounded coordinates are sent.",
+      "needs": "It needs the site's climate: NASA POWER, hour by hour; only the rounded coordinates are sent.",
       "run": "Load the climate and run",
       "later": "Not now"
     },
@@ -442,7 +442,7 @@
     "co2Saved": "CO₂ avoided a year",
     "monthly": "Production by month",
     "note": "Rows on flat roofs spaced so the winter noon sun clears them. Yield = irradiation on the modules × efficiency × performance ratio (inverter, temperature, soiling, wiring). A pre-design estimate — not an installer's quote.",
-    "clearSky": "Clear sky: without the measured climate the yield comes out 10–20 % high. Load the climate above to use the real sky (ERA5)."
+    "clearSky": "Clear sky: without the measured climate the yield comes out 10–20 % high. Load the climate above to use the real sky (NASA POWER)."
   },
   "report": {
     "section": "Report",
@@ -493,7 +493,7 @@
       },
       "sky": {
         "title": "Sky",
-        "body": "Measured: ERA5 reanalysis (Copernicus / ECMWF) via Open-Meteo — 5 years of hourly direct, diffuse and global radiation and sunshine, and 10 years of daily climate. Without it: Ineichen–Perez clear sky, split by Erbs from the measured monthly clearness."
+        "body": "Measured: NASA POWER (MERRA-2 air, CERES satellite radiation) — 5 years of hourly direct, diffuse and global radiation and sunshine, and 10 years of daily climate. Without it: Ineichen–Perez clear sky, split by Erbs from the measured monthly clearness."
       },
       "surface": {
         "title": "On each surface",
@@ -576,7 +576,7 @@
       "compare": "Variant against “{{a}}”",
       "compareNote": "{{metric}} — better on {{better}} of the windows, worse on {{worse}}.",
       "onlyMaps": "Only maps were computed: run the checks for verdicts.",
-      "noClimate": "The site's measured climate was not loaded: results use a clear sky (sunnier than reality). Load it for ERA5-based figures.",
+      "noClimate": "The site's measured climate was not loaded: results use a clear sky (sunnier than reality). Load it for NASA POWER-based figures.",
       "opt": "Best protection: {{design}}",
       "optNote": "ASE from {{from}} % unprotected; keeps a DA300 of {{da}} %."
     },
@@ -660,7 +660,7 @@
     "annualSky": "Seeing the 145 sky patches… {{pct}} %",
     "annualHours": "Hour by hour… {{pct}} %",
     "annualHint": "Climate-based: every typical hour of the year (12 months × 24 h) with the site's sky, the sun included. EN 17037 by hourly illuminance, sDA300/50 % and ASE1000,250 h (LEED v4 / IES LM-83).",
-    "annualClearSky": "No measured sky: a clear sky × the monthly clearness stands in. Load the climate for the ERA5 hours — annual results depend on them.",
+    "annualClearSky": "No measured sky: a clear sky × the monthly clearness stands in. Load the climate for the NASA POWER hours — annual results depend on them.",
     "annualSummary": "{{ok}} of {{n}} rooms meet EN 17037 by the hour · {{leed}} meet LEED (sDA ≥ 55 %, ASE ≤ 10 %) — {{points}} points every {{spacing}} m",
     "daHint": "Daylight autonomy: mean share of daylight hours at ≥ 300 lx",
     "sdaHint": "sDA300/50 %: share of the room at ≥ 300 lx for half the occupied hours (08–18 h); LEED asks ≥ 55 %",
@@ -696,7 +696,7 @@
     }
   },
   "workspace": {
-    "climateOk": "ERA5 climate {{from}}–{{to}}",
+    "climateOk": "NASA POWER climate {{from}}–{{to}}",
     "climateOkHint": "Sky and seasons measured on site",
     "climateMissing": "Theoretical clear sky",
     "climateMissingHint": "Load the climate (Sun tab) to use the measured sky and the real seasons",

@@ -51,7 +51,7 @@ describe('weather-sector', () => {
     expect(resolveWeatherProvider({ plan: 'pro' })).toBeNull()
     expect(resolveWeatherProvider({ plan: 'free', provider: custom })).toBeNull()
     expect(resolveWeatherProvider({ plan: 'pro', provider: custom })?.id).toBe('custom')
-    expect(resolveWeatherProvider({ plan: 'free', scene: 'grandvalira' })?.id).toBe('open-meteo')
+    expect(resolveWeatherProvider({ plan: 'free', scene: 'grandvalira' })).toBeNull()
     expect(resolveWeatherProvider({ plan: 'free', dev: true })?.id).toBe('open-meteo')
     expect(resolveWeatherProvider({ plan: 'free', scene: 'other' })).toBeNull()
   })

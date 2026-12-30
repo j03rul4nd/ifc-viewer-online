@@ -89,7 +89,7 @@ export interface SunPathOptions {
   measured?: (utcMs: number) => { ghi: number; dni: number; dhi: number; sunProb: number }
   /**
    * HOUR-BY-HOUR weather: every layer's own hour at this instant (an EPW year,
-   * or several real ERA5 years). Wins over `measured` and `clearness`; the sky
+   * or several real NASA POWER years). Wins over `measured` and `clearness`; the sky
    * terms are computed per layer and averaged. An empty array falls back to
    * the next source.
    */

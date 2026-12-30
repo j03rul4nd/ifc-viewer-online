@@ -1,6 +1,6 @@
 // ─── weather ──────────────────────────────────────────────────────────────────
 // Hour-by-hour weather for the analysis: an EPW file the user drops (a CWEC,
-// TMY or TMYx year), or several REAL years of ERA5 kept as they came instead
+// TMY or TMYx year), or several REAL years of NASA POWER kept as they came instead
 // of folded into a 12 × 24 table of means.
 //
 // Why keep the hours. The typical sky is a mean per month and hour; a weight
@@ -21,7 +21,7 @@
 
 import { aggregateClimate, type TypicalSky, type ClimateSummary, type DailySeries, type HourlySeries } from './climate'
 
-export type WeatherKind = 'era5' | 'epw'
+export type WeatherKind = 'observed' | 'epw'
 
 /** Where an EPW file says it was measured (its LOCATION line). */
 export interface WeatherStation {
@@ -37,7 +37,7 @@ export interface WeatherStation {
 
 export interface HourlyWeather {
   kind: WeatherKind
-  /** For people: "ERA5 2021–2025" / "Toronto Buttonville Muni AP · CWEC2020". */
+  /** For people: "NASA POWER 2021–2025" / "Toronto Buttonville Muni AP · CWEC2020". */
   label: string
   /** File name when it came from a file. */
   fileName?: string
@@ -46,7 +46,7 @@ export interface HourlyWeather {
   elevationM: number
   /** Calendar years the hours were taken from (a TMY mixes years: first and last). */
   years: { from: number; to: number }
-  /** Number of yearly layers (ERA5: one per year; an EPW: 1). */
+  /** Number of yearly layers (NASA POWER: one per year; an EPW: 1). */
   layers: number
   /** layers × 8760, layer-major: value of layer l at hour k is at [l * 8760 + k]. W/m². */
   ghi: Float32Array
@@ -195,7 +195,7 @@ const MIN_DAY_HOURS = 12
  * where no daily archive exists. Days are cut at the station's local midnight.
  */
 export function climateFromHourly(w: HourlyWeather): ClimateSummary {
-  // Local STANDARD time, as the file keeps it (ERA5 is on UTC: 0). Daylight
+  // Local STANDARD time, as the file keeps it (NASA POWER is on UTC: 0). Daylight
   // saving would move the cut by an hour for half the year — the daily means
   // do not care, and the file never had it.
   const tz = w.station?.tzHours ?? 0
@@ -278,10 +278,10 @@ export function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lo
 const num = (v: number | null | undefined): number => (v == null || !Number.isFinite(v) ? NaN : v)
 
 /**
- * ERA5's hourly archive (Open-Meteo, UTC) as hour-by-hour weather: one layer
+ * The hourly series of NASA POWER (UTC, power.ts) as hour-by-hour weather: one layer
  * per calendar year present.
  *
- * Open-Meteo labels radiation and sunshine with the END of the hour they
+ * The series labels radiation and sunshine with the END of the hour they
  * cover (13:00 = 12:00–13:00), so each goes to the hour before its label.
  * Temperature is the air AT its label, so the hour's middle is the mean of
  * the values labelled at its start and its end. A layer is the year of the
@@ -290,7 +290,7 @@ const num = (v: number | null | undefined): number => (v == null || !Number.isFi
  * layer's last slot, 31 December 23:00 — every layer whole, one hour of the
  * year before out of 8 760. 29 February is dropped; nulls are NaN.
  */
-export function hourlyFromEra5(h: HourlySeries, lat: number, lon: number, elevationM: number): HourlyWeather {
+export function hourlyFromSeries(h: HourlySeries, lat: number, lon: number, elevationM: number): HourlyWeather {
   const n = h.time.length
   const labels = new Float64Array(n)
   const tempAt = new Map<number, number>()
@@ -330,8 +330,8 @@ export function hourlyFromEra5(h: HourlySeries, lat: number, lon: number, elevat
   }
   const from = years[0] ?? 0, to = years[years.length - 1] ?? 0
   return {
-    kind: 'era5',
-    label: from === to ? `ERA5 ${from}` : `ERA5 ${from}–${to}`,
+    kind: 'observed',
+    label: from === to ? `NASA POWER ${from}` : `NASA POWER ${from}–${to}`,
     lat, lon, elevationM,
     years: { from, to },
     layers: years.length,

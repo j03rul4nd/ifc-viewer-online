@@ -941,7 +941,7 @@ export interface GeoSystemAPI {
   /** The water nearest the model and what it is like (water-exposure); null when none is near. */
   getWaterExposure(): WaterExposure | null
   /**
-   * The sea off the site NOW (marine-feed: Copernicus Marine via Open-Meteo),
+   * The sea off the site NOW (marine-feed: Copernicus Marine),
    * interpolated to this minute; null before it has loaded, inland, or off.
    */
   getMarineNow(): (NonNullable<ReturnType<typeof marineAt>> & { cell: MarineNow['cell']; source: MarineNow['source'] }) | null
@@ -2875,8 +2875,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           if (credit && !list.some((l) => l.includes(credit))) list.push(credit)
         }
       }
-      // Copernicus asks to be credited wherever its data is shown; Open-Meteo is CC BY 4.0.
-      return marine ? [...list, 'Ocean currents: E.U. Copernicus Marine Service Information · Open-Meteo (CC BY 4.0)'] : list
+      // Copernicus asks to be credited wherever its data is shown, with these words.
+      return marine ? [...list, 'Generated using E.U. Copernicus Marine Service Information'] : list
     },
 
     getShareStats: () => ({ ...both.stats(), area: { strip: !!area.outline, boxes: area.boxes.length, km2: area.areaM2 / 1e6, reachM: area.reachM }, plan: modelPlan().map((r) => r.length) }),
