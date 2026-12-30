@@ -5,7 +5,7 @@ import { withdrawalLabel, withdrawalPath } from '../../lib/withdrawal/withdrawal
 
 const CONTACT     = 'privacy@ifcvieweronline.eu'
 const DOMAIN      = SITE_URL
-const LAST_UPDATED = '2026-12-25'
+const LAST_UPDATED = '2026-12-30'
 
 // ── Prose helpers ─────────────────────────────────────────────────────────────
 
@@ -63,11 +63,21 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
 
       <H2 n={2}>The Service</H2>
       <P>
-        The Service is a free, browser-based IFC viewer and validation tool. Validation results,
+        The Service is a browser-based IFC viewer and validation tool. Most of it is free. Some
+        features belong to paid plans or are sold one by one, as shown on the pricing page. Validation results,
         issue lists, and health scores are provided for <strong>INFORMATIONAL purposes only</strong>.
         They are not, and must not be relied upon as, professional, engineering, surveying, or legal
         certification of a model's correctness, compliance, or fitness for any purpose. You remain
         solely responsible for verifying your IFC deliverables.
+      </P>
+      <P>
+        <strong>Paid plans.</strong> The price, what is included and how often it renews are shown
+        before you pay. Subscriptions renew for the same period until you cancel. You can cancel at
+        any time from your account; the plan keeps working until the end of the period you have paid
+        for. Payments are handled by Stripe: we never see your card number. If a price changes, we
+        tell you by email before your next renewal and you can cancel first. Your rights as a
+        consumer, including the 14-day right in section 11, are not affected by anything in these
+        terms.
       </P>
 
       <H2 n={3}>Third-party and demo content</H2>
@@ -124,7 +134,8 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
         We may modify, suspend, or discontinue the Service or these Terms at any time. The "Last
         updated" date at the top reflects the latest version. The Service is a static site hosted on
         third-party infrastructure (Cloudflare); its availability depends on that provider, and we do not
-        guarantee uninterrupted access.
+        guarantee uninterrupted access. If we stop a paid feature you have already paid for, we
+        refund the unused part.
       </P>
 
       <H2 n={9}>Governing law</H2>
