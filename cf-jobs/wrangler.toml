@@ -21,7 +21,7 @@ FREE_STORAGE_RESERVE_BYTES = "2147483648"
 # Who has paid: ifc-cloud-api GET /entitlement. "on" asks through the service binding IFC_API
 # (below). Anything else: nobody is asked and only accounts marked by hand are paid.
 # Turn it on last; order in README.md.
-ENTITLEMENT_BINDING = "off"
+ENTITLEMENT_BINDING = "on"
 # The same by address, for local tests or an API with a domain of its own. Not used while the
 # binding is on. A workers.dev address of this account does not work (error 1042).
 ENTITLEMENT_URL   = ""
