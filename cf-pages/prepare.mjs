@@ -51,10 +51,11 @@ for (const d of modelDirs) rmSync(join(models, d), { recursive: true, force: tru
 
 // 1c. Billing that opens by itself (scripts/seo/sale-pages.ts, stageOpening): one
 // function for each address with a page for sale, and one that hides their folder.
-// Without a date there are none, and those pages stay plain files.
+// Without a date there are none. The note with the date stays in dist/: this script runs
+// again on every publish, and pages for sale without it would be public and never open.
 const staged = join(dist, '_open/opens-at.json')
+if (existsSync(join(dist, '_open')) && !existsSync(staged)) throw new Error('dist/_open has pages for sale but no opens-at.json: build again')
 const opening = existsSync(staged) ? JSON.parse(readFileSync(staged, 'utf8')) : { at: null, pages: [] }
-rmSync(staged, { force: true })
 const functions = join(root, 'cf-pages/functions')
 for (const f of readdirSync(functions, { recursive: true })) if (f.endsWith('[[opening]].js')) rmSync(join(functions, f))
 writeFileSync(join(root, 'cf-pages/lib/opening.json'), JSON.stringify(opening) + '\n')
