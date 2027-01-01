@@ -202,9 +202,9 @@ describe('pricing page HTML', () => {
     const html = renderPricingPage('en')
     for (const p of ['free', 'report', 'pro', 'project', 'organization', 'api', 'enterprise']) expect(html).toContain(`id="plan-${p}"`)
     expect(html.match(/<form/g)).toHaveLength(2) // plan form + certified-pack reserve (T-435)
-    // Project is sold with a call: no way from its card to the form.
-    expect(html).not.toContain('href="?plan=project#notify"')
-    for (const p of NOTIFY_PLANS.filter((x) => x !== 'project')) expect(html).toContain(`href="?plan=${p}#notify"`)
+    // Project too: whoever wants it leaves an address, nobody has to call.
+    expect(NOTIFY_PLANS).toContain('project')
+    for (const p of NOTIFY_PLANS) expect(html).toContain(`href="?plan=${p}#notify"`)
   })
 
   it('the FAQ is styled (no default triangle)', () => {

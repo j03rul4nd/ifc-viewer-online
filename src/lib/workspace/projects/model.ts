@@ -5,6 +5,7 @@
 // projects`, so the screen, the tests and a server store share the rules.
 
 import { getRuleLabel, type ValidationIssue } from '../../../types'
+import { leftOutOf } from '../../rule-cuts'
 import { readPrices } from '../round/cost'
 import type { PriceList } from '../round/cost-types'
 import { backWith, isOption, lineOf, lineParts, official, officialOf, readLines, type Line } from './lines'
@@ -216,19 +217,49 @@ export function storable(issues: readonly ValidationIssue[], max = MAX_STORED_IS
  */
 export const issueKey = (i: StoredIssue): string => (emptyProperty(i) ? `${i.r}|${emptyProperty(i)}` : i.g ? `${i.r}|${i.g}` : `${i.r}|${i.c}|${i.n}|${i.m.replace(/#?\d+/g, '#')}`)
 
-export interface IssueDiff { added: StoredIssue[]; fixed: StoredIssue[]; kept: number }
+export interface IssueDiff {
+  added: StoredIssue[]; fixed: StoredIssue[]; kept: number
+  /** What the rules with a list that is not whole found before and now: their problems are not called new or fixed unless it is certain. */
+  partial?: { before: number; after: number }
+}
 
-/** Multiset difference: two equal issues before and one after means one was fixed. */
-export function diffIssues(before: readonly StoredIssue[], after: readonly StoredIssue[]): IssueDiff {
+/** These list only their first problems, and say nothing of it when they find exactly that many. */
+const LISTED: Readonly<Record<string, number>> = { RULE_ELEMENT_CLASH: 100, RULE_CLASH_MEP_STRUCTURAL: 100, RULE_PSET_BOOLEAN_AS_TEXT: 500, RULE_EMPTY_PSET: 500 }
+
+/** The rules whose list does not hold all there is, with what each one found. A problem that is not in such a list may still be in the file. */
+export function partialRules(issues: readonly StoredIssue[], d?: Pick<Delivery, 'byRule' | 'ids' | 'notRun'>): Map<string, number> {
+  const listed = new Map<string, number>(), more = new Map<string, number>(), out = new Map<string, number>()
+  for (const i of issues) { const n = i.g ? 0 : leftOutOf(i.m); if (n) more.set(i.r, (more.get(i.r) ?? 0) + n); else listed.set(i.r, (listed.get(i.r) ?? 0) + 1) }
+  for (const r of new Set([...listed.keys(), ...more.keys(), ...Object.keys(d?.byRule ?? {}), ...(d?.notRun ?? [])])) {
+    const has = listed.get(r) ?? 0, said = more.has(r) ? has + more.get(r)! : Math.max(has, (d && failCount(d, r)) ?? 0)
+    if (said > has || has >= (LISTED[r] ?? Infinity) || d?.notRun?.includes(r)) out.set(r, said)
+  }
+  return out
+}
+
+type Said = Pick<Delivery, 'byRule' | 'ids' | 'notRun'>
+/**
+ * Multiset difference: two equal issues before and one after means one was fixed.
+ * `was` and `now`: what each version says it found. A problem missing from a list
+ * that is not whole proves nothing, so it is not called fixed, nor new.
+ */
+export function diffIssues(beforeAll: readonly StoredIssue[], afterAll: readonly StoredIssue[], was?: Said, now?: Said): IssueDiff {
+  const cutBefore = partialRules(beforeAll, was), cutAfter = partialRules(afterAll, now), whole = (i: StoredIssue): boolean => !!i.g || !leftOutOf(i.m)
+  const before = beforeAll.filter(whole), after = afterAll.filter(whole)
   const left = new Map<string, StoredIssue[]>()
   for (const i of before) { const k = issueKey(i); const a = left.get(k); if (a) a.push(i); else left.set(k, [i]) }
   const added: StoredIssue[] = []
   let kept = 0
   for (const i of after) {
     const a = left.get(issueKey(i))
-    if (a?.length) { a.pop(); kept++ } else added.push(i)
+    if (a?.length) { a.pop(); kept++ } else if (!cutBefore.has(i.r)) added.push(i)
   }
-  return { added, fixed: [...left.values()].flat(), kept }
+  const found = (list: readonly StoredIssue[], cut: ReadonlyMap<string, number>, r: string): number => cut.get(r) ?? list.reduce((n, i) => n + (i.r === r ? 1 : 0), 0)
+  const cut = [...new Set([...cutBefore.keys(), ...cutAfter.keys()])]
+  return {
+    added, fixed: [...left.values()].flat().filter((i) => !cutAfter.has(i.r)), kept,
+    ...(cut.length ? { partial: { before: cut.reduce((n, r) => n + found(before, cutBefore, r), 0), after: cut.reduce((n, r) => n + found(after, cutAfter, r), 0) } } : {}),
+  }
 }
 
 export interface RuleChange { rule: string; before: number; after: number }

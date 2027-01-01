@@ -544,7 +544,7 @@
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "dismiss": "Descartar",
     "price": "Incluido en Project: {{price}} al mes por empresa, con todos sus proyectos.",
-    "call": "Reservar una llamada"
+    "call": "Escríbenos"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} desde la última revisión",

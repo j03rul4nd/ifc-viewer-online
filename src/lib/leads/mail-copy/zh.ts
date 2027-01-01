@@ -150,7 +150,7 @@ const zh: LangPack = {
       steps: [
         { lead: '先拿到你的基线。', text: '打开一个模型，等验证器跑完，记下 Health Score。', link: { label: '验证模型', path: '/' } },
         { lead: '把规则写一次。', text: '为下一次交付准备一个交付包（IDS、最低分、文件名）。', link: { label: '设置交付包', path: '/delivery' } },
-        { lead: '或者我们一起看。', text: '你的真实模型，我的屏幕。', link: { label: '预约通话', path: '/call' } },
+        { lead: '或者写邮件告诉我们。', text: '您交付什么，遇到了什么困难。用您的语言写即可。', link: { label: '给我们写信', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: '在查看器中打开的 IFC 及其 Health Score', caption: '第一个分数没有好坏之分。它是你开始改进的那条线。' },
       close: [

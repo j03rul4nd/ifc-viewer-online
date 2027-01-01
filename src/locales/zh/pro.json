@@ -37,7 +37,7 @@
   "welcomeNew": {
     "title": "欢迎，您的账户已就绪",
     "freeTitle": "您的免费账户今天可以使用：",
-    "call": "预约通话",
+    "call": "给我们写信",
     "dismiss": "关闭"
   },
   "keys": {
@@ -247,7 +247,6 @@
       "51+": "50 人以上"
     },
     "beta": "准备好后我想在真实项目上试用",
-    "call": "我可以视频通话",
     "contactOk": "可以就此事给我发邮件",
     "privacy": "我把你的回答与账号和邮箱一起保存，仅用于理解它，并在你同意时联系你。不会公开或分享。",
     "send": "发送",
@@ -298,7 +297,6 @@
     "updateOne": "「{{feature}}」：{{status}}。",
     "updateMany": "你有 {{count}} 条需求有更新。",
     "updateCta": "查看",
-    "callBook": "我可以视频通话（发送后选时间）",
     "updateReply": "Joel 回复了你的需求「{{feature}}」。",
     "mineLinkReply": "你的需求 · {{count}} · 有回复",
     "mineEmpty": "你还没有发送过。",
@@ -309,8 +307,6 @@
     "answerSend": "回复",
     "showAll": "再显示 {{count}} 项",
     "receiptTool": "目前用 {{tool}}",
-    "bookCta": "选择通话时间",
-    "bookByMail": "我会发邮件约一个你方便的时间。",
     "nudgeContext": {
       "large_file": "这个文件在浏览器里放不下。",
       "exported": "你刚导出了报告。",
@@ -323,48 +319,24 @@
       "validated": "你的模型已完成校验。"
     }
   },
-  "call": {
+  "contact": {
     "back": "返回查看器",
-    "title": "用 {{minutes}} 分钟聊聊你的情况",
-    "intro": "我是 Joel，IFC Viewer Online 的开发者。这不是演示，也不是销售电话：我想看看你是怎么工作的，好把你提的需求做好。",
-    "point1": "说说你上一次需要它是什么时候，当时是怎么解决的。",
-    "point2": "愿意的话，可以共享屏幕，展示模型或交付成果。",
-    "point3": "我会告诉你我能做什么、大概什么时候做好，没有任何附加条件。",
-    "signin": "登录后选择时间，这样我就知道我们要聊的是哪条需求。",
-    "signinCta": "登录",
-    "loadError": "无法加载可选时间，请稍后再试。",
-    "retry": "重试",
-    "noSlots": "未来两周已经约满。给我写信，我们另找时间：",
-    "pickDay": "日期",
-    "pickTime": "时间",
-    "zone": "按你所在时区（{{zone}}）显示。",
-    "email": "邀请发送至",
-    "note": "有什么需要我提前了解的吗？",
-    "optional": "（选填）",
-    "notePlaceholder": "例如：我每周把模型发给一家设计院，但业主没有 Revit。",
-    "error": {
-      "unauthorized": "登录已过期，请重新登录。",
-      "slot_gone": "这个时间刚被别人约走了，请换一个。",
-      "already_booked": "你已经预约了一次通话。",
-      "email": "请检查邮箱地址。",
-      "rate_limited": "尝试次数过多，请等一分钟。",
-      "unavailable": "保存失败，请重试。",
-      "network": "没有网络连接，请重试。"
-    },
-    "booking": "正在预约…",
-    "confirm": "请选择时间",
-    "confirmAt": "预约 {{when}}",
-    "bookedLabel": "已预约通话",
-    "bookedMeta": "{{minutes}} 分钟 · 视频通话 · {{zone}} 时间",
-    "join": "在浏览器中加入，无需安装：",
-    "mailed": "邀请已发送至 {{email}}。",
-    "notMailed": "用下面的按钮存到日历里；上面的链接就是通话链接。",
-    "mailedEarlier": "邀请会发到 {{email}}。如果找不到，可以在这里保存：",
-    "addIcs": "下载 .ics",
-    "changeHint": "时间不合适？取消后重新选择。",
-    "cancel": "取消通话",
-    "footer": "更想写信？",
-    "eventTitle": "与 Joel 通话（IFC Viewer Online）"
+    "title": "用您的语言给我们写信",
+    "intro": "告诉我们您如何接收和检查模型，以及您对哪个方案感兴趣。我们通过邮件回复，无需通话。",
+    "mail": "写邮件",
+    "mailHint": "将打开您的邮箱，里面已备好几个问题供您填写。",
+    "copy": "复制地址",
+    "copied": "已复制",
+    "notifyTitle": "只想知道“项目”方案何时可用？",
+    "notifyLabel": "留下邮箱，届时我们会写信给您。",
+    "submit": "通知我",
+    "thanks": "已登记。可用时我们会写信给您。",
+    "error": "未能保存，请重试。",
+    "subject": "项目方案",
+    "q1": "公司和国家：",
+    "q2": "有多少人会使用：",
+    "q3": "您目前如何接收 IFC 模型：",
+    "q4": "您的需求："
   },
   "dash": {
     "title": "您的账户",
@@ -436,7 +408,7 @@
       "cta": "升级到 Pro",
       "compare": "比较所有套餐",
       "forTeams": "团队套餐",
-      "call": "预约通话",
+      "call": "给我们写信",
       "waitlist": "付款即将开放。正在带您前往候补名单，无需承诺。"
     },
     "fb": {

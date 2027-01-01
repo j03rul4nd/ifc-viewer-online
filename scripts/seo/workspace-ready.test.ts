@@ -83,7 +83,7 @@ describe('open', () => {
     const inc = [...doc.querySelectorAll('#plan-project .inc li')].map((e) => e.textContent!)
     expect(inc).toHaveLength(4)
     expect(inc.filter((s) => /5/.test(s)), 'the seats, once').toHaveLength(1)
-    expect(doc.querySelector('#plan-project a.btn')!.getAttribute('href')).toBe('/call')
+    expect(doc.querySelector('#plan-project a.btn')!.getAttribute('href')).toBe('?plan=project#notify')
     for (const p of DETAIL_PLANS) {
       const { title, description } = m.plan.planMeta(l, p), page = m.plan.renderPlanPage(l, p)
       expect(title.length, title).toBeGreaterThan(10)

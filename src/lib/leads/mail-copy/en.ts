@@ -150,7 +150,7 @@ const en: LangPack = {
       steps: [
         { lead: 'Get your baseline.', text: 'Open a model, let the validator finish and note the Health Score.', link: { label: 'Validate a model', path: '/' } },
         { lead: 'Write your rules once.', text: 'A package (IDS, minimum score, file name) for your next delivery.', link: { label: 'Set the package', path: '/delivery' } },
-        { lead: 'Or let us look together.', text: 'Your real model, my screen.', link: { label: 'Book a call', path: '/call' } },
+        { lead: 'Or tell us by email.', text: 'What you deliver and what gets in your way. Write in your language.', link: { label: 'Write to us', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'An IFC open in the viewer with its Health Score', caption: 'Your first score is not good or bad. It is the line you improve from.' },
       close: [

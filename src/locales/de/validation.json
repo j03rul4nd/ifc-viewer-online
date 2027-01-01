@@ -544,7 +544,7 @@
     "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "dismiss": "Schließen",
     "price": "Teil von Project: {{price}} im Monat für Ihr Unternehmen, mit allen Projekten.",
-    "call": "Gespräch buchen"
+    "call": "Schreiben Sie uns"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} seit der letzten Prüfung",

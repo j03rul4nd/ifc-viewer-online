@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { evaluate, isIdsXml, settings } from './runner'
@@ -20,6 +20,26 @@ describe('one real file', () => {
       const r = JSON.parse(readFileSync(join(dir, 'outcome.json'), 'utf8'))
       expect(r).toMatchObject({ outcome: 'validated', failed_specs: 0 })
       expect(r.score).toBeGreaterThan(50); expect(r.failed_rules.length).toBeGreaterThan(0)
+    } finally { rmSync(dir, { recursive: true }) }
+  }, 120_000)
+  it('is asked what its project asks for: the same rules and the same requirements as in the browser', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ifcvo-test-'))
+    const ask = (profile: string, requirements = '') => {
+      writeFileSync(join(dir, 'profile'), profile); writeFileSync(join(dir, 'requirements'), requirements)
+      execFileSync(process.execPath, [resolve(__dirname, '../../dist-runner/runner.mjs'), '--evaluate', dir], { stdio: 'ignore' })
+      return JSON.parse(readFileSync(join(dir, 'outcome.json'), 'utf8')) as { score: number; failed_specs: number; failed_spec_names: string[]; failed_rules: { rule_id: string }[] }
+    }
+    try {
+      if (!existsSync(resolve(__dirname, '../../dist-runner/runner.mjs'))) execFileSync(process.execPath, [resolve(__dirname, 'build.mjs')])
+      copyFileSync(resolve(__dirname, '../../public/Ifc2x3_Duplex_Architecture.ifc'), join(dir, 'model.ifc'))
+      const usual = ask(''), quality = ask('quality')
+      expect(ask('not-one-of-ours').score).toBe(usual.score)
+      expect(quality.score).not.toBe(usual.score)
+      expect(quality.failed_rules.length).toBeLessThan(usual.failed_rules.length)
+      // A rule for IFC4 about all the services: in this IFC2x3 file they have another name. It is looked at, and named when it fails.
+      const names = ['IFCPIPESEGMENT', 'IFCPIPEFITTING', 'IFCDUCTSEGMENT', 'IFCDUCTFITTING', 'IFCCABLESEGMENT', 'IFCVALVE', 'IFCPUMP', 'IFCAIRTERMINAL', 'IFCSANITARYTERMINAL', 'IFCLIGHTFIXTURE', 'IFCFURNITURE']
+      const ids = `<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema"><info><title>t</title></info><specifications><specification name="Equipment has its code" ifcVersion="IFC4"><applicability minOccurs="0" maxOccurs="unbounded"><entity><name><xs:restriction base="xs:string">${names.map((n) => `<xs:enumeration value="${n}"/>`).join('')}</xs:restriction></name></entity></applicability><requirements><attribute><name><simpleValue>Tag</simpleValue></name><value><simpleValue>never-this</simpleValue></value></attribute></requirements></specification></specifications></ids>`
+      expect(ask('', ids)).toMatchObject({ failed_specs: 1, failed_spec_names: ['Equipment has its code'] })
     } finally { rmSync(dir, { recursive: true }) }
   }, 120_000)
   it('never gets a score when it is cut short or is something else', async () => {

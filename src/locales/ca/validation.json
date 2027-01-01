@@ -544,7 +544,7 @@
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "dismiss": "Descarta",
     "price": "Inclòs a Project: {{price}} al mes per empresa, amb tots els seus projectes.",
-    "call": "Reservar una trucada"
+    "call": "Escriu-nos"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} des de l'última revisió",

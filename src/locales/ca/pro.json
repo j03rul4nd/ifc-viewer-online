@@ -37,7 +37,7 @@
   "welcomeNew": {
     "title": "Benvingut: el teu compte està a punt",
     "freeTitle": "El que et dona avui el teu compte gratuït:",
-    "call": "Reservar una trucada",
+    "call": "Escriu-nos",
     "dismiss": "Tancar"
   },
   "keys": {
@@ -247,7 +247,6 @@
       "51+": "Més de 50"
     },
     "beta": "Vull provar-ho amb un projecte real quan estigui a punt",
-    "call": "Puc parlar per videotrucada",
     "contactOk": "Em pots escriure al correu sobre això",
     "privacy": "Deso la teva resposta amb el teu compte i el teu correu només per entendre-la i, si m’hi deixes, escriure’t. No la publico ni la comparteixo.",
     "send": "Enviar",
@@ -298,7 +297,6 @@
     "updateOne": "«{{feature}}»: {{status}}.",
     "updateMany": "Novetats en {{count}} de les teves peticions.",
     "updateCta": "Veure",
-    "callBook": "Puc parlar per videotrucada (tries l’hora en enviar)",
     "updateReply": "En Joel ha contestat la teva petició «{{feature}}».",
     "mineLinkReply": "Les teves peticions · {{count}} · tens resposta",
     "mineEmpty": "Encara no n’has enviat cap.",
@@ -309,8 +307,6 @@
     "answerSend": "Contestar",
     "showAll": "Veure’n {{count}} més",
     "receiptTool": "avui amb {{tool}}",
-    "bookCta": "Triar hora per a la trucada",
-    "bookByMail": "T’escric per quedar a una hora que et vagi bé.",
     "nudgeContext": {
       "large_file": "Aquest fitxer no cabia al navegador.",
       "exported": "Acabes d’exportar l’informe.",
@@ -323,48 +319,24 @@
       "validated": "Ja tens el model validat."
     }
   },
-  "call": {
+  "contact": {
     "back": "Tornar al visor",
-    "title": "{{minutes}} minuts per parlar del teu cas",
-    "intro": "Soc en Joel i faig IFC Viewer Online. No és una demo ni una trucada comercial: vull veure com treballes per construir bé el que m’has demanat.",
-    "point1": "M’expliques l’última vegada que et va caldre i què vas fer.",
-    "point2": "Si vols, comparteixes pantalla amb el model o el lliurable.",
-    "point3": "Et dic què puc fer i quan, sense compromís.",
-    "signin": "Entra amb el teu compte per triar hora. Així sé de quina petició parlem.",
-    "signinCta": "Iniciar sessió",
-    "loadError": "No he pogut carregar les hores. Torna-ho a provar d’aquí a un moment.",
-    "retry": "Tornar-ho a provar",
-    "noSlots": "No em queden forats les pròximes dues setmanes. Escriu-me i busquem un altre moment:",
-    "pickDay": "Dia",
-    "pickTime": "Hora",
-    "zone": "Hores a la teva zona ({{zone}}).",
-    "email": "T’envio la invitació a",
-    "note": "Alguna cosa que hagi de saber abans?",
-    "optional": "(opcional)",
-    "notePlaceholder": "Per exemple: lliuro models a una enginyeria cada setmana i el client no té Revit.",
-    "error": {
-      "unauthorized": "La sessió ha caducat. Torna a iniciar sessió.",
-      "slot_gone": "Algú acaba d’agafar aquesta hora. Tria’n una altra.",
-      "already_booked": "Ja tens una trucada reservada.",
-      "email": "Revisa el correu.",
-      "rate_limited": "Massa intents. Espera un minut.",
-      "unavailable": "No s’ha pogut desar. Torna-ho a provar.",
-      "network": "Sense connexió. Torna-ho a provar."
-    },
-    "booking": "Reservant…",
-    "confirm": "Tria una hora",
-    "confirmAt": "Reservar a les {{when}}",
-    "bookedLabel": "Trucada reservada",
-    "bookedMeta": "{{minutes}} min · videotrucada · hora de {{zone}}",
-    "join": "Entra des del navegador, sense instal·lar res:",
-    "mailed": "T’he enviat la invitació a {{email}}.",
-    "notMailed": "Desa-la al calendari amb un d’aquests botons; l’enllaç de dalt és el de la trucada.",
-    "mailedEarlier": "La invitació va a {{email}}. Si no la trobes, desa-la aquí:",
-    "addIcs": "Descarregar .ics",
-    "changeHint": "No et va bé? Anul·la-la i tria una altra hora.",
-    "cancel": "Anul·lar la trucada",
-    "footer": "Prefereixes escriure’m?",
-    "eventTitle": "Trucada amb en Joel (IFC Viewer Online)"
+    "title": "Escriu-nos en el teu idioma",
+    "intro": "Explica’ns com reps i revises els models i quin pla t’interessa. Responem per correu, sense trucades.",
+    "mail": "Escriure un correu",
+    "mailHint": "S’obre el teu correu amb unes preguntes a punt per omplir.",
+    "copy": "Copiar l’adreça",
+    "copied": "Copiada",
+    "notifyTitle": "Només vols saber quan estarà disponible Projecte?",
+    "notifyLabel": "Deixa el teu correu i t’escrivim aquell dia.",
+    "submit": "Avisa’m",
+    "thanks": "Fet. T’escriurem quan estigui disponible.",
+    "error": "No ho hem pogut desar. Torna-ho a provar.",
+    "subject": "Pla Projecte",
+    "q1": "Empresa i país:",
+    "q2": "Quantes persones el farien servir:",
+    "q3": "Com reps avui els models IFC:",
+    "q4": "Què necessites:"
   },
   "dash": {
     "title": "El teu compte",
@@ -436,7 +408,7 @@
       "cta": "Passar a Pro",
       "compare": "Comparar tots els plans",
       "forTeams": "Plans per a equips",
-      "call": "Reservar una trucada",
+      "call": "Escriu-nos",
       "waitlist": "El pagament obre aviat. Et porto a la llista d'espera, sense compromís."
     },
     "fb": {

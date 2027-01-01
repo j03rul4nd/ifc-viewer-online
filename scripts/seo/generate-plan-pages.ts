@@ -10,7 +10,7 @@
 // (scripts/seo/proof-captures/capture.cjs). Billing is off: the call to action
 // is the pricing page's one email form, with the plan preselected. With the
 // switch on (buy-online.ts), report and Pro are bought from here. Project is
-// always sold with a call.
+// always sold by email.
 
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
@@ -22,7 +22,7 @@ import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
-import { BUY_COPY, PAGE_CSS, buyHref, callLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
+import { BUY_COPY, PAGE_CSS, buyHref, writeLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
 import { BUY_ONLINE, SALE_STAMP, conversionLimits, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
 import { WORKSPACE_READY, WORKSPACE_STAMP } from './workspace-ready'
 import { trackerJs } from './static-analytics'
@@ -118,7 +118,13 @@ const CALL_SUB: Record<PricingLang, string> = {
 /** The page's main buttons, its closing block and whether it is on sale. */
 function cta(lang: PricingLang, plan: DetailPlan): { buttons: string; h: string; sub: string; onSale: boolean } {
   const d = DETAIL_COPY[lang], v = vars(lang, plan), shared = sharedCopy(lang)
-  if (plan === 'project') return { buttons: callLink(lang, 'btn btn-main'), h: shared.talk, sub: CALL_SUB[lang], onSale: false }
+  if (plan === 'project') {
+    const notify = PAGE_COPY[lang].notifyCta
+    return {
+      buttons: `<a class="btn btn-main" href="${pricingPath(lang)}?plan=project#notify" data-cta="notify_project" hreflang="${lang}">${esc(notify)}</a>${writeLink(lang)}`,
+      h: notify, sub: CALL_SUB[lang], onSale: false,
+    }
+  }
   if (!BUY_ONLINE) {
     return {
       buttons: `<a class="btn btn-main" href="${pricingPath(lang)}?plan=${plan}#notify" data-cta="notify_${plan}" hreflang="${lang}">${esc(fill(d.ctaBtn, v))}</a>`,

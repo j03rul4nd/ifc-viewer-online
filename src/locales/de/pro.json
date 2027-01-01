@@ -37,7 +37,7 @@
   "welcomeNew": {
     "title": "Willkommen — Ihr Konto ist bereit",
     "freeTitle": "Was Ihr kostenloses Konto Ihnen heute bietet:",
-    "call": "Gespräch buchen",
+    "call": "Schreiben Sie uns",
     "dismiss": "Schließen"
   },
   "keys": {
@@ -247,7 +247,6 @@
       "51+": "Über 50"
     },
     "beta": "Ich will es mit einem echten Projekt testen, sobald es fertig ist",
-    "call": "Ich habe Zeit für einen Videocall",
     "contactOk": "Sie dürfen mir dazu eine E-Mail schreiben",
     "privacy": "Ich speichere Ihre Antwort mit Ihrem Konto und Ihrer E-Mail nur, um sie zu verstehen und Ihnen – wenn Sie wollen – zu schreiben. Ich veröffentliche oder teile sie nie.",
     "send": "Senden",
@@ -298,7 +297,6 @@
     "updateOne": "„{{feature}}“: {{status}}.",
     "updateMany": "Neuigkeiten zu {{count}} Ihrer Wünsche.",
     "updateCta": "Ansehen",
-    "callBook": "Ich habe Zeit für einen Videocall (den Termin wählen Sie nach dem Senden)",
     "updateReply": "Joel hat auf Ihren Wunsch „{{feature}}“ geantwortet.",
     "mineLinkReply": "Ihre Wünsche · {{count}} · Antwort da",
     "mineEmpty": "Sie haben noch keinen gesendet.",
@@ -309,8 +307,6 @@
     "answerSend": "Antworten",
     "showAll": "{{count}} weitere anzeigen",
     "receiptTool": "heute mit {{tool}}",
-    "bookCta": "Termin für den Call wählen",
-    "bookByMail": "Ich schreibe Ihnen, um einen passenden Termin zu finden.",
     "nudgeContext": {
       "large_file": "Diese Datei war zu groß für den Browser.",
       "exported": "Sie haben gerade den Bericht exportiert.",
@@ -323,48 +319,24 @@
       "validated": "Ihr Modell ist geprüft."
     }
   },
-  "call": {
+  "contact": {
     "back": "Zurück zum Viewer",
-    "title": "{{minutes}} Minuten für Ihren Fall",
-    "intro": "Ich bin Joel und entwickle IFC Viewer Online. Das ist keine Demo und kein Verkaufsgespräch: Ich möchte sehen, wie Sie arbeiten, damit ich Ihren Wunsch richtig umsetze.",
-    "point1": "Sie erzählen mir, wann Sie es zuletzt gebraucht haben und wie Sie es gelöst haben.",
-    "point2": "Wenn Sie möchten, teilen Sie den Bildschirm mit dem Modell oder der Abgabe.",
-    "point3": "Ich sage Ihnen, was ich tun kann und wann – unverbindlich.",
-    "signin": "Melden Sie sich an, um einen Termin zu wählen. Dann weiß ich, um welchen Wunsch es geht.",
-    "signinCta": "Anmelden",
-    "loadError": "Die Termine konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
-    "retry": "Erneut versuchen",
-    "noSlots": "In den nächsten zwei Wochen habe ich keine Termine mehr frei. Schreiben Sie mir, dann finden wir einen anderen:",
-    "pickDay": "Tag",
-    "pickTime": "Uhrzeit",
-    "zone": "Uhrzeiten in Ihrer Zeitzone ({{zone}}).",
-    "email": "Einladung senden an",
-    "note": "Sollte ich vorher etwas wissen?",
-    "optional": "(optional)",
-    "notePlaceholder": "Zum Beispiel: Ich schicke jede Woche Modelle an ein Ingenieurbüro, und der Bauherr hat kein Revit.",
-    "error": {
-      "unauthorized": "Ihre Sitzung ist abgelaufen. Bitte neu anmelden.",
-      "slot_gone": "Dieser Termin wurde gerade vergeben. Bitte einen anderen wählen.",
-      "already_booked": "Sie haben bereits ein Gespräch gebucht.",
-      "email": "Bitte E-Mail-Adresse prüfen.",
-      "rate_limited": "Zu viele Versuche. Bitte eine Minute warten.",
-      "unavailable": "Speichern nicht möglich. Bitte erneut versuchen.",
-      "network": "Keine Verbindung. Bitte erneut versuchen."
-    },
-    "booking": "Wird gebucht…",
-    "confirm": "Uhrzeit wählen",
-    "confirmAt": "Um {{when}} buchen",
-    "bookedLabel": "Gespräch gebucht",
-    "bookedMeta": "{{minutes}} Min. · Videocall · Zeitzone {{zone}}",
-    "join": "Im Browser teilnehmen, ohne Installation:",
-    "mailed": "Ich habe die Einladung an {{email}} geschickt.",
-    "notMailed": "Speichern Sie den Termin mit einem dieser Buttons im Kalender; der Link oben ist der zum Gespräch.",
-    "mailedEarlier": "Die Einladung geht an {{email}}. Falls Sie sie nicht finden, hier speichern:",
-    "addIcs": ".ics herunterladen",
-    "changeHint": "Passt es nicht mehr? Absagen und neuen Termin wählen.",
-    "cancel": "Gespräch absagen",
-    "footer": "Lieber schreiben?",
-    "eventTitle": "Gespräch mit Joel (IFC Viewer Online)"
+    "title": "Schreiben Sie uns in Ihrer Sprache",
+    "intro": "Erzählen Sie uns, wie Sie Modelle empfangen und prüfen und welcher Plan Sie interessiert. Wir antworten per E-Mail, ohne Anrufe.",
+    "mail": "E-Mail schreiben",
+    "mailHint": "Ihr Mailprogramm öffnet sich mit ein paar Fragen zum Ausfüllen.",
+    "copy": "Adresse kopieren",
+    "copied": "Kopiert",
+    "notifyTitle": "Sie möchten nur wissen, wann Projekt verfügbar ist?",
+    "notifyLabel": "Hinterlassen Sie Ihre E-Mail, und wir schreiben Ihnen dann.",
+    "submit": "Benachrichtigen",
+    "thanks": "Erledigt. Wir schreiben Ihnen, sobald es verfügbar ist.",
+    "error": "Das konnte nicht gespeichert werden. Versuchen Sie es noch einmal.",
+    "subject": "Plan Projekt",
+    "q1": "Unternehmen und Land:",
+    "q2": "Wie viele Personen würden es nutzen:",
+    "q3": "Wie Sie IFC-Modelle heute empfangen:",
+    "q4": "Was Sie brauchen:"
   },
   "dash": {
     "title": "Ihr Konto",
@@ -436,7 +408,7 @@
       "cta": "Auf Pro wechseln",
       "compare": "Alle Pläne vergleichen",
       "forTeams": "Pläne für Teams",
-      "call": "Gespräch buchen",
+      "call": "Schreiben Sie uns",
       "waitlist": "Die Zahlung öffnet bald. Sie gelangen zur Warteliste, unverbindlich."
     },
     "fb": {

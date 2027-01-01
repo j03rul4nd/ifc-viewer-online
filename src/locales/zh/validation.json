@@ -544,7 +544,7 @@
     "dismiss": "关闭",
     "idsFailed_one": "此模型有 {{count}} / {{total}} 项 IDS 要求未通过",
     "price": "包含在 Project 中：每家公司每月 {{price}}，涵盖其所有项目。",
-    "call": "预约通话"
+    "call": "给我们写信"
   },
   "memory": {
     "sinceLast": "自上次检查 {{from}} → {{to}}",

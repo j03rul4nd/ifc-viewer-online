@@ -73,11 +73,11 @@ function FeatureList({ features }: { features: PaidFeatureDef[] }) {
 function Cta({ plan, label }: { plan: PlanKey; label?: string }) {
   const [open, setOpen] = useState(false)
   if (isBillingEnabled()) {
-    // Pro is bought here; Project and the API start with a call.
+    // Pro is bought here; Project and the API start with an email.
     return (
       <a href={plan === 'pro' ? proGoUrl('month', 'en') : '/call'} rel="nofollow" data-plan-cta={plan} onClick={() => trackPricingIntent({ kind: 'plan', item: plan, surface: 'plans_page' })}
         className="inline-flex items-center h-[38px] px-4 rounded-[8px] text-[13.5px] font-medium no-underline bg-[var(--accent)] text-[var(--accent-contrast)] hover:brightness-110">
-        {label ?? (plan === 'pro' ? 'Get Pro' : `Book a call about ${planDef(plan).name}`)}
+        {label ?? (plan === 'pro' ? 'Get Pro' : `Write to us about ${planDef(plan).name}`)}
       </a>
     )
   }

@@ -219,7 +219,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
     // (already on Pro, wait, payments off).
     onNavigate(billingBuyUrl({ plan: 'pro', interval }, { go: true }))
   }
-  // Project is sold with a call (T-500): never the waitlist, never checkout.
+  // Project starts with an email, never with a call nor checkout.
   const goCall = () => { cta('call'); onNavigate(CALL_PATH) }
   const handlePortal = async () => {
     cta('billing_portal')

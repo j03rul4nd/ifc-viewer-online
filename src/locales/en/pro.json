@@ -37,7 +37,7 @@
   "welcomeNew": {
     "title": "Welcome — your account is ready",
     "freeTitle": "What your free account gives you today:",
-    "call": "Book a call",
+    "call": "Write to us",
     "dismiss": "Close"
   },
   "keys": {
@@ -375,7 +375,6 @@
       "51+": "Over 50"
     },
     "beta": "I want to try it on a real project as soon as it is ready",
-    "call": "I can do a video call",
     "contactOk": "You can email me about this",
     "privacy": "I keep your answer with your account and email only to understand it and, if you let me, write to you. I never publish or share it.",
     "send": "Send",
@@ -426,7 +425,6 @@
     "updateOne": "“{{feature}}”: {{status}}.",
     "updateMany": "Updates on {{count}} of your requests.",
     "updateCta": "View",
-    "callBook": "I can do a video call (you pick a time after sending)",
     "updateReply": "Joel replied to your request “{{feature}}”.",
     "mineLinkReply": "Your requests · {{count}} · you have a reply",
     "mineEmpty": "You have not sent any yet.",
@@ -437,8 +435,6 @@
     "answerSend": "Reply",
     "showAll": "Show {{count}} more",
     "receiptTool": "today with {{tool}}",
-    "bookCta": "Pick a time for the call",
-    "bookByMail": "I will email you to find a time that suits you.",
     "nudgeContext": {
       "large_file": "This file did not fit in the browser.",
       "exported": "You just exported the report.",
@@ -451,48 +447,24 @@
       "validated": "Your model is validated."
     }
   },
-  "call": {
+  "contact": {
     "back": "Back to the viewer",
-    "title": "{{minutes}} minutes to talk about your case",
-    "intro": "I'm Joel and I build IFC Viewer Online. This isn't a demo or a sales call: I want to see how you work so I build what you asked for properly.",
-    "point1": "Tell me about the last time you needed it and what you did.",
-    "point2": "If you like, share your screen with the model or the deliverable.",
-    "point3": "I'll tell you what I can do and when. No strings.",
-    "signin": "Sign in to pick a time, so I know which request we are talking about.",
-    "signinCta": "Sign in",
-    "loadError": "I couldn't load the times. Try again in a moment.",
-    "retry": "Try again",
-    "noSlots": "I'm out of slots for the next two weeks. Write to me and we'll find another time:",
-    "pickDay": "Day",
-    "pickTime": "Time",
-    "zone": "Times in your zone ({{zone}}).",
-    "email": "Send the invite to",
-    "note": "Anything I should know first?",
-    "optional": "(optional)",
-    "notePlaceholder": "For example: I send models to an engineering firm every week and the client doesn't have Revit.",
-    "error": {
-      "unauthorized": "Your session expired. Sign in again.",
-      "slot_gone": "Someone just took that time. Pick another.",
-      "already_booked": "You already have a call booked.",
-      "email": "Check the email address.",
-      "rate_limited": "Too many tries. Wait a minute.",
-      "unavailable": "Couldn't save it. Try again.",
-      "network": "No connection. Try again."
-    },
-    "booking": "Booking…",
-    "confirm": "Pick a time",
-    "confirmAt": "Book {{when}}",
-    "bookedLabel": "Call booked",
-    "bookedMeta": "{{minutes}} min · video call · {{zone}} time",
-    "join": "Join from your browser, nothing to install:",
-    "mailed": "I've sent the invite to {{email}}.",
-    "notMailed": "Save it to your calendar with one of these buttons; the link above is the call.",
-    "mailedEarlier": "The invite goes to {{email}}. If you can't find it, save it here:",
-    "addIcs": "Download .ics",
-    "changeHint": "Doesn't suit you anymore? Cancel it and pick another time.",
-    "cancel": "Cancel the call",
-    "footer": "Rather write to me?",
-    "eventTitle": "Call with Joel (IFC Viewer Online)"
+    "title": "Write to us in your language",
+    "intro": "Tell us how you receive and check models, and which plan you are interested in. We answer by email, with no calls.",
+    "mail": "Write an email",
+    "mailHint": "It opens your mail with a few questions ready to fill in.",
+    "copy": "Copy the address",
+    "copied": "Copied",
+    "notifyTitle": "Only want to know when Project is available?",
+    "notifyLabel": "Leave your email and we write to you then.",
+    "submit": "Notify me",
+    "thanks": "Done. We will write to you when it is available.",
+    "error": "We could not save it. Try again.",
+    "subject": "Project plan",
+    "q1": "Company and country:",
+    "q2": "How many people would use it:",
+    "q3": "How you receive IFC models today:",
+    "q4": "What you need:"
   },
   "dash": {
     "title": "Your account",
@@ -564,7 +536,7 @@
       "cta": "Upgrade to Pro",
       "compare": "Compare all plans",
       "forTeams": "Plans for teams",
-      "call": "Book a call",
+      "call": "Write to us",
       "waitlist": "Payments open soon. Taking you to the waiting list — no commitment."
     },
     "fb": {

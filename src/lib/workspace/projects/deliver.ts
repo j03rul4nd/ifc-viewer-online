@@ -5,7 +5,7 @@
 
 import { mayChange } from '../live/together'
 import { versionBrought } from '../live/brought'
-import { addDelivery, checkKey, diffIssues, latestIn, newId, sameFile, type Delivery, type IssueDiff, type Project } from './model'
+import { addDelivery, checkKey, diffIssues, isRequirement, latestIn, newId, sameFile, type Delivery, type IssueDiff, type Project } from './model'
 import { kept } from '../keep/keep'
 import { changeProjects, dropIssues, getIssues, keepFile, loadProjects, putIssues } from './store'
 import { changeIssues } from '../issues/store'
@@ -49,8 +49,9 @@ export async function deliver(
   const last = find()
   const prev = latestIn(last ?? now, '')
   const before = prev ? await getIssues(prev.id) : null
+  // Of the rules, as its total: what the requirements ask for is counted apart.
   // Counts per rule are the fallback when the elements are gone.
-  const diff: IssueDiff | null = !prev ? null : before ? diffIssues(before, res.issues) : diffIssues(expand(prev), expand(res.file))
+  const diff: IssueDiff | null = !prev ? null : before ? diffIssues(before.filter((i) => !isRequirement(i.r)), res.issues, prev, res.file) : diffIssues(expand(prev), expand(res.file), prev, res.file)
 
   // How the next version of this model will be recognised (../round/intake).
   const gid = readProjectGid(bytes)

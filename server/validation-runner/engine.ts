@@ -11,7 +11,7 @@ import { JSDOM } from 'jsdom'
 import { DEFAULT_RULES, type RulesConfig, type ValidationResult } from '../../src/types'
 import { calculateQualityScore } from '../../src/lib/quality-score'
 import { parseIds } from '../../src/lib/ids/ids-parser'
-import type { IdsDocument } from '../../src/lib/ids/ids-types'
+import type { IdsDocument, IdsResult } from '../../src/lib/ids/ids-types'
 
 type Handler = (e: { data: unknown }) => void
 type Listener = (msg: Record<string, unknown>) => void
@@ -101,11 +101,15 @@ export function parseIdsXml(xml: string): IdsDocument {
   return parseIds(xml)
 }
 
-export async function checkIds(bytes: Uint8Array, doc: IdsDocument): Promise<{ failedSpecs: number; totalSpecs: number }> {
+export async function checkIds(bytes: Uint8Array, doc: IdsDocument): Promise<{ failedSpecs: number; totalSpecs: number; failedNames: string[] }> {
   idsHandler ??= await loadWorker(() => import('../../src/workers/ids.worker'))
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
-  const msg = await call(idsHandler, { type: 'check-ids', id: 'srv', buffer, doc }, ['result', 'error'])
+  // anyVersion as the browser does for a project (lib/workspace/projects/check.ts): without it a rule
+  // written for IFC4 can find nothing in an IFC2x3 file here and fail there.
+  const msg = await call(idsHandler, { type: 'check-ids', id: 'srv', buffer, doc, options: { anyVersion: true } }, ['result', 'error'])
   if (msg.type === 'error') throw new Error(`${msg.code}: ${msg.message}`)
-  const r = msg.result as { failedSpecs: number; totalSpecs: number }
-  return { failedSpecs: r.failedSpecs, totalSpecs: r.totalSpecs }
+  const r = msg.result as Pick<IdsResult, 'failedSpecs' | 'totalSpecs' | 'specs'>
+  // By name, within what the API takes: "2 requirements fail" cannot be fixed by anybody.
+  const failedNames = [...new Set(r.specs.filter((s) => s.status === 'fail').map((s) => s.name.trim().slice(0, 300)).filter(Boolean))].slice(0, 200)
+  return { failedSpecs: r.failedSpecs, totalSpecs: r.totalSpecs, failedNames }
 }

@@ -150,7 +150,7 @@ const de: LangPack = {
       steps: [
         { lead: 'Hol dir deinen Ausgangswert.', text: 'Öffne ein Modell, lass den Validator fertig werden und notier den Health Score.', link: { label: 'Modell prüfen', path: '/' } },
         { lead: 'Schreib deine Regeln einmal.', text: 'Ein Paket (IDS, Mindestscore, Dateiname) für deine nächste Lieferung.', link: { label: 'Paket festlegen', path: '/delivery' } },
-        { lead: 'Oder wir schauen gemeinsam.', text: 'Dein echtes Modell, mein Bildschirm.', link: { label: 'Gespräch buchen', path: '/call' } },
+        { lead: 'Oder schreib uns.', text: 'Was du lieferst und was dich aufhält. Gern in deiner Sprache.', link: { label: 'Schreib uns', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Ein im Viewer geöffnetes IFC mit seinem Health Score', caption: 'Dein erster Score ist weder gut noch schlecht. Er ist die Linie, von der aus du besser wirst.' },
       close: [

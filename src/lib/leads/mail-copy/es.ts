@@ -150,7 +150,7 @@ const es: LangPack = {
       steps: [
         { lead: 'Saca tu punto de partida.', text: 'Abre un modelo, deja que el validador termine y apunta el Health Score.', link: { label: 'Validar un modelo', path: '/' } },
         { lead: 'Escribe tus reglas una vez.', text: 'Un paquete (IDS, puntuación mínima, nombre de archivo) para tu próxima entrega.', link: { label: 'Definir el paquete', path: '/delivery' } },
-        { lead: 'O lo miramos juntos.', text: 'Tu modelo real, mi pantalla.', link: { label: 'Reservar una llamada', path: '/call' } },
+        { lead: 'O cuéntanoslo por correo.', text: 'Qué entregas y qué te frena. Escribe en tu idioma.', link: { label: 'Escríbenos', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC abierto en el visor con su Health Score', caption: 'Tu primera puntuación no es buena ni mala. Es la línea desde la que mejoras.' },
       close: [

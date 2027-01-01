@@ -544,7 +544,7 @@
     "error": "Impossibile salvare. Riprova.",
     "dismiss": "Chiudi",
     "price": "Incluso in Project: {{price}} al mese per la tua azienda, con tutti i suoi progetti.",
-    "call": "Prenota una chiamata"
+    "call": "Scrivici"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} dall'ultima verifica",

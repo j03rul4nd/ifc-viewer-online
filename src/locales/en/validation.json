@@ -544,7 +544,7 @@
     "error": "Could not save it. Try again.",
     "dismiss": "Dismiss",
     "price": "Part of Project: {{price}} a month for your company, all its projects included.",
-    "call": "Book a call"
+    "call": "Write to us"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} since last run",

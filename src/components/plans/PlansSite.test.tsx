@@ -20,7 +20,7 @@ const cta = () => host.querySelector<HTMLAnchorElement>('[data-plan-cta]')
 describe('the plan button', () => {
   it.each([
     ['pro', 'Get Pro', '/billing/buy?plan=pro&interval=month&go=1&lang=en'],
-    ['project', 'Book a call about Project', '/call'],
+    ['project', 'Write to us about Project', '/call'],
     ['api', 'Ask for a guided pilot', '/call'],
   ])('billing on, %s', (page, label, href) => {
     vi.stubEnv('VITE_BILLING_ENABLED', 'true')

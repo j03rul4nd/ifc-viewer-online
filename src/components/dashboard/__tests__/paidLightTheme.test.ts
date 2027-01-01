@@ -14,7 +14,7 @@ const PAGES = [
   'components/dashboard/AdminView.tsx',
   'components/dashboard/FeedbackAdminView.tsx',
   'components/account/AuthPage.tsx',
-  'components/account/CallBookingView.tsx',
+  'components/account/ContactView.tsx',
 ]
 
 describe('paid UI light theme', () => {

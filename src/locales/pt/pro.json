@@ -37,7 +37,7 @@
   "welcomeNew": {
     "title": "Bem-vindo — a sua conta está pronta",
     "freeTitle": "O que a sua conta gratuita lhe dá hoje:",
-    "call": "Marcar uma chamada",
+    "call": "Escreva-nos",
     "dismiss": "Fechar"
   },
   "keys": {
@@ -247,7 +247,6 @@
       "51+": "Mais de 50"
     },
     "beta": "Quero testar num projeto real assim que estiver pronto",
-    "call": "Posso fazer uma videochamada",
     "contactOk": "Pode escrever-me por email sobre isto",
     "privacy": "Guardo a sua resposta com a sua conta e o seu email só para a entender e, se permitir, escrever-lhe. Não a publico nem partilho.",
     "send": "Enviar",
@@ -298,7 +297,6 @@
     "updateOne": "«{{feature}}»: {{status}}.",
     "updateMany": "Novidades em {{count}} dos seus pedidos.",
     "updateCta": "Ver",
-    "callBook": "Posso fazer uma videochamada (escolhe a hora depois de enviar)",
     "updateReply": "O Joel respondeu ao seu pedido «{{feature}}».",
     "mineLinkReply": "Os seus pedidos · {{count}} · tem resposta",
     "mineEmpty": "Ainda não enviou nenhum.",
@@ -309,8 +307,6 @@
     "answerSend": "Responder",
     "showAll": "Ver mais {{count}}",
     "receiptTool": "hoje com {{tool}}",
-    "bookCta": "Escolher hora para a chamada",
-    "bookByMail": "Escrevo-lhe para combinarmos uma hora que lhe dê jeito.",
     "nudgeContext": {
       "large_file": "Este ficheiro não cabia no navegador.",
       "exported": "Acabou de exportar o relatório.",
@@ -323,48 +319,24 @@
       "validated": "O seu modelo está validado."
     }
   },
-  "call": {
+  "contact": {
     "back": "Voltar ao visualizador",
-    "title": "{{minutes}} minutos para falar do seu caso",
-    "intro": "Sou o Joel e faço o IFC Viewer Online. Não é uma demo nem uma chamada comercial: quero ver como trabalha para construir bem o que me pediu.",
-    "point1": "Conta-me a última vez que precisou e o que fez.",
-    "point2": "Se quiser, partilha o ecrã com o modelo ou a entrega.",
-    "point3": "Digo-lhe o que posso fazer e quando, sem compromisso.",
-    "signin": "Entre com a sua conta para escolher a hora. Assim sei de que pedido falamos.",
-    "signinCta": "Iniciar sessão",
-    "loadError": "Não consegui carregar as horas. Tente de novo daqui a pouco.",
-    "retry": "Tentar de novo",
-    "noSlots": "Não tenho horários livres nas próximas duas semanas. Escreva-me e encontramos outro momento:",
-    "pickDay": "Dia",
-    "pickTime": "Hora",
-    "zone": "Horas no seu fuso ({{zone}}).",
-    "email": "Envio o convite para",
-    "note": "Algo que eu deva saber antes?",
-    "optional": "(opcional)",
-    "notePlaceholder": "Por exemplo: entrego modelos a uma empresa de engenharia todas as semanas e o cliente não tem Revit.",
-    "error": {
-      "unauthorized": "A sessão expirou. Volte a iniciar sessão.",
-      "slot_gone": "Alguém acabou de ficar com essa hora. Escolha outra.",
-      "already_booked": "Já tem uma chamada marcada.",
-      "email": "Verifique o email.",
-      "rate_limited": "Demasiadas tentativas. Aguarde um minuto.",
-      "unavailable": "Não foi possível guardar. Tente de novo.",
-      "network": "Sem ligação. Tente de novo."
-    },
-    "booking": "A marcar…",
-    "confirm": "Escolha uma hora",
-    "confirmAt": "Marcar às {{when}}",
-    "bookedLabel": "Chamada marcada",
-    "bookedMeta": "{{minutes}} min · videochamada · hora de {{zone}}",
-    "join": "Entre pelo navegador, sem instalar nada:",
-    "mailed": "Enviei o convite para {{email}}.",
-    "notMailed": "Guarde-a no calendário com um destes botões; o link acima é o da chamada.",
-    "mailedEarlier": "O convite vai para {{email}}. Se não o encontrar, guarde-o aqui:",
-    "addIcs": "Descarregar .ics",
-    "changeHint": "Já não dá jeito? Cancele e escolha outra hora.",
-    "cancel": "Cancelar a chamada",
-    "footer": "Prefere escrever-me?",
-    "eventTitle": "Chamada com o Joel (IFC Viewer Online)"
+    "title": "Escreva-nos no seu idioma",
+    "intro": "Conte-nos como recebe e verifica os modelos e que plano lhe interessa. Respondemos por e-mail, sem chamadas.",
+    "mail": "Escrever um e-mail",
+    "mailHint": "Abre o seu e-mail com algumas perguntas prontas a preencher.",
+    "copy": "Copiar o endereço",
+    "copied": "Copiado",
+    "notifyTitle": "Só quer saber quando o Projeto estará disponível?",
+    "notifyLabel": "Deixe o seu e-mail e escrevemos-lhe nesse dia.",
+    "submit": "Avisar-me",
+    "thanks": "Feito. Escrevemos-lhe quando estiver disponível.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "subject": "Plano Projeto",
+    "q1": "Empresa e país:",
+    "q2": "Quantas pessoas o usariam:",
+    "q3": "Como recebe hoje os modelos IFC:",
+    "q4": "Do que precisa:"
   },
   "dash": {
     "title": "Sua conta",
@@ -436,7 +408,7 @@
       "cta": "Mudar para Pro",
       "compare": "Comparar todos os planos",
       "forTeams": "Planos para equipes",
-      "call": "Marcar uma chamada",
+      "call": "Escreva-nos",
       "waitlist": "O pagamento abre em breve. Vou levar você à lista de espera, sem compromisso."
     },
     "fb": {
