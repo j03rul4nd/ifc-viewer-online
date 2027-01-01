@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Sprechen Sie mit uns',
       cta2: 'So funktioniert die Prüfung',
       note: 'Vorschau: Der Reception-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells ist kostenlos und funktioniert schon heute.',
-      hero: {
-        alt: 'Reception-Übersicht eines Wohnbauprojekts mit Beispieldaten: heutige Aufgaben, geschätzte eingesparte Stunden und Euro sowie Lieferanten nach Meilenstein',
-        cap: 'Die Baustelle auf einen Blick, mit Beispieldaten: was heute zu prüfen ist, geschätzte Einsparungen mit ihren Annahmen und jeder Lieferant nach Meilenstein.',
-      },
       sections: [
         {
           kind: 'text', label: 'Das Problem', h2: 'Schlechte Modelle fallen erst beim Empfänger auf',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'So funktioniert es', h2: 'Von Ihren Anforderungen zum Bericht für den Bauherrn',
-          sub: 'Alle Aufnahmen unten zeigen den Reception-Entwurf mit Beispieldaten (Projekt "Mirador del Turia", zehn Lieferanten).',
           steps: [
-            { h: 'Anforderungen als Link veröffentlichen', p: 'Regeln, IDS und Mindestscore je ISO-19650-Status. Nachunternehmer erhalten die freigegebene Version; ein älterer Link funktioniert weiter.', alt: 'Regelbibliothek mit einem Versionswechsel, seiner Wirkung auf dasselbe Modell und einer Schaltfläche, um den Link für Nachunternehmer zu erstellen', cap: 'Was sich zwischen Regelversionen ändert, und der Link, der an die Nachunternehmer geht.' },
-            { h: 'Nachunternehmer prüfen kostenlos vor dem Versand', p: 'Ohne Konto. Sie sehen den Score, was fehlschlägt, die betroffenen Elemente und die [Korrekturanleitung](fix) zu jeder Regel, sodass die meisten Fehler behoben sind, bevor sie bei Ihnen ankommen.', alt: 'Lieferantenseite ohne Konto mit einem Score von 84, einem falschen Dateinamen und einer Liste der Korrekturen', cap: 'Die Seite, die ein Nachunternehmer sieht: was besteht, was fehlschlägt und wie die Datei umzubenennen ist.' },
-            { h: 'Eine Warteschlange prüfen statt eines Posteingangs', p: 'Lieferungen kommen bereits geprüft an, mit dem nach ISO 19650 gelesenen Dateinamen und einem Vorher-Nachher-Vergleich zur vorigen Version. Tastenkürzel führen Sie durch die Warteschlange.', alt: 'Prüfdialog mit vier Versionen einer Lieferung, dem in Felder zerlegten ISO-19650-Dateinamen und dem Anforderungsscore', cap: 'Eine Lieferung: ihre Versionen, ihr Dateiname Feld für Feld und ihre Anforderungen.' },
-            { h: 'Mit umsetzbaren Gründen zurückgeben', p: 'Jeder Grund verweist auf die Elemente in 3D und darauf, wie sie zu korrigieren sind. Alles wird mit verkettetem Hash protokolliert und als CSV exportiert.', alt: 'Entscheidung, eine Lieferung zurückzugeben, mit angehakten nicht erfüllten Gründen und aufgelisteten Elementen', cap: 'Ein Modell zurückgeben: die Gründe, die Elemente und eine Notiz für den Lieferanten.' },
-            { h: 'Kollisionen zwischen Gewerken im Zeitverlauf sehen', p: 'Kollisionsläufe im Browser, nach geschätzten Kosten sortiert, mit dem Trend zwischen den Läufen.', alt: 'Kollisionspanel mit dem Trend zwischen Läufen und nach geschätzten Kosten sortierten Kollisionen', cap: 'Kollisionen mit Trend und geschätzten Kosten (föderiertes Beispielhotel).' },
-            { h: 'Den Bauherrn informieren, ohne selbst zu schreiben', p: 'Eine Projektseite mit dem aktuellen Score, angenommenen Lieferungen, gelösten Kollisionen und dem nächsten Meilenstein. Der Versand ist in der Vorschau simuliert.', alt: 'Projektseite für den Bauherrn mit dem Health Score des Modells, gelösten Kollisionen und der Zeitleiste', cap: 'Was der Bauherr beim Öffnen des Update-Links sieht.' },
-            { h: 'Den Wochenbericht an die Bauleitung senden', p: 'Erhalten, bestanden, fehlend und die geschätzte eingesparte Zeit, fertig formuliert zum Kopieren oder Herunterladen.', alt: 'Wöchentlicher Lieferbericht für die Bauleitung mit einer Zusammenfassung je Lieferant', cap: 'Der Wochenbericht, aus den Lieferungen erzeugt.' },
+            { h: 'Anforderungen als Link veröffentlichen', p: 'Regeln, IDS und Mindestscore je ISO-19650-Status. Nachunternehmer erhalten die freigegebene Version; ein älterer Link funktioniert weiter.' },
+            { h: 'Nachunternehmer prüfen kostenlos vor dem Versand', p: 'Ohne Konto. Sie sehen den Score, was fehlschlägt, die betroffenen Elemente und die [Korrekturanleitung](fix) zu jeder Regel, sodass die meisten Fehler behoben sind, bevor sie bei Ihnen ankommen.' },
+            { h: 'Eine Warteschlange prüfen statt eines Posteingangs', p: 'Lieferungen kommen bereits geprüft an, mit dem nach ISO 19650 gelesenen Dateinamen und einem Vorher-Nachher-Vergleich zur vorigen Version. Tastenkürzel führen Sie durch die Warteschlange.' },
+            { h: 'Mit umsetzbaren Gründen zurückgeben', p: 'Jeder Grund verweist auf die Elemente in 3D und darauf, wie sie zu korrigieren sind. Alles wird mit verkettetem Hash protokolliert und als CSV exportiert.' },
+            { h: 'Kollisionen zwischen Gewerken im Zeitverlauf sehen', p: 'Kollisionsläufe im Browser, nach geschätzten Kosten sortiert, mit dem Trend zwischen den Läufen.' },
+            { h: 'Den Bauherrn informieren, ohne selbst zu schreiben', p: 'Eine Projektseite mit dem aktuellen Score, angenommenen Lieferungen, gelösten Kollisionen und dem nächsten Meilenstein. Der Versand ist in der Vorschau simuliert.' },
+            { h: 'Den Wochenbericht an die Bauleitung senden', p: 'Erhalten, bestanden, fehlend und die geschätzte eingesparte Zeit, fertig formuliert zum Kopieren oder Herunterladen.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Auf die Project-Warteliste',
       cta2: 'Mehr zur Kollisionsprüfung im Browser',
       note: 'Vorschau: Der Project-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells mit Ihrer IDS ist kostenlos und funktioniert schon heute.',
-      hero: {
-        alt: 'Project-Dashboard mit Beispieldaten: Health Score je Projekt und sein Trend, offene Issues je Person und gefährdete Termine',
-        cap: 'Das Project-Dashboard mit Beispieldaten: Zustand jedes Projekts, Auslastung je Person und gefährdete Termine.',
-      },
       sections: [
         {
           kind: 'text', label: 'Das Problem', h2: 'Ablehnungen entstehen durch Details, die niemand geprüft hat',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'So funktioniert es', h2: 'Vom Büro-Regelwerk zum veröffentlichten Modell',
-          sub: 'Alle Aufnahmen unten zeigen den Project-Entwurf mit Beispieldaten.',
           steps: [
-            { h: 'Regeln einmal schreiben, als Sätze', p: 'Klasse, Bedingung, Anforderung und Schweregrad, einschließlich Geometrie (Freiraum vor Türen, lichte Höhe) und Beziehungen (Tür in einer Wand). Jede Regel ist IDS 1.0.', alt: 'Regeleditor mit Geometrie- und Beziehungsregeln, Ergebnissen am Beispielmodell und einem erstellten Issue mit Korrektur', cap: 'Geometrie- und Beziehungsregeln, an einem Beispielmodell geprüft.' },
-            { h: 'Sie als Büro verwalten', p: 'Eine gemeinsame Bibliothek mit Versionen, Autor, Prüfung und Freigabe (der Autor gibt seine eigene Regel nicht frei), Kommentaren und Export nach IDS.', alt: 'Regelbibliothek des Büros mit einer Version in Prüfung, den Änderungen von v2 zu v3 und Kommentaren', cap: 'Ein Regelsatz in Prüfung: was sich geändert hat, wer ihn freigibt und die Historie.' },
-            { h: 'Kollisionen im Browser prüfen', p: 'Harte Kollisionen und Abstandskollisionen zwischen Gewerken, gruppiert, mit Regeln zum Ausblenden des Akzeptierten und geschätzten Kosten für jede.', alt: 'Kollisionspanel an einem Hochhausmodell mit Ignorierregeln, die akzeptierte Kollisionen ausblenden', cap: 'Ignorierregeln an einem Hochhausmodell: 1.569 von 4.827 Ergebnissen ausgeblendet.' },
-            { h: 'Aus jedem Fehler ein Issue mit Korrektur machen', p: 'Zugewiesen, mit Frist, gespeicherter Kamera und einem Korrekturvorschlag je Autorenwerkzeug aus unseren Korrekturanleitungen. Gäste kommentieren kostenlos; BCF rein und raus.', alt: 'Issue mit Korrekturvorschlag für mehrere Autorenwerkzeuge, Verantwortlichem, Frist und Kommentaren', cap: 'Ein Issue mit Korrekturvorschlag, Verantwortlichem und Frist.' },
-            { h: 'Ein schwaches Modell vor der Veröffentlichung stoppen', p: 'Nichts erreicht den Status Veröffentlicht unter Ihrem Mindestscore, mit optionalem Prüfer und einer Historie, was bestanden hat und warum.', alt: 'Freigabesperre mit einem Mindestscore von 80 und der Historie veröffentlichter und zurückgehaltener Modelle', cap: 'Die Freigabesperre und ihre Historie.' },
-            { h: 'Den Bauherrn informiert halten', p: 'Updates je Phase aus Live-Daten: Score, Lieferungen, Issues und Meilensteine. Der Versand ist in der Vorschau simuliert.', alt: 'Bildschirm für Bauherren-Updates mit Auswahl von Phase, Vorlage und Empfängern', cap: 'Ein Bauherren-Update je Projektphase.' },
+            { h: 'Regeln einmal schreiben, als Sätze', p: 'Klasse, Bedingung, Anforderung und Schweregrad, einschließlich Geometrie (Freiraum vor Türen, lichte Höhe) und Beziehungen (Tür in einer Wand). Jede Regel ist IDS 1.0.' },
+            { h: 'Sie als Büro verwalten', p: 'Eine gemeinsame Bibliothek mit Versionen, Autor, Prüfung und Freigabe (der Autor gibt seine eigene Regel nicht frei), Kommentaren und Export nach IDS.' },
+            { h: 'Kollisionen im Browser prüfen', p: 'Harte Kollisionen und Abstandskollisionen zwischen Gewerken, gruppiert, mit Regeln zum Ausblenden des Akzeptierten und geschätzten Kosten für jede.' },
+            { h: 'Aus jedem Fehler ein Issue mit Korrektur machen', p: 'Zugewiesen, mit Frist, gespeicherter Kamera und einem Korrekturvorschlag je Autorenwerkzeug aus unseren Korrekturanleitungen. Gäste kommentieren kostenlos; BCF rein und raus.' },
+            { h: 'Ein schwaches Modell vor der Veröffentlichung stoppen', p: 'Nichts erreicht den Status Veröffentlicht unter Ihrem Mindestscore, mit optionalem Prüfer und einer Historie, was bestanden hat und warum.' },
+            { h: 'Den Bauherrn informiert halten', p: 'Updates je Phase aus Live-Daten: Score, Lieferungen, Issues und Meilensteine. Der Versand ist in der Vorschau simuliert.' },
           ],
         },
         {

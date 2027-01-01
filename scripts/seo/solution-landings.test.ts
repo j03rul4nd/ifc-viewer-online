@@ -7,8 +7,8 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { COPY, ctaHref, inLang, page, pagePath, pageUrl, render, SITEMAP_START, postPath } from './generate-solution-landings'
-import { FLOW, HERO, IMAGE_DIR, LANGS, POSTS, SLUGS, SOLUTIONS, SOURCES, VENDORS } from './solution-landings/pages'
+import { COPY, ctaHref, page, pagePath, pageUrl, render, SITEMAP_START, postPath, shots } from './generate-solution-landings'
+import { HERO, STORY, LANGS, POSTS, SLUGS, SOLUTIONS, SOURCES, VENDORS } from './solution-landings/pages'
 import type { Lang, Solution } from './solution-landings/types'
 import { chromeLinks, landingFiles } from './landing-chrome'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
@@ -48,12 +48,16 @@ describe('solution landings: pages on disk', () => {
     each((s, l) => { if (l !== 'en') expect(SLUGS[s][l].startsWith(`${l}/`)).toBe(true) })
     expect(new Set(SOLUTIONS.flatMap((s) => LANGS.map((l) => SLUGS[s][l]))).size).toBe(SOLUTIONS.length * LANGS.length)
   })
-  it('ship every capture as jpg and webp, in every language', () => {
-    for (const s of SOLUTIONS) for (const l of LANGS) for (const en of [HERO[s], ...FLOW[s]]) {
-      const shot = inLang(en, l)
-      expect(existsSync(join(PUBLIC, IMAGE_DIR, `${shot.file}.jpg`)), shot.file).toBe(true)
-      for (const w of shot.webp) expect(existsSync(join(PUBLIC, IMAGE_DIR, `${shot.file}-${w}.webp`)), `${shot.file}-${w}`).toBe(true)
-    }
+  it('ship every capture as jpg and webp, in every language, and none is twice on a page', () => {
+    each((s, l) => {
+      const all = shots(s, l).map((u) => new URL(u).pathname), html = readFileSync(file(s, l), 'utf8')
+      expect(all, `${s}/${l}`).toHaveLength(1 + STORY[s].length)
+      for (const x of all) {
+        for (const f of [x, x.replace(/\.jpg$/, '.webp')]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
+        expect(html.split(`<img src="${x}"`).length - 1, `${s}/${l} ${x}`).toBe(1)
+      }
+      expect(STORY[s]).not.toContain(HERO[s])
+    })
   })
   it('are in the sitemap and llms.txt', () => {
     const sm = readFileSync(join(PUBLIC, 'sitemap.xml'), 'utf8'), llms = readFileSync(join(PUBLIC, 'llms.txt'), 'utf8')
@@ -77,16 +81,10 @@ describe('solution landings: copy', () => {
       expect([...page(s, l).desc].length, `${s}/${l} desc`).toBeLessThanOrEqual(160)
     })
   })
-  it('has one flow step per capture', () => {
-    each((s, l) => {
-      const flow = page(s, l).sections.find((x) => x.kind === 'flow')
-      expect(flow && flow.kind === 'flow' && flow.steps.length, `${s}/${l}`).toBe(FLOW[s].length)
-    })
-  })
   it('names another vendor only where the section lists its sources', () => {
     each((s, l) => {
       const p = page(s, l)
-      for (const t of strings([p.title, p.desc, p.kicker, p.h1, p.lead, p.note, p.hero, p.bottom])) expect(VENDORS.test(t), `${s}/${l}: ${t}`).toBe(false)
+      for (const t of strings([p.title, p.desc, p.kicker, p.h1, p.lead, p.note, p.bottom])) expect(VENDORS.test(t), `${s}/${l}: ${t}`).toBe(false)
       for (const sec of p.sections) {
         const has = 'sources' in sec && !!sec.sources?.length
         if (!has) for (const t of strings(sec)) expect(VENDORS.test(t), `${s}/${l} ${sec.label}: ${t}`).toBe(false)
@@ -119,7 +117,7 @@ describe('solution landings: nothing looks available before it is', () => {
       const html = readFileSync(file(s, l), 'utf8')
       const hero = html.slice(html.indexOf('<section class="hero">'), html.indexOf('</section>', html.indexOf('<section class="hero">')))
       expect(hero.includes('preview-note'), `${s}/${l}`).toBe(true)
-      expect(html.split('<p class="tag">').length - 1, `${s}/${l}`).toBe(FLOW[s].length)
+      expect(html.split('<p class="tag">').length - 1, `${s}/${l}`).toBe(page(s, l).sections.flatMap((x) => (x.kind === 'flow' ? x.steps : [])).length)
     })
   })
   it('sends to the offer page early-access form, not to a sign-up or checkout', () => {

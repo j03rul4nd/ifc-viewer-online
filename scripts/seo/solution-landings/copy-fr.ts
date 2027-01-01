@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Parlez-nous',
       cta2: 'Comment fonctionne le contrôle',
       note: 'Aperçu : l’offre Reception est conçue et présentée ici avec des données d’exemple. Elle n’est pas encore en vente et rien n’est enregistré. Vérifier un modèle est gratuit et fonctionne dès aujourd’hui.',
-      hero: {
-        alt: 'Vue d’ensemble Reception d’un projet résidentiel avec des données d’exemple : actions du jour, heures et euros économisés estimés, et fournisseurs par jalon',
-        cap: 'Le chantier d’un coup d’œil, avec des données d’exemple : ce qu’il faut contrôler aujourd’hui, les économies estimées avec leurs hypothèses et chaque fournisseur par jalon.',
-      },
       sections: [
         {
           kind: 'text', label: 'Le problème', h2: 'Les mauvais modèles sont découverts par celui qui les reçoit',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Comment ça marche', h2: 'De vos exigences au rapport pour le maître d’ouvrage',
-          sub: 'Toutes les captures ci-dessous montrent la conception de Reception avec des données d’exemple (projet "Mirador del Turia", dix fournisseurs).',
           steps: [
-            { h: 'Publiez vos exigences sous forme de lien', p: 'Règles, IDS et score minimal par statut ISO 19650. Les sous-traitants reçoivent la version approuvée ; un ancien lien continue de fonctionner.', alt: 'Bibliothèque de règles avec un changement de version, son effet sur le même modèle et un bouton pour créer le lien destiné aux sous-traitants', cap: 'Ce qui change entre deux versions de règles et le lien envoyé aux sous-traitants.' },
-            { h: 'Les sous-traitants vérifient gratuitement avant l’envoi', p: 'Sans compte. Ils voient le score, ce qui échoue, les éléments concernés et le [guide de correction](fix) de chaque règle, si bien que la plupart des erreurs sont corrigées avant de vous parvenir.', alt: 'Page fournisseur sans compte affichant un score de 84, un nom de fichier erroné et la liste des corrections', cap: 'La page que voit un sous-traitant : ce qui passe, ce qui échoue et comment renommer le fichier.' },
-            { h: 'Traitez une file, pas une boîte de réception', p: 'Les livraisons arrivent déjà vérifiées, avec le nom de fichier lu selon l’ISO 19650 et un avant-après par rapport à la version précédente. Des raccourcis clavier vous font avancer dans la file.', alt: 'Fenêtre de contrôle avec quatre versions d’une livraison, le nom de fichier ISO 19650 découpé en champs et le score des exigences', cap: 'Une livraison : ses versions, son nom de fichier champ par champ et ses exigences.' },
-            { h: 'Renvoyez-la avec des motifs exploitables', p: 'Chaque motif renvoie aux éléments en 3D et à la façon de les corriger. Tout est journalisé avec un hachage chaîné et exporté en CSV.', alt: 'Décision de renvoyer une livraison avec les motifs en échec cochés et les éléments listés', cap: 'Renvoyer un modèle : les motifs, les éléments et une note pour le fournisseur.' },
-            { h: 'Suivez les conflits entre disciplines dans le temps', p: 'Détection de conflits dans le navigateur, classés par coût estimé, avec la tendance entre les analyses.', alt: 'Panneau des conflits avec la tendance entre analyses et les conflits classés par coût estimé', cap: 'Les conflits avec leur tendance et leur coût estimé (hôtel d’exemple fédéré).' },
-            { h: 'Informez le maître d’ouvrage sans rien rédiger', p: 'Une page projet avec le dernier score, les livraisons acceptées, les conflits résolus et le prochain jalon. L’envoi est simulé dans l’aperçu.', alt: 'Page projet pour le maître d’ouvrage avec le Health Score du modèle, les conflits résolus et le calendrier', cap: 'Ce que voit le maître d’ouvrage en ouvrant le lien de suivi.' },
-            { h: 'Envoyez le rapport hebdomadaire à la direction de chantier', p: 'Reçu, conforme, manquant et le temps gagné estimé, rédigé pour être copié ou téléchargé.', alt: 'Rapport hebdomadaire des livraisons pour la direction de chantier avec un résumé par fournisseur', cap: 'Le rapport hebdomadaire, généré à partir des livraisons.' },
+            { h: 'Publiez vos exigences sous forme de lien', p: 'Règles, IDS et score minimal par statut ISO 19650. Les sous-traitants reçoivent la version approuvée ; un ancien lien continue de fonctionner.' },
+            { h: 'Les sous-traitants vérifient gratuitement avant l’envoi', p: 'Sans compte. Ils voient le score, ce qui échoue, les éléments concernés et le [guide de correction](fix) de chaque règle, si bien que la plupart des erreurs sont corrigées avant de vous parvenir.' },
+            { h: 'Traitez une file, pas une boîte de réception', p: 'Les livraisons arrivent déjà vérifiées, avec le nom de fichier lu selon l’ISO 19650 et un avant-après par rapport à la version précédente. Des raccourcis clavier vous font avancer dans la file.' },
+            { h: 'Renvoyez-la avec des motifs exploitables', p: 'Chaque motif renvoie aux éléments en 3D et à la façon de les corriger. Tout est journalisé avec un hachage chaîné et exporté en CSV.' },
+            { h: 'Suivez les conflits entre disciplines dans le temps', p: 'Détection de conflits dans le navigateur, classés par coût estimé, avec la tendance entre les analyses.' },
+            { h: 'Informez le maître d’ouvrage sans rien rédiger', p: 'Une page projet avec le dernier score, les livraisons acceptées, les conflits résolus et le prochain jalon. L’envoi est simulé dans l’aperçu.' },
+            { h: 'Envoyez le rapport hebdomadaire à la direction de chantier', p: 'Reçu, conforme, manquant et le temps gagné estimé, rédigé pour être copié ou téléchargé.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Rejoindre la liste d’attente Project',
       cta2: 'La détection de conflits dans le navigateur',
       note: 'Aperçu : l’offre Project est conçue et présentée ici avec des données d’exemple. Elle n’est pas encore en vente et rien n’est enregistré. Vérifier un modèle avec votre IDS est gratuit et fonctionne dès aujourd’hui.',
-      hero: {
-        alt: 'Tableau de bord Project avec des données d’exemple : Health Score par projet et sa tendance, problèmes ouverts par personne et échéances menacées',
-        cap: 'Le tableau de bord de l’équipe, avec des données d’exemple : santé de chaque projet, charge par personne et échéances menacées.',
-      },
       sections: [
         {
           kind: 'text', label: 'Le problème', h2: 'Les refus viennent de détails que personne n’a vérifiés',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Comment ça marche', h2: 'Des règles de l’entreprise au modèle publié',
-          sub: 'Toutes les captures ci-dessous montrent la conception de Project avec des données d’exemple.',
           steps: [
-            { h: 'Écrivez les règles une fois, sous forme de phrases', p: 'Classe, condition, exigence et gravité, y compris la géométrie (dégagement devant les portes, hauteur libre) et les relations (porte dans un mur). Chaque règle est en IDS 1.0.', alt: 'Éditeur de règles avec des règles de géométrie et de relation, les résultats sur le modèle d’exemple et un problème créé avec sa correction', cap: 'Règles de géométrie et de relation vérifiées sur un modèle d’exemple.' },
-            { h: 'Gérez-les à l’échelle de l’entreprise', p: 'Une bibliothèque partagée avec versions, auteur, relecture et approbation (l’auteur n’approuve pas sa propre règle), commentaires et export en IDS.', alt: 'Bibliothèque de règles de l’entreprise avec une version en relecture, les changements de v2 à v3 et des commentaires', cap: 'Un jeu de règles en relecture : ce qui a changé, qui l’approuve et l’historique.' },
-            { h: 'Détectez les conflits dans le navigateur', p: 'Conflits physiques et de dégagement entre disciplines, regroupés, avec des règles pour ignorer ce qui est accepté et un coût estimé pour chacun.', alt: 'Panneau des conflits sur un modèle de tour avec des règles d’exclusion masquant les conflits acceptés', cap: 'Règles d’exclusion sur un modèle de tour : 1 569 résultats sur 4 827 masqués.' },
-            { h: 'Faites de chaque échec un problème avec sa correction', p: 'Assigné, avec une échéance, la caméra enregistrée et une correction suggérée par logiciel auteur, tirée de nos guides de correction. Les invités commentent gratuitement ; BCF en entrée et en sortie.', alt: 'Problème avec une correction suggérée pour plusieurs logiciels auteurs, responsable, échéance et commentaires', cap: 'Un problème avec sa correction suggérée, son responsable et son échéance.' },
-            { h: 'Bloquez un modèle insuffisant avant sa publication', p: 'Rien n’atteint le statut Publié sous votre score minimal, avec un relecteur optionnel et un historique de ce qui est passé et pourquoi.', alt: 'Contrôle avant publication avec un score minimal de 80 et l’historique des modèles publiés et retenus', cap: 'Le contrôle avant publication et son historique.' },
-            { h: 'Tenez le client informé', p: 'Des points d’avancement par phase construits à partir des données en direct : score, livraisons, problèmes et jalons. L’envoi est simulé dans l’aperçu.', alt: 'Écran de point d’avancement client avec le choix d’une phase, d’un modèle et des destinataires', cap: 'Un point d’avancement client par phase du projet.' },
+            { h: 'Écrivez les règles une fois, sous forme de phrases', p: 'Classe, condition, exigence et gravité, y compris la géométrie (dégagement devant les portes, hauteur libre) et les relations (porte dans un mur). Chaque règle est en IDS 1.0.' },
+            { h: 'Gérez-les à l’échelle de l’entreprise', p: 'Une bibliothèque partagée avec versions, auteur, relecture et approbation (l’auteur n’approuve pas sa propre règle), commentaires et export en IDS.' },
+            { h: 'Détectez les conflits dans le navigateur', p: 'Conflits physiques et de dégagement entre disciplines, regroupés, avec des règles pour ignorer ce qui est accepté et un coût estimé pour chacun.' },
+            { h: 'Faites de chaque échec un problème avec sa correction', p: 'Assigné, avec une échéance, la caméra enregistrée et une correction suggérée par logiciel auteur, tirée de nos guides de correction. Les invités commentent gratuitement ; BCF en entrée et en sortie.' },
+            { h: 'Bloquez un modèle insuffisant avant sa publication', p: 'Rien n’atteint le statut Publié sous votre score minimal, avec un relecteur optionnel et un historique de ce qui est passé et pourquoi.' },
+            { h: 'Tenez le client informé', p: 'Des points d’avancement par phase construits à partir des données en direct : score, livraisons, problèmes et jalons. L’envoi est simulé dans l’aperçu.' },
           ],
         },
         {

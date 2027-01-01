@@ -21,7 +21,7 @@ export interface TableSection { kind: 'table'; label: string; h2: string; sub?: 
 /** Two or three lists side by side. */
 export interface ColsSection { kind: 'cols'; label: string; h2: string; sub?: string; cols: { h: string; items: string[] }[] }
 /** The flow: one step per capture, in the order of pages.ts FLOW. */
-export interface FlowSection { kind: 'flow'; label: string; h2: string; sub?: string; steps: { h: string; p: string; alt: string; cap: string }[] }
+export interface FlowSection { kind: 'flow'; label: string; h2: string; sub?: string; steps: { h: string; p: string }[] }
 export type Section = TextSection | TableSection | ColsSection | FlowSection
 
 export interface PageCopy {
@@ -41,7 +41,6 @@ export interface PageCopy {
   cta2: string
   /** Says plainly that the paid part is a preview. */
   note: string
-  hero: { alt: string; cap: string }
   sections: Section[]
   faq: [string, string][]
   faqSources?: SourceKey[]

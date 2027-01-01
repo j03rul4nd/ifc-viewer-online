@@ -14,7 +14,7 @@
 // Usage:
 //   npx tsx scripts/seo/generate-solution-landings.ts [--rights]
 //
-// --rights rewrites the .jpg captures in public/images/solutions/ with their
+// --rights rewrites the .jpg captures in public/screens/clear/ with their
 // IPTC rights metadata (run once after encoding new captures).
 
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -27,10 +27,12 @@ import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
 import {
-  FLOW, HERO, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, LANGS, LASTMOD, POSTS, ROLE, SITE, SLUGS, SOLUTIONS, SOURCES, type Shot,
+  HERO, IMAGE_COPYRIGHT, IMAGE_CREDIT, LANGS, LASTMOD, POSTS, ROLE, SITE, SLUGS, SOLUTIONS, SOURCES, STORY,
 } from './solution-landings/pages'
 import type { Lang, PageCopy, Section, Solution, SourceKey } from './solution-landings/types'
 import { COPY } from './solution-landings/copy'
+import { CLEAR_STORY, storyCss, storyPicture, storySection, storySrc, type StoryStep } from './clear-story'
+import { jpgSize } from './jpg-size'
 import { SLUGS as OFFER_SLUGS } from './offer-landings/pages'
 import { COPY as OFFER_COPY } from './offer-landings/copy'
 import type { Offer } from './offer-landings/types'
@@ -63,10 +65,8 @@ function offerBox(s: Solution, l: Lang): string {
   const o = OFFER_COPY[l].pages[OFFER[s]]
   return `<p class="offer-box"><a href="${offerPath(s, l)}" data-cta="solution_${s}_offer"><strong>${esc(o.nav)}</strong></a> · ${esc(o.h1[1])}</p>`
 }
-const imgPath = (s: Shot) => `/${IMAGE_DIR}${s.file}.jpg`
-/** The capture with the app in the page's language (English keeps the plain name). */
-export const inLang = (s: Shot, l: Lang): Shot => (l === 'en' ? s : { ...s, file: `${s.file}-${l}` })
-export const imgUrl = (s: Shot) => `${SITE}${imgPath(s)}`
+/** The captures of a page, in its language: the one at the top, then the story's. */
+export const shots = (s: Solution, l: Lang): string[] => [HERO[s], ...STORY[s]].map((x) => `${SITE}${storySrc(x, l)}`)
 export const postPath = (k: keyof typeof POSTS, l: Lang) => `${pre(l)}/blog/${POSTS[k]}/`
 /** The post the second link of each hero opens. */
 const HERO_POST: Record<Solution, keyof typeof POSTS> = { contractors: 'postReception', engineering: 'postClash' }
@@ -101,16 +101,11 @@ function sourceNote(keys: SourceKey[] | undefined, l: Lang): string {
   return `\n        <p class="src" data-sources="${keys.join(' ')}">${esc(ui.sources)}: ${links}</p>`
 }
 
-function picture(s: Shot, alt: string, cap: string, hero: boolean): string {
-  const set = s.webp.map((w) => `/${IMAGE_DIR}${s.file}-${w}.webp ${w}w`).join(', ')
-  return `<figure class="shot">
-          <a href="${imgPath(s)}"><picture>
-            <source type="image/webp" srcset="${set}" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="${imgPath(s)}" width="${s.width}" height="${s.height}" alt="${esc(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
-          </picture></a>
-          <figcaption>${esc(cap)}</figcaption>
+/** The picture at the top, with what it does for you under it. */
+const heroFigure = (x: StoryStep, l: Lang): string => `<figure class="shot">
+          <a href="${storySrc(x, l)}">${storyPicture(x, l, true)}</a>
+          <figcaption>${esc(CLEAR_STORY[l].steps[x].p)}</figcaption>
         </figure>`
-}
 
 function section(sec: Section, s: Solution, l: Lang): string {
   const ui = COPY[l].ui
@@ -136,9 +131,8 @@ ${sec.rows.map((r) => `            <tr><th scope="row">${esc(r[0])}</th>${r.slic
       break
     case 'flow':
       body = `<ol class="flow">
-${sec.steps.map((st, i) => `          <li>
+${sec.steps.map((st) => `          <li>
             <div class="flow-text"><p class="tag">${esc(ui.preview)}</p><h3>${esc(st.h)}</h3><p>${rich(st.p, l, s)}</p></div>
-            ${picture(inLang(FLOW[s][i], l), st.alt, st.cap, false)}
           </li>`).join('\n')}
         </ol>`
       break
@@ -158,11 +152,12 @@ function hreflang(s: Solution): string {
     `  <link rel="alternate" hreflang="x-default" href="${pageUrl(s, 'en')}" />`].join('\n')
 }
 
-function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolean): Record<string, unknown> {
+function imageObject(x: StoryStep, l: Lang): Record<string, unknown> {
+  const url = `${SITE}${storySrc(x, l)}`, { w, h } = jpgSize(storySrc(x, l))
   return {
-    '@type': 'ImageObject', '@id': `${imgUrl(s)}#image`, contentUrl: imgUrl(s), url: imgUrl(s),
-    width: s.width, height: s.height, name: alt, caption: cap, inLanguage: l,
-    ...(primary ? { representativeOfPage: true } : {}),
+    '@type': 'ImageObject', '@id': `${url}#image`, contentUrl: url, url,
+    width: w, height: h, name: CLEAR_STORY[l].steps[x].alt, caption: CLEAR_STORY[l].steps[x].p, inLanguage: l,
+    representativeOfPage: true,
     creator: { '@type': 'Organization', name: 'IFC Viewer Online', url: `${SITE}/` },
     creditText: IMAGE_CREDIT, copyrightNotice: IMAGE_COPYRIGHT,
     license: `${SITE}/terms/`, acquireLicensePage: `${SITE}/terms/`,
@@ -170,23 +165,22 @@ function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolea
 }
 
 const CSS = `${CORE_CSS}
-    .flow { list-style: none; display: grid; gap: 48px; }
-    .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
-    .flow .shot { margin: 0; }
+    .flow { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
     .flow h3 { font-size: 18px; font-weight: 650; margin-bottom: 8px; }
     .flow p { font-size: 15px; color: var(--lc-text-2); }
     .tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--lc-text-2); border: 1px solid var(--lc-line); border-radius: 6px; padding: 1px 8px; margin-bottom: 10px; }
     .offer-box { margin-top: 20px; font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
     .offer-box a { color: var(--lc-text); }
     .preview-note { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); padding: 14px 18px; color: var(--lc-text-2); }
-    @media (max-width: 860px) { .flow li { grid-template-columns: 1fr; } }
+    ${storyCss('--lc-line', '--lc-text-2')}
+    @media (max-width: 860px) { .flow { grid-template-columns: 1fr; } }
 `
 
 /** The page as the template writes it, before the shared chrome. */
 export function renderRaw(s: Solution, l: Lang): string {
   const p = page(s, l), ui = COPY[l].ui
   const canonical = pageUrl(s, l)
-  const hero = inLang(HERO[s], l)
+  const hero = HERO[s], image = `${SITE}${storySrc(hero, l)}`, size = jpgSize(storySrc(hero, l))
   const app = appPath(l)
   const other = SOLUTIONS.find((x) => x !== s)!
   const posts = (Object.keys(POSTS) as (keyof typeof POSTS)[])
@@ -194,8 +188,8 @@ export function renderRaw(s: Solution, l: Lang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l,
-        isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${imgUrl(hero)}#image` }, dateModified: LASTMOD },
-      imageObject(hero, p.hero.alt, p.hero.cap, l, true),
+        isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${image}#image` }, dateModified: LASTMOD },
+      imageObject(hero, l),
       { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: ui.home, item: `${SITE}${app}` },
@@ -203,7 +197,6 @@ export function renderRaw(s: Solution, l: Lang): string {
       ] },
     ],
   }
-  const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>
 <html lang="${l}">
@@ -220,16 +213,16 @@ export function renderRaw(s: Solution, l: Lang): string {
   <meta property="og:description" content="${esc(p.desc)}" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="${OG_LOCALE[l]}" />
-  <meta property="og:image" content="${imgUrl(hero)}" />
-  <meta property="og:image:width" content="${hero.width}" />
-  <meta property="og:image:height" content="${hero.height}" />
-  <meta property="og:image:alt" content="${esc(p.hero.alt)}" />
+  <meta property="og:image" content="${image}" />
+  <meta property="og:image:width" content="${size.w}" />
+  <meta property="og:image:height" content="${size.h}" />
+  <meta property="og:image:alt" content="${esc(CLEAR_STORY[l].steps[hero].alt)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(p.title)}" />
   <meta name="twitter:description" content="${esc(p.desc)}" />
-  <meta name="twitter:image" content="${imgUrl(hero)}" />
+  <meta name="twitter:image" content="${image}" />
 ${hreflang(s)}
-  <link rel="preload" as="image" type="image/webp" imagesrcset="${heroSet}" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" href="${storySrc(hero, l).replace(/\.jpg$/, '.webp')}" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -254,10 +247,12 @@ ${json(ld)}
           <a href="${postPath(HERO_POST[s], l)}" class="alt">${esc(p.cta2)}</a>
         </div>
         ${offerBox(s, l)}
-        ${picture(hero, p.hero.alt, p.hero.cap, true)}
+        ${heroFigure(hero, l)}
         <p class="note preview-note">${esc(p.note)}</p>${s === 'contractors' || s === 'engineering' ? launchClipFigure(LANDING_CLIP[s], l) : ''}
       </div>
     </section>
+
+    <div class="container">${storySection(l, STORY[s])}</div>
 
 ${p.sections.map((x) => section(x, s, l)).join('\n\n')}
 
@@ -322,7 +317,7 @@ export function sitemapBlock(): string {
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(s, x)}" />`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(s, 'en')}" />
-${[HERO[s], ...FLOW[s]].map((i) => `    <image:image><image:loc>${imgUrl(inLang(i, l))}</image:loc></image:image>`).join('\n')}
+${shots(s, l).map((x) => `    <image:image><image:loc>${x}</image:loc></image:image>`).join('\n')}
   </url>`)).join('\n')
 }
 
@@ -346,7 +341,7 @@ export function updateLlms(text: string): string {
 }
 
 function writeRights(): number {
-  const dir = join(PUBLIC, IMAGE_DIR)
+  const dir = join(PUBLIC, 'screens/clear')
   let n = 0
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.jpg'))) {
     const p = join(dir, f)

@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Parla con noi',
       cta2: 'Come funziona la revisione',
       note: 'Anteprima: il piano Reception è progettato e mostrato qui con dati di esempio. Non è ancora in vendita e nulla viene salvato. Verificare un modello è gratuito e funziona già oggi.',
-      hero: {
-        alt: 'Panoramica Reception di un progetto residenziale con dati di esempio: azioni di oggi, ore ed euro risparmiati stimati e fornitori per milestone',
-        cap: 'Il cantiere a colpo d’occhio, con dati di esempio: cosa rivedere oggi, risparmi stimati con le relative ipotesi e ogni fornitore per milestone.',
-      },
       sections: [
         {
           kind: 'text', label: 'Il problema', h2: 'I modelli sbagliati li scopre chi li riceve',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Come funziona', h2: 'Dai tuoi requisiti al report per il committente',
-          sub: 'Tutte le schermate qui sotto mostrano il design di Reception con dati di esempio (progetto "Mirador del Turia", dieci fornitori).',
           steps: [
-            { h: 'Pubblica i requisiti come link', p: 'Regole, IDS e punteggio minimo per stato ISO 19650. I subappaltatori ricevono la versione approvata; un link precedente continua a funzionare.', alt: 'Libreria di regole con un cambio di versione, il suo effetto sullo stesso modello e un pulsante per creare il link per i subappaltatori', cap: 'Cosa cambia tra versioni delle regole e il link che va ai subappaltatori.' },
-            { h: 'I subappaltatori verificano gratis prima dell’invio', p: 'Senza account. Vedono il punteggio, cosa non passa, gli elementi coinvolti e la [guida di correzione](fix) di ogni regola, così la maggior parte degli errori è corretta prima di arrivare a te.', alt: 'Pagina fornitore senza account con un punteggio di 84, un nome file errato e un elenco di cosa correggere', cap: 'La pagina che vede un subappaltatore: cosa passa, cosa non passa e come rinominare il file.' },
-            { h: 'Rivedi una coda, non una casella di posta', p: 'Le consegne arrivano già verificate, con il nome del file letto secondo la ISO 19650 e un confronto prima-dopo con la versione precedente. Le scorciatoie da tastiera ti guidano lungo la coda.', alt: 'Finestra di revisione con quattro versioni di una consegna, il nome file ISO 19650 diviso in campi e il punteggio dei requisiti', cap: 'Una consegna: le sue versioni, il nome file campo per campo e i suoi requisiti.' },
-            { h: 'Restituiscila con motivazioni utili al fornitore', p: 'Ogni motivazione rimanda agli elementi in 3D e a come correggerli. Tutto viene registrato con hash concatenato ed esportato in CSV.', alt: 'Decisione di restituire una consegna con le motivazioni non superate spuntate e gli elementi elencati', cap: 'Restituire un modello: le motivazioni, gli elementi e una nota per il fornitore.' },
-            { h: 'Segui le interferenze tra discipline nel tempo', p: 'Clash detection nel browser, ordinata per costo stimato, con l’andamento tra un’analisi e l’altra.', alt: 'Pannello delle interferenze con l’andamento tra analisi e le interferenze ordinate per costo stimato', cap: 'Interferenze con andamento e costo stimato (hotel di esempio federato).' },
-            { h: 'Tieni informato il committente senza scrivere nulla', p: 'Una pagina di progetto con l’ultimo punteggio, le consegne accettate, le interferenze risolte e la prossima milestone. L’invio è simulato nell’anteprima.', alt: 'Pagina di progetto per il committente con l’Health Score del modello, le interferenze risolte e la cronologia', cap: 'Cosa vede il committente aprendo il link di aggiornamento.' },
-            { h: 'Invia il report settimanale alla direzione di cantiere', p: 'Ricevuto, superato, mancante e il tempo risparmiato stimato, già scritto da copiare o scaricare.', alt: 'Report settimanale delle consegne per la direzione di cantiere con un riepilogo per fornitore', cap: 'Il report settimanale, generato dalle consegne.' },
+            { h: 'Pubblica i requisiti come link', p: 'Regole, IDS e punteggio minimo per stato ISO 19650. I subappaltatori ricevono la versione approvata; un link precedente continua a funzionare.' },
+            { h: 'I subappaltatori verificano gratis prima dell’invio', p: 'Senza account. Vedono il punteggio, cosa non passa, gli elementi coinvolti e la [guida di correzione](fix) di ogni regola, così la maggior parte degli errori è corretta prima di arrivare a te.' },
+            { h: 'Rivedi una coda, non una casella di posta', p: 'Le consegne arrivano già verificate, con il nome del file letto secondo la ISO 19650 e un confronto prima-dopo con la versione precedente. Le scorciatoie da tastiera ti guidano lungo la coda.' },
+            { h: 'Restituiscila con motivazioni utili al fornitore', p: 'Ogni motivazione rimanda agli elementi in 3D e a come correggerli. Tutto viene registrato con hash concatenato ed esportato in CSV.' },
+            { h: 'Segui le interferenze tra discipline nel tempo', p: 'Clash detection nel browser, ordinata per costo stimato, con l’andamento tra un’analisi e l’altra.' },
+            { h: 'Tieni informato il committente senza scrivere nulla', p: 'Una pagina di progetto con l’ultimo punteggio, le consegne accettate, le interferenze risolte e la prossima milestone. L’invio è simulato nell’anteprima.' },
+            { h: 'Invia il report settimanale alla direzione di cantiere', p: 'Ricevuto, superato, mancante e il tempo risparmiato stimato, già scritto da copiare o scaricare.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Iscriviti alla lista d’attesa Project',
       cta2: 'La clash detection nel browser',
       note: 'Anteprima: il piano Project è progettato e mostrato qui con dati di esempio. Non è ancora in vendita e nulla viene salvato. Verificare un modello con il tuo IDS è gratuito e funziona già oggi.',
-      hero: {
-        alt: 'Dashboard Project con dati di esempio: Health Score per progetto e relativo andamento, segnalazioni aperte per persona e scadenze a rischio',
-        cap: 'La dashboard del team, con dati di esempio: salute di ogni progetto, carico per persona e scadenze a rischio.',
-      },
       sections: [
         {
           kind: 'text', label: 'Il problema', h2: 'I rifiuti nascono da dettagli che nessuno ha controllato',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Come funziona', h2: 'Dalle regole aziendali al modello pubblicato',
-          sub: 'Tutte le schermate qui sotto mostrano il design di Project con dati di esempio.',
           steps: [
-            { h: 'Scrivi le regole una volta, come frasi', p: 'Classe, condizione, requisito e gravità, compresa la geometria (spazio libero davanti alle porte, altezza netta) e le relazioni (porta in un muro). Ogni regola è IDS 1.0.', alt: 'Editor di regole con regole geometriche e di relazione, risultati sul modello di esempio e una segnalazione creata con la sua correzione', cap: 'Regole geometriche e di relazione verificate su un modello di esempio.' },
-            { h: 'Gestiscile come studio', p: 'Una libreria condivisa con versioni, autore, revisione e approvazione (l’autore non approva la propria regola), commenti ed esportazione in IDS.', alt: 'Libreria di regole aziendale con una versione in revisione, le modifiche da v2 a v3 e commenti', cap: 'Un insieme di regole in revisione: cosa è cambiato, chi lo approva e la cronologia.' },
-            { h: 'Esegui la clash detection nel browser', p: 'Interferenze fisiche e di tolleranza tra discipline, raggruppate, con regole per ignorare ciò che è accettato e un costo stimato per ciascuna.', alt: 'Pannello delle interferenze su un modello di torre con regole di esclusione che nascondono le interferenze accettate', cap: 'Regole di esclusione su un modello di torre: 1.569 risultati su 4.827 nascosti.' },
-            { h: 'Trasforma ogni errore in una segnalazione con correzione', p: 'Assegnata, con scadenza, la camera salvata e una correzione suggerita per software di authoring, dalle nostre guide di correzione. Gli ospiti commentano gratis; BCF in entrata e in uscita.', alt: 'Segnalazione con una correzione suggerita per diversi software di authoring, responsabile, scadenza e commenti', cap: 'Una segnalazione con correzione suggerita, responsabile e scadenza.' },
-            { h: 'Ferma un modello debole prima della pubblicazione', p: 'Nulla arriva allo stato Pubblicato sotto il tuo punteggio minimo, con un revisore facoltativo e una cronologia di cosa è passato e perché.', alt: 'Blocco di pubblicazione con un punteggio minimo di 80 e la cronologia dei modelli pubblicati e trattenuti', cap: 'Il blocco di pubblicazione e la sua cronologia.' },
-            { h: 'Tieni informato il committente', p: 'Aggiornamenti per fase costruiti dai dati in tempo reale: punteggio, consegne, segnalazioni e milestone. L’invio è simulato nell’anteprima.', alt: 'Schermata di aggiornamento per il committente con la scelta di fase, modello e destinatari', cap: 'Un aggiornamento per il committente per fase di progetto.' },
+            { h: 'Scrivi le regole una volta, come frasi', p: 'Classe, condizione, requisito e gravità, compresa la geometria (spazio libero davanti alle porte, altezza netta) e le relazioni (porta in un muro). Ogni regola è IDS 1.0.' },
+            { h: 'Gestiscile come studio', p: 'Una libreria condivisa con versioni, autore, revisione e approvazione (l’autore non approva la propria regola), commenti ed esportazione in IDS.' },
+            { h: 'Esegui la clash detection nel browser', p: 'Interferenze fisiche e di tolleranza tra discipline, raggruppate, con regole per ignorare ciò che è accettato e un costo stimato per ciascuna.' },
+            { h: 'Trasforma ogni errore in una segnalazione con correzione', p: 'Assegnata, con scadenza, la camera salvata e una correzione suggerita per software di authoring, dalle nostre guide di correzione. Gli ospiti commentano gratis; BCF in entrata e in uscita.' },
+            { h: 'Ferma un modello debole prima della pubblicazione', p: 'Nulla arriva allo stato Pubblicato sotto il tuo punteggio minimo, con un revisore facoltativo e una cronologia di cosa è passato e perché.' },
+            { h: 'Tieni informato il committente', p: 'Aggiornamenti per fase costruiti dai dati in tempo reale: punteggio, consegne, segnalazioni e milestone. L’invio è simulato nell’anteprima.' },
           ],
         },
         {

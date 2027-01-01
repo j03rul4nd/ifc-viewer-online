@@ -13,14 +13,14 @@
   <meta property="og:description" content="発注者が一度で受け入れるモデルを納品：共有ルール、干渉チェック、修正案付きの課題、公開ゲート。Project プランはプレビュー版です。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ja_JP" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ja.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/clear/problems-ja.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1266" />
-  <meta property="og:image:alt" content="サンプルデータによる Project ダッシュボード：プロジェクトごとの Health Score とその推移、担当者ごとの未解決課題、遅延リスクのある期限" />
+  <meta property="og:image:height" content="604" />
+  <meta property="og:image:alt" content="サンプルの建物の問題に番号が付き、横の一覧で説明している：柱を貫通するダクト、窓の前の梁" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="設計事務所・エンジニアリング会社の BIM 調整 — Project" />
   <meta name="twitter:description" content="発注者が一度で受け入れるモデルを納品：共有ルール、干渉チェック、修正案付きの課題、公開ゲート。Project プランはプレビュー版です。" />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ja.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/clear/problems-ja.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/for-engineering/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/para-ingenierias/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/fuer-ingenieurbueros/" />
@@ -32,7 +32,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/for-engineering/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/for-engineering/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/for-engineering/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/images/solutions/team-dashboard-project-health-ja-800.webp 800w, /images/solutions/team-dashboard-project-health-ja-1600.webp 1600w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" href="/screens/clear/problems-ja.webp" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -52,19 +52,19 @@
         "@id": "https://www.ifcvieweronline.eu/"
       },
       "primaryImageOfPage": {
-        "@id": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ja.jpg#image"
+        "@id": "https://www.ifcvieweronline.eu/screens/clear/problems-ja.jpg#image"
       },
-      "dateModified": "2026-11-12"
+      "dateModified": "2027-01-01"
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ja.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ja.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ja.jpg",
+      "@id": "https://www.ifcvieweronline.eu/screens/clear/problems-ja.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/screens/clear/problems-ja.jpg",
+      "url": "https://www.ifcvieweronline.eu/screens/clear/problems-ja.jpg",
       "width": 1600,
-      "height": 1266,
-      "name": "サンプルデータによる Project ダッシュボード：プロジェクトごとの Health Score とその推移、担当者ごとの未解決課題、遅延リスクのある期限",
-      "caption": "サンプルデータによるチームダッシュボード：各プロジェクトの健全性、担当者ごとの負荷、遅延リスクのある期限。",
+      "height": 604,
+      "name": "サンプルの建物の問題に番号が付き、横の一覧で説明している：柱を貫通するダクト、窓の前の梁",
+      "caption": "モデルを開くと、建物の上に問題が番号で表示されます。横には、それぞれの説明がわかりやすい言葉で並びます。",
       "inLanguage": "ja",
       "representativeOfPage": true,
       "creator": {
@@ -234,16 +234,15 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
-    .flow { list-style: none; display: grid; gap: 48px; }
-    .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
-    .flow .shot { margin: 0; }
+    .flow { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
     .flow h3 { font-size: 18px; font-weight: 650; margin-bottom: 8px; }
     .flow p { font-size: 15px; color: var(--lc-text-2); }
     .tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--lc-text-2); border: 1px solid var(--lc-line); border-radius: 6px; padding: 1px 8px; margin-bottom: 10px; }
     .offer-box { margin-top: 20px; font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
     .offer-box a { color: var(--lc-text); }
     .preview-note { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); padding: 14px 18px; color: var(--lc-text-2); }
-    @media (max-width: 860px) { .flow li { grid-template-columns: 1fr; } }
+    .cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}@media (max-width:640px){.cst-problems img,.cst-clash img,.cst-moved img{aspect-ratio:4/3;object-fit:cover;object-position:100% 0}.cst-problems img{object-position:0 50%}.cst-moved img{aspect-ratio:9/8}}
+    @media (max-width: 860px) { .flow { grid-template-columns: 1fr; } }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -518,11 +517,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="offer-box"><a href="/ja/ifc-compliance-report/" data-cta="solution_engineering_offer"><strong>IFC適合報告書</strong></a> · 1モデル分の共有可能な報告書。サブスクリプション不要。</p>
         </div>
         <figure class="shot">
-          <a href="/images/solutions/team-dashboard-project-health-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/team-dashboard-project-health-ja-800.webp 800w, /images/solutions/team-dashboard-project-health-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/team-dashboard-project-health-ja.jpg" width="1600" height="1266" alt="サンプルデータによる Project ダッシュボード：プロジェクトごとの Health Score とその推移、担当者ごとの未解決課題、遅延リスクのある期限" fetchpriority="high" />
-          </picture></a>
-          <figcaption>サンプルデータによるチームダッシュボード：各プロジェクトの健全性、担当者ごとの負荷、遅延リスクのある期限。</figcaption>
+          <a href="/screens/clear/problems-ja.jpg"><picture><source srcset="/screens/clear/problems-ja.webp" type="image/webp" /><img src="/screens/clear/problems-ja.jpg" width="1600" height="604" alt="サンプルの建物の問題に番号が付き、横の一覧で説明している：柱を貫通するダクト、窓の前の梁" fetchpriority="high" decoding="async" /></picture></a>
+          <figcaption>モデルを開くと、建物の上に問題が番号で表示されます。横には、それぞれの説明がわかりやすい言葉で並びます。</figcaption>
         </figure></div>
         <p class="note preview-note">プレビュー：Project プランは設計済みで、ここではサンプルデータで表示しています。まだ販売しておらず、何も保存されません。貴社の IDS でのモデルチェックは無料で、今すぐ使えます。</p>
         <figure class="shot clip" data-clip="film-trades">
@@ -532,6 +528,27 @@ footer.sf.sf{--m:.24px;font-size:15px}
         </figure>
       </div>
     </section>
+
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">1つの問題を、発見から報告まで</h2>
+      <p class="cst-note">サンプルの建物を使った実際の画面です。近日公開の新バージョンのものです。</p>
+      <div class="cst-step cst-clash">
+        <div><h3>現場より先に見つかる</h3><p>ダクトが柱を貫通しています。近くで見て、どれだけ重なっているかを知り、誰かが直すか、このままでよいかを決めます。</p></div>
+        <figure><picture><source srcset="/screens/clear/clash-ja.webp" type="image/webp" /><img src="/screens/clear/clash-ja.jpg" width="1600" height="682" alt="青い柱を貫通する黄色いダクトが丸で囲まれ、重なりの寸法と担当を決めるボタンがある" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+      <div class="cst-step cst-moved">
+        <div><h3>何が変わったかがわかる</h3><p>モデルの新しいバージョンが届くと、何がどれだけ動いたか、その部分がすでに施工済みかがわかります。</p></div>
+        <figure><picture><source srcset="/screens/clear/moved-ja.webp" type="image/webp" /><img src="/screens/clear/moved-ja.jpg" width="1600" height="748" alt="建物の構造のうち、梁1本と柱2本が青で示されている：現在の位置と以前の位置" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+      <div class="cst-step cst-work">
+        <div><h3>すべてに担当者と期日がある</h3><p>問題も作業も1つの一覧に。何を、誰が、いつまでに行うかがわかります。</p></div>
+        <figure><picture><source srcset="/screens/clear/work-ja.webp" type="image/webp" /><img src="/screens/clear/work-ja.jpg" width="1600" height="594" alt="問題と作業の一覧。それぞれに画像、日付、担当者がある" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+      <div class="cst-step cst-client">
+        <div><h3>お客様にも伝わる</h3><p>あなたが書いた一文、現場の写真、色で示した変更を1ページに。インストールは不要です。</p></div>
+        <figure><picture><source srcset="/screens/clear/client-ja.webp" type="image/webp" /><img src="/screens/clear/client-ja.jpg" width="1600" height="1102" alt="お客様向けのページ：プロジェクトの状況、現場の写真2枚、色で示した図面の変更" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
 
     <section class="section">
       <div class="container">
@@ -548,67 +565,24 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">仕組み</p>
         <h2>社内ルールから公開モデルまで</h2>
-        <p class="sub">以下の画面はすべてサンプルデータによる Project の設計です。</p>
         <ol class="flow">
           <li>
             <div class="flow-text"><p class="tag">プレビュー</p><h3>ルールは文章で一度だけ書く</h3><p>クラス、条件、要件、重要度。形状（扉前のクリアランス、有効高さ）や関係（壁内の扉）も含みます。すべてのルールは IDS 1.0 です。</p></div>
-            <figure class="shot">
-          <a href="/images/solutions/rules-geometry-relations-issue-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/rules-geometry-relations-issue-ja-800.webp 800w, /images/solutions/rules-geometry-relations-issue-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/rules-geometry-relations-issue-ja.jpg" width="1600" height="1406" alt="形状・関係ルールを含むルールエディタ、サンプルモデルでの結果、修正方法付きで作成された課題" loading="lazy" decoding="async" />
-          </picture></a>
-          <figcaption>サンプルモデルでチェックした形状と関係のルール。</figcaption>
-        </figure>
           </li>
           <li>
             <div class="flow-text"><p class="tag">プレビュー</p><h3>会社としてルールを管理</h3><p>版、作成者、レビュー、承認（作成者は自分のルールを承認できません）、コメント、IDS への出力を備えた共有ライブラリ。</p></div>
-            <figure class="shot">
-          <a href="/images/solutions/rules-company-library-approval-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/rules-company-library-approval-ja-800.webp 800w, /images/solutions/rules-company-library-approval-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/rules-company-library-approval-ja.jpg" width="1600" height="1406" alt="レビュー中の版、v2 から v3 への変更点、コメントを表示する社内ルールライブラリ" loading="lazy" decoding="async" />
-          </picture></a>
-          <figcaption>レビュー中のルールセット：変更点、承認者、履歴。</figcaption>
-        </figure>
           </li>
           <li>
             <div class="flow-text"><p class="tag">プレビュー</p><h3>ブラウザで干渉チェック</h3><p>分野間のハードクラッシュとクリアランスの干渉をグループ化し、承認済みのものを無視するルールと、それぞれの推定コストを表示します。</p></div>
-            <figure class="shot">
-          <a href="/images/solutions/clash-ignore-rules-tower-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/clash-ignore-rules-tower-ja-800.webp 800w, /images/solutions/clash-ignore-rules-tower-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/clash-ignore-rules-tower-ja.jpg" width="1600" height="982" alt="承認済みの干渉を無視ルールで非表示にしたタワーモデルの干渉パネル" loading="lazy" decoding="async" />
-          </picture></a>
-          <figcaption>タワーモデルの無視ルール：4,827件中1,569件を非表示。</figcaption>
-        </figure>
           </li>
           <li>
             <div class="flow-text"><p class="tag">プレビュー</p><h3>すべての不合格を修正案付きの課題に</h3><p>担当者と期限、保存された視点、当社の修正ガイドに基づくオーサリングツール別の修正案。ゲストは無料でコメント可能。BCF の入出力に対応。</p></div>
-            <figure class="shot">
-          <a href="/images/solutions/team-issue-suggested-fix-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/team-issue-suggested-fix-ja-800.webp 800w, /images/solutions/team-issue-suggested-fix-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/team-issue-suggested-fix-ja.jpg" width="1600" height="1266" alt="複数のオーサリングツール向けの修正案、担当者、期限、コメントを含む課題" loading="lazy" decoding="async" />
-          </picture></a>
-          <figcaption>修正案、担当者、期限付きの課題。</figcaption>
-        </figure>
           </li>
           <li>
             <div class="flow-text"><p class="tag">プレビュー</p><h3>不十分なモデルを公開前に止める</h3><p>最低スコアを下回るモデルは「公開済み」になりません。レビュー担当者の設定も可能で、何がなぜ通過したかの履歴が残ります。</p></div>
-            <figure class="shot">
-          <a href="/images/solutions/team-publish-gate-history-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/team-publish-gate-history-ja-800.webp 800w, /images/solutions/team-publish-gate-history-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/team-publish-gate-history-ja.jpg" width="1600" height="1266" alt="最低スコア80の公開ゲートと、公開・保留されたモデルの履歴" loading="lazy" decoding="async" />
-          </picture></a>
-          <figcaption>公開ゲートとその履歴。</figcaption>
-        </figure>
           </li>
           <li>
             <div class="flow-text"><p class="tag">プレビュー</p><h3>発注者へ状況を共有</h3><p>ライブデータから作るフェーズごとの更新：スコア、納品、課題、マイルストーン。プレビューでは送信は模擬です。</p></div>
-            <figure class="shot">
-          <a href="/images/solutions/client-updates-send-by-phase-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/client-updates-send-by-phase-ja-800.webp 800w, /images/solutions/client-updates-send-by-phase-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/client-updates-send-by-phase-ja.jpg" width="1600" height="1266" alt="フェーズ、テンプレート、宛先を選ぶ発注者向け更新画面" loading="lazy" decoding="async" />
-          </picture></a>
-          <figcaption>プロジェクトフェーズごとの発注者向け更新。</figcaption>
-        </figure>
           </li>
         </ol>
       </div>
