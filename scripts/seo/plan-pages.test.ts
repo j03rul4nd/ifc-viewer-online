@@ -63,9 +63,9 @@ describe('plan detail pages', () => {
       const box = doc.querySelector('.d-hero .d-example')!
       expect(box.querySelector('strong')!.textContent, p).toBe(example.scenario)
       expect(box.querySelector('p')!.textContent, p).toBe(example.steps[p])
-      expect(doc.querySelectorAll('.d-example, #clips'), p).toHaveLength(p === 'report' ? 1 : 2)
+      expect(doc.querySelectorAll('.d-example, #clips'), p).toHaveLength(PLAN_CLIPS[p].length ? 2 : 1)
       const order = [...doc.querySelectorAll('main > section')].map((s) => (s.id === 'clips' ? 'clips' : s.classList.contains('proof') ? 'proof' : '')).filter(Boolean)
-      expect(order, p).toEqual(p === 'report' ? ['proof'] : ['clips', 'proof'])
+      expect(order, p).toEqual(PLAN_CLIPS[p].length ? ['clips', 'proof'] : ['proof'])
       expect(doc.querySelector('#clips .lclip-grid')?.children.length ?? 0, p).toBe(PLAN_CLIPS[p].length)
     }
   })

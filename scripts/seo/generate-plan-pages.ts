@@ -14,6 +14,7 @@
 
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
+import { CLEAR_STORY, storyCss, storySection } from './clear-story'
 import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -54,7 +55,7 @@ const P = '/screens/plans/', R = '/screens/proof/'
 export const HERO: Record<DetailPlan, Media> = {
   report: { still: `${P}wukang-health.jpg` },
   pro: { still: `${P}wukang-hero.jpg` },
-  project: { still: `${R}delivery-result-light.jpg` },
+  project: { still: '/screens/clear/problems.jpg' },
 }
 export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
   report: [{ still: `${P}wukang-health.jpg` }, { clip: `${P}clip-health` }, { still: `${R}delivery-report.jpg` }],
@@ -69,7 +70,8 @@ const HEAVY_FILES = 3
 export const PLAN_CLIPS: Record<DetailPlan, string[]> = {
   report: [],
   pro: ['files', 'workflow', 'tender', 'brand', 'search'],
-  project: ['ws-who', 'gate', 'workflow', 'tender'],
+  // What these clips showed of Project is in its pictures now, with today's screens.
+  project: [],
 }
 const CLIPS_H: Record<PricingLang, string> = {
   en: 'See it in the app', es: 'Míralo en la aplicación', de: 'So sieht es in der App aus', fr: 'Voir dans l’application', pt: 'Veja na aplicação',
@@ -181,8 +183,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
   const hero = HERO[plan]
-  // Project opens with the delivery table, not with the building.
-  const heroAlt = plan === 'project' ? t.features[0].alt : d.realCapture
+  // Project opens with what it finds in a building, and then follows one problem to the client.
+  const first = CLEAR_STORY[lang].steps.problems, heroAlt = plan === 'project' ? first.alt : d.realCapture, heroSays = plan === 'project' ? first.p : d.realCapture
   const image = `${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}`
   const ld = {
     '@context': 'https://schema.org',
@@ -241,7 +243,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}${FILM_CSS}.sec-film{padding-top:56px}</style>
+  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}${FILM_CSS}.sec-film{padding-top:56px}${plan === 'project' ? storyCss('--line', '--text-2') : ''}</style>
 </head>
 <body>
   <a class="skip" href="#main">${esc(t.h1)}</a>
@@ -256,9 +258,11 @@ ${alternates}
       <p class="d-price">${f(t.priceLine)}</p>
       <div class="d-ctas">${ctas}</div>${sell.onSale ? buyTerms(lang, plan === 'report') : ''}
       <aside class="d-example"><strong>${esc(scenario)}</strong><p>${esc(steps[plan])}</p></aside>
-      <figure class="frame hero-frame">${media(hero, lang, heroAlt, d.clipNote, true)}<figcaption>${esc(heroAlt)}</figcaption></figure>
+      <figure class="frame hero-frame">${media(hero, lang, heroAlt, d.clipNote, true)}<figcaption>${esc(heroSays)}</figcaption></figure>
     </section>
-
+${plan === 'project' ? `
+    <div class="wrap">${storySection(lang, ['clash', 'moved', 'work', 'client'])}</div>
+` : ''}
 ${launchClips(lang, plan)}
     <section class="wrap proof" aria-labelledby="proof-h">
       <h2 id="proof-h">${esc(d.proofH)}</h2>

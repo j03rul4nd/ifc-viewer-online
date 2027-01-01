@@ -2,12 +2,13 @@
 // (doc 24 §4, points 2 and 4): where each lives, which captures it shows and
 // where every statement about another vendor or the market comes from.
 
+import type { StoryStep } from '../clear-story'
 import type { Lang, Solution, SourceKey } from './types'
 
 export const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 export const SOLUTIONS: Solution[] = ['contractors', 'engineering']
-export const LASTMOD = '2026-11-12'
+export const LASTMOD = '2027-01-01'
 
 /**
  * Every source with the day it was read. Re-read the page before changing a
@@ -37,40 +38,11 @@ export const SLUGS: Record<Solution, Record<Lang, string>> = {
 export const ROLE: Record<Solution, 'receive' | 'team'> = { contractors: 'receive', engineering: 'team' }
 
 // ── Captures ────────────────────────────────────────────────────────────────
-// Real captures of the paid workspace, dark, on sample data, from
-// scripts/seo/workspace-captures/capture.mjs (left menu cropped), one per
-// language: .jpg (indexed, IPTC rights) + .webp renditions.
+// Real screens of today's workspace (../clear-story): the first one at the top, and the
+// rest as one problem followed to the client. No picture is twice on a page.
 
-export const IMAGE_DIR = 'images/solutions/'
-
-export interface Shot { file: string; width: number; height: number; webp: number[] }
-const s = (file: string, width: number, height: number, webp: number[]): Shot => ({ file, width, height, webp })
-
-export const HERO: Record<Solution, Shot> = {
-  contractors: s('reception-site-overview-estimated-savings', 1600, 1406, [800, 1600]),
-  engineering: s('team-dashboard-project-health', 1600, 1266, [800, 1600]),
-}
-
-/** One capture per step of the flow section, in order. */
-export const FLOW: Record<Solution, Shot[]> = {
-  contractors: [
-    s('reception-requirements-link-for-subcontractors', 1600, 1406, [800, 1600]),
-    s('reception-supplier-page-what-to-fix', 1600, 1406, [800, 1600]),
-    s('reception-review-queue-before-after', 1600, 1406, [800, 1600]),
-    s('reception-return-reason-elements-3d', 1600, 1406, [800, 1600]),
-    s('clash-trend-estimated-cost', 1600, 982, [800, 1600]),
-    s('client-project-page-progress', 1600, 1266, [800, 1600]),
-    s('reception-site-management-report', 1600, 1406, [800, 1600]),
-  ],
-  engineering: [
-    s('rules-geometry-relations-issue', 1600, 1406, [800, 1600]),
-    s('rules-company-library-approval', 1600, 1406, [800, 1600]),
-    s('clash-ignore-rules-tower', 1600, 982, [800, 1600]),
-    s('team-issue-suggested-fix', 1600, 1266, [800, 1600]),
-    s('team-publish-gate-history', 1600, 1266, [800, 1600]),
-    s('client-updates-send-by-phase', 1600, 1266, [800, 1600]),
-  ],
-}
+export const HERO: Record<Solution, StoryStep> = { contractors: 'moved', engineering: 'problems' }
+export const STORY: Record<Solution, StoryStep[]> = { contractors: ['problems', 'clash', 'work', 'client'], engineering: ['clash', 'moved', 'work', 'client'] }
 
 /** The preview-feature blog posts (same slug in every language). */
 export const POSTS = {

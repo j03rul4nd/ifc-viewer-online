@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Fale conosco',
       cta2: 'Como funciona a revisão',
       note: 'Prévia: o plano Reception está projetado e é mostrado aqui com dados de exemplo. Ainda não está à venda e nada é salvo. Verificar um modelo é gratuito e funciona hoje.',
-      hero: {
-        alt: 'Resumo do Reception de um projeto residencial com dados de exemplo: ações de hoje, horas e euros economizados estimados e fornecedores por marco',
-        cap: 'A obra em um relance, com dados de exemplo: o que revisar hoje, a economia estimada com as suas premissas e cada fornecedor por marco.',
-      },
       sections: [
         {
           kind: 'text', label: 'O problema', h2: 'Os modelos ruins são descobertos por quem os recebe',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Como funciona', h2: 'Dos seus requisitos ao relatório para o cliente',
-          sub: 'Todas as capturas abaixo mostram o design do Reception com dados de exemplo (projeto «Mirador del Turia», dez fornecedores).',
           steps: [
-            { h: 'Publique os seus requisitos como link', p: 'Regras, IDS e pontuação mínima por status ISO 19650. Os subempreiteiros recebem a versão aprovada; um link antigo continua funcionando.', alt: 'Biblioteca de regras com uma mudança de versão, o seu efeito no mesmo modelo e um botão para criar o link para os subempreiteiros', cap: 'O que muda entre versões de regras e o link que vai para os subempreiteiros.' },
-            { h: 'Os subempreiteiros verificam grátis antes de enviar', p: 'Sem conta. Eles veem a pontuação, o que falha, os elementos envolvidos e o [guia de correção](fix) de cada regra, então a maioria dos erros é corrigida antes de chegar até você.', alt: 'Página de fornecedor sem conta com uma pontuação de 84, um nome de arquivo errado e a lista do que corrigir', cap: 'A página que um subempreiteiro vê: o que passa, o que falha e como renomear o arquivo.' },
-            { h: 'Revise uma fila, não uma caixa de entrada', p: 'As entregas chegam já verificadas, com o nome do arquivo lido segundo a ISO 19650 e um antes e depois em relação à versão anterior. Os atalhos de teclado levam você pela fila.', alt: 'Diálogo de revisão com quatro versões de uma entrega, o nome de arquivo ISO 19650 separado em campos e a pontuação de requisitos', cap: 'Uma entrega: as suas versões, o nome do arquivo campo a campo e os requisitos.' },
-            { h: 'Devolva com motivos que o fornecedor possa resolver', p: 'Cada motivo aponta para os elementos em 3D e para como corrigi-los. Tudo fica registrado com um hash encadeado e é exportado para CSV.', alt: 'Decisão de devolver uma entrega com os motivos reprovados marcados e os elementos listados', cap: 'Devolver um modelo: os motivos, os elementos e uma nota para o fornecedor.' },
-            { h: 'Acompanhe os conflitos entre disciplinas ao longo do tempo', p: 'Detecção de conflitos no navegador, ordenada por custo estimado, com a tendência entre execuções.', alt: 'Painel de conflitos com a tendência entre execuções e os conflitos ordenados por custo estimado', cap: 'Conflitos com a sua tendência e custo estimado (hotel federado de exemplo).' },
-            { h: 'Mantenha o cliente informado sem escrever nada', p: 'Uma página de projeto com a última pontuação, as entregas aceitas, os conflitos resolvidos e o próximo marco. Na prévia o envio é simulado.', alt: 'Página de projeto para o cliente com o Health Score do modelo, os conflitos resolvidos e a linha do tempo', cap: 'O que o cliente vê ao abrir o link de atualização.' },
-            { h: 'Envie o relatório semanal à gerência de obra', p: 'Recebido, aprovado, faltando e o tempo economizado estimado, já escrito para copiar ou baixar.', alt: 'Relatório semanal de entregas para a gerência de obra com um resumo por fornecedor', cap: 'O relatório semanal, gerado a partir das entregas.' },
+            { h: 'Publique os seus requisitos como link', p: 'Regras, IDS e pontuação mínima por status ISO 19650. Os subempreiteiros recebem a versão aprovada; um link antigo continua funcionando.' },
+            { h: 'Os subempreiteiros verificam grátis antes de enviar', p: 'Sem conta. Eles veem a pontuação, o que falha, os elementos envolvidos e o [guia de correção](fix) de cada regra, então a maioria dos erros é corrigida antes de chegar até você.' },
+            { h: 'Revise uma fila, não uma caixa de entrada', p: 'As entregas chegam já verificadas, com o nome do arquivo lido segundo a ISO 19650 e um antes e depois em relação à versão anterior. Os atalhos de teclado levam você pela fila.' },
+            { h: 'Devolva com motivos que o fornecedor possa resolver', p: 'Cada motivo aponta para os elementos em 3D e para como corrigi-los. Tudo fica registrado com um hash encadeado e é exportado para CSV.' },
+            { h: 'Acompanhe os conflitos entre disciplinas ao longo do tempo', p: 'Detecção de conflitos no navegador, ordenada por custo estimado, com a tendência entre execuções.' },
+            { h: 'Mantenha o cliente informado sem escrever nada', p: 'Uma página de projeto com a última pontuação, as entregas aceitas, os conflitos resolvidos e o próximo marco. Na prévia o envio é simulado.' },
+            { h: 'Envie o relatório semanal à gerência de obra', p: 'Recebido, aprovado, faltando e o tempo economizado estimado, já escrito para copiar ou baixar.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Entrar na lista de espera do Project',
       cta2: 'Detecção de conflitos no navegador',
       note: 'Prévia: o plano Project está projetado e é mostrado aqui com dados de exemplo. Ainda não está à venda e nada é salvo. Verificar um modelo com o seu IDS é gratuito e funciona hoje.',
-      hero: {
-        alt: 'Painel do Project com dados de exemplo: Health Score por projeto e a sua tendência, ocorrências abertas por pessoa e prazos em risco',
-        cap: 'O painel da equipe, com dados de exemplo: saúde de cada projeto, carga por pessoa e prazos em risco.',
-      },
       sections: [
         {
           kind: 'text', label: 'O problema', h2: 'As rejeições vêm de detalhes que ninguém verificou',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Como funciona', h2: 'Das regras do escritório a um modelo publicado',
-          sub: 'Todas as capturas abaixo mostram o design do Project com dados de exemplo.',
           steps: [
-            { h: 'Escreva as regras uma vez, como frases', p: 'Classe, condição, requisito e gravidade, incluindo geometria (espaço livre na frente das portas, pé-direito livre) e relações (porta em uma parede). Cada regra é IDS 1.0.', alt: 'Editor de regras com regras de geometria e de relação, resultados no modelo de exemplo e uma ocorrência criada com a sua correção', cap: 'Regras de geometria e de relação verificadas em um modelo de exemplo.' },
-            { h: 'Gerencie-as como escritório', p: 'Uma biblioteca compartilhada com versões, autor, revisão e aprovação (o autor não aprova a própria regra), comentários e exportação para IDS.', alt: 'Biblioteca de regras do escritório com uma versão em revisão, as alterações da v2 para a v3 e comentários', cap: 'Um conjunto de regras em revisão: o que mudou, quem aprova e o histórico.' },
-            { h: 'Execute a detecção de conflitos no navegador', p: 'Conflitos físicos e de folga entre disciplinas, agrupados, com regras para ignorar o que foi aceito e um custo estimado para cada um.', alt: 'Painel de conflitos no modelo de uma torre com regras de exclusão que ocultam conflitos aceitos', cap: 'Regras de exclusão no modelo de uma torre: 1.569 de 4.827 resultados ocultos.' },
-            { h: 'Transforme cada falha em uma ocorrência com correção', p: 'Atribuída, com prazo, a câmera salva e uma correção sugerida por ferramenta de autoria, a partir dos nossos guias de correção. Os convidados comentam grátis; BCF de entrada e saída.', alt: 'Ocorrência com uma correção sugerida para várias ferramentas de autoria, responsável, prazo e comentários', cap: 'Uma ocorrência com a sua correção sugerida, responsável e prazo.' },
-            { h: 'Barre um modelo fraco antes da publicação', p: 'Nada chega a Publicado abaixo da sua pontuação mínima, com um revisor opcional e um histórico do que passou e por quê.', alt: 'Controle de publicação com uma pontuação mínima de 80 e o histórico de modelos publicados e retidos', cap: 'O controle de publicação e o seu histórico.' },
-            { h: 'Mantenha o cliente informado', p: 'Atualizações por fase montadas com dados em tempo real: pontuação, entregas, ocorrências e marcos. Na prévia o envio é simulado.', alt: 'Tela de atualização para o cliente escolhendo uma fase, um modelo de texto e os destinatários', cap: 'Uma atualização para o cliente por fase do projeto.' },
+            { h: 'Escreva as regras uma vez, como frases', p: 'Classe, condição, requisito e gravidade, incluindo geometria (espaço livre na frente das portas, pé-direito livre) e relações (porta em uma parede). Cada regra é IDS 1.0.' },
+            { h: 'Gerencie-as como escritório', p: 'Uma biblioteca compartilhada com versões, autor, revisão e aprovação (o autor não aprova a própria regra), comentários e exportação para IDS.' },
+            { h: 'Execute a detecção de conflitos no navegador', p: 'Conflitos físicos e de folga entre disciplinas, agrupados, com regras para ignorar o que foi aceito e um custo estimado para cada um.' },
+            { h: 'Transforme cada falha em uma ocorrência com correção', p: 'Atribuída, com prazo, a câmera salva e uma correção sugerida por ferramenta de autoria, a partir dos nossos guias de correção. Os convidados comentam grátis; BCF de entrada e saída.' },
+            { h: 'Barre um modelo fraco antes da publicação', p: 'Nada chega a Publicado abaixo da sua pontuação mínima, com um revisor opcional e um histórico do que passou e por quê.' },
+            { h: 'Mantenha o cliente informado', p: 'Atualizações por fase montadas com dados em tempo real: pontuação, entregas, ocorrências e marcos. Na prévia o envio é simulado.' },
           ],
         },
         {

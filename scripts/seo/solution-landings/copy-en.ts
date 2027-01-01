@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Talk to us',
       cta2: 'Read how the review works',
       note: 'Preview: the Reception plan is designed and shown here with sample data. It is not on sale yet and nothing is saved. Checking a model is free and works today.',
-      hero: {
-        alt: 'Reception overview of a residential project with sample data: today\'s actions, estimated hours and euros saved, and suppliers by milestone',
-        cap: 'The site at a glance, with sample data: what to review today, estimated savings with their assumptions, and each supplier by milestone.',
-      },
       sections: [
         {
           kind: 'text', label: 'The problem', h2: 'Bad models are found by whoever receives them',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'How it works', h2: 'From your requirements to the client report',
-          sub: 'Every capture below is the Reception design with sample data (project "Mirador del Turia", ten suppliers).',
           steps: [
-            { h: 'Publish your requirements as a link', p: 'Rules, IDS and minimum score by ISO 19650 status. Subcontractors get the approved version; an older link keeps working.', alt: 'Rule library with a version change, its effect on the same model and a button to create the link for subcontractors', cap: 'What changes between rule versions and the link that goes to subcontractors.' },
-            { h: 'Subcontractors check for free before sending', p: 'No account. They see the score, what fails, the elements involved and the [fix guide](fix) for each rule, so most errors are fixed before they reach you.', alt: 'Supplier page without an account showing a score of 84, a wrong file name and a list of what to fix', cap: 'The page a subcontractor sees: what passes, what fails and how to rename the file.' },
-            { h: 'Review a queue, not an inbox', p: 'Deliveries arrive already checked, with the file name read against ISO 19650 and a before-and-after against the previous version. Keyboard shortcuts take you through the queue.', alt: 'Review dialog with four versions of a delivery, the ISO 19650 file name split into fields and the requirements score', cap: 'One delivery: its versions, its file name field by field and its requirements.' },
-            { h: 'Return it with reasons the supplier can act on', p: 'Each reason points to the elements in 3D and to how to fix them. Everything is logged with a chained hash and exported to CSV.', alt: 'Decision to return a delivery with the failed reasons ticked and the elements listed', cap: 'Returning a model: the reasons, the elements and a note for the supplier.' },
-            { h: 'See clashes between disciplines over time', p: 'Clash runs in the browser, ordered by estimated cost, with the trend between runs.', alt: 'Clash panel with the trend between runs and clashes ordered by estimated cost', cap: 'Clashes with their trend and estimated cost (federated sample hotel).' },
-            { h: 'Keep the client informed without writing it', p: 'A project page with the latest score, accepted deliveries, resolved clashes and the next milestone. Sending is simulated in the preview.', alt: 'Client project page with the model\'s Health Score, resolved clashes and the timeline', cap: 'What the client sees when opening the update link.' },
-            { h: 'Send the weekly report to site management', p: 'Received, passed, missing and the estimated time saved, written for you to copy or download.', alt: 'Weekly delivery report for site management with a summary per supplier', cap: 'The weekly report, generated from the deliveries.' },
+            { h: 'Publish your requirements as a link', p: 'Rules, IDS and minimum score by ISO 19650 status. Subcontractors get the approved version; an older link keeps working.' },
+            { h: 'Subcontractors check for free before sending', p: 'No account. They see the score, what fails, the elements involved and the [fix guide](fix) for each rule, so most errors are fixed before they reach you.' },
+            { h: 'Review a queue, not an inbox', p: 'Deliveries arrive already checked, with the file name read against ISO 19650 and a before-and-after against the previous version. Keyboard shortcuts take you through the queue.' },
+            { h: 'Return it with reasons the supplier can act on', p: 'Each reason points to the elements in 3D and to how to fix them. Everything is logged with a chained hash and exported to CSV.' },
+            { h: 'See clashes between disciplines over time', p: 'Clash runs in the browser, ordered by estimated cost, with the trend between runs.' },
+            { h: 'Keep the client informed without writing it', p: 'A project page with the latest score, accepted deliveries, resolved clashes and the next milestone. Sending is simulated in the preview.' },
+            { h: 'Send the weekly report to site management', p: 'Received, passed, missing and the estimated time saved, written for you to copy or download.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Join the Project waitlist',
       cta2: 'Read about clash detection in the browser',
       note: 'Preview: the Project plan is designed and shown here with sample data. It is not on sale yet and nothing is saved. Checking a model with your IDS is free and works today.',
-      hero: {
-        alt: 'Project dashboard with sample data: Health Score per project and its trend, open issues per person and deadlines at risk',
-        cap: 'The team dashboard, with sample data: health of each project, load per person and deadlines at risk.',
-      },
       sections: [
         {
           kind: 'text', label: 'The problem', h2: 'Rejections come from details nobody checked',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'How it works', h2: 'From company rules to a published model',
-          sub: 'Every capture below is the Project design with sample data.',
           steps: [
-            { h: 'Write the rules once, as sentences', p: 'Class, condition, requirement and severity, including geometry (clearance in front of doors, free height) and relations (door in a wall). Every rule is IDS 1.0.', alt: 'Rule editor with geometry and relation rules, results on the sample model and an issue created with its fix', cap: 'Geometry and relation rules checked on a sample model.' },
-            { h: 'Govern them as a company', p: 'A shared library with versions, author, review and approval (the author does not approve their own rule), comments and export to IDS.', alt: 'Company rule library with a version under review, the changes from v2 to v3 and comments', cap: 'A rule set in review: what changed, who approves it and the history.' },
-            { h: 'Run clashes in the browser', p: 'Hard and clearance clashes between disciplines, grouped, with rules to ignore what is accepted and an estimated cost for each.', alt: 'Clash panel on a tower model with ignore rules hiding accepted clashes', cap: 'Ignore rules on a tower model: 1,569 of 4,827 results hidden.' },
-            { h: 'Turn every failure into an issue with a fix', p: 'Assigned, with a deadline, the saved camera and a suggested fix per authoring tool from our remediation guides. Guests comment for free; BCF in and out.', alt: 'Issue with a suggested fix for several authoring tools, owner, deadline and comments', cap: 'An issue with its suggested fix, owner and deadline.' },
-            { h: 'Stop a weak model before it is published', p: 'Nothing reaches Published below your minimum score, with an optional reviewer and a history of what passed and why.', alt: 'Publish gate with a minimum score of 80 and the history of published and held models', cap: 'The publish gate and its history.' },
-            { h: 'Keep the client informed', p: 'Updates by phase built from live data: score, deliveries, issues and milestones. Sending is simulated in the preview.', alt: 'Client update screen choosing a phase, a template and the recipients', cap: 'A client update by project phase.' },
+            { h: 'Write the rules once, as sentences', p: 'Class, condition, requirement and severity, including geometry (clearance in front of doors, free height) and relations (door in a wall). Every rule is IDS 1.0.' },
+            { h: 'Govern them as a company', p: 'A shared library with versions, author, review and approval (the author does not approve their own rule), comments and export to IDS.' },
+            { h: 'Run clashes in the browser', p: 'Hard and clearance clashes between disciplines, grouped, with rules to ignore what is accepted and an estimated cost for each.' },
+            { h: 'Turn every failure into an issue with a fix', p: 'Assigned, with a deadline, the saved camera and a suggested fix per authoring tool from our remediation guides. Guests comment for free; BCF in and out.' },
+            { h: 'Stop a weak model before it is published', p: 'Nothing reaches Published below your minimum score, with an optional reviewer and a history of what passed and why.' },
+            { h: 'Keep the client informed', p: 'Updates by phase built from live data: score, deliveries, issues and milestones. Sending is simulated in the preview.' },
           ],
         },
         {

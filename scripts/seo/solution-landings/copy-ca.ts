@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Parla amb nosaltres',
       cta2: 'Com funciona la revisió',
       note: 'Vista prèvia: el pla Reception està dissenyat i es mostra aquí amb dades d\'exemple. Encara no està a la venda i no es desa res. Comprovar un model és gratuït i funciona avui.',
-      hero: {
-        alt: 'Resum de Reception d\'un projecte residencial amb dades d\'exemple: accions d\'avui, hores i euros estalviats estimats i proveïdors per fita',
-        cap: 'L\'obra d\'un cop d\'ull, amb dades d\'exemple: què revisar avui, l\'estalvi estimat amb els seus supòsits i cada proveïdor per fita.',
-      },
       sections: [
         {
           kind: 'text', label: 'El problema', h2: 'Els models dolents els descobreix qui els rep',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Com funciona', h2: 'Dels teus requisits a l\'informe per al client',
-          sub: 'Totes les captures són el disseny de Reception amb dades d\'exemple (projecte «Mirador del Turia», deu proveïdors).',
           steps: [
-            { h: 'Publica els teus requisits com a enllaç', p: 'Regles, IDS i puntuació mínima per estat ISO 19650. Els subcontractistes reben la versió aprovada; un enllaç antic continua funcionant.', alt: 'Biblioteca de regles amb un canvi de versió, el seu efecte sobre el mateix model i un botó per crear l\'enllaç per als subcontractistes', cap: 'Què canvia entre versions de regles i l\'enllaç que va als subcontractistes.' },
-            { h: 'Els subcontractistes comproven de franc abans d\'enviar', p: 'Sense compte. Veuen la puntuació, què falla, els elements afectats i la [guia de correcció](fix) de cada regla, de manera que la majoria d\'errors es corregeixen abans d\'arribar-te.', alt: 'Pàgina de proveïdor sense compte amb una puntuació de 84, un nom de fitxer incorrecte i la llista del que cal corregir', cap: 'La pàgina que veu un subcontractista: què compleix, què falla i com canviar el nom del fitxer.' },
-            { h: 'Revisa una cua, no una safata d\'entrada', p: 'Els lliuraments arriben ja comprovats, amb el nom de fitxer llegit segons ISO 19650 i un abans i després respecte a la versió anterior. Les dreceres de teclat et porten per la cua.', alt: 'Diàleg de revisió amb quatre versions d\'un lliurament, el nom de fitxer ISO 19650 separat en camps i la puntuació de requisits', cap: 'Un lliurament: les seves versions, el nom de fitxer camp per camp i els requisits.' },
-            { h: 'Retorna\'l amb motius amb què el proveïdor pugui actuar', p: 'Cada motiu apunta als elements en 3D i a com corregir-los. Tot queda registrat amb un hash encadenat i s\'exporta a CSV.', alt: 'Decisió de retornar un lliurament amb els motius fallits marcats i els elements llistats', cap: 'Retornar un model: els motius, els elements i una nota per al proveïdor.' },
-            { h: 'Veu les col·lisions entre disciplines en el temps', p: 'Les col·lisions es calculen al navegador, ordenades per cost estimat, amb la tendència entre execucions.', alt: 'Panell de col·lisions amb la tendència entre execucions i les col·lisions ordenades per cost estimat', cap: 'Col·lisions amb la seva tendència i cost estimat (hotel federat d\'exemple).' },
-            { h: 'Mantén informat el client sense redactar-ho', p: 'Una pàgina de projecte amb l\'última puntuació, els lliuraments acceptats, les col·lisions resoltes i la propera fita. A la vista prèvia l\'enviament és simulat.', alt: 'Pàgina de projecte per al client amb el Health Score del model, les col·lisions resoltes i la cronologia', cap: 'El que veu el client en obrir l\'enllaç d\'actualització.' },
-            { h: 'Envia l\'informe setmanal a la direcció d\'obra', p: 'Rebut, aprovat, pendent i el temps estalviat estimat, redactat perquè el copiïs o el descarreguis.', alt: 'Informe setmanal de lliuraments per a la direcció d\'obra amb un resum per proveïdor', cap: 'L\'informe setmanal, generat a partir dels lliuraments.' },
+            { h: 'Publica els teus requisits com a enllaç', p: 'Regles, IDS i puntuació mínima per estat ISO 19650. Els subcontractistes reben la versió aprovada; un enllaç antic continua funcionant.' },
+            { h: 'Els subcontractistes comproven de franc abans d\'enviar', p: 'Sense compte. Veuen la puntuació, què falla, els elements afectats i la [guia de correcció](fix) de cada regla, de manera que la majoria d\'errors es corregeixen abans d\'arribar-te.' },
+            { h: 'Revisa una cua, no una safata d\'entrada', p: 'Els lliuraments arriben ja comprovats, amb el nom de fitxer llegit segons ISO 19650 i un abans i després respecte a la versió anterior. Les dreceres de teclat et porten per la cua.' },
+            { h: 'Retorna\'l amb motius amb què el proveïdor pugui actuar', p: 'Cada motiu apunta als elements en 3D i a com corregir-los. Tot queda registrat amb un hash encadenat i s\'exporta a CSV.' },
+            { h: 'Veu les col·lisions entre disciplines en el temps', p: 'Les col·lisions es calculen al navegador, ordenades per cost estimat, amb la tendència entre execucions.' },
+            { h: 'Mantén informat el client sense redactar-ho', p: 'Una pàgina de projecte amb l\'última puntuació, els lliuraments acceptats, les col·lisions resoltes i la propera fita. A la vista prèvia l\'enviament és simulat.' },
+            { h: 'Envia l\'informe setmanal a la direcció d\'obra', p: 'Rebut, aprovat, pendent i el temps estalviat estimat, redactat perquè el copiïs o el descarreguis.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Apunta\'m a la llista de Project',
       cta2: 'Detecció de col·lisions al navegador',
       note: 'Vista prèvia: el pla Project està dissenyat i es mostra aquí amb dades d\'exemple. Encara no està a la venda i no es desa res. Comprovar un model amb el teu IDS és gratuït i funciona avui.',
-      hero: {
-        alt: 'Panell de Project amb dades d\'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc',
-        cap: 'El panell de l\'equip, amb dades d\'exemple: salut de cada projecte, càrrega per persona i terminis en risc.',
-      },
       sections: [
         {
           kind: 'text', label: 'El problema', h2: 'Els rebuigs venen de detalls que ningú no va comprovar',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Com funciona', h2: 'De les regles d\'empresa a un model publicat',
-          sub: 'Totes les captures són el disseny de Project amb dades d\'exemple.',
           steps: [
-            { h: 'Escriu les regles una vegada, com a frases', p: 'Classe, condició, requisit i gravetat, inclosa la geometria (espai lliure davant de portes, alçada lliure) i les relacions (porta en un mur). Cada regla és IDS 1.0.', alt: 'Editor de regles amb regles de geometria i de relació, resultats sobre el model d\'exemple i una incidència creada amb la seva correcció', cap: 'Regles de geometria i de relació comprovades en un model d\'exemple.' },
-            { h: 'Gestiona-les com a empresa', p: 'Una biblioteca compartida amb versions, autor, revisió i aprovació (l\'autor no aprova la seva pròpia regla), comentaris i exportació a IDS.', alt: 'Biblioteca de regles d\'empresa amb una versió en revisió, els canvis de v2 a v3 i comentaris', cap: 'Un conjunt de regles en revisió: què ha canviat, qui l\'aprova i l\'historial.' },
-            { h: 'Calcula col·lisions al navegador', p: 'Col·lisions dures i de folgança entre disciplines, agrupades, amb regles per ignorar el que s\'ha acceptat i un cost estimat per a cadascuna.', alt: 'Panell de col·lisions sobre el model d\'una torre amb regles d\'ignorar que amaguen col·lisions acceptades', cap: 'Regles d\'ignorar al model d\'una torre: 1.569 de 4.827 resultats amagats.' },
-            { h: 'Converteix cada error en una incidència amb correcció', p: 'Assignada, amb termini, la càmera desada i una correcció suggerida per eina d\'autoria a partir de les nostres guies de correcció. Els convidats comenten de franc; BCF d\'entrada i sortida.', alt: 'Incidència amb una correcció suggerida per a diverses eines d\'autoria, responsable, termini i comentaris', cap: 'Una incidència amb la seva correcció suggerida, responsable i termini.' },
-            { h: 'Atura un model fluix abans de publicar-lo', p: 'Res no arriba a Publicat per sota de la teva puntuació mínima, amb un revisor opcional i un historial del que ha passat i per què.', alt: 'Control de publicació amb una puntuació mínima de 80 i l\'historial de models publicats i retinguts', cap: 'El control de publicació i el seu historial.' },
-            { h: 'Mantén informat el client', p: 'Actualitzacions per fase construïdes amb dades en directe: puntuació, lliuraments, incidències i fites. A la vista prèvia l\'enviament és simulat.', alt: 'Pantalla d\'actualització al client triant una fase, una plantilla i els destinataris', cap: 'Una actualització al client per fase del projecte.' },
+            { h: 'Escriu les regles una vegada, com a frases', p: 'Classe, condició, requisit i gravetat, inclosa la geometria (espai lliure davant de portes, alçada lliure) i les relacions (porta en un mur). Cada regla és IDS 1.0.' },
+            { h: 'Gestiona-les com a empresa', p: 'Una biblioteca compartida amb versions, autor, revisió i aprovació (l\'autor no aprova la seva pròpia regla), comentaris i exportació a IDS.' },
+            { h: 'Calcula col·lisions al navegador', p: 'Col·lisions dures i de folgança entre disciplines, agrupades, amb regles per ignorar el que s\'ha acceptat i un cost estimat per a cadascuna.' },
+            { h: 'Converteix cada error en una incidència amb correcció', p: 'Assignada, amb termini, la càmera desada i una correcció suggerida per eina d\'autoria a partir de les nostres guies de correcció. Els convidats comenten de franc; BCF d\'entrada i sortida.' },
+            { h: 'Atura un model fluix abans de publicar-lo', p: 'Res no arriba a Publicat per sota de la teva puntuació mínima, amb un revisor opcional i un historial del que ha passat i per què.' },
+            { h: 'Mantén informat el client', p: 'Actualitzacions per fase construïdes amb dades en directe: puntuació, lliuraments, incidències i fites. A la vista prèvia l\'enviament és simulat.' },
           ],
         },
         {

@@ -28,10 +28,6 @@ export const copy: LangCopy = {
       cta: 'Hablar con nosotros',
       cta2: 'Cómo funciona la revisión',
       note: 'Vista previa: el plan Reception está diseñado y se muestra aquí con datos de ejemplo. Aún no está a la venta y no se guarda nada. Comprobar un modelo es gratis y funciona hoy.',
-      hero: {
-        alt: 'Resumen de Reception de un proyecto residencial con datos de ejemplo: acciones de hoy, horas y euros ahorrados estimados y proveedores por hito',
-        cap: 'La obra de un vistazo, con datos de ejemplo: qué revisar hoy, el ahorro estimado con sus supuestos y cada proveedor por hito.',
-      },
       sections: [
         {
           kind: 'text', label: 'El problema', h2: 'Los modelos malos los descubre quien los recibe',
@@ -44,15 +40,14 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Cómo funciona', h2: 'De tus requisitos al informe para el cliente',
-          sub: 'Todas las capturas son el diseño de Reception con datos de ejemplo (proyecto «Mirador del Turia», diez proveedores).',
           steps: [
-            { h: 'Publica tus requisitos como enlace', p: 'Reglas, IDS y puntuación mínima por estado ISO 19650. Las subcontratas reciben la versión aprobada; un enlace antiguo sigue funcionando.', alt: 'Biblioteca de reglas con un cambio de versión, su efecto sobre el mismo modelo y un botón para crear el enlace para subcontratas', cap: 'Qué cambia entre versiones de reglas y el enlace que va a las subcontratas.' },
-            { h: 'Las subcontratas comprueban gratis antes de enviar', p: 'Sin cuenta. Ven la puntuación, qué falla, los elementos afectados y la [guía de corrección](fix) de cada regla, así que la mayoría de errores se corrigen antes de llegarte.', alt: 'Página de proveedor sin cuenta con una puntuación de 84, un nombre de archivo incorrecto y la lista de qué corregir', cap: 'La página que ve una subcontrata: qué cumple, qué falla y cómo renombrar el archivo.' },
-            { h: 'Revisa una cola, no una bandeja de entrada', p: 'Las entregas llegan ya comprobadas, con el nombre de archivo leído según ISO 19650 y un antes y después respecto a la versión anterior. Los atajos de teclado te llevan por la cola.', alt: 'Diálogo de revisión con cuatro versiones de una entrega, el nombre de archivo ISO 19650 separado en campos y la puntuación de requisitos', cap: 'Una entrega: sus versiones, su nombre de archivo campo a campo y sus requisitos.' },
-            { h: 'Devuélvelo con motivos con los que el proveedor pueda actuar', p: 'Cada motivo apunta a los elementos en 3D y a cómo corregirlos. Todo queda registrado con un hash encadenado y se exporta a CSV.', alt: 'Decisión de devolver una entrega con los motivos fallidos marcados y los elementos listados', cap: 'Devolver un modelo: los motivos, los elementos y una nota para el proveedor.' },
-            { h: 'Ve las colisiones entre disciplinas en el tiempo', p: 'Las colisiones se calculan en el navegador, ordenadas por coste estimado, con la tendencia entre ejecuciones.', alt: 'Panel de colisiones con la tendencia entre ejecuciones y las colisiones ordenadas por coste estimado', cap: 'Colisiones con su tendencia y coste estimado (hotel federado de ejemplo).' },
-            { h: 'Mantén informado al cliente sin redactarlo', p: 'Una página de proyecto con la última puntuación, las entregas aceptadas, las colisiones resueltas y el próximo hito. En la vista previa el envío es simulado.', alt: 'Página de proyecto para el cliente con el Health Score del modelo, las colisiones resueltas y la cronología', cap: 'Lo que ve el cliente al abrir el enlace de actualización.' },
-            { h: 'Envía el informe semanal a la dirección de obra', p: 'Recibido, aprobado, pendiente y el tiempo ahorrado estimado, redactado para que lo copies o descargues.', alt: 'Informe semanal de entregas para la dirección de obra con un resumen por proveedor', cap: 'El informe semanal, generado a partir de las entregas.' },
+            { h: 'Publica tus requisitos como enlace', p: 'Reglas, IDS y puntuación mínima por estado ISO 19650. Las subcontratas reciben la versión aprobada; un enlace antiguo sigue funcionando.' },
+            { h: 'Las subcontratas comprueban gratis antes de enviar', p: 'Sin cuenta. Ven la puntuación, qué falla, los elementos afectados y la [guía de corrección](fix) de cada regla, así que la mayoría de errores se corrigen antes de llegarte.' },
+            { h: 'Revisa una cola, no una bandeja de entrada', p: 'Las entregas llegan ya comprobadas, con el nombre de archivo leído según ISO 19650 y un antes y después respecto a la versión anterior. Los atajos de teclado te llevan por la cola.' },
+            { h: 'Devuélvelo con motivos con los que el proveedor pueda actuar', p: 'Cada motivo apunta a los elementos en 3D y a cómo corregirlos. Todo queda registrado con un hash encadenado y se exporta a CSV.' },
+            { h: 'Ve las colisiones entre disciplinas en el tiempo', p: 'Las colisiones se calculan en el navegador, ordenadas por coste estimado, con la tendencia entre ejecuciones.' },
+            { h: 'Mantén informado al cliente sin redactarlo', p: 'Una página de proyecto con la última puntuación, las entregas aceptadas, las colisiones resueltas y el próximo hito. En la vista previa el envío es simulado.' },
+            { h: 'Envía el informe semanal a la dirección de obra', p: 'Recibido, aprobado, pendiente y el tiempo ahorrado estimado, redactado para que lo copies o descargues.' },
           ],
         },
         {
@@ -113,10 +108,6 @@ export const copy: LangCopy = {
       cta: 'Apuntarme a la lista de Project',
       cta2: 'Detección de colisiones en el navegador',
       note: 'Vista previa: el plan Project está diseñado y se muestra aquí con datos de ejemplo. Aún no está a la venta y no se guarda nada. Comprobar un modelo con tu IDS es gratis y funciona hoy.',
-      hero: {
-        alt: 'Panel de Project con datos de ejemplo: Health Score por proyecto y su tendencia, incidencias abiertas por persona y plazos en riesgo',
-        cap: 'El panel del equipo, con datos de ejemplo: salud de cada proyecto, carga por persona y plazos en riesgo.',
-      },
       sections: [
         {
           kind: 'text', label: 'El problema', h2: 'Los rechazos vienen de detalles que nadie comprobó',
@@ -129,14 +120,13 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Cómo funciona', h2: 'De las reglas de empresa a un modelo publicado',
-          sub: 'Todas las capturas son el diseño de Project con datos de ejemplo.',
           steps: [
-            { h: 'Escribe las reglas una vez, como frases', p: 'Clase, condición, requisito y gravedad, incluida la geometría (espacio libre delante de puertas, altura libre) y las relaciones (puerta en un muro). Cada regla es IDS 1.0.', alt: 'Editor de reglas con reglas de geometría y de relación, resultados sobre el modelo de ejemplo y una incidencia creada con su corrección', cap: 'Reglas de geometría y de relación comprobadas en un modelo de ejemplo.' },
-            { h: 'Gestiónalas como empresa', p: 'Una biblioteca compartida con versiones, autor, revisión y aprobación (el autor no aprueba su propia regla), comentarios y exportación a IDS.', alt: 'Biblioteca de reglas de empresa con una versión en revisión, los cambios de v2 a v3 y comentarios', cap: 'Un conjunto de reglas en revisión: qué cambió, quién lo aprueba y el historial.' },
-            { h: 'Calcula colisiones en el navegador', p: 'Colisiones duras y de holgura entre disciplinas, agrupadas, con reglas para ignorar lo aceptado y un coste estimado para cada una.', alt: 'Panel de colisiones sobre el modelo de una torre con reglas de ignorar que ocultan colisiones aceptadas', cap: 'Reglas de ignorar en el modelo de una torre: 1.569 de 4.827 resultados ocultos.' },
-            { h: 'Convierte cada fallo en una incidencia con corrección', p: 'Asignada, con plazo, la cámara guardada y una corrección sugerida por herramienta de autoría a partir de nuestras guías de corrección. Los invitados comentan gratis; BCF de entrada y salida.', alt: 'Incidencia con una corrección sugerida para varias herramientas de autoría, responsable, plazo y comentarios', cap: 'Una incidencia con su corrección sugerida, responsable y plazo.' },
-            { h: 'Detén un modelo flojo antes de publicarlo', p: 'Nada llega a Publicado por debajo de tu puntuación mínima, con un revisor opcional y un historial de qué pasó y por qué.', alt: 'Control de publicación con una puntuación mínima de 80 y el historial de modelos publicados y retenidos', cap: 'El control de publicación y su historial.' },
-            { h: 'Mantén informado al cliente', p: 'Actualizaciones por fase construidas con datos en vivo: puntuación, entregas, incidencias e hitos. En la vista previa el envío es simulado.', alt: 'Pantalla de actualización al cliente eligiendo una fase, una plantilla y los destinatarios', cap: 'Una actualización al cliente por fase del proyecto.' },
+            { h: 'Escribe las reglas una vez, como frases', p: 'Clase, condición, requisito y gravedad, incluida la geometría (espacio libre delante de puertas, altura libre) y las relaciones (puerta en un muro). Cada regla es IDS 1.0.' },
+            { h: 'Gestiónalas como empresa', p: 'Una biblioteca compartida con versiones, autor, revisión y aprobación (el autor no aprueba su propia regla), comentarios y exportación a IDS.' },
+            { h: 'Calcula colisiones en el navegador', p: 'Colisiones duras y de holgura entre disciplinas, agrupadas, con reglas para ignorar lo aceptado y un coste estimado para cada una.' },
+            { h: 'Convierte cada fallo en una incidencia con corrección', p: 'Asignada, con plazo, la cámara guardada y una corrección sugerida por herramienta de autoría a partir de nuestras guías de corrección. Los invitados comentan gratis; BCF de entrada y salida.' },
+            { h: 'Detén un modelo flojo antes de publicarlo', p: 'Nada llega a Publicado por debajo de tu puntuación mínima, con un revisor opcional y un historial de qué pasó y por qué.' },
+            { h: 'Mantén informado al cliente', p: 'Actualizaciones por fase construidas con datos en vivo: puntuación, entregas, incidencias e hitos. En la vista previa el envío es simulado.' },
           ],
         },
         {

@@ -26,6 +26,7 @@ import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { billingBuyUrl, parseBuyParams } from '../../src/lib/billing/buy'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
+import { CLEAR_STORY } from './clear-story'
 import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { CALL_PATH, PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -89,7 +90,7 @@ export const CAPTURES: Record<CardPlan, { src: string }> = {
   free: { src: '/screens/plans/wukang-3d-light.jpg' },
   report: { src: '/screens/plans/wukang-health.jpg' },
   pro: { src: '/screens/plans/wukang-clash.jpg' },
-  project: { src: '/screens/proof/delivery-result-light.jpg' },
+  project: { src: '/screens/clear/building.jpg' },
 }
 
 /** The same capture with the app in the page's language (English keeps the plain name). */
@@ -103,7 +104,7 @@ export function captureAlt(lang: PricingLang, plan: CardPlan): string {
   const d = DETAIL_COPY[lang]
   if (plan === 'free') return d.realCapture
   if (plan === 'report' || plan === 'pro') return d.plans[plan].features[0].alt
-  return PAGE_COPY[lang].alt.project
+  return CLEAR_STORY[lang].steps.problems.h
 }
 
 /** A row label without its trailing "(coming)", for labels under a heading that already says it is not on sale. */
