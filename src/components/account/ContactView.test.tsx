@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ContactView from './ContactView'
 
 type Contact = Record<string, string>
-const all = Object.entries(import.meta.glob('../../locales/*/pro.json', { eager: true, import: 'default' }) as Record<string, { contact: Contact }>).map(([f, d]) => [f.split('/').at(-2)!, d.contact] as const)
+const all = Object.entries(import.meta.glob('../../locales/*/pro.json', { eager: true, import: 'default' }) as Record<string, { contact: Contact }>).map(([f, d]) => [f.split('/').slice(-2)[0], d.contact] as const)
 const now = vi.hoisted(() => ({ copy: {} as Record<string, string> }))
 vi.mock('react-i18next', async (orig) => ({ ...(await orig<object>()), useTranslation: () => ({ t: (k: string, o?: { defaultValue?: string }) => now.copy[k.replace('contact.', '')] ?? o?.defaultValue ?? k, i18n: { language: 'en' } }) }))
 
