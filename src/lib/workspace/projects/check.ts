@@ -56,9 +56,11 @@ export async function checkFile(
     checkKey: checkKey(check), ...(check.kind === 'ids' ? { rules: check.name } : {}),
   }
   // A rule that failed leaves no problems behind, the same as one that found none: said apart, or the next version reads "fixed".
-  const { coverage, clashCapped } = v.metadata ?? {}
+  const { coverage, clashCapped, cutRules } = v.metadata ?? {}
   const notRun = (coverage?.entries ?? []).filter((e) => e.status !== 'ok').map((e) => e.ruleId)
   if (clashCapped && !notRun.includes('RULE_CLASH_MEP_STRUCTURAL')) notRun.push('RULE_CLASH_MEP_STRUCTURAL')
+  // One that read only part of the elements did not run to the end either.
+  for (const [r, c] of Object.entries(cutRules ?? {})) if (c.sampled && !notRun.includes(r)) notRun.push(r)
   if (notRun.length) out.notRun = notRun
   let requirements: StoredIssue[] | undefined, lines = coverage?.unreadableEntities ?? 0, asks: string[] = []
   if (check.kind === 'ids') {

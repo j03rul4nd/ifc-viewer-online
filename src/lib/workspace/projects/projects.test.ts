@@ -27,6 +27,28 @@ describe('projects', () => {
     const d = diffIssues([issue(), issue({ g: null, m: 'Entity #12 broken' }), issue({ g: 'G3' })], [issue({ m: 'other text' }), issue({ g: null, m: 'Entity #99 broken' }), issue({ g: 'G4' })])
     expect([d.added.map((i) => i.g), d.fixed.map((i) => i.g), d.kept]).toEqual([['G4'], ['G3'], 2])
   })
+  describe('a list that is not whole', () => {
+    const R = 'RULE_MISSING_NAME', says = (n: number, o: object = {}) => ({ byRule: { [R]: n }, ...o })
+    const some = (from: number, n: number) => Array.from({ length: n }, (_, k) => issue({ r: R, g: `G${from + k}` }))
+    it('what fell out of it is not fixed, and what came into it is not new', () => {
+      expect(diffIssues(some(0, 5), some(5, 5), says(9), says(8))).toEqual({ added: [], fixed: [], kept: 0, partial: { before: 9, after: 8 } })
+    })
+    it('a whole list now proves what was fixed; a whole one before, what is new', () => {
+      const less = diffIssues(some(0, 5), some(4, 2), says(9), says(2)), more = diffIssues(some(0, 2), some(1, 5), says(2), says(9))
+      expect([less.fixed.length, less.added.length, more.fixed.length, more.added.length]).toEqual([4, 0, 0, 4])
+    })
+    it('a rule that did not run to the end has fixed nothing', () => {
+      expect(diffIssues(some(0, 3), [], says(3), { byRule: {}, notRun: [R] }).fixed).toEqual([])
+    })
+    it('the line that says how many are left is not a problem, and the other rules compare as always', () => {
+      const more = (n: number) => issue({ r: R, g: null, c: '', n: '', m: `${n} more found — showing first 500.` })
+      const d = diffIssues([...some(0, 2), more(7), issue()], [...some(0, 2), more(3), issue({ g: 'G2' })])
+      expect(d).toEqual({ added: [issue({ g: 'G2' })], fixed: [issue()], kept: 2, partial: { before: 9, after: 5 } })
+    })
+    it('says nothing of it when both are whole', () => {
+      expect(diffIssues(some(0, 3), some(1, 3), says(3), says(3))).not.toHaveProperty('partial')
+    })
+  })
   it('counts repeated equal issues one by one', () => {
     expect(diffIssues([issue(), issue()], [issue()])).toMatchObject({ added: [], kept: 1, fixed: [issue()] })
   })

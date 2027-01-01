@@ -42,16 +42,16 @@ export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: Stored
 }
 
 export default function Comparison({ project, from, to, onClose }: { project: Project; from: string; to: string; onClose: () => void }) {
-  const j = useJ(), tx = useTx(), round = useRoundOn(), ruleTitle = useRuleTitle()
+  const j = useJ(), tx = useTx(), round = useRoundOn(), ruleTitle = useRuleTitle(), { t } = useTranslation('validation', { useSuspense: false })
   const [ids, setIds] = useState({ from, to })
   const a = project.deliveries.find((d) => d.id === ids.from)!, b = project.deliveries.find((d) => d.id === ids.to)!
   const [diff, setDiff] = useState<IssueDiff | null | 'loading'>('loading')
   useEffect(() => {
     let live = true
     setDiff('loading')
-    void Promise.all([getIssues(ids.from), getIssues(ids.to)]).then(([x, y]) => { if (live) setDiff(x && y ? diffIssues(x, y) : null) })
+    void Promise.all([getIssues(ids.from), getIssues(ids.to)]).then(([x, y]) => { if (live) setDiff(x && y ? diffIssues(x, y, a, b) : null) })
     return () => { live = false }
-  }, [ids])
+  }, [ids]) // eslint-disable-line react-hooks/exhaustive-deps
   const rules = ruleChanges(a, b)
   const delta = b.score - a.score
   const pick = (k: 'from' | 'to') => (
@@ -81,9 +81,10 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
             ]} />
         </div>
       )}
+      {diff && diff !== 'loading' && diff.partial && <p data-testid="comparison-partial" className="mb-3 text-[12.5px] text-[var(--text-dim)] first-letter:uppercase">{t('runDiff.partial', { prev: fmtInt(diff.partial.before), curr: fmtInt(diff.partial.after) })}.</p>}
       {diff === null && <p className="text-[12.5px] text-[var(--text-dim)]">{j('The elements of one of these deliveries are no longer on this device. The counts are still right.')}</p>}
       {diff && diff !== 'loading' && (diff.added.length + diff.fixed.length === 0
-        ? <p className="text-[13px] text-[var(--text-dim)]">{j('Nothing changed in the issues.')}</p>
+        ? !diff.partial && <p className="text-[13px] text-[var(--text-dim)]">{j('Nothing changed in the issues.')}</p>
         : <div className="grid gap-5 sm:grid-cols-2">
             {diff.added.length > 0 && <section className="min-w-0"><h3 className="text-[13px] font-medium mb-1">{j('New issues ({{n}})', { n: fmtInt(diff.added.length) })}</h3><IssueRows rows={diff.added} /></section>}
             {diff.fixed.length > 0 && <section className="min-w-0"><h3 className="text-[13px] font-medium mb-1">{j('Fixed issues ({{n}})', { n: fmtInt(diff.fixed.length) })}</h3><IssueRows rows={diff.fixed} /></section>}

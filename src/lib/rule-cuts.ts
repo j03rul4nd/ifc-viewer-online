@@ -18,8 +18,11 @@ const MORE = /^(\d+) more (?:distinct empty property fields? )?found — showing
 /** Issues left out, when `i` is the "N more found" line of a capped rule; else 0. */
 export function leftOut(i: Pick<ValidationIssue, 'message' | 'expressId' | 'globalId'>): number {
   if (i.expressId !== 0 || i.globalId) return 0
-  return Number(MORE.exec(i.message)?.[1] ?? 0)
+  return leftOutOf(i.message)
 }
+
+/** The same, from the text alone: a stored issue keeps no STEP number. */
+export const leftOutOf = (message: string): number => Number(MORE.exec(message)?.[1] ?? 0)
 
 /** The issues that stand for a real finding, without the "N more found" lines. */
 export function withoutMoreLines(issues: readonly ValidationIssue[]): ValidationIssue[] {
