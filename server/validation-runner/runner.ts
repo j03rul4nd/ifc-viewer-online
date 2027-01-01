@@ -25,6 +25,7 @@ import { pipeline } from 'node:stream/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { checkIds, parseIdsXml, validateIfc, type FailedRule } from './engine'
 import { stepIntegrity } from '../../src/lib/step-integrity'
+import { VALIDATION_PROFILES } from '../../src/types'
 
 export const ENGINE = 'ifcvo-browser-engine/3'
 
@@ -45,10 +46,12 @@ interface Claim {
   job: { id: string; attempt: number; file_hash: string; size_bytes: number; min_score: number }
   file_url: string
   requirements: string
+  /** The check the project asks for, one of the viewer's own; nothing = the usual rules. */
+  profile?: string | null
 }
 
 export type Outcome =
-  | { outcome: 'validated'; score: number; failed_specs: number; issues: number; errors: number; engine: string; failed_rules: FailedRule[] }
+  | { outcome: 'validated'; score: number; failed_specs: number; failed_spec_names: string[]; issues: number; errors: number; engine: string; failed_rules: FailedRule[] }
   | { outcome: 'invalid_file'; reason: string }
   | { outcome: 'damaged'; code: 'truncated' | 'unclosed_section' | 'no_data'; reason: string }
   | { outcome: 'retry'; reason: string }
@@ -58,29 +61,29 @@ export function isIdsXml(text: string): boolean {
 }
 
 /** Decides the outcome for one file. Pure apart from the engine, so it is tested with real IFC bytes. */
-export async function evaluate(bytes: Uint8Array, requirements: string): Promise<Outcome> {
+export async function evaluate(bytes: Uint8Array, requirements: string, profile = ''): Promise<Outcome> {
   // The same check the browser does before scoring: half a model must never get a score.
   const whole = stepIntegrity(bytes)
   if (!whole.ok) return whole.code === 'not_step' ? { outcome: 'invalid_file', reason: whole.reason } : { outcome: 'damaged', code: whole.code, reason: whole.reason }
   let v
   try {
-    v = await validateIfc(bytes)
+    // The same rules the sender's browser ran, or the two scores differ.
+    v = await validateIfc(bytes, VALIDATION_PROFILES.find((p) => p.id === profile)?.rules)
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e)
     // A model web-ifc cannot open is the supplier's to fix; anything else is ours.
     if (/could not open the model|unsupported schema/i.test(m)) return { outcome: 'invalid_file', reason: m.slice(0, 280) }
     return { outcome: 'retry', reason: `the engine failed: ${m}`.slice(0, 280) }
   }
-  let failedSpecs = 0
-  if (isIdsXml(requirements)) failedSpecs = (await checkIds(bytes, parseIdsXml(requirements))).failedSpecs
-  return { outcome: 'validated', score: v.score, failed_specs: failedSpecs, issues: v.issues, errors: v.errors, engine: ENGINE, failed_rules: v.rules.slice(0, 100) }
+  const ids = isIdsXml(requirements) ? await checkIds(bytes, parseIdsXml(requirements)) : null
+  return { outcome: 'validated', score: v.score, failed_specs: ids?.failedSpecs ?? 0, failed_spec_names: ids?.failedNames ?? [], issues: v.issues, errors: v.errors, engine: ENGINE, failed_rules: v.rules.slice(0, 100) }
 }
 
 // ── The process that reads one file ──────────────────────────────────────────
 
-/** `--evaluate <dir>`: reads model.ifc and requirements, writes outcome.json. */
+/** `--evaluate <dir>`: reads model.ifc, requirements and profile, writes outcome.json. */
 async function child(dir: string): Promise<void> {
-  const out = await evaluate(new Uint8Array(await readFile(join(dir, 'model.ifc'))), await readFile(join(dir, 'requirements'), 'utf8'))
+  const out = await evaluate(new Uint8Array(await readFile(join(dir, 'model.ifc'))), await readFile(join(dir, 'requirements'), 'utf8'), await readFile(join(dir, 'profile'), 'utf8').catch(() => ''))
   await writeFile(join(dir, 'outcome.json'), JSON.stringify(out))
 }
 
@@ -135,7 +138,7 @@ export async function runOnce(s: Settings, log = console.log): Promise<boolean> 
   const res = await api(s, '/internal/jobs/claim')
   if (res.status === 204) return false
   if (!res.ok) throw new Error(res.status === 404 ? 'the API refused the runner: check RUNNER_TOKEN, and that a feature that validates files is on' : `claim failed: HTTP ${res.status}`)
-  const { job, file_url, requirements } = (await res.json()) as Claim
+  const { job, file_url, requirements, profile } = (await res.json()) as Claim
   const t0 = Date.now()
   const dir = await mkdtemp(join(s.workDir, 'ifcvo-'))
   let outcome: Outcome
@@ -144,6 +147,7 @@ export async function runOnce(s: Settings, log = console.log): Promise<boolean> 
     else if (!await download(file_url, join(dir, 'model.ifc'), job.file_hash)) outcome = { outcome: 'invalid_file', reason: 'the file does not match the declared SHA-256' }
     else {
       await writeFile(join(dir, 'requirements'), requirements)
+      await writeFile(join(dir, 'profile'), profile ?? '')
       outcome = await evaluateApart(dir, s)
     }
   } catch (e) {
