@@ -36,6 +36,18 @@ function check(name, cond) {
   check('badge has CORS *', res.headers.get('Access-Control-Allow-Origin') === '*')
   check('badge cached', res.headers.get('Cache-Control').includes('max-age'))
 }
+// ── /unsubscribe: the person sees that it worked ──
+{
+  const { unsubscribeToken } = await import('../src/lib/leads/lead-mail.ts')
+  const env = { LEADS: kv, LEAD_UNSUB_SECRET: 'smoke' }, t = await unsubscribeToken('smoke', 'a@b.co')
+  for (const method of ['GET', 'POST']) {
+    const ok = await worker.fetch(req(`https://w/unsubscribe?e=a%40b.co&t=${t}`, { method }), env)
+    check(`unsubscribe ${method} 200 and says so`, ok.status === 200 && (await ok.text()).includes('You will not get more emails'))
+  }
+  check('unsubscribe is stored', Object.keys(kv.store).some((k) => k.startsWith('unsub:')))
+  const bad = await worker.fetch(req('https://w/unsubscribe?e=a%40b.co&t=bad'), env)
+  check('unsubscribe with a wrong link 400 and explains', bad.status === 400 && (await bad.text()).includes('not valid'))
+}
 // ── /badge with no score → n/a ──
 {
   const res = await worker.fetch(req('https://w/_badge'), {})
