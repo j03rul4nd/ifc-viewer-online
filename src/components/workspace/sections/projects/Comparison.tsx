@@ -81,7 +81,7 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
             ]} />
         </div>
       )}
-      {diff && diff !== 'loading' && diff.partial && <p data-testid="comparison-partial" className="mb-3 text-[12.5px] text-[var(--text-dim)] first-letter:uppercase">{t('runDiff.partial', { prev: fmtInt(diff.partial.before), curr: fmtInt(diff.partial.after) })}.</p>}
+      {diff && diff !== 'loading' && diff.partial && <p data-testid="comparison-partial" className="mb-3 text-[13px] text-[var(--text-dim)] first-letter:uppercase">{t('runDiff.partial', { prev: fmtInt(diff.partial.before), curr: fmtInt(diff.partial.after) })}.</p>}
       {diff === null && <p className="text-[12.5px] text-[var(--text-dim)]">{j('The elements of one of these deliveries are no longer on this device. The counts are still right.')}</p>}
       {diff && diff !== 'loading' && (diff.added.length + diff.fixed.length === 0
         ? !diff.partial && <p className="text-[13px] text-[var(--text-dim)]">{j('Nothing changed in the issues.')}</p>
