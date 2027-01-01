@@ -136,3 +136,23 @@ describe('Worker /subscribe (in process, Resend mocked)', () => {
     }
   })
 })
+
+describe('letters after the opening of 1 January 2027', () => {
+  const o = { base: 'https://www.ifcvieweronline.eu/', unsubscribeUrl: 'https://w/unsubscribe?x', now: new Date('2027-01-02T12:00:00Z') }
+  const LANGS = ['en', 'es', 'fr', 'de', 'pt', 'it', 'zh', 'ja', 'th', 'ca']
+  const NOT_SOLD = /not on sale|not open yet|no se vende|no están abiertos|pas en vente|pas encore ouverts|nicht im Verkauf|noch nicht offen|não está à venda|não estão abertos|non è in vendita|non sono ancora aperti|no es ven|no estan oberts|还不出售|还没开放|販売はしていません|まだ始まって|ยังไม่ขาย|ยังไม่เปิด/
+  it.each(LANGS)('%s: what is sold is never said to be closed, and has its price', (locale) => {
+    const text = (interest: 'clash' | 'streaming' | 'report_19' | 'pro', source?: string) => renderedText({ interest, locale, source })
+    const renderedText = (l: { interest: 'clash' | 'streaming' | 'report_19' | 'pro'; locale: string; source?: string }) => { const m = confirmationEmail(l, o); return `${m.subject} ${m.preheader} ${m.text}` }
+    for (const t of [text('clash'), text('streaming'), text('report_19'), text('pro'), text('pro', 'checkout_disabled:account')]) {
+      expect(t).not.toMatch(NOT_SOLD)
+      expect(t).not.toMatch(/\{\{|\[\[/)
+    }
+    for (const t of [text('clash'), text('pro'), text('pro', 'checkout_disabled:account')]) expect(t).toContain('29')
+    expect(text('report_19')).toContain('19')
+    expect(confirmationEmail({ interest: 'pro', locale }, o).html).toContain('utm_campaign=pro')
+  })
+  it('Project is still waiting, and says so', () => {
+    expect(confirmationEmail({ interest: 'project_plan', locale: 'es' }, o).text).toMatch(/no se vende/)
+  })
+})

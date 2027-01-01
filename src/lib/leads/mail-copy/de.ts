@@ -51,17 +51,17 @@ const de: LangPack = {
       image: { file: 'clash-groups-by-storey.jpg', alt: 'Kollisionen gruppiert nach Geschoss', caption: 'Kollisionen nach Geschoss gruppiert, an einem Hotelmodell. Von dieser Ansicht gehe ich aus.' },
       close: [
         'Der kostenlose Lauf zeigt 20 Kollisionen vollständig und die echte Gesamtzahl für den Rest. So kennst du die Größe des Problems, bevor du alles siehst. Nichts wird hochgeladen.',
-        'Die vollständige Liste, gespeicherte Läufe und der BCF-Export sind Pro. Pro ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
+        'Die vollständige Liste, gespeicherte Läufe und der BCF-Export sind Pro. Pro gibt es jetzt zu kaufen: {{price.pro.monthly}} im Monat.',
       ],
       ps: 'PS: Was föderierst du, und aus welchen Programmen kommen die Modelle? Revit und Tekla verhalten sich hier sehr unterschiedlich.',
     },
     streaming: {
       subject: 'Dein Modell war zu schwer. Meine Schuld.',
-      pre: 'Drei Dinge, die es heute öffnen, und woran ich baue.',
+      pre: 'Drei Dinge, die es heute öffnen, und eins für die schwersten.',
       open: [
         'Deine Datei hat sich nicht geöffnet, und das liegt an mir, nicht an dir.',
         'Ein Browser-Tab bekommt nur eine feste Menge Speicher. Ein IFC mit 400 MB verlangt mehr, als viele Laptops hergeben.',
-        'Ich baue Streaming, damit das keine Rolle mehr spielt. Es ist noch nicht fertig, also hier, was die meisten schweren Modelle heute öffnet.',
+        'Dafür gibt es einen anderen Weg: Wir wandeln die Datei um und sie kommt in Teilen bei dir an. Vorher hier, was die meisten schweren Modelle heute öffnet.',
       ],
       stepsTitle: 'Drei Einstellungen, zwei Minuten:',
       steps: [
@@ -72,7 +72,7 @@ const de: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Ein IFC im Browser prüfen, ohne es hochzuladen', caption: 'Alles läuft auf deinem Rechner. Das ist der Grund, und die Grenze.' },
       close: [
         'Die meisten fehlgeschlagenen Ladevorgänge, die wir sehen, sind Dateien über 300 MB. Dafür: andere Tabs schließen und einen Desktop-Browser nehmen.',
-        'Streaming wandelt das Modell einmal um und schickt es in Teilen, sodass eine Datei mit mehreren hundert MB auf einem normalen Laptop aufgeht. Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
+        'Streaming wandelt das Modell einmal um und schickt es in Teilen. Mit einem Konto kannst du es kostenlos testen, mit Dateien bis 150 MB; mit Pro bis 600 MB. Dafür wird die Datei hochgeladen.',
       ],
       ps: 'PS: Wie groß ist die Datei, und aus welchem Programm kommt sie? Wenn du es mir sagst, teste ich genau diesen Fall zuerst.',
     },
@@ -93,7 +93,7 @@ const de: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score mit einem markierten Befund am Modell', caption: 'Klick auf einen Befund, und er leuchtet am Modell auf. Echter Screenshot.' },
       close: [
         'Der Score stammt aus 45 Regeln, die in deinem Browser laufen. Die Prüfung lädt die Datei nicht hoch.',
-        'Der kostenpflichtige Bericht ergänzt ein signiertes Dokument für den Auftraggeber, die Prüfung gegen deine eigenen Anforderungen und einen Verlauf pro Lieferung. Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
+        'Der kostenpflichtige Bericht wendet die automatischen Korrekturen an und gibt deinem Auftraggeber einen Link, um die Ergebnisse 12 Monate lang anzusehen. Er kostet {{price.report.single}} pro Modell, ohne Abo.',
       ],
       ps: 'PS: Für wen prüfst du Modelle: einen Auftraggeber, einen BAP, deine eigene Qualitätskontrolle? Das ändert, welche Regeln zählen.',
     },
@@ -121,19 +121,19 @@ const de: LangPack = {
       subject: 'Bevor du mir irgendetwas zahlst',
       pre: 'Was schon kostenlos funktioniert, und was Pro ergänzt.',
       open: [
-        'Du hast nach Pro gefragt. Zahlungen sind noch nicht offen, und ehrlich gesagt ist mir das im Moment recht.',
+        'Du hast nach Pro gefragt. Du kannst es jetzt kaufen, aber es eilt nicht.',
         'Mir ist lieber, du nutzt den kostenlosen Teil, bis dich etwas Fehlendes stört. Dann ergibt Pro Sinn.',
       ],
       stepsTitle: 'Was du heute kostenlos tun kannst:',
       steps: [
         { lead: 'Öffnen und föderieren.', text: 'Messen, schneiden und mehrere Modelle gleichzeitig laden.', link: { label: 'Viewer öffnen', path: '/' } },
         { lead: 'Prüfen.', text: 'Health Score und deine eigenen IDS-Regeln.' },
-        { lead: 'Übergeben.', text: 'Den Lieferbericht exportieren, oder die Befunde als BCF für dein Koordinationstool.' },
+        { lead: 'Übergeben.', text: 'Den Lieferbericht exportieren, oder die Befunde als BCF für dein Koordinationstool.', link: { label: 'Pläne ansehen', path: '@pricing' } },
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Aus dem Viewer exportierter Koordinationsbericht', caption: 'Ein Koordinationsbericht, mit einem Klick exportiert.' },
       close: [
         'Alles läuft in deinem Browser. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.',
-        'Pro ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet[[founder:, mit den Gründerkonditionen]].',
+        'Pro kostet {{price.pro.monthly}} im Monat, oder {{price.pro.perMonthYearly}} im Monat bei jährlicher Zahlung. Kündigen kannst du jederzeit.[[founder: {{founder}}]]',
       ],
       ps: 'PS: Was würde dich dazu bringen, morgen dafür zu zahlen? Ein Satz reicht.',
     },
@@ -155,7 +155,7 @@ const de: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Ein im Viewer geöffnetes IFC mit seinem Health Score', caption: 'Dein erster Score ist weder gut noch schlecht. Er ist die Linie, von der aus du besser wirst.' },
       close: [
         'Alles oben läuft in deinem Browser. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.',
-        'Zahlungen für Pro sind noch nicht offen. Ich schreibe einmal, wenn sie es sind[[founder:, mit den Gründerkonditionen]]. Bis dahin nichts weiter.',
+        'Pro gibt es jetzt für {{price.pro.monthly}} im Monat. Wenn du es nicht brauchst: Was kostenlos ist, bleibt kostenlos.',
       ],
       ps: 'PS: Wofür prüfst du Modelle? Antworte mit einer Zeile, und ich sage dir, was ich zuerst einrichten würde.',
     },
@@ -239,7 +239,7 @@ const de: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Ein IFC im Browser prüfen, ohne es hochzuladen', caption: 'Alles läuft auf deinem Rechner. Das ist der Grund, und die Grenze.' },
       close: [
         'Die meisten fehlgeschlagenen Ladevorgänge, die wir sehen, sind Dateien über 300 MB. Dafür: andere Tabs schließen, einen Desktop-Browser nehmen oder das Modell getrennt nach Gewerk oder Geschoss exportieren.',
-        'Ich baue einen Weg, Dateien mit mehreren hundert MB auf einem normalen Laptop zu öffnen. Er ist noch nicht fertig, und ich verkaufe ihn nicht vorher.',
+        'Wenn eine Datei trotzdem nicht aufgeht, können wir sie umwandeln und dir in Teilen schicken. Mit einem Konto kannst du das bis 150 MB kostenlos testen. Dafür wird die Datei hochgeladen.',
       ],
       ps: 'PS: Wie groß war die Datei, und welches Programm hat sie exportiert? Ich teste zuerst die echten Fälle.',
     },

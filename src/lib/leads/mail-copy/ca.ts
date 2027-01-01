@@ -51,17 +51,17 @@ const ca: LangPack = {
       image: { file: 'clash-groups-by-storey.jpg', alt: 'Col·lisions agrupades per planta', caption: 'Col·lisions agrupades per planta en un model d’hotel. És la vista des d’on començo.' },
       close: [
         'L’execució gratuïta ensenya 20 col·lisions completes i el total real de la resta, així saps la mida del problema abans de veure’l sencer. No es puja res.',
-        'La llista completa, les execucions desades i l’exportació BCF són de Pro. Pro és en accés anticipat i no es ven. T’escric un cop quan obri.',
+        'La llista completa, les execucions desades i l’exportació BCF són de Pro. Pro ja és a la venda: {{price.pro.monthly}} al mes.',
       ],
       ps: 'P.D. Què estàs federant i de quines eines surten els models? Revit i Tekla es comporten molt diferent aquí.',
     },
     streaming: {
       subject: 'El teu model pesava massa. Culpa meva.',
-      pre: 'Tres coses que l’obren avui, i el que estic construint.',
+      pre: 'Tres coses que l’obren avui, i una altra per als més pesats.',
       open: [
         'El teu fitxer no es va obrir, i és culpa meva, no teva.',
         'Una pestanya del navegador té una memòria fixa. Un IFC de 400 MB en demana més del que molts portàtils li donen.',
-        'Estic construint l’streaming perquè això deixi d’importar. No està a punt, així que t’explico el que obre avui la majoria de models pesats.',
+        'Per a aquests hi ha una altra manera: convertim el fitxer i t’arriba per parts. Abans, t’explico el que obre avui la majoria de models pesats.',
       ],
       stepsTitle: 'Tres ajustos, dos minuts:',
       steps: [
@@ -72,7 +72,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar un IFC al navegador sense pujar-lo', caption: 'Tot corre al teu ordinador. Aquesta és la raó, i també el límit.' },
       close: [
         'La majoria de càrregues que fallen són fitxers de més de 300 MB. Per a aquests, tanca altres pestanyes i fes servir un navegador d’escriptori.',
-        'L’streaming converteix el model un cop i l’envia per parts, així un fitxer de diversos centenars de MB s’obre en un portàtil normal. És en accés anticipat i no es ven. T’escric un cop quan obri.',
+        'L’streaming converteix el model un cop i l’envia per parts. Pots provar-lo gratis amb un compte, amb fitxers de fins a 150 MB; amb Pro, de fins a 600 MB. Per a això el fitxer sí que es puja.',
       ],
       ps: 'P.D. Quant pesa el fitxer i de quina eina surt? Si m’ho dius, provo aquest cas primer.',
     },
@@ -93,7 +93,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score amb una incidència marcada al model', caption: 'Prems una incidència i s’il·lumina al model. Captura real.' },
       close: [
         'La puntuació surt de 45 regles que corren al teu navegador. La revisió no puja el fitxer.',
-        'L’informe de pagament afegeix un document signat per al client, la comprovació contra els teus propis requisits i historial per entrega. És en accés anticipat i no es ven. T’escric un cop quan obri.',
+        'L’informe de pagament aplica les correccions automàtiques i dona al teu client un enllaç per consultar els resultats durant 12 mesos. Costa {{price.report.single}} per model, sense subscripció.',
       ],
       ps: 'P.D. Per a qui revises models: un client, un BEP, el teu propi control de qualitat? Canvia quines regles importen.',
     },
@@ -121,19 +121,19 @@ const ca: LangPack = {
       subject: 'Abans de pagar-me res',
       pre: 'El que ja funciona gratis, i el que afegeix Pro.',
       open: [
-        'Vas preguntar per Pro. Els pagaments encara no estan oberts i, sincerament, de moment ho prefereixo així.',
+        'Vas preguntar per Pro. Ja es pot comprar, però no hi ha pressa.',
         'M’estimo més que facis servir la part gratuïta fins que et molesti que hi falti alguna cosa. Aleshores Pro té sentit.',
       ],
       stepsTitle: 'El que pots fer avui, gratis:',
       steps: [
         { lead: 'Obre i federa.', text: 'Mesura, secciona i carrega diversos models alhora.', link: { label: 'Obrir el visor', path: '/' } },
         { lead: 'Comprova-ho.', text: 'Health Score i les teves pròpies regles IDS.' },
-        { lead: 'Lliura-ho.', text: 'Exporta l’informe d’entrega, o les incidències en BCF per a la teva eina de coordinació.' },
+        { lead: 'Lliura-ho.', text: 'Exporta l’informe d’entrega, o les incidències en BCF per a la teva eina de coordinació.', link: { label: 'Veure els plans', path: '@pricing' } },
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Informe de coordinació exportat des del visor', caption: 'Un informe de coordinació, exportat amb un clic.' },
       close: [
         'Tot corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
-        'Pro és en accés anticipat i no es ven. T’escric un cop quan obri[[founder:, amb les condicions de fundador]].',
+        'Pro costa {{price.pro.monthly}} al mes, o {{price.pro.perMonthYearly}} al mes si pagues l’any. Cancel·les quan vulguis.[[founder: {{founder}}]]',
       ],
       ps: 'P.D. Què faria que paguessis per això demà? Amb una frase n’hi ha prou.',
     },
@@ -155,7 +155,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC obert al visor amb el seu Health Score', caption: 'La primera puntuació no és bona ni dolenta. És la línia des d’on millores.' },
       close: [
         'Tot l’anterior corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
-        'Els pagaments de Pro encara no estan oberts. T’escric un cop quan ho estiguin[[founder:, amb les condicions de fundador]]. Res més fins aleshores.',
+        'Pro ja és a la venda per {{price.pro.monthly}} al mes. Si no el necessites, el que és gratis continua gratis.',
       ],
       ps: 'P.D. Per a què revises models? Respon-me amb una línia i et dic què configuraria jo primer.',
     },
@@ -239,7 +239,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar un IFC al navegador sense pujar-lo', caption: 'Tot corre al teu ordinador. Aquesta és la raó, i també el límit.' },
       close: [
         'La majoria de càrregues que fallen són fitxers de més de 300 MB. Per a aquests, tanca altres pestanyes, fes servir un navegador d’escriptori o exporta el model dividit per disciplina o planta.',
-        'Estic construint una manera d’obrir fitxers de diversos centenars de MB en un portàtil normal. No està a punt, i no la vendré abans que ho estigui.',
+        'Si tot i així no s’obre, podem convertir el fitxer i enviar-te’l per parts. Pots provar-ho gratis amb un compte, fins a 150 MB. Per a això el fitxer sí que es puja.',
       ],
       ps: 'P.D. Quant pesava el fitxer i de quina eina surt? Provo primer els casos reals.',
     },

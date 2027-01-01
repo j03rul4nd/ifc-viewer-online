@@ -77,7 +77,7 @@ describe('the mails', () => {
       for (const m of [open, closed]) for (const s of [m.subject, m.preheader, m.text, m.html]) expect(s, `${kind} ${l}`).not.toMatch(/\[\[|\]\]|\{\{/)
       expect(`${closed.subject} ${closed.preheader} ${closed.text}`, `${kind} ${l}`).not.toMatch(FOUNDER_WORDS)
       const says = open.text.includes(founderTerms(l).full)
-      expect(says, `${kind} ${l}`).toBe(kind === 'project_plan' || kind === 'payments_open')
+      expect(says, `${kind} ${l}`).toBe(kind === 'pro' || kind === 'project_plan' || kind === 'payments_open')
     }
   })
 
