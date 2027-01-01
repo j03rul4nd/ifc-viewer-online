@@ -37,7 +37,7 @@
   "welcomeNew": {
     "title": "Bienvenue — votre compte est prêt",
     "freeTitle": "Ce que votre compte gratuit vous offre aujourd'hui :",
-    "call": "Réserver un appel",
+    "call": "Nous écrire",
     "dismiss": "Fermer"
   },
   "keys": {
@@ -247,7 +247,6 @@
       "51+": "Plus de 50"
     },
     "beta": "Je veux l’essayer sur un vrai projet dès que c’est prêt",
-    "call": "Je peux faire un appel vidéo",
     "contactOk": "Vous pouvez m’écrire par e-mail à ce sujet",
     "privacy": "Je garde votre réponse avec votre compte et votre e-mail uniquement pour la comprendre et, si vous le voulez, vous écrire. Je ne la publie ni ne la partage.",
     "send": "Envoyer",
@@ -298,7 +297,6 @@
     "updateOne": "« {{feature}} » : {{status}}.",
     "updateMany": "Du nouveau sur {{count}} de vos demandes.",
     "updateCta": "Voir",
-    "callBook": "Je peux faire un appel vidéo (vous choisissez l’heure après l’envoi)",
     "updateReply": "Joel a répondu à votre demande « {{feature}} ».",
     "mineLinkReply": "Vos demandes · {{count}} · réponse reçue",
     "mineEmpty": "Vous n’en avez encore envoyé aucune.",
@@ -309,8 +307,6 @@
     "answerSend": "Répondre",
     "showAll": "Voir {{count}} de plus",
     "receiptTool": "aujourd’hui avec {{tool}}",
-    "bookCta": "Choisir l’heure de l’appel",
-    "bookByMail": "Je vous écris pour convenir d’une heure qui vous arrange.",
     "nudgeContext": {
       "large_file": "Ce fichier ne tenait pas dans le navigateur.",
       "exported": "Vous venez d’exporter le rapport.",
@@ -323,48 +319,24 @@
       "validated": "Votre maquette est validée."
     }
   },
-  "call": {
+  "contact": {
     "back": "Retour à la visionneuse",
-    "title": "{{minutes}} minutes pour parler de votre cas",
-    "intro": "Je suis Joel et je développe IFC Viewer Online. Ce n’est ni une démo ni un appel commercial : je veux voir comment vous travaillez pour bien construire ce que vous avez demandé.",
-    "point1": "Vous me racontez la dernière fois où vous en avez eu besoin et ce que vous avez fait.",
-    "point2": "Si vous voulez, vous partagez l’écran avec la maquette ou le livrable.",
-    "point3": "Je vous dis ce que je peux faire et quand, sans engagement.",
-    "signin": "Connectez-vous pour choisir un créneau : je saurai de quelle demande on parle.",
-    "signinCta": "Se connecter",
-    "loadError": "Impossible de charger les créneaux. Réessayez dans un instant.",
-    "retry": "Réessayer",
-    "noSlots": "Je n’ai plus de créneaux sur les deux prochaines semaines. Écrivez-moi et on trouve un autre moment :",
-    "pickDay": "Jour",
-    "pickTime": "Heure",
-    "zone": "Heures dans votre fuseau ({{zone}}).",
-    "email": "J’envoie l’invitation à",
-    "note": "Quelque chose à savoir avant ?",
-    "optional": "(facultatif)",
-    "notePlaceholder": "Par exemple : j’envoie des maquettes à un bureau d’études chaque semaine et le client n’a pas Revit.",
-    "error": {
-      "unauthorized": "Votre session a expiré. Reconnectez-vous.",
-      "slot_gone": "Quelqu’un vient de prendre ce créneau. Choisissez-en un autre.",
-      "already_booked": "Vous avez déjà un appel réservé.",
-      "email": "Vérifiez l’adresse e-mail.",
-      "rate_limited": "Trop d’essais. Attendez une minute.",
-      "unavailable": "Enregistrement impossible. Réessayez.",
-      "network": "Pas de connexion. Réessayez."
-    },
-    "booking": "Réservation…",
-    "confirm": "Choisissez une heure",
-    "confirmAt": "Réserver à {{when}}",
-    "bookedLabel": "Appel réservé",
-    "bookedMeta": "{{minutes}} min · visio · heure de {{zone}}",
-    "join": "Rejoignez depuis le navigateur, rien à installer :",
-    "mailed": "Je vous ai envoyé l’invitation à {{email}}.",
-    "notMailed": "Ajoutez-la à votre agenda avec l’un de ces boutons ; le lien ci-dessus est celui de l’appel.",
-    "mailedEarlier": "L’invitation part à {{email}}. Si vous ne la trouvez pas, enregistrez-la ici :",
-    "addIcs": "Télécharger le .ics",
-    "changeHint": "Un empêchement ? Annulez et choisissez un autre créneau.",
-    "cancel": "Annuler l’appel",
-    "footer": "Vous préférez m’écrire ?",
-    "eventTitle": "Appel avec Joel (IFC Viewer Online)"
+    "title": "Écrivez-nous dans votre langue",
+    "intro": "Dites-nous comment vous recevez et vérifiez les maquettes, et quelle offre vous intéresse. Nous répondons par e-mail, sans appel.",
+    "mail": "Écrire un e-mail",
+    "mailHint": "Votre messagerie s’ouvre avec quelques questions à compléter.",
+    "copy": "Copier l’adresse",
+    "copied": "Copiée",
+    "notifyTitle": "Vous voulez seulement savoir quand Projet sera disponible ?",
+    "notifyLabel": "Laissez votre e-mail et nous vous écrirons ce jour-là.",
+    "submit": "Me prévenir",
+    "thanks": "C’est fait. Nous vous écrirons dès que ce sera disponible.",
+    "error": "Nous n’avons pas pu l’enregistrer. Réessayez.",
+    "subject": "Offre Projet",
+    "q1": "Entreprise et pays :",
+    "q2": "Combien de personnes l’utiliseraient :",
+    "q3": "Comment vous recevez les maquettes IFC aujourd’hui :",
+    "q4": "Ce dont vous avez besoin :"
   },
   "dash": {
     "title": "Votre compte",
@@ -436,7 +408,7 @@
       "cta": "Passer à Pro",
       "compare": "Comparer toutes les offres",
       "forTeams": "Offres pour les équipes",
-      "call": "Réserver un appel",
+      "call": "Nous écrire",
       "waitlist": "Le paiement ouvre bientôt. Direction la liste d'attente, sans engagement."
     },
     "fb": {

@@ -544,7 +544,7 @@
     "dismiss": "閉じる",
     "idsFailed_one": "このモデルは IDS 要件 {{total}} 件中 {{count}} 件を満たしていません",
     "price": "Project に含まれます：1社あたり月額 {{price}}、すべてのプロジェクトが対象です。",
-    "call": "通話を予約"
+    "call": "メールで問い合わせる"
   },
   "memory": {
     "sinceLast": "前回から {{from}} → {{to}}",

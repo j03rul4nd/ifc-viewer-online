@@ -1,5 +1,5 @@
 // One switch for the static pages: off, the committed pages; on, buy links.
-// Project is sold with a call in both.
+// Project asks for an email in both: never a call nor checkout.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -47,7 +47,7 @@ const CLOSING_DAY = /31(\.| de)? (January|enero|Januar|janvier|janeiro|gennaio|d
 const FEATURES = /aún no está disponible|todavía no está disponible|ainda não está disponível|encara no està disponible/gi
 /** Everything a reader or a search engine gets: text, attributes, JSON-LD, script strings. No styles, no addresses. */
 const said = (html: string) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/(href|src|srcset|poster|class|id|data-[\w-]+)="[^"]*"/g, '').replace(/&#39;/g, "'").replace(CLOSING_DAY, '').replace(FEATURES, '')
-/** "Book a call" is said with the same verb as reserving a plan in most languages. */
+/** Our own label for writing to us is not a promise about dates. */
 const notYet = (lang: string, html: string) => { const text = said(html).split(sharedCopy(lang as (typeof PRICING_LANGS)[number]).talk).join(''); const m = NOT_YET[lang].exec(text); return m ? text.slice(Math.max(0, m.index - 60), m.index + 60) : null }
 
 /** Lets the pages parsed so far be freed: jsdom keeps them until the running job ends. */
@@ -69,16 +69,16 @@ describe('the switch', () => {
 })
 
 describe('off: the committed pages', () => {
-  it('no page links to the buy page, and Project is a call', async () => {
+  it('no page links to the buy page, and Project asks for an email', async () => {
     for (const f of files) {
       await breathe()
       const html = readFileSync(join(ROOT, 'public', f, 'index.html'), 'utf8')
       expect(html, f).not.toContain('/billing/buy')
       expect(html, f).not.toContain(`href="${withdrawalPath(new JSDOM(html).window.document.documentElement.lang)}"`)
-      if (f.endsWith('/project/')) { expect(html, f).toContain('href="/call"'); for (const el of new JSDOM(html).window.document.querySelectorAll('a[href="/call"]')) expect(el.textContent, f).not.toMatch(/\d/); expect(html, f).not.toContain('#notify"') }
+      if (f.endsWith('/project/')) { expect(html, f).toContain('href="/call?lang='); expect(html, f).toContain('?plan=project#notify"') }
       if (PRICING_LANGS.some((l) => f === pricingPath(l))) {
-        expect(hrefs(html, '#plan-project a.btn'), f).toEqual(['/call'])
-        expect(html, f).not.toContain('?plan=project')
+        expect(hrefs(html, '#plan-project a.btn'), f).toEqual(['?plan=project#notify'])
+        expect(hrefs(html, '#plan-project a'), f).not.toContain('/call')
       }
     }
   }, 60_000)
@@ -100,15 +100,16 @@ describe('on: written to a folder', () => {
   }, 120_000)
   afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
-  it('Pro opens payment, Project is a call, every language', async () => {
+  it('Pro opens payment, Project asks for an email, every language', async () => {
     for (const f of files) expect(existsSync(join(dir, f, 'index.html')), f).toBe(true)
     for (const l of PRICING_LANGS) {
       await breathe()
       const page = read(pricingPath(l))
       expect(hrefs(page, '#plan-pro a.btn'), l).toEqual([MONTH(l)])
-      expect(hrefs(page, '#plan-project a.btn'), l).toEqual(['/call'])
+      expect(hrefs(page, '#plan-project a.btn'), l).toEqual(['?plan=project#notify'])
+      expect(hrefs(page, '#notify input[value="project"]'), l).toHaveLength(1)
       expect(hrefs(page, '#plan-report a.btn'), l).toEqual([`/billing/buy?plan=report&pack=single&lang=${l}`])
-      expect(page, l).not.toContain('plan=project')
+      expect(page, l).not.toContain('/billing/buy?plan=project')
       // The API is a guided pilot: asked for by email, never bought here.
       expect(page, l).not.toContain('/billing/buy?plan=api')
       expect(hrefs(page, '#plan-api a.link'), l).toEqual(['?plan=api#notify'])
@@ -116,8 +117,8 @@ describe('on: written to a folder', () => {
       const pro = hrefs(read(`${pricingPath(l)}pro/`), '.d-ctas a')
       expect(pro.filter((h) => h === MONTH(l)), l).toHaveLength(2)
       expect(pro.filter((h) => h === YEAR(l)), l).toHaveLength(2)
-      expect(hrefs(read(`${pricingPath(l)}project/`), '.d-ctas a.btn-main'), l).toEqual(['/call', '/call'])
-      for (const p of DETAIL_PLANS) expect(read(`${pricingPath(l)}${p}/`), `${l} ${p}`).not.toContain('#notify"')
+      expect(hrefs(read(`${pricingPath(l)}project/`), '.d-ctas a.btn-main'), l).toEqual(Array(2).fill(`${pricingPath(l)}?plan=project#notify`))
+      for (const p of DETAIL_PLANS.filter((x) => x !== 'project')) expect(read(`${pricingPath(l)}${p}/`), `${l} ${p}`).not.toContain('#notify"')
     }
   }, 60_000)
 
@@ -200,7 +201,7 @@ describe('on: written to a folder', () => {
       for (const g of gone) expect(page.includes(g), `${l}: ${g}`).toBe(false)
       expect(ON_SALE_COPY[l].description.length, l).toBeLessThanOrEqual(160)
       const doc = new JSDOM(page).window.document
-      expect([...doc.querySelectorAll<HTMLInputElement>('form.notify input[name="plan"]')].map((i) => i.value), l).toEqual(['organization', 'api', 'enterprise'])
+      expect([...doc.querySelectorAll<HTMLInputElement>('form.notify input[name="plan"]')].map((i) => i.value), l).toEqual(['project', 'organization', 'api', 'enterprise'])
       expect(doc.querySelectorAll('form'), l).toHaveLength(1)
     }
   }, 60_000)

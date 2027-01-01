@@ -8,7 +8,7 @@
 //    they had to deliver, to whom) — a story beats an opinion.
 //  · "Tell us more" (optional) asks what they DO, never what they would pay —
 //    how often, how they cope today, who holds the budget — and what they
-//    commit to: the beta, a 15-minute call (with a booking link when set).
+//    commit to: the beta. Never a call: it is all by email.
 //  · "Your requests" shows status and Joel's replies, and lets them answer.
 //  · Anonymous users (most of the traffic) answer first; only Send asks them to
 //    sign in. Their answer is kept across the sign-in and comes back ready.
@@ -31,11 +31,6 @@ import {
   type OwnFeatureRequest, type RequestFeature, type RequestFrequency, type RequestPayer, type RequestRole,
   type RequestTeam, type RequestToday, type SubmitError,
 } from '../../lib/feature-requests'
-
-/** A calendar booking page for the 15-minute call (free tier, no backend). Optional. */
-// Our own booking page (/call) unless an external scheduler is configured.
-const EXTERNAL_BOOKING = (import.meta.env.VITE_BOOKING_URL as string | undefined)?.trim() || ''
-const BOOKING_URL = EXTERNAL_BOOKING || '/call'
 
 /** Entry points that already say what the person was missing. */
 function featureFromSource(source: string): RequestFeature | null {
@@ -217,10 +212,9 @@ export default function FeatureRequestModal() {
   const [role, setRole] = useState<RequestRole | ''>(pick(d.role, REQUEST_ROLES) || profile.role)
   const [team, setTeam] = useState<RequestTeam | ''>(pick(d.team, REQUEST_TEAMS) || profile.team)
   const [beta, setBeta] = useState(d.beta === true)
-  const [call, setCall] = useState(d.call === true)
   const [sentId, setSentId] = useState('')
   const [contactOk, setContactOk] = useState(d.contact_ok === true)
-  const [more, setMore] = useState(Boolean(frequency || today || payer || beta || call))
+  const [more, setMore] = useState(Boolean(frequency || today || payer || beta))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<SubmitError | 'missing' | null>(null)
   const [mine, setMine] = useState<OwnFeatureRequest[] | null>(null)
@@ -257,11 +251,11 @@ export default function FeatureRequestModal() {
 
   const close = () => setOpen(false)
   const ready = canSubmit(feature, need)
-  const contact = contactOk || beta || call
+  const contact = contactOk || beta
 
   const answers = () => ({
     feature: feature as RequestFeature, need, frequency, today, today_tool: today === 'paid_tool' ? todayTool : '', payer, role, team,
-    beta, call, contact_ok: contact, source,
+    beta, call: false, contact_ok: contact, source,
   })
 
   const choose = (f: RequestFeature) => {
@@ -302,7 +296,7 @@ export default function FeatureRequestModal() {
     saveRequestProfile(role, team)
     noteAnswered()
     trackFeatureRequestSubmitted({
-      feature: feature as string, source, detailed: more, frequency, today, payer, beta, call, has_case: need.trim().length >= 20,
+      feature: feature as string, source, detailed: more, frequency, today, payer, beta, call: false, has_case: need.trim().length >= 20,
     })
     trackLeadSubmitted({ surface: 'feature_request', source, feature: feature as string })
     setView('sent')
@@ -373,23 +367,9 @@ export default function FeatureRequestModal() {
             <p className="text-[12px] text-[var(--text-faint)]">{t('requests.thanksTitle')}</p>
             <p className="mt-0.5 text-[14px] font-medium text-[var(--text)]">{receipt}</p>
           </div>
-          {!(call && !BOOKING_URL) && (
-            <p className="text-[13px] leading-relaxed text-[var(--text-dim)]">
-              {contact ? t('requests.thanksContact') : t('requests.thanksNoContact')}
-            </p>
-          )}
-          {call && BOOKING_URL && (
-            <a
-              href={EXTERNAL_BOOKING || (sentId ? `/call?r=${encodeURIComponent(sentId)}` : BOOKING_URL)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackFeatureRequestStep({ step: 'booking_opened', feature: feature ?? undefined, source })}
-              className="self-start min-h-[34px] inline-flex items-center px-3 rounded-[8px] border border-[var(--accent)] text-[13px] text-[var(--text)] hover:bg-[color-mix(in_srgb,var(--accent)_14%,transparent)]"
-            >
-              {t('requests.bookCta')}
-            </a>
-          )}
-          {call && !BOOKING_URL && <p className="text-[12px] text-[var(--text-dim)]">{t('requests.bookByMail')}</p>}
+          <p className="text-[13px] leading-relaxed text-[var(--text-dim)]">
+            {contact ? t('requests.thanksContact') : t('requests.thanksNoContact')}
+          </p>
           {mine && mine.length > 0 ? (
             <button type="button" onClick={openMine} className="self-start text-[12px] text-[var(--accent-2)] underline underline-offset-2 cursor-pointer">
               {t('requests.thanksStatus')}
@@ -527,8 +507,6 @@ export default function FeatureRequestModal() {
                 label={(v) => t(`requests.team.${v}`)} onChange={setTeam} />
               <div className="flex flex-col gap-1.5 pt-1">
                 <Check checked={beta} onChange={setBeta}>{t('requests.beta')}</Check>
-                {/* Revision compare offers feedback only, never a call (decision 2026-11-13). */}
-                {source !== 'revision-compare' && <Check checked={call} onChange={setCall}>{BOOKING_URL ? t('requests.callBook') : t('requests.call')}</Check>}
               </div>
             </div>
           )}

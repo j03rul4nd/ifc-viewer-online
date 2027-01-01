@@ -79,8 +79,8 @@ it('a click on a plan page is reported with its button and plan', () => {
       win.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof win.matchMedia
     },
   })
-  dom.window.document.querySelector<HTMLElement>('a[href="/call"]')!.click()
-  expect(sent.at(-1)).toMatchObject({ event: 'pricing_cta_clicked', properties: { cta: 'call_project', plan: 'project' } })
+  dom.window.document.querySelector<HTMLElement>('a[href^="/call"]')!.click()
+  expect(sent.at(-1)).toMatchObject({ event: 'pricing_cta_clicked', properties: { cta: 'write_project', plan: 'project' } })
 })
 
 describe('static analytics', () => {

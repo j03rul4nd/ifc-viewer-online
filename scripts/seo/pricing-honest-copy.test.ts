@@ -92,9 +92,9 @@ describe.each(PRICING_LANGS)('pricing copy (%s)', (lang) => {
 })
 
 describe('guided pilot (D-437)', () => {
-  it('sells Project, Organization and API as a guided pilot with a call, not self-service', () => {
+  it('sells Project, Organization and API as a guided pilot by email, not self-service', () => {
     const c = COPY.en
-    for (const s of [c.pick.why.project, c.pick.why.organization, c.pick.why.api, c.more.api]) expect(s).toContain('Guided pilot, with a call')
+    for (const s of [c.pick.why.project, c.pick.why.organization, c.pick.why.api, c.more.api]) expect(s).toContain('Guided pilot, by email')
     expect(c.cta.talk).toBe('Ask for a guided pilot')
   })
 })

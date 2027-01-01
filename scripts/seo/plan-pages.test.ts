@@ -48,10 +48,9 @@ describe('plan detail pages', () => {
       expect(html).toContain(`<link rel="canonical" href="https://www.ifcvieweronline.eu${planPath(l, p)}" />`)
       expect(html.match(/rel="alternate" hreflang=/g)?.length).toBe(PRICING_LANGS.length + 1)
       expect(html).not.toMatch(/\{(name|p|y|t|q|k|s|f|d|m)\}/)
-      // Project is sold with a call; the others ask for an email while billing is off.
-      if (p === 'project') expect(html).not.toContain('#notify"')
-      else expect(html).toContain(`${pricingPath(l)}?plan=${p}#notify`)
-      expect(html.includes('href="/call"')).toBe(p === 'project')
+      // Every plan asks for an email while billing is off; Project also says how to write to us.
+      expect(html).toContain(`${pricingPath(l)}?plan=${p}#notify`)
+      expect(html.includes(`href="/call?lang=${l}"`)).toBe(p === 'project')
       expect(html).not.toContain('/billing/buy')
       expect(html).toMatch(/<video[^>]*muted[^>]*loop[^>]*playsinline|<picture>/)
     })

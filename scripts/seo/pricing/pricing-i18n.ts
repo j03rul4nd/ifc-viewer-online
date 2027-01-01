@@ -91,9 +91,9 @@ const en: PricingCopy = {
       "free": "Free covers it: viewer, Health Score, IDS and BCF. Your file is not uploaded unless you choose to.",
       "report": "One-off report: one model checked in your browser, with a link your client can open and verify.",
       "pro": "Pro: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report. Heavy files up to {convMax} MB opened for you{soon| · coming}.",
-      "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, with a call.",
-      "organization": "Organization: the same delivery control for a team of 25, with company templates. Guided pilot, with a call.",
-      "api": "API: the same IFC and IDS checks, called from your platform, priced per check. Guided pilot, with a call. The client SDK stays free.",
+      "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, by email.",
+      "organization": "Organization: the same delivery control for a team of 25, with company templates. Guided pilot, by email.",
+      "api": "API: the same IFC and IDS checks, called from your platform, priced per check. Guided pilot, by email. The client SDK stays free.",
       "enterprise": "Enterprise: single sign-on, a DPA and on-premise, on request."
     },
     "see": "See the plan"
@@ -212,7 +212,7 @@ const en: PricingCopy = {
     "h2": "Pay once, build on top, or go enterprise",
     "report": "One model checked in your browser. The report and a verifiable link are kept for {n} months; the original IFC is never stored. No subscription.",
     "reportPrice": "{p} per model · 5 for {q}",
-    "api": "IFC and IDS validation by API for platforms, CDEs and automations, with a spending cap. Guided pilot, with a call. The client-side SDK stays free.",
+    "api": "IFC and IDS validation by API for platforms, CDEs and automations, with a spending cap. Guided pilot, by email. The client-side SDK stays free.",
     "apiPrice": "{p} / month, {n} checks included, then {c} per check",
     "ent": "Single sign-on, a data processing agreement, an SLA and an on-premise option with no internet access. On request.",
     "entPrice": "From {p} / year",
@@ -231,7 +231,7 @@ const en: PricingCopy = {
       },
       {
         "q": "Can I pay today?",
-        "a": "Not yet. The one-off report and Pro go on sale in January 2027; Project, Organization and API start as guided pilots, with a call. Leave your email and we write once, when your plan opens. Features marked as coming are not available yet."
+        "a": "Not yet. The one-off report and Pro go on sale in January 2027; Project, Organization and API start as guided pilots, by email. Leave your email and we write once, when your plan opens. Features marked as coming are not available yet."
       },
       {
         "q": "What is kept on paid plans?",
@@ -310,9 +310,9 @@ const es: PricingCopy = {
       "free": "Te basta el gratuito: visor, Health Score, IDS y BCF. Tu archivo no se sube salvo que tú lo elijas.",
       "report": "Informe puntual: un modelo revisado en tu navegador, con un enlace que tu cliente puede abrir y verificar.",
       "pro": "Pro: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe HTML. Archivos pesados de hasta {convMax} MB abiertos por ti{soon| · próximamente}.",
-      "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, con una llamada.",
-      "organization": "Organización: el mismo control de entregas para un equipo de 25, con plantillas de empresa. Piloto guiado, con una llamada.",
-      "api": "API: las mismas comprobaciones IFC e IDS, llamadas desde tu plataforma, con precio por comprobación. Piloto guiado, con una llamada. El SDK de cliente sigue gratis.",
+      "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, por correo.",
+      "organization": "Organización: el mismo control de entregas para un equipo de 25, con plantillas de empresa. Piloto guiado, por correo.",
+      "api": "API: las mismas comprobaciones IFC e IDS, llamadas desde tu plataforma, con precio por comprobación. Piloto guiado, por correo. El SDK de cliente sigue gratis.",
       "enterprise": "Enterprise: inicio de sesión único, DPA e instalación en tus servidores, bajo demanda."
     },
     "see": "Ver el plan"
@@ -431,7 +431,7 @@ const es: PricingCopy = {
     "h2": "Pago puntual, integración o enterprise",
     "report": "Un modelo revisado en tu navegador. El informe y un enlace verificable se guardan {n} meses; el IFC original nunca se guarda. Sin suscripción.",
     "reportPrice": "{p} por modelo · 5 por {q}",
-    "api": "Validación IFC e IDS por API para plataformas, CDE y automatizaciones, con tope de gasto. Piloto guiado, con una llamada. El SDK de cliente sigue gratis.",
+    "api": "Validación IFC e IDS por API para plataformas, CDE y automatizaciones, con tope de gasto. Piloto guiado, por correo. El SDK de cliente sigue gratis.",
     "apiPrice": "{p} / mes, {n} chequeos incluidos y después {c} por chequeo",
     "ent": "Inicio de sesión único, acuerdo de tratamiento de datos, SLA e instalación en tus servidores sin acceso a internet. Bajo demanda.",
     "entPrice": "Desde {p} / año",
@@ -450,7 +450,7 @@ const es: PricingCopy = {
       },
       {
         "q": "¿Puedo pagar hoy?",
-        "a": "Todavía no. El informe puntual y Pro salen a la venta en enero de 2027; Proyecto, Organización y API empiezan como pilotos guiados, con una llamada. Deja tu correo y te escribimos una vez, cuando abra tu plan. Lo marcado como próximamente aún no está disponible."
+        "a": "Todavía no. El informe puntual y Pro salen a la venta en enero de 2027; Proyecto, Organización y API empiezan como pilotos guiados, por correo. Deja tu correo y te escribimos una vez, cuando abra tu plan. Lo marcado como próximamente aún no está disponible."
       },
       {
         "q": "¿Qué se guarda en los planes de pago?",
@@ -529,9 +529,9 @@ const de: PricingCopy = {
       "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF. Ihre Datei wird nur hochgeladen, wenn Sie es wollen.",
       "report": "Einzelbericht: ein Modell, in Ihrem Browser geprüft, mit einem Link, den Ihr Kunde öffnen und verifizieren kann.",
       "pro": "Pro: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder HTML-Bericht exportieren. Schwere Dateien bis {convMax} MB, für Sie geöffnet{soon| · demnächst}.",
-      "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, mit einem Gespräch.",
-      "organization": "Organisation: dieselbe Lieferkontrolle für ein Team von 25, mit Firmenvorlagen. Begleitetes Pilotprojekt, mit einem Gespräch.",
-      "api": "API: dieselben IFC- und IDS-Prüfungen, aus Ihrer Plattform aufgerufen, pro Prüfung bezahlt. Begleitetes Pilotprojekt, mit einem Gespräch. Das Client-SDK bleibt kostenlos.",
+      "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, per E-Mail.",
+      "organization": "Organisation: dieselbe Lieferkontrolle für ein Team von 25, mit Firmenvorlagen. Begleitetes Pilotprojekt, per E-Mail.",
+      "api": "API: dieselben IFC- und IDS-Prüfungen, aus Ihrer Plattform aufgerufen, pro Prüfung bezahlt. Begleitetes Pilotprojekt, per E-Mail. Das Client-SDK bleibt kostenlos.",
       "enterprise": "Enterprise: Single Sign-on, AVV und On-Premise, auf Anfrage."
     },
     "see": "Zum Plan"
@@ -650,7 +650,7 @@ const de: PricingCopy = {
     "h2": "Einmal zahlen, darauf aufbauen oder Enterprise",
     "report": "Ein Modell, in Ihrem Browser geprüft. Bericht und verifizierbarer Link bleiben {n} Monate erhalten; das Original-IFC wird nie gespeichert. Ohne Abo.",
     "reportPrice": "{p} pro Modell · 5 für {q}",
-    "api": "IFC- und IDS-Validierung per API für Plattformen, CDEs und Automationen, mit Ausgabenlimit. Begleitetes Pilotprojekt, mit einem Gespräch. Das Client-SDK bleibt kostenlos.",
+    "api": "IFC- und IDS-Validierung per API für Plattformen, CDEs und Automationen, mit Ausgabenlimit. Begleitetes Pilotprojekt, per E-Mail. Das Client-SDK bleibt kostenlos.",
     "apiPrice": "{p} / Monat, {n} Prüfungen inklusive, danach {c} pro Prüfung",
     "ent": "Single Sign-on, Auftragsverarbeitungsvertrag, SLA und eine On-Premise-Option ohne Internetzugang. Auf Anfrage.",
     "entPrice": "Ab {p} / Jahr",
@@ -669,7 +669,7 @@ const de: PricingCopy = {
       },
       {
         "q": "Kann ich heute zahlen?",
-        "a": "Noch nicht. Einzelbericht und Pro sind ab Januar 2027 erhältlich; Projekt, Organisation und API starten als begleitete Pilotprojekte, mit einem Gespräch. Hinterlassen Sie Ihre E-Mail, und wir schreiben einmal, wenn Ihr Plan öffnet. Als demnächst markierte Funktionen sind noch nicht verfügbar."
+        "a": "Noch nicht. Einzelbericht und Pro sind ab Januar 2027 erhältlich; Projekt, Organisation und API starten als begleitete Pilotprojekte, per E-Mail. Hinterlassen Sie Ihre E-Mail, und wir schreiben einmal, wenn Ihr Plan öffnet. Als demnächst markierte Funktionen sind noch nicht verfügbar."
       },
       {
         "q": "Was wird in bezahlten Plänen gespeichert?",
@@ -748,9 +748,9 @@ const fr: PricingCopy = {
       "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF. Votre fichier n’est pas envoyé, sauf si vous le choisissez.",
       "report": "Rapport ponctuel : un modèle vérifié dans votre navigateur, avec un lien que votre client peut ouvrir et vérifier.",
       "pro": "Pro : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML. Fichiers lourds jusqu’à {convMax} Mo ouverts pour vous{soon| · bientôt}.",
-      "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, avec un appel.",
-      "organization": "Organisation : le même contrôle des livraisons pour une équipe de 25, avec des modèles d’entreprise. Pilote accompagné, avec un appel.",
-      "api": "API : les mêmes vérifications IFC et IDS, appelées depuis votre plateforme, facturées à la vérification. Pilote accompagné, avec un appel. Le SDK client reste gratuit.",
+      "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, par e-mail.",
+      "organization": "Organisation : le même contrôle des livraisons pour une équipe de 25, avec des modèles d’entreprise. Pilote accompagné, par e-mail.",
+      "api": "API : les mêmes vérifications IFC et IDS, appelées depuis votre plateforme, facturées à la vérification. Pilote accompagné, par e-mail. Le SDK client reste gratuit.",
       "enterprise": "Enterprise : authentification unique, DPA et installation sur site, sur demande."
     },
     "see": "Voir l’offre"
@@ -869,7 +869,7 @@ const fr: PricingCopy = {
     "h2": "Payer une fois, développer par-dessus ou passer en Enterprise",
     "report": "Un modèle vérifié dans votre navigateur. Le rapport et un lien vérifiable sont conservés {n} mois ; l’IFC original n’est jamais stocké. Sans abonnement.",
     "reportPrice": "{p} par modèle · 5 pour {q}",
-    "api": "Validation IFC et IDS par API pour plateformes, CDE et automatisations, avec plafond de dépenses. Pilote accompagné, avec un appel. Le SDK côté client reste gratuit.",
+    "api": "Validation IFC et IDS par API pour plateformes, CDE et automatisations, avec plafond de dépenses. Pilote accompagné, par e-mail. Le SDK côté client reste gratuit.",
     "apiPrice": "{p} / mois, {n} vérifications incluses, puis {c} par vérification",
     "ent": "Authentification unique, accord de traitement des données, SLA et option sur site sans accès à internet. Sur demande.",
     "entPrice": "À partir de {p} / an",
@@ -888,7 +888,7 @@ const fr: PricingCopy = {
       },
       {
         "q": "Puis-je payer aujourd’hui ?",
-        "a": "Pas encore. Le rapport ponctuel et Pro sont en vente dès janvier 2027 ; Projet, Organisation et API démarrent en pilote accompagné, avec un appel. Laissez votre e-mail et nous écrivons une fois, à l’ouverture de votre offre. Ce qui est marqué bientôt n’est pas encore disponible."
+        "a": "Pas encore. Le rapport ponctuel et Pro sont en vente dès janvier 2027 ; Projet, Organisation et API démarrent en pilote accompagné, par e-mail. Laissez votre e-mail et nous écrivons une fois, à l’ouverture de votre offre. Ce qui est marqué bientôt n’est pas encore disponible."
       },
       {
         "q": "Que conservent les offres payantes ?",
@@ -967,9 +967,9 @@ const pt: PricingCopy = {
       "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF. O seu ficheiro não é enviado, a menos que o escolha.",
       "report": "Relatório avulso: um modelo verificado no seu navegador, com um link que o seu cliente pode abrir e verificar.",
       "pro": "Pro: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório HTML. Arquivos pesados de até {convMax} MB abertos por você{soon| · em breve}.",
-      "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, com uma chamada.",
-      "organization": "Organização: o mesmo controle de entregas para uma equipe de 25, com modelos da empresa. Piloto guiado, com uma chamada.",
-      "api": "API: as mesmas verificações IFC e IDS, chamadas a partir da sua plataforma, com preço por verificação. Piloto guiado, com uma chamada. O SDK de cliente continua gratuito.",
+      "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, por e-mail.",
+      "organization": "Organização: o mesmo controle de entregas para uma equipe de 25, com modelos da empresa. Piloto guiado, por e-mail.",
+      "api": "API: as mesmas verificações IFC e IDS, chamadas a partir da sua plataforma, com preço por verificação. Piloto guiado, por e-mail. O SDK de cliente continua gratuito.",
       "enterprise": "Enterprise: login único, DPA e instalação nos seus servidores, sob consulta."
     },
     "see": "Ver o plano"
@@ -1088,7 +1088,7 @@ const pt: PricingCopy = {
     "h2": "Pagar uma vez, integrar ou Enterprise",
     "report": "Um modelo verificado no seu navegador. O relatório e um link verificável ficam guardados {n} meses; o IFC original nunca é guardado. Sem assinatura.",
     "reportPrice": "{p} por modelo · 5 por {q}",
-    "api": "Validação IFC e IDS por API para plataformas, CDE e automações, com limite de gastos. Piloto guiado, com uma chamada. O SDK do lado do cliente continua gratuito.",
+    "api": "Validação IFC e IDS por API para plataformas, CDE e automações, com limite de gastos. Piloto guiado, por e-mail. O SDK do lado do cliente continua gratuito.",
     "apiPrice": "{p} / mês, {n} verificações incluídas e depois {c} por verificação",
     "ent": "Login único, acordo de tratamento de dados, SLA e instalação nos seus servidores sem acesso à internet. Sob consulta.",
     "entPrice": "A partir de {p} / ano",
@@ -1107,7 +1107,7 @@ const pt: PricingCopy = {
       },
       {
         "q": "Posso pagar hoje?",
-        "a": "Ainda não. O relatório avulso e o Pro estarão à venda em janeiro de 2027; Projeto, Organização e API começam como pilotos guiados, com uma chamada. Deixe o seu e-mail e escrevemos uma vez, quando o seu plano abrir. O que está marcado como em breve ainda não está disponível."
+        "a": "Ainda não. O relatório avulso e o Pro estarão à venda em janeiro de 2027; Projeto, Organização e API começam como pilotos guiados, por e-mail. Deixe o seu e-mail e escrevemos uma vez, quando o seu plano abrir. O que está marcado como em breve ainda não está disponível."
       },
       {
         "q": "O que fica guardado nos planos pagos?",
@@ -1186,9 +1186,9 @@ const it: PricingCopy = {
       "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF. Il tuo file non viene caricato, a meno che non lo scelga tu.",
       "report": "Report singolo: un modello verificato nel tuo browser, con un link che il tuo cliente può aprire e verificare.",
       "pro": "Pro: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report HTML. File pesanti fino a {convMax} MB aperti per te{soon| · in arrivo}.",
-      "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, con una chiamata.",
-      "organization": "Organizzazione: lo stesso controllo delle consegne per un team di 25, con modelli aziendali. Pilota guidato, con una chiamata.",
-      "api": "API: le stesse verifiche IFC e IDS, chiamate dalla tua piattaforma, con prezzo per verifica. Pilota guidato, con una chiamata. L’SDK client resta gratuito.",
+      "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, via email.",
+      "organization": "Organizzazione: lo stesso controllo delle consegne per un team di 25, con modelli aziendali. Pilota guidato, via email.",
+      "api": "API: le stesse verifiche IFC e IDS, chiamate dalla tua piattaforma, con prezzo per verifica. Pilota guidato, via email. L’SDK client resta gratuito.",
       "enterprise": "Enterprise: single sign-on, DPA e installazione on-premise, su richiesta."
     },
     "see": "Vedi il piano"
@@ -1307,7 +1307,7 @@ const it: PricingCopy = {
     "h2": "Pagare una volta, sviluppare sopra o Enterprise",
     "report": "Un modello verificato nel tuo browser. Il report e un link verificabile restano disponibili {n} mesi; l’IFC originale non viene mai conservato. Senza abbonamento.",
     "reportPrice": "{p} a modello · 5 per {q}",
-    "api": "Validazione IFC e IDS via API per piattaforme, CDE e automazioni, con tetto di spesa. Pilota guidato, con una chiamata. L’SDK lato client resta gratuito.",
+    "api": "Validazione IFC e IDS via API per piattaforme, CDE e automazioni, con tetto di spesa. Pilota guidato, via email. L’SDK lato client resta gratuito.",
     "apiPrice": "{p} / mese, {n} verifiche incluse, poi {c} a verifica",
     "ent": "Single sign-on, accordo sul trattamento dei dati, SLA e opzione on-premise senza accesso a internet. Su richiesta.",
     "entPrice": "Da {p} / anno",
@@ -1326,7 +1326,7 @@ const it: PricingCopy = {
       },
       {
         "q": "Posso pagare oggi?",
-        "a": "Non ancora. Report singolo e Pro sono in vendita da gennaio 2027; Progetto, Organizzazione e API partono come pilota guidato, con una chiamata. Lascia la tua email e scriviamo una volta, quando apre il tuo piano. Ciò che è segnato come in arrivo non è ancora disponibile."
+        "a": "Non ancora. Report singolo e Pro sono in vendita da gennaio 2027; Progetto, Organizzazione e API partono come pilota guidato, via email. Lascia la tua email e scriviamo una volta, quando apre il tuo piano. Ciò che è segnato come in arrivo non è ancora disponibile."
       },
       {
         "q": "Cosa viene conservato nei piani a pagamento?",
@@ -1405,9 +1405,9 @@ const ca: PricingCopy = {
       "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF. El teu fitxer no es puja si tu no ho decideixes.",
       "report": "Informe puntual: un model revisat al teu navegador, amb un enllaç que el teu client pot obrir i verificar.",
       "pro": "Pro: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML. Fitxers pesants de fins a {convMax} MB oberts per tu{soon| · aviat}.",
-      "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, amb una trucada.",
-      "organization": "Organització: el mateix control de lliuraments per a un equip de 25, amb plantilles d’empresa. Pilot guiat, amb una trucada.",
-      "api": "API: les mateixes comprovacions IFC i IDS, cridades des de la teva plataforma, amb preu per comprovació. Pilot guiat, amb una trucada. L’SDK de client continua gratuït.",
+      "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, per correu.",
+      "organization": "Organització: el mateix control de lliuraments per a un equip de 25, amb plantilles d’empresa. Pilot guiat, per correu.",
+      "api": "API: les mateixes comprovacions IFC i IDS, cridades des de la teva plataforma, amb preu per comprovació. Pilot guiat, per correu. L’SDK de client continua gratuït.",
       "enterprise": "Enterprise: inici de sessió únic, DPA i instal·lació als teus servidors, sota demanda."
     },
     "see": "Veure el pla"
@@ -1526,7 +1526,7 @@ const ca: PricingCopy = {
     "h2": "Pagament puntual, integració o Enterprise",
     "report": "Un model revisat al teu navegador. L’informe i un enllaç verificable es desen {n} mesos; l’IFC original no es desa mai. Sense subscripció.",
     "reportPrice": "{p} per model · 5 per {q}",
-    "api": "Validació IFC i IDS per API per a plataformes, CDE i automatitzacions, amb límit de despesa. Pilot guiat, amb una trucada. L’SDK de client continua gratuït.",
+    "api": "Validació IFC i IDS per API per a plataformes, CDE i automatitzacions, amb límit de despesa. Pilot guiat, per correu. L’SDK de client continua gratuït.",
     "apiPrice": "{p} / mes, {n} comprovacions incloses i després {c} per comprovació",
     "ent": "Inici de sessió únic, acord de tractament de dades, SLA i instal·lació als teus servidors sense accés a internet. Sota demanda.",
     "entPrice": "Des de {p} / any",
@@ -1545,7 +1545,7 @@ const ca: PricingCopy = {
       },
       {
         "q": "Puc pagar avui?",
-        "a": "Encara no. L’informe puntual i Pro surten a la venda el gener de 2027; Projecte, Organització i API comencen com a pilots guiats, amb una trucada. Deixa el teu correu i t’escrivim un cop, quan s’obri el teu pla. El que està marcat com aviat encara no està disponible."
+        "a": "Encara no. L’informe puntual i Pro surten a la venda el gener de 2027; Projecte, Organització i API comencen com a pilots guiats, per correu. Deixa el teu correu i t’escrivim un cop, quan s’obri el teu pla. El que està marcat com aviat encara no està disponible."
       },
       {
         "q": "Què es desa als plans de pagament?",
@@ -1624,9 +1624,9 @@ const zh: PricingCopy = {
       "free": "免费版就够用：查看器、Health Score、IDS 和 BCF。除非您选择上传，否则文件不会上传。",
       "report": "单次报告：在您的浏览器中检查一个模型，附带一个客户可以打开并验证的链接。",
       "pro": "Pro：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或 HTML 报告。最大 {convMax} MB 的大文件由我们为您打开{soon| · 即将推出}。",
-      "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，先通一次电话。",
-      "organization": "组织：为 25 人团队提供同样的交付控制，配公司模板。有人陪同的试点，先通一次电话。",
-      "api": "API：同样的 IFC 与 IDS 检查，从您的平台调用，按次计费。有人陪同的试点，先通一次电话。客户端 SDK 依然免费。",
+      "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，通过邮件沟通。",
+      "organization": "组织：为 25 人团队提供同样的交付控制，配公司模板。有人陪同的试点，通过邮件沟通。",
+      "api": "API：同样的 IFC 与 IDS 检查，从您的平台调用，按次计费。有人陪同的试点，通过邮件沟通。客户端 SDK 依然免费。",
       "enterprise": "Enterprise：单点登录、DPA 和本地部署，按需提供。"
     },
     "see": "查看方案"
@@ -1745,7 +1745,7 @@ const zh: PricingCopy = {
     "h2": "单次付费、二次开发或企业版",
     "report": "在您的浏览器中检查一个模型。报告和可验证链接保留 {n} 个月；原始 IFC 从不保存。无需订阅。",
     "reportPrice": "每个模型 {p} · 5 个 {q}",
-    "api": "面向平台、CDE 与自动化流程的 IFC 和 IDS API 校验，可设消费上限。有人陪同的试点，先通一次电话。客户端 SDK 依然免费。",
+    "api": "面向平台、CDE 与自动化流程的 IFC 和 IDS API 校验，可设消费上限。有人陪同的试点，通过邮件沟通。客户端 SDK 依然免费。",
     "apiPrice": "{p} / 月，含 {n} 次检查，超出后每次 {c}",
     "ent": "单点登录、数据处理协议、SLA，以及无需联网的本地部署选项。按需提供。",
     "entPrice": "{p} / 年起",
@@ -1764,7 +1764,7 @@ const zh: PricingCopy = {
       },
       {
         "q": "现在可以付费吗？",
-        "a": "还不能。单次报告和 Pro 于 2027 年 1 月开售；项目、组织和 API 以有人陪同的试点开始，先通一次电话。留下邮箱，您的方案开放时我们只发一封邮件。标为即将推出的功能尚不可用。"
+        "a": "还不能。单次报告和 Pro 于 2027 年 1 月开售；项目、组织和 API 以有人陪同的试点开始，通过邮件沟通。留下邮箱，您的方案开放时我们只发一封邮件。标为即将推出的功能尚不可用。"
       },
       {
         "q": "付费方案会保存什么？",
@@ -1843,9 +1843,9 @@ const ja: PricingCopy = {
       "free": "無料で十分です：ビューア、Health Score、IDS、BCF。ご自身で選ばない限り、ファイルはアップロードされません。",
       "report": "単発レポート：ブラウザで 1 つのモデルをチェックし、顧客が開いて検証できるリンクを付けます。",
       "pro": "Pro：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・HTML レポートに書き出せます。{convMax} MB までの重いファイルの代行オープン{soon| · 近日公開}。",
-      "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。通話付きのガイド付きパイロット。",
-      "organization": "組織：25 人のチームで同じ納品管理を、会社テンプレートとともに。通話付きのガイド付きパイロット。",
-      "api": "API：同じ IFC・IDS チェックをあなたのプラットフォームから呼び出し、チェックごとに課金。通話付きのガイド付きパイロット。クライアント SDK は無料のままです。",
+      "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。メールでのガイド付きパイロット。",
+      "organization": "組織：25 人のチームで同じ納品管理を、会社テンプレートとともに。メールでのガイド付きパイロット。",
+      "api": "API：同じ IFC・IDS チェックをあなたのプラットフォームから呼び出し、チェックごとに課金。メールでのガイド付きパイロット。クライアント SDK は無料のままです。",
       "enterprise": "Enterprise：シングルサインオン、DPA、オンプレミス。ご要望に応じて提供します。"
     },
     "see": "プランを見る"
@@ -1964,7 +1964,7 @@ const ja: PricingCopy = {
     "h2": "単発払い、開発、または Enterprise",
     "report": "ブラウザで 1 つのモデルをチェック。レポートと検証可能なリンクは {n} か月保管し、元の IFC は保存しません。サブスクリプション不要。",
     "reportPrice": "1 モデル {p} · 5 モデル {q}",
-    "api": "プラットフォーム、CDE、自動化向けの API による IFC・IDS 検証。支出上限付き。通話付きのガイド付きパイロット。クライアント側 SDK は無料のままです。",
+    "api": "プラットフォーム、CDE、自動化向けの API による IFC・IDS 検証。支出上限付き。メールでのガイド付きパイロット。クライアント側 SDK は無料のままです。",
     "apiPrice": "{p} / 月、{n} 回の検査を含み、超過分は 1 回 {c}",
     "ent": "シングルサインオン、データ処理契約、SLA、インターネット接続なしのオンプレミス。ご要望に応じて提供します。",
     "entPrice": "{p} / 年から",
@@ -1983,7 +1983,7 @@ const ja: PricingCopy = {
       },
       {
         "q": "今すぐ支払えますか？",
-        "a": "まだです。単発レポートと Pro は 2027 年 1 月に販売開始、プロジェクト、組織、API は通話付きのガイド付きパイロットから始めます。メールを残していただければ、プランの開始時に一度だけご連絡します。近日公開と記した機能はまだ使えません。"
+        "a": "まだです。単発レポートと Pro は 2027 年 1 月に販売開始、プロジェクト、組織、API はメールでのガイド付きパイロットから始めます。メールを残していただければ、プランの開始時に一度だけご連絡します。近日公開と記した機能はまだ使えません。"
       },
       {
         "q": "有料プランでは何が保管されますか？",
@@ -2062,9 +2062,9 @@ const th: PricingCopy = {
       "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง",
       "report": "รายงานครั้งเดียว: ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ พร้อมลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
       "pro": "Pro: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงาน HTML ไฟล์ใหญ่สูงสุด {convMax} MB ที่เราเปิดให้{soon| · เร็ว ๆ นี้}",
-      "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
-      "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันสำหรับทีม 25 คน พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
-      "api": "API: การตรวจ IFC และ IDS แบบเดียวกัน เรียกจากแพลตฟอร์มของคุณ คิดราคาต่อครั้ง โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย SDK ฝั่งไคลเอนต์ยังฟรี",
+      "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล ทางอีเมล",
+      "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันสำหรับทีม 25 คน พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล ทางอีเมล",
+      "api": "API: การตรวจ IFC และ IDS แบบเดียวกัน เรียกจากแพลตฟอร์มของคุณ คิดราคาต่อครั้ง โครงการนำร่องที่มีคนดูแล ทางอีเมล SDK ฝั่งไคลเอนต์ยังฟรี",
       "enterprise": "Enterprise: การลงชื่อเข้าใช้ครั้งเดียว, DPA และติดตั้งในองค์กร ตามคำขอ"
     },
     "see": "ดูแผน"
@@ -2183,7 +2183,7 @@ const th: PricingCopy = {
     "h2": "จ่ายครั้งเดียว พัฒนาต่อยอด หรือ Enterprise",
     "report": "ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ รายงานและลิงก์ที่ตรวจสอบได้เก็บไว้ {n} เดือน ไม่เคยเก็บ IFC ต้นฉบับ ไม่ต้องสมัครสมาชิก",
     "reportPrice": "{p} ต่อโมเดล · 5 โมเดล {q}",
-    "api": "ตรวจสอบ IFC และ IDS ผ่าน API สำหรับแพลตฟอร์ม CDE และระบบอัตโนมัติ มีเพดานค่าใช้จ่าย โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย SDK ฝั่งไคลเอนต์ยังฟรี",
+    "api": "ตรวจสอบ IFC และ IDS ผ่าน API สำหรับแพลตฟอร์ม CDE และระบบอัตโนมัติ มีเพดานค่าใช้จ่าย โครงการนำร่องที่มีคนดูแล ทางอีเมล SDK ฝั่งไคลเอนต์ยังฟรี",
     "apiPrice": "{p} / เดือน รวมการตรวจ {n} ครั้ง จากนั้น {c} ต่อครั้ง",
     "ent": "การลงชื่อเข้าใช้ครั้งเดียว ข้อตกลงการประมวลผลข้อมูล SLA และตัวเลือกติดตั้งในองค์กรโดยไม่ต้องเชื่อมต่ออินเทอร์เน็ต ตามคำขอ",
     "entPrice": "เริ่มต้น {p} / ปี",
@@ -2202,7 +2202,7 @@ const th: PricingCopy = {
       },
       {
         "q": "ชำระเงินวันนี้ได้ไหม?",
-        "a": "ยังไม่ได้ รายงานครั้งเดียวและ Pro เริ่มขายมกราคม 2027 ส่วนโครงการ องค์กร และ API เริ่มแบบโครงการนำร่องที่มีคนดูแล พร้อมโทรคุย ฝากอีเมลไว้ แล้วเราจะเขียนถึงคุณครั้งเดียวเมื่อแผนเปิด ฟีเจอร์ที่ระบุว่าเร็ว ๆ นี้ยังใช้ไม่ได้"
+        "a": "ยังไม่ได้ รายงานครั้งเดียวและ Pro เริ่มขายมกราคม 2027 ส่วนโครงการ องค์กร และ API เริ่มแบบโครงการนำร่องที่มีคนดูแล ทางอีเมล ฝากอีเมลไว้ แล้วเราจะเขียนถึงคุณครั้งเดียวเมื่อแผนเปิด ฟีเจอร์ที่ระบุว่าเร็ว ๆ นี้ยังใช้ไม่ได้"
       },
       {
         "q": "แผนแบบชำระเงินเก็บอะไรไว้บ้าง?",

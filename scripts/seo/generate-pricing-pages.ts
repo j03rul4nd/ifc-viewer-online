@@ -142,9 +142,9 @@ function price(lang: PricingLang, plan: CardPlan): string {
 // ── Buying online (T-492) ────────────────────────────────────────────────────
 // Off by default: the pages say "tell me when it opens" (billing opens 2027-01).
 // With the switch on (buy-online.ts), Pro goes straight to payment (go=1, no
-// account needed) and the report to the app's /billing/buy page. Project is sold
-// with a call, on or off: never the email form nor checkout. The API is a guided
-// pilot, on or off, so it keeps asking for an email.
+// account needed) and the report to the app's /billing/buy page. Project asks
+// for an email, on or off: never a call nor checkout. The API is a guided pilot,
+// on or off, so it does the same.
 const BUYABLE = new Set(['report', 'pro'])
 export const BUY_COPY: Record<PricingLang, string> = {
   en: 'Buy {name}', es: 'Comprar {name}', de: '{name} kaufen', fr: 'Acheter {name}', pt: 'Comprar {name}',
@@ -161,9 +161,9 @@ export function buyHref(plan: string, lang: PricingLang): string {
   return esc(plan === 'pro' ? proGoUrl('month', lang) : billingBuyUrl(parseBuyParams(`plan=${plan}`), { lang }))
 }
 
-/** Project's button: a call. */
-export const callLink = (lang: PricingLang, cls = 'btn btn-quiet'): string =>
-  `<a class="${cls}" href="${CALL_PATH}" data-cta="call_project">${esc(sharedCopy(lang).talk)}</a>`
+/** Writing to us about Project: our contact page, in the reader's language and with no account. */
+export const writeLink = (lang: PricingLang, cls = 'btn btn-quiet'): string =>
+  `<a class="${cls}" href="${CALL_PATH}?lang=${lang}" data-cta="write_project" rel="nofollow">${esc(sharedCopy(lang).talk)}</a>`
 
 function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'btn btn-main'): string {
   if (BUY_ONLINE && BUYABLE.has(plan)) {
@@ -180,7 +180,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
-    : plan === 'project' ? callLink(lang) : notifyLink(lang, plan, p.notifyCta, 'btn btn-quiet')
+    : notifyLink(lang, plan, p.notifyCta, 'btn btn-quiet')
   return `
         <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
           ${badge}
@@ -307,8 +307,8 @@ function split(lang: PricingLang): string {
 function notify(lang: PricingLang): string {
   const c = COPY[lang], p = PAGE_COPY[lang]
   // On sale, only what starts with a conversation still asks for an email.
-  const asked = NOTIFY_PLANS.filter((pl) => !BUY_ONLINE || pl === 'organization' || pl === 'api' || pl === 'enterprise')
-  const chips = asked.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === (BUY_ONLINE ? 'organization' : 'pro') ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
+  const asked = NOTIFY_PLANS.filter((pl) => !BUY_ONLINE || pl === 'project' || pl === 'organization' || pl === 'api' || pl === 'enterprise')
+  const chips = asked.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === (BUY_ONLINE ? 'project' : 'pro') ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
   return `
     <section class="sec wrap" id="notify" aria-labelledby="notify-h">
       <form class="wl notify" novalidate>

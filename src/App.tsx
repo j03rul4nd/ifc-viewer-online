@@ -109,7 +109,7 @@ const LazyAuthPage = React.lazy(() => import('./components/account/AuthPage'))
 const LazyFeatureRequestModal = React.lazy(() => import('./components/account/FeatureRequestModal'))
 const SmartSearch = React.lazy(() => import('./components/search/SmartSearch'))
 const LazyFeedbackAdminView = React.lazy(() => import('./components/dashboard/FeedbackAdminView'))
-const LazyCallBookingView = React.lazy(() => import('./components/account/CallBookingView'))
+const LazyContactView = React.lazy(() => import('./components/account/ContactView'))
 const LazyRequestUpdates = React.lazy(() => import('./components/account/RequestUpdates'))
 // /ebook — the lead-magnet landing. Lazy so the handbook page (and its cover
 // image markup) never costs the landing or the viewer a byte.
@@ -5974,11 +5974,7 @@ export default function App() {
             data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
-              <LazyCallBookingView
-                onBack={handleNavigateToLanding}
-                onSignIn={() => { window.location.href = '/sign-in?redirect_url=' + encodeURIComponent(window.location.pathname + window.location.search) }}
-                theme={landingTheme}
-              />
+              <LazyContactView onBack={handleNavigateToLanding} theme={landingTheme} />
             </React.Suspense>
           </motion.div>
         )}

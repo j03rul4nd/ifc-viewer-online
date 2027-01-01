@@ -208,7 +208,7 @@ const en: DetailCopy = {
         { q: 'Do subcontractors need an account?', a: 'No. They open your requirements link and check the file in their browser. They never pay and do not count as seats.' },
         { q: 'Can I use my own IDS?', a: 'Yes. Import any IDS 1.0 file or write the requirements in the editor; the free viewer already checks IDS in your browser.' },
         { q: 'Is there a launch offer?', a: 'Founding customers get {d}% off the first year on yearly billing, for Pro and Project. {f} places; the offer closes on {date}.' },
-        { q: 'When can I start?', a: 'Book a call to set up the first project with your team.' },
+        { q: 'When can I start?', a: 'Write to us and we set up the first project with your team, by email.' },
       ],
     },
   },

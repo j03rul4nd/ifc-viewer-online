@@ -150,7 +150,7 @@ const ca: LangPack = {
       steps: [
         { lead: 'Treu el teu punt de partida.', text: 'Obre un model, deixa que el validador acabi i apunta el Health Score.', link: { label: 'Validar un model', path: '/' } },
         { lead: 'Escriu les teves regles un cop.', text: 'Un paquet (IDS, puntuació mínima, nom de fitxer) per a la propera entrega.', link: { label: 'Definir el paquet', path: '/delivery' } },
-        { lead: 'O ho mirem junts.', text: 'El teu model real, la meva pantalla.', link: { label: 'Reservar una trucada', path: '/call' } },
+        { lead: 'O explica’ns-ho per correu.', text: 'Què lliures i què et frena. Escriu en el teu idioma.', link: { label: 'Escriu-nos', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC obert al visor amb el seu Health Score', caption: 'La primera puntuació no és bona ni dolenta. És la línia des d’on millores.' },
       close: [

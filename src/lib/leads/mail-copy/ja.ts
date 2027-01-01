@@ -150,7 +150,7 @@ const ja: LangPack = {
       steps: [
         { lead: '基準値を取る。', text: 'モデルを開き、検証が終わるのを待って、Health Score をメモします。', link: { label: 'モデルを検証', path: '/' } },
         { lead: 'ルールを一度だけ書く。', text: '次の納品のためのパッケージ（IDS、最低スコア、ファイル名）。', link: { label: 'パッケージを設定', path: '/delivery' } },
-        { lead: 'あるいは一緒に見る。', text: 'あなたの実際のモデルを、私の画面で。', link: { label: '通話を予約', path: '/call' } },
+        { lead: 'あるいはメールでお聞かせください。', text: '何を納品し、何に困っているか。あなたの言語でどうぞ。', link: { label: 'メールで問い合わせる', path: '/call' } },
       ],
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'ビューアで開いた IFC と Health Score', caption: '最初のスコアに良いも悪いもありません。そこから良くしていく基準線です。' },
       close: [

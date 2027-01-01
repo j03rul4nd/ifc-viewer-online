@@ -544,7 +544,7 @@
     "error": "Échec de l'enregistrement. Réessayez.",
     "dismiss": "Fermer",
     "price": "Inclus dans Project : {{price}} par mois pour votre entreprise, tous ses projets compris.",
-    "call": "Réserver un appel"
+    "call": "Nous écrire"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} depuis la dernière analyse",

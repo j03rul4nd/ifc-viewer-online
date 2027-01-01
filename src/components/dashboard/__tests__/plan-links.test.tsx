@@ -32,30 +32,30 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 const dash = () => act(async () => root.render(<DashboardView onNavigateHome={() => {}} onOpenViewer={() => {}} onNavigate={onNavigate} />))
 const click = (id: string) => act(async () => { host.querySelector<HTMLElement>(`[data-testid="${id}"]`)!.click() })
 
-it('no call label promises a length: the booking page sets it', () => {
-  const all = import.meta.glob('../../../locales/*/pro.json', { eager: true, import: 'default' }) as Record<string, { welcomeNew: { call: string }; requests: { call: string; callBook: string }; dash: { plan: { call: string } } }>
+it('nothing offers a call any more, in any language', () => {
+  const all = import.meta.glob('../../../locales/*/pro.json', { eager: true, import: 'default' }) as Record<string, { welcomeNew: { call: string }; dash: { plan: { call: string } } }>
   expect(Object.keys(all)).toHaveLength(10)
   for (const [f, d] of Object.entries(all)) {
-    for (const label of [d.welcomeNew.call, d.requests.call, d.requests.callBook, d.dash.plan.call]) expect(label, f).not.toMatch(/\d/)
+    for (const label of [d.welcomeNew.call, d.dash.plan.call]) expect(label, f).not.toMatch(/\b(call|llamada|Gespräch|appel|chamada|chiamata|trucada)\b|通话|通話|โทร/i)
   }
 })
 
 describe('dashboard', () => {
-  it('billing off: no way to buy, and Project is a call', async () => {
+  it('billing off: no way to buy, and Project is a mail', async () => {
     await dash()
     expect(host.querySelector('[data-testid="dash-buy-pro"]')).toBeNull()
     await click('dash-project-call')
     expect(onNavigate.mock.calls).toEqual([['/call']])
   })
 
-  it('billing on: Pro opens payment, monthly or yearly; Project is still a call', async () => {
+  it('billing on: Pro opens payment, monthly or yearly; Project is still a mail', async () => {
     vi.stubEnv('VITE_BILLING_ENABLED', 'true')
     await dash()
     await click('dash-buy-pro'); await click('dash-buy-pro-year'); await click('dash-project-call')
     expect(onNavigate.mock.calls.flat()).toEqual(['/billing/buy?plan=pro&interval=month&go=1', '/billing/buy?plan=pro&interval=year&go=1', '/call'])
   })
 
-  it('on Pro, the way to Project is a call', async () => {
+  it('on Pro, the way to Project is a mail', async () => {
     useCloudAccountStore.setState({ planCache: { plan: 'pro', planStatus: 'active' } })
     await dash()
     await click('dash-team-call')
