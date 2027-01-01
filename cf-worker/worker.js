@@ -253,7 +253,7 @@ async function handleUnsubscribe(url, env) {
   const email = String(url.searchParams.get('e') ?? '').trim().toLowerCase()
   const token = String(url.searchParams.get('t') ?? '')
   const appUrl = env.APP_URL || DEFAULT_APP_URL
-  const page = (title, desc, status) => new Response(renderMessageHtml(appUrl, title, desc), {
+  const page = (title, desc, status) => new Response(renderMessageHtml(appUrl, title, desc, 'en'), {
     status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
   })
   if (!(await verifyUnsubscribe(env.LEAD_UNSUB_SECRET, email, token))) {

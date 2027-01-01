@@ -51,17 +51,17 @@ const en: LangPack = {
       image: { file: 'clash-groups-by-storey.jpg', alt: 'Clash results grouped by storey', caption: 'Clashes grouped by storey on a hotel model. This is the view I start from.' },
       close: [
         'The free run shows 20 clashes in full and the real total for the rest, so you know the size of the problem before you see all of it. Nothing is uploaded.',
-        'The full list, saved runs and BCF export are Pro. Pro is in early access and not on sale. I will write once when it opens.',
+        'The full list, saved runs and BCF export are Pro. Pro is on sale now: {{price.pro.monthly}} a month.',
       ],
       ps: 'P.S. What are you federating, and which tools do the models come from? Revit and Tekla behave very differently here.',
     },
     streaming: {
       subject: 'Your model was too heavy. My fault.',
-      pre: 'Three things that open it today, and what I am building.',
+      pre: 'Three things that open it today, and one more for the heaviest.',
       open: [
         'Your file did not open, and that is on me, not on you.',
         'A browser tab gets a fixed amount of memory. A 400 MB IFC asks for more than many laptops will give it.',
-        'I am building streaming so that stops mattering. It is not ready, so here is what gets most heavy models open today.',
+        'There is another way for those: we convert the file and it reaches you in pieces. First, here is what gets most heavy models open today.',
       ],
       stepsTitle: 'Three settings, two minutes:',
       steps: [
@@ -72,7 +72,7 @@ const en: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validating an IFC in the browser without uploading it', caption: 'Everything runs on your machine. That is the reason, and the limit.' },
       close: [
         'Most failed loads we see are files over 300 MB. For those, close other tabs and use a desktop browser.',
-        'Streaming converts the model once and sends it in pieces, so a file of several hundred MB opens on a normal laptop. It is in early access and not on sale. I will write once when it opens.',
+        'Streaming converts the model once and sends it in pieces. You can try it free with an account, with files up to 150 MB; with Pro, up to 600 MB. For this the file does get uploaded.',
       ],
       ps: 'P.S. How big is the file, and which tool exports it? If you tell me, I will test that case first.',
     },
@@ -93,7 +93,7 @@ const en: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score with an issue highlighted on the model', caption: 'Click an issue and it lights up on the model. Real capture.' },
       close: [
         'The score comes from 45 rules that run in your browser. The check does not upload the file.',
-        'The paid report adds a signed document for the client, checks against your own requirement set and a history per delivery. It is in early access and not on sale. I will write once when it opens.',
+        'The paid report applies the automatic fixes and gives your client a link to check the results for 12 months. It costs {{price.report.single}} per model, with no subscription.',
       ],
       ps: 'P.S. Who are you checking models for: a client, a BEP, your own QA? It changes which rules matter.',
     },
@@ -121,19 +121,19 @@ const en: LangPack = {
       subject: 'Before you pay me anything',
       pre: 'What already works free, and what Pro adds.',
       open: [
-        'You asked about Pro. Payments are not open yet, and honestly I prefer it that way for now.',
+        'You asked about Pro. You can buy it now, but there is no hurry.',
         'I would rather you use the free part until it annoys you that something is missing. Then Pro makes sense.',
       ],
       stepsTitle: 'What you can do today, free:',
       steps: [
         { lead: 'Open and federate.', text: 'Measure, section and load several models at once.', link: { label: 'Open the viewer', path: '/' } },
         { lead: 'Check it.', text: 'Health Score and your own IDS rules.' },
-        { lead: 'Hand it over.', text: 'Export the delivery report, or the issues as BCF for your coordination tool.' },
+        { lead: 'Hand it over.', text: 'Export the delivery report, or the issues as BCF for your coordination tool.', link: { label: 'See the plans', path: '@pricing' } },
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Coordination report exported from the viewer', caption: 'A coordination report, exported in one click.' },
       close: [
         'All of it runs in your browser. Your files are not uploaded unless you choose to.',
-        'Pro is in early access and not on sale. I will write once when it opens[[founder:, with the founder terms]].',
+        'Pro is {{price.pro.monthly}} a month, or {{price.pro.perMonthYearly}} a month billed yearly. Cancel whenever you like.[[founder: {{founder}}]]',
       ],
       ps: 'P.S. What would make you pay for this tomorrow? One sentence is enough.',
     },
@@ -155,7 +155,7 @@ const en: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'An IFC open in the viewer with its Health Score', caption: 'Your first score is not good or bad. It is the line you improve from.' },
       close: [
         'Everything above runs in your browser. Your files are not uploaded unless you choose to.',
-        'Payments for Pro are not open yet. I will write once when they are[[founder:, with the founder terms]]. Nothing else until then.',
+        'Pro is on sale now for {{price.pro.monthly}} a month. If you do not need it, what is free stays free.',
       ],
       ps: 'P.S. What do you check models for? Reply with one line and I will tell you what I would set up first.',
     },
@@ -239,7 +239,7 @@ const en: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validating an IFC in the browser without uploading it', caption: 'Everything runs on your machine. That is the reason, and the limit.' },
       close: [
         'Most failed loads we see are files over 300 MB. For those, close other tabs, use a desktop browser, or export the model split by discipline or storey.',
-        'I am building a way to open files of several hundred MB on a normal laptop. It is not ready, and I will not sell it before it is.',
+        'For files that still do not open, we can convert them and send them to you in pieces. You can try it free with an account, up to 150 MB. For this the file does get uploaded.',
       ],
       ps: 'P.S. How big was the file, and which tool exported it? I test the real cases first.',
     },

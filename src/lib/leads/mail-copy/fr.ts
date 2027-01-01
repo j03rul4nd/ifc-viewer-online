@@ -51,17 +51,17 @@ const fr: LangPack = {
       image: { file: 'clash-groups-by-storey.jpg', alt: 'Collisions groupées par étage', caption: 'Collisions groupées par étage sur une maquette d’hôtel. C’est la vue d’où je pars.' },
       close: [
         'La version gratuite montre 20 collisions en détail et le total réel du reste : vous connaissez la taille du problème avant de tout voir. Rien n’est envoyé.',
-        'La liste complète, les analyses enregistrées et l’export BCF sont dans Pro. Pro est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
+        'La liste complète, les analyses enregistrées et l’export BCF sont dans Pro. Pro est maintenant en vente : {{price.pro.monthly}} par mois.',
       ],
       ps: 'P.-S. Qu’est-ce que vous fédérez, et de quels logiciels viennent les maquettes ? Revit et Tekla se comportent très différemment ici.',
     },
     streaming: {
       subject: 'Votre maquette était trop lourde. Ma faute.',
-      pre: 'Trois choses qui l’ouvrent aujourd’hui, et ce que je construis.',
+      pre: 'Trois choses qui l’ouvrent aujourd’hui, et une autre pour les plus lourds.',
       open: [
         'Votre fichier ne s’est pas ouvert, et c’est ma faute, pas la vôtre.',
         'Un onglet de navigateur a une mémoire limitée. Un IFC de 400 Mo en demande plus que beaucoup de portables ne donnent.',
-        'Je construis le streaming pour que ça n’ait plus d’importance. Ce n’est pas prêt, alors voici ce qui ouvre aujourd’hui la plupart des maquettes lourdes.',
+        'Pour ces fichiers, il y a une autre voie : nous convertissons le fichier et il vous arrive par morceaux. Avant cela, voici ce qui ouvre aujourd’hui la plupart des maquettes lourdes.',
       ],
       stepsTitle: 'Trois réglages, deux minutes :',
       steps: [
@@ -72,7 +72,7 @@ const fr: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Valider un IFC dans le navigateur sans l’envoyer', caption: 'Tout tourne sur votre machine. C’est la raison, et la limite.' },
       close: [
         'La plupart des chargements ratés que nous voyons sont des fichiers de plus de 300 Mo. Pour ceux-là, fermez les autres onglets et utilisez un navigateur de bureau.',
-        'Le streaming convertit la maquette une fois et l’envoie par morceaux : un fichier de plusieurs centaines de Mo s’ouvre sur un portable normal. C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
+        'Le streaming convertit la maquette une fois et l’envoie par morceaux. Vous pouvez l’essayer gratuitement avec un compte, pour des fichiers jusqu’à 150 Mo ; avec Pro, jusqu’à 600 Mo. Dans ce cas, le fichier est bien envoyé.',
       ],
       ps: 'P.-S. Quelle taille fait le fichier, et quel logiciel l’exporte ? Dites-le-moi et je teste ce cas en premier.',
     },
@@ -93,7 +93,7 @@ const fr: LangPack = {
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score avec un problème mis en évidence sur la maquette', caption: 'Cliquez sur un problème, il s’allume sur la maquette. Capture réelle.' },
       close: [
         'Le score vient de 45 règles qui tournent dans votre navigateur. La vérification n’envoie pas le fichier.',
-        'Le rapport payant ajoute un document signé pour le client, la vérification contre vos propres exigences et un historique par livraison. C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
+        'Le rapport payant applique les corrections automatiques et donne à votre client un lien pour consulter les résultats pendant 12 mois. Il coûte {{price.report.single}} par maquette, sans abonnement.',
       ],
       ps: 'P.-S. Pour qui vérifiez-vous des maquettes : un client, une convention BIM, votre propre contrôle qualité ? Ça change les règles qui comptent.',
     },
@@ -121,19 +121,19 @@ const fr: LangPack = {
       subject: 'Avant de me payer quoi que ce soit',
       pre: 'Ce qui marche déjà gratuitement, et ce que Pro ajoute.',
       open: [
-        'Vous avez demandé Pro. Les paiements ne sont pas encore ouverts et, honnêtement, je préfère ça pour l’instant.',
+        'Vous avez demandé Pro. Vous pouvez l’acheter dès maintenant, mais rien ne presse.',
         'J’aime mieux que vous utilisiez la partie gratuite jusqu’à ce qu’un manque vous agace. Là, Pro a du sens.',
       ],
       stepsTitle: 'Ce que vous pouvez faire aujourd’hui, gratuitement :',
       steps: [
         { lead: 'Ouvrez et fédérez.', text: 'Mesurez, coupez et chargez plusieurs maquettes à la fois.', link: { label: 'Ouvrir la visionneuse', path: '/' } },
         { lead: 'Vérifiez.', text: 'Health Score et vos propres règles IDS.' },
-        { lead: 'Transmettez.', text: 'Exportez le rapport de livraison, ou les problèmes en BCF pour votre outil de coordination.' },
+        { lead: 'Transmettez.', text: 'Exportez le rapport de livraison, ou les problèmes en BCF pour votre outil de coordination.', link: { label: 'Voir les offres', path: '@pricing' } },
       ],
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Rapport de coordination exporté depuis la visionneuse', caption: 'Un rapport de coordination, exporté en un clic.' },
       close: [
         'Tout tourne dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
-        'Pro est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture[[founder:, avec les conditions fondateur]].',
+        'Pro coûte {{price.pro.monthly}} par mois, ou {{price.pro.perMonthYearly}} par mois en annuel. Vous résiliez quand vous voulez.[[founder: {{founder}}]]',
       ],
       ps: 'P.-S. Qu’est-ce qui vous ferait payer pour ça demain ? Une phrase suffit.',
     },
@@ -155,7 +155,7 @@ const fr: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC ouvert dans la visionneuse avec son Health Score', caption: 'Votre premier score n’est ni bon ni mauvais. C’est la ligne d’où vous progressez.' },
       close: [
         'Tout cela tourne dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.',
-        'Les paiements de Pro ne sont pas encore ouverts. Je vous écrirai une fois à l’ouverture[[founder:, avec les conditions fondateur]]. Rien d’autre d’ici là.',
+        'Pro est maintenant en vente à {{price.pro.monthly}} par mois. Si vous n’en avez pas besoin, ce qui est gratuit le reste.',
       ],
       ps: 'P.-S. Pourquoi vérifiez-vous des maquettes ? Répondez en une ligne et je vous dis ce que je configurerais en premier.',
     },
@@ -239,7 +239,7 @@ const fr: LangPack = {
       image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Valider un IFC dans le navigateur sans l’envoyer', caption: 'Tout tourne sur votre machine. C’est la raison, et la limite.' },
       close: [
         'La plupart des chargements ratés que nous voyons sont des fichiers de plus de 300 Mo. Pour ceux-là, fermez les autres onglets, utilisez un navigateur de bureau ou exportez la maquette découpée par discipline ou par étage.',
-        'Je construis un moyen d’ouvrir des fichiers de plusieurs centaines de Mo sur un portable normal. Ce n’est pas prêt, et je ne le vendrai pas avant.',
+        'Si un fichier ne s’ouvre toujours pas, nous pouvons le convertir et vous l’envoyer par morceaux. Essai gratuit avec un compte, jusqu’à 150 Mo. Dans ce cas, le fichier est bien envoyé.',
       ],
       ps: 'P.-S. Quelle taille faisait le fichier, et quel logiciel l’a exporté ? Je teste d’abord les vrais cas.',
     },
