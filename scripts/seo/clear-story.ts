@@ -1,19 +1,22 @@
 // ─── One problem, from the first look to the client ──────────────────────────
-// What the paid workspace does, for somebody who has never heard of IFC: five
-// real captures (public/screens/clear, scripts/seo/clear-captures/capture.mjs),
+// What the paid workspace does, for somebody who has never heard of IFC: real captures (public/screens/clear, scripts/seo/clear-captures/capture.mjs),
 // one idea each, and two plain sentences. Used by the plan and sector pages.
 
 import { localizedSrc } from '../../src/lib/blog-image-lang'
-import { jpgSize } from './jpg-size'
+import { jpgSize, webpSize } from './jpg-size'
+import { MORE_STEPS, MORE_STORY, type MoreStep } from './clear-story-more'
 
 export type StoryLang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 export const STORY_STEPS = ['problems', 'clash', 'moved', 'work', 'client'] as const
-export type StoryStep = (typeof STORY_STEPS)[number]
+export const ALL_STEPS = [...STORY_STEPS, ...MORE_STEPS] as const
+export type StoryStep = (typeof ALL_STEPS)[number]
 /** What it is called, what it does for you, and what is seen in the picture. */
-interface Step { h: string; p: string; alt: string }
-interface Story { h: string; note: string; steps: Record<StoryStep, Step> }
+export interface Step { h: string; p: string; alt: string }
+/** `h`: one problem followed to the end. `look`: pictures that are not one story. */
+interface Story { h: string; note: string; look: string; steps: Record<StoryStep, Step> }
+type First = Omit<Story, 'look' | 'steps'> & { steps: Record<Exclude<StoryStep, MoreStep>, Step> }
 
-export const CLEAR_STORY: Record<StoryLang, Story> = {
+const FIRST: Record<StoryLang, First> = {
   en: { h: 'One problem, from start to finish', note: 'Real screens with a sample building. They are from the new version, which is coming soon.', steps: {
     problems: { h: 'You see what is wrong, and where', p: 'Open the model and the building shows its problems with numbers. Next to it, each one is explained in plain words.', alt: 'The sample building with numbers on its problems, and the list that explains them: a duct through a column, a beam in front of a window' },
     clash: { h: 'You find it before the site does', p: 'A duct goes through a column. You see it up close, you know by how much, and you decide: somebody fixes it, or it is fine as it is.', alt: 'A yellow duct going through a blue column, circled, with how far they overlap and the button to assign it' },
@@ -86,17 +89,24 @@ export const CLEAR_STORY: Record<StoryLang, Story> = {
   } },
 }
 
+export const CLEAR_STORY = Object.fromEntries((Object.keys(FIRST) as StoryLang[]).map((l) => [l, { ...FIRST[l], look: MORE_STORY[l].look, steps: { ...FIRST[l].steps, ...MORE_STORY[l].steps } }])) as Record<StoryLang, Story>
+
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 export const storySrc = (step: StoryStep, lang: StoryLang): string => localizedSrc(`/screens/clear/${step}.jpg`, true, lang)
+/** The same screen as it is on a phone, where the words of the wide one would be too small. */
+export const phoneSrc = (step: StoryStep, lang: StoryLang): string => storySrc(step, lang).replace(new RegExp(`/${step}(-[a-z]{2})?\\.jpg$`), `/${step}-m$1.webp`)
+/** Asks for the picture at the top before the page is read: the one of the screen it is on. */
+export const storyPreload = (step: StoryStep, lang: StoryLang): string => `<link rel="preload" as="image" type="image/webp" href="${storySrc(step, lang).replace(/\.jpg$/, '.webp')}" media="(min-width: 641px)" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" href="${phoneSrc(step, lang)}" media="(max-width: 640px)" fetchpriority="high" />`
 export function storyPicture(step: StoryStep, lang: StoryLang, eager = false): string {
-  const src = storySrc(step, lang), { w, h } = jpgSize(src)
-  return `<picture><source srcset="${src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${src}" width="${w}" height="${h}" alt="${esc(CLEAR_STORY[lang].steps[step].alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
+  const src = storySrc(step, lang), { w, h } = jpgSize(src), m = phoneSrc(step, lang), ms = webpSize(m)
+  return `<picture><source media="(max-width: 640px)" srcset="${m}" width="${ms.w}" height="${ms.h}" type="image/webp" /><source srcset="${src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${src}" width="${w}" height="${h}" alt="${esc(CLEAR_STORY[lang].steps[step].alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
 }
 /** The section: each step is its words and its picture, side by side, and one above the other on a phone. */
 export function storySection(lang: StoryLang, steps: readonly StoryStep[] = STORY_STEPS): string {
-  const s = CLEAR_STORY[lang]
+  const s = CLEAR_STORY[lang], one = steps.every((x) => (STORY_STEPS as readonly string[]).includes(x))
   return `<section class="cst" aria-labelledby="cst-h">
-      <h2 id="cst-h">${esc(s.h)}</h2>
+      <h2 id="cst-h">${esc(one && steps.length > 1 ? s.h : s.look)}</h2>
       <p class="cst-note">${esc(s.note)}</p>${steps.map((id) => `
       <div class="cst-step cst-${id}">
         <div><h3>${esc(s.steps[id].h)}</h3><p>${esc(s.steps[id].p)}</p></div>
@@ -104,6 +114,5 @@ export function storySection(lang: StoryLang, steps: readonly StoryStep[] = STOR
       </div>`).join('')}
     </section>`
 }
-/** On a phone the picture is the building: what the list beside it says is in the text above.
- * `line` and `dim`: the page's own names for its border and its second text colour. */
-export const storyCss = (line: string, dim: string): string => `.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(${dim});font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(${dim});max-width:44ch}.cst-step figure{margin:0;border:1px solid var(${line});border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}@media (max-width:640px){.cst-problems img,.cst-clash img,.cst-moved img{aspect-ratio:4/3;object-fit:cover;object-position:100% 0}.cst-problems img{object-position:0 50%}.cst-moved img{aspect-ratio:9/8}}`
+/** `line` and `dim`: the page's own names for its border and its second text colour. */
+export const storyCss = (line: string, dim: string): string => `.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(${dim});font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(${dim});max-width:44ch}.cst-step figure{margin:0;border:1px solid var(${line});border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}`

@@ -21,7 +21,7 @@
 
 import { BOT_JS, PAGE_PROPS_JS } from './static-analytics'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
-import { jpgSize } from './jpg-size'
+import { jpgSize, webpSize } from './jpg-size'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,7 +38,8 @@ import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
-import { callouts, demoLang, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_MODEL, SITE, SLUGS, video, VIDEO_DIR, type Shot } from './offer-landings/pages'
+import { storyCss, storySection } from './clear-story'
+import { callouts, demoLang, DELIVERY_LASTMOD, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_MODEL, SITE, SLUGS, video, VIDEO_DIR, type Shot } from './offer-landings/pages'
 import { DETAILS } from './offer-landings/details'
 import type { Lang, Offer, OfferCopy } from './offer-landings/types'
 import { COPY } from './offer-landings/copy'
@@ -68,7 +69,8 @@ export const posterSrc = (o: Offer, l: Lang) => localizedSrc(`${VIDEO_DIR}${o}-p
 export const stepSrc = (o: Offer, i: number, l: Lang, light = false) => localizedSrc(`${VIDEO_DIR}${o}-step-${i + 1}${light ? '-light' : ''}.jpg`, true, demoLang(o, l))
 export function heroShot(o: Offer, l: Lang): Shot {
   const path = localizedSrc(HERO[o].path, true, l), { w, h } = jpgSize(path)
-  return { path, width: w, height: h, webp: [[w, path.replace(/\.jpg$/, '.webp')]] }
+  const phone = HERO[o].phone && localizedSrc(HERO[o].phone.replace(/\.webp$/, '.jpg'), true, l).replace(/\.jpg$/, '.webp')
+  return { path, width: w, height: h, webp: [[w, path.replace(/\.jpg$/, '.webp')]], ...(phone ? { phone } : {}) }
 }
 export const captionsSrc = (o: Offer, l: Lang) => `${VIDEO_DIR}captions/${o}.${l}.vtt`
 
@@ -96,9 +98,10 @@ function rich(t: string, l: Lang, o: Offer): string {
 export const plain = (t: string) => t.replace(LINK, '$1')
 
 function picture(s: Shot, alt: string, cap: string): string {
-  const set = s.webp.map(([w, p]) => `${p} ${w}w`).join(', ')
+  const set = s.webp.map(([w, p]) => `${p} ${w}w`).join(', '), phone = s.phone ? webpSize(s.phone) : null
   return `<figure class="shot">
-          <picture>
+          <picture>${phone ? `
+            <source media="(max-width: 640px)" type="image/webp" srcset="${s.phone}" width="${phone.w}" height="${phone.h}" />` : ''}
             <source type="image/webp" srcset="${set}" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="${s.path}" width="${s.width}" height="${s.height}" alt="${esc(alt)}" fetchpriority="high" />
           </picture>
@@ -463,6 +466,8 @@ function rowsOf(p: OfferCopy, l: Lang): [string, string, string, boolean?][] {
   })
 }
 
+const changed = (o: Offer): string => (o === 'delivery' ? DELIVERY_LASTMOD : LASTMOD)
+
 export function renderRaw(o: Offer, l: Lang): string {
   const p = page(o, l), ui = COPY[l].ui
   const canonical = pageUrl(o, l)
@@ -473,7 +478,7 @@ export function renderRaw(o: Offer, l: Lang): string {
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l, isPartOf: { '@id': `${SITE}/` }, dateModified: LASTMOD },
+      { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l, isPartOf: { '@id': `${SITE}/` }, dateModified: changed(o) },
       { '@type': 'VideoObject', name: p.video.title, description: plain(p.video.cues.join(' ')), thumbnailUrl: `${SITE}${posterSrc(o, l)}`, contentUrl: `${SITE}${videoSrc(o, 'webm', l)}`,
         uploadDate: LASTMOD, duration: `PT${video(o, l).duration}S`, inLanguage: l },
       { '@type': 'FAQPage', mainEntity: faqItems(o, l).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
@@ -508,7 +513,7 @@ export function renderRaw(o: Offer, l: Lang): string {
   <meta name="twitter:description" content="${esc(p.desc)}" />
   <meta name="twitter:image" content="${SITE}${hero.path}" />
 ${[...LANGS.map((x) => `  <link rel="alternate" hreflang="${x}" href="${pageUrl(o, x)}" />`), `  <link rel="alternate" hreflang="x-default" href="${pageUrl(o, 'en')}" />`].join('\n')}
-  <link rel="preload" as="image" type="image/webp" imagesrcset="${heroSet}" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="${heroSet}" imagesizes="(max-width: 1120px) 100vw, 1072px"${hero.phone ? ' media="(min-width: 641px)"' : ''} fetchpriority="high" />${hero.phone ? `\n  <link rel="preload" as="image" type="image/webp" href="${hero.phone}" media="(max-width: 640px)" fetchpriority="high" />` : ''}
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -516,7 +521,7 @@ ${[...LANGS.map((x) => `  <link rel="alternate" hreflang="${x}" href="${pageUrl(
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}${EXPLAINERS(o, l) ? explainerCss() : ''}  </style>
+  <style>${CSS}${o === 'delivery' ? storyCss('--lc-line', '--lc-text-2') : ''}${EXPLAINERS(o, l) ? explainerCss() : ''}  </style>
 </head>
 <body>
   <header>
@@ -542,7 +547,7 @@ ${rowsOf(p, l).slice(0, 2).map((r) => `          <div><dt>${esc(r[0])}</dt><dd c
       </div>
     </section>
 
-${outcomesSection(o, l)}
+${o === 'delivery' ? `    <div class="container">${storySection(l, ['reply', 'answer'])}</div>\n\n` : ''}${outcomesSection(o, l)}
 
 ${sec(p.cost.label, p.cost.h2, p.cost.ps.map((x) => `<p class="prose">${rich(x, l, o)}</p>`).join('\n        '))}
 
@@ -611,7 +616,7 @@ export const SITEMAP_END = '  <!-- offer-landings:end -->'
 export function sitemapBlock(): string {
   return OFFERS.flatMap((o) => LANGS.map((l) => `  <url>
     <loc>${pageUrl(o, l)}</loc>
-    <lastmod>${LASTMOD}</lastmod>
+    <lastmod>${changed(o)}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(o, x)}" />`).join('\n')}

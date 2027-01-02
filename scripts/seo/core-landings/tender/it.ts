@@ -10,10 +10,6 @@ export const tender: PageCopy = {
   cta: "Apri il registro",
   cta2: '',
   note: "Senza account. Il registro resta nel tuo browser e si esporta come file; né i documenti di gara né i modelli vengono caricati.",
-  shots: [
-    { alt: "Registro dei requisiti di un EIR ospedaliero: otto clausole con numero di paragrafo, modalità di verifica (regola IDS, nome file, firma manuale, documento) e stato: soddisfatto, non soddisfatto, aperto o non applicabile", cap: "Un registro creato da un EIR. Ogni riga conserva la clausola, la verifica e uno stato che deriva dall’evidenza, non da una spunta." },
-    { alt: "Un requisito aperto: la citazione da pagina 12 dell’EIR, la regola IDS IfcWall Pset_WallCommon FireRating e l’evidenza dall’IFC controllato: fallito, 9 muri su 57", cap: "Il requisito non soddisfatto, aperto: la frase del documento, la regola IDS che lo verifica e il risultato sull’ultimo modello controllato, con i muri che falliscono." },
-  ],
   sections: [
     {
       kind: 'steps', label: "Come funziona", h2: "Dal bando all’evidenza, in quattro passi",

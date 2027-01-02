@@ -8,8 +8,9 @@ import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
-  COPY, imgUrl, inLang, linkTarget, page, pagePath, pageTitle, pageUrl, render, renderRaw, sitemapBlock, SITEMAP_START, updateSitemap,
+  COPY, imgPath, imgUrl, inLang, linkTarget, page, pagePath, pageTitle, pageUrl, render, renderRaw, sitemapBlock, SITEMAP_START, updateSitemap,
 } from './generate-core-landings'
+import { phoneSrc } from './clear-story'
 import { COMPARED_ON, FAMILIES, FAMILY_SHOTS, IMAGE_DIR, KEPT_TITLES, LANGS, SCAN_FAMILIES, SHOTS, SLUGS, SOURCES } from './core-landings/pages'
 import type { Family, Lang, PageCopy, Section } from './core-landings/types'
 import { readXmp } from './image-metadata'
@@ -159,7 +160,8 @@ describe('core landings: every language of every family', () => {
 
 describe('core landings: pictures', () => {
   it('ships each capture as an indexed .jpg with rights metadata and two .webp renditions', () => {
-    for (const shot of Object.values(SHOTS)) for (const l of LANGS) {
+    // The workspace's own captures are looked at in clear-story.test.ts.
+    for (const shot of Object.values(SHOTS).filter((s) => !s.clear)) for (const l of LANGS) {
       const s = inLang(shot, l)
       const jpg = join(PUBLIC, IMAGE_DIR, `${s.file}.jpg`)
       expect(existsSync(jpg), jpg).toBe(true)
@@ -177,8 +179,8 @@ describe('core landings: pictures', () => {
       const html = render(f, l), p = page(f, l)
       FAMILY_SHOTS[f].forEach((id, i) => {
         const s = inLang(SHOTS[id], l), alt = p.shots[i].alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-        expect(html, `${f}/${l} img ${id}`).toContain(`<img src="/${IMAGE_DIR}${s.file}.jpg" width="${s.width}" height="${s.height}" alt="${alt}"`)
-        expect(html).toContain(`/${IMAGE_DIR}${s.file}-${s.webp[1]}.webp ${s.webp[1]}w`)
+        expect(html, `${f}/${l} img ${id}`).toContain(`<img src="${imgPath(s)}" width="${s.width}" height="${s.height}" alt="${alt}"`)
+        expect(html).toContain(s.clear ? `<source media="(max-width: 640px)" srcset="${phoneSrc(s.clear, l)}"` : `/${IMAGE_DIR}${s.file}-${s.webp[1]}.webp ${s.webp[1]}w`)
         expect(p.shots[i].alt.length, `${f}/${l} alt`).toBeGreaterThan(30)
         expect(p.shots[i].cap.length, `${f}/${l} caption`).toBeGreaterThan(20)
       })

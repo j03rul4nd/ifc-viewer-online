@@ -8,7 +8,7 @@ import type { Lang, Solution, SourceKey } from './types'
 export const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 export const SOLUTIONS: Solution[] = ['contractors', 'engineering']
-export const LASTMOD = '2027-01-01'
+export const LASTMOD = '2027-01-02'
 
 /**
  * Every source with the day it was read. Re-read the page before changing a
@@ -39,10 +39,10 @@ export const ROLE: Record<Solution, 'receive' | 'team'> = { contractors: 'receiv
 
 // ── Captures ────────────────────────────────────────────────────────────────
 // Real screens of today's workspace (../clear-story): the first one at the top, and the
-// rest as one problem followed to the client. No picture is twice on a page.
+// rest under it. No picture is twice on a page, nor on both pages, nor in the Project plan's story.
 
-export const HERO: Record<Solution, StoryStep> = { contractors: 'moved', engineering: 'problems' }
-export const STORY: Record<Solution, StoryStep[]> = { contractors: ['problems', 'clash', 'work', 'client'], engineering: ['clash', 'moved', 'work', 'client'] }
+export const HERO: Record<Solution, StoryStep> = { contractors: 'built', engineering: 'today' }
+export const STORY: Record<Solution, StoryStep[]> = { contractors: ['link', 'photos', 'paper'], engineering: ['stairs', 'beam', 'board'] }
 
 /** The preview-feature blog posts (same slug in every language). */
 export const POSTS = {

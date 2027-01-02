@@ -24,6 +24,8 @@
 // .jpg files get their IPTC rights metadata. Without it the committed images
 // are kept.
 
+import { CLEAR_STORY, storyCss, storyPicture, storyPreload, storySection, storySrc } from './clear-story'
+import { jpgSize } from './jpg-size'
 import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -69,14 +71,24 @@ const GITHUB = 'https://github.com/j03rul4nd/ifc-viewer-online'
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const json = (v: unknown) => JSON.stringify(v, null, 2).replace(/</g, '\\u003c')
 
-export const page = (f: Family, l: Lang): PageCopy => COPY[l].pages[f]
+type Words = NonNullable<PageCopy['shots']>
+export function page(f: Family, l: Lang): PageCopy & { shots: Words } {
+  const p = COPY[l].pages[f]
+  const shots = p.shots ?? FAMILY_SHOTS[f].map((id) => { const { alt, p: cap } = CLEAR_STORY[l].steps[SHOTS[id].clear!]; return { alt, cap } }) as Words
+  return { ...p, shots }
+}
 export const pageTitle = (f: Family, l: Lang): string => KEPT_TITLES[f][l] ?? page(f, l).title
 export const pagePath = (f: Family, l: Lang): string => `/${SLUGS[f][l]}/`
 export const pageUrl = (f: Family, l: Lang): string => `${SITE}${pagePath(f, l)}`
 const appPath = (l: Lang) => (l === 'en' ? '/' : `/${l}/`)
 /** The capture in the page's language: <file>[-<lang>].jpg and <file>[-<lang>]-<width>.webp. */
-export const inLang = (s: ShotImage, l: Lang): ShotImage => (l === 'en' ? s : { ...s, file: `${s.file}-${l}` })
-const imgPath = (s: ShotImage) => `/${IMAGE_DIR}${s.file}.jpg`
+export const inLang = (s: ShotImage, l: Lang): ShotImage => {
+  const file = l === 'en' ? s.file : `${s.file}-${l}`
+  if (!s.clear) return { ...s, file }
+  const { w, h } = jpgSize(storySrc(s.clear, l))
+  return { ...s, file, width: w, height: h }
+}
+export const imgPath = (s: ShotImage) => (s.clear ? `/screens/clear/${s.file}.jpg` : `/${IMAGE_DIR}${s.file}.jpg`)
 export const imgUrl = (s: ShotImage) => `${SITE}${imgPath(s)}`
 
 /** Where a [text](key) link goes, in the page's language. */
@@ -117,7 +129,11 @@ function sourceNote(keys: SourceKey[] | undefined, l: Lang): string {
   return `\n        <p class="src" data-vendors="${[...new Set(keys.map((k) => SOURCES[k].vendor))].join(' ')}">${esc(ui.sources)}: ${links} · ${esc(ui.readOn)} <time datetime="${COMPARED_ON}">${COMPARED_ON}</time></p>`
 }
 
-function picture(s: ShotImage, alt: string, cap: string, hero: boolean): string {
+function picture(s: ShotImage, alt: string, cap: string, hero: boolean, l: Lang): string {
+  if (s.clear) return `<figure class="shot">
+          <a href="${imgPath(s)}">${storyPicture(s.clear, l, hero)}</a>
+          <figcaption>${esc(cap)}</figcaption>
+        </figure>`
   const set = s.webp.map((w) => `/${IMAGE_DIR}${s.file}-${w}.webp ${w}w`).join(', ')
   return `<figure class="shot">
           <a href="${imgPath(s)}"><picture>
@@ -125,22 +141,6 @@ function picture(s: ShotImage, alt: string, cap: string, hero: boolean): string 
             <img src="${imgPath(s)}" width="${s.width}" height="${s.height}" alt="${esc(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
           </picture></a>
           <figcaption>${esc(cap)}${s.data ? ` <a href="${s.data.url}" rel="noopener">${esc(s.data.credit)}</a>` : ''}</figcaption>
-        </figure>`
-}
-
-// Launch clips recorded by scripts/video (public/media/launch). Each page plays
-// the clip in its own language when it has been recorded, else the English one.
-const ROOT_PUBLIC_LAUNCH = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/media/launch')
-const LAUNCH_CLIPS: Partial<Record<Family, string>> = { cde: 'files', workflows: 'workflow', tender: 'tender' }
-
-export function clipFigure(f: Family, l: Lang, label: string): string {
-  const id = LAUNCH_CLIPS[f]
-  if (!id) return ''
-  const dir = existsSync(join(ROOT_PUBLIC_LAUNCH, l, `${id}.mp4`)) ? l : 'en'
-  return `\n        <figure class="shot clip">
-          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/${id}.jpg" aria-label="${esc(label)}">
-            <source src="/media/launch/${dir}/${id}.mp4" type="video/mp4" />
-          </video>
         </figure>`
 }
 
@@ -208,7 +208,7 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
       const embed = f === 'onprem' || SCAN_FAMILIES.includes(f) ? '' : `
         <div data-live-embed data-app="${appPath(l)}" data-model="${SAMPLE_MODEL}" data-validate data-panel data-lang="${l}"
              data-title="${esc(p.h1[0])}" data-cta="${esc(COPY[l].ui.embedCta)}" data-sub="${esc(COPY[l].ui.embedSub)}" style="--le-h:560px;margin-top:32px"></div>`
-      body = `${picture(shot, p.shots[1].alt, p.shots[1].cap, false)}${embed}`
+      body = `${picture(shot, p.shots[1].alt, p.shots[1].cap, false, l)}${embed}`
       break
     }
     case 'form':
@@ -417,8 +417,8 @@ export function renderRaw(f: Family, l: Lang): string {
   const sections = p.sections.map((s, i) => {
     const html = section(s, f, l)
     if (hasShot || i !== 1) return html
-    return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false)}\n      </div>\n    </section>`)
-  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l)].filter(Boolean).join('\n\n') : i === 1 && explainers(f, l) ? `${html}\n\n${explainers(f, l)}` : html)).join('\n\n')
+    return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false, l)}\n      </div>\n    </section>`)
+  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l), f === 'cde' ? `    <div class="container">${storySection(l, ['moved'])}</div>` : ''].filter(Boolean).join('\n\n') : i === 1 && explainers(f, l) ? `${html}\n\n${explainers(f, l)}` : html)).join('\n\n')
   const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>
@@ -445,7 +445,7 @@ export function renderRaw(f: Family, l: Lang): string {
   <meta name="twitter:description" content="${esc(p.desc)}" />
   <meta name="twitter:image" content="${imgUrl(hero)}" />
 ${hreflang(f)}
-  <link rel="preload" as="image" type="image/webp" imagesrcset="${heroSet}" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  ${hero.clear ? storyPreload(hero.clear, l) : `<link rel="preload" as="image" type="image/webp" imagesrcset="${heroSet}" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />`}
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -453,7 +453,7 @@ ${hreflang(f)}
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}${explainers(f, l) ? explainerCss() : ''}${SCAN_FAMILIES.includes(f) ? SCAN_HERO_CSS : ''}  </style>
+  <style>${CSS}${f === 'cde' ? storyCss('--lc-line', '--lc-text-2') : ''}${explainers(f, l) ? explainerCss() : ''}${SCAN_FAMILIES.includes(f) ? SCAN_HERO_CSS : ''}  </style>
 </head>
 <body>
   <header>
@@ -469,7 +469,7 @@ ${json(ld)}
           <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${esc(linkTarget(SCAN_FAMILIES.includes(f) ? 'scanScene' : 'sample', l)!)}" class="alt">${esc(p.cta2)}</a>` : ''}
         </div>
         <p class="note">${esc(p.note)}</p>${sourceNote(p.heroSources, l)}
-        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(LANDING_CLIP[f], l) : ''}
+        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true, l)}${f === 'validator' || f === 'cde' ? launchClipFigure(LANDING_CLIP[f], l) : ''}
       </div>
     </section>
 
@@ -567,6 +567,7 @@ function publishShots(dir: string): number {
   mkdirSync(out, { recursive: true })
   let n = 0
   for (const [id, shot] of Object.entries(SHOTS)) for (const l of LANGS) {
+    if (shot.clear) continue
     const s = inLang(shot, l), from = l === 'en' ? s.capture : `${s.capture}-${l}`
     const jpg = join(dir, `${from}.jpg`)
     // A folder with only some captures republishes those; the rest stay as published.

@@ -9,11 +9,7 @@ export const cde: PageCopy = {
   lead: "Un unico posto per i file di progetto di un piccolo studio: trascina uno ZIP e viene estratto in cartelle, fissa ciò che conta, segnala ciò che è urgente e passa un file a un collega con un commento e una scadenza. I ruoli dicono in parole semplici chi può vedere, modificare o approvare, e Ctrl+K trova qualsiasi file, persona o schermata.",
   cta: "Partecipa all’accesso anticipato",
   cta2: '',
-  note: "Parte dei piani a pagamento, in accesso anticipato. La fatturazione apre a gennaio 2027; fino ad allora l’anteprima tiene i tuoi file su questo dispositivo e non viene addebitato nulla.",
-  shots: [
-    { alt: "Sezione File del workspace: la cartella 02 Shared di un progetto ospedaliero, un modello IFC segnalato come importante e assegnato a Marta Soler con il commento «Clashes with structure on level 2 — please review before Friday» e una scadenza, e un foglio di calcolo, entrambi con stato ISO 19650 Shared", cap: "Una cartella condivisa di un progetto: il modello MEP è segnalato, assegnato con commento e scadenza, ed entrambi i file riportano il loro stato ISO 19650." },
-    { alt: "Finestra Crea un ruolo: aree Progetti, File, Qualità, Consegna, Team e Fatturazione con interruttori vedere, modificare e approvare, un riepilogo di ciò che la persona potrà e non potrà fare, la postazione a pagamento occupata e un avviso sull’eliminazione", cap: "Un ruolo costruito con interruttori. Il riepilogo dice in parole semplici cosa la persona può e non può fare, e quale postazione occupa." },
-  ],
+  note: "Parte dei piani a pagamento, in arrivo. Non è ancora aperto: per ora l’anteprima tiene i tuoi file su questo dispositivo e non viene addebitato nulla.",
   sections: [
     {
       kind: 'steps', label: "Come funziona", h2: "Da uno ZIP a un progetto ordinato, in quattro passi",
@@ -46,14 +42,14 @@ export const cde: PageCopy = {
           "Sostituire un grande CDE aziendale con transmittal e flussi di approvazione tra aziende. È pensato per i file di uno studio.",
           "Condividere ancora i file con il team. Nell’accesso anticipato tutto resta su questo dispositivo; lo spazio condiviso arriva con il server a pagamento.",
           "Caricare nulla per leggere i tuoi file: copertine, anteprima rapida ed estrazione degli ZIP avvengono nel tuo browser.",
-          "Addebitare nulla prima di gennaio 2027.",
+          "Addebitare questa parte prima dell’apertura.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Prezzo", h2: "Quanto costa",
       ps: [
-        "File e ricerca fanno parte dei piani a pagamento; i ruoli per un team fanno parte del piano Progetto. La fatturazione apre a gennaio 2027 e i prezzi sono nella [pagina dei prezzi](pricing). Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.",
+        "File e ricerca fanno parte dei piani a pagamento; i ruoli per un team fanno parte del piano Progetto. Questa parte non è ancora aperta e i prezzi sono nella [pagina dei prezzi](pricing). Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.",
         "Il visualizzatore, il validatore e il [controllo consegne](delivery) restano gratuiti e continuano a funzionare nel tuo browser.",
       ],
     },
@@ -62,8 +58,8 @@ export const cde: PageCopy = {
     ["Cos’è un CDE leggero?", "Un ambiente di condivisione dati tenuto semplice: un unico posto per i file di un progetto, con cartelle, stati, responsabili e permessi, senza la configurazione e la formazione di una piattaforma aziendale. È pensato per studi e piccole imprese che oggi usano un disco condiviso."],
     ["Posso caricare uno ZIP con tutto il progetto?", "Sì. Trascina lo ZIP e viene estratto nel browser in una cartella con lo stesso nome e le sue sottocartelle. Gli ZIP annidati restano file e si possono estrarre dall’anteprima rapida."],
     ["Come funzionano i ruoli?", "Ogni persona riceve un ruolo. Un ruolo è un insieme di interruttori per area (progetti, file, qualità, consegna, team, fatturazione) su tre livelli: vedere, modificare e approvare. La schermata dice in parole semplici cosa la persona potrà e non potrà fare, e se il ruolo occupa una postazione a pagamento."],
-    ["È già disponibile?", "È in accesso anticipato: puoi provarlo nell’anteprima del workspace, dove i file restano su questo dispositivo. La fatturazione apre a gennaio 2027 e la condivisione con il team arriva con il server a pagamento."],
+    ["È già disponibile?", "È in accesso anticipato: puoi provarlo nell’anteprima del workspace, dove i file restano su questo dispositivo. La condivisione con il team arriva con il server a pagamento."],
     ["I miei file vengono inviati da qualche parte?", "Non nell’accesso anticipato. I file sono conservati nello spazio di questo browser e le copertine sono generate in locale. Quando aprirà lo spazio condiviso, i piani a pagamento terranno i progetti su server nell’UE."],
   ],
-  bottom: ["Metti in ordine i file del tuo studio", "Piano a pagamento in accesso anticipato. La fatturazione apre a gennaio 2027."],
+  bottom: ["Metti in ordine i file del tuo studio", "Piano a pagamento in accesso anticipato. Non è ancora aperto."],
 }

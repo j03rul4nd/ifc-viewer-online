@@ -2,6 +2,7 @@
 // where each page lives, which captures it shows and where every statement
 // about a competitor comes from.
 
+import type { MoreStep } from '../clear-story-more'
 import type { Family, Lang, SourceKey } from './types'
 import { E57_SLUG, LAS_SLUG } from '../../../src/lib/scan-landing-paths'
 
@@ -10,7 +11,7 @@ export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'j
 export const FAMILIES: Family[] = ['validator', 'cloud', 'onprem', 'solibri', 'webchecker', 'mac', 'tender', 'cde', 'workflows', 'las', 'e57']
 export const LASTMOD = '2026-11-10'
 /** Families written after the first set: their own date in the sitemap and the JSON-LD. */
-export const FAMILY_LASTMOD: Partial<Record<Family, string>> = { las: '2026-12-24', e57: '2026-12-24' }
+export const FAMILY_LASTMOD: Partial<Record<Family, string>> = { las: '2026-12-24', e57: '2026-12-24', cde: '2027-01-02', tender: '2027-01-02', workflows: '2027-01-02' }
 
 /**
  * The day the competitors' own pages were read. Every source note prints it.
@@ -116,9 +117,11 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
 
 export const IMAGE_DIR = 'images/landings/'
 
-export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeRoles' | 'wfTemplates' | 'wfRun' | 'spaceArea' | 'lasClass' | 'lasIfc' | 'e57Room' | 'e57Point'
+export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeSearch' | 'wfRun' | 'wfJobs' | 'spaceArea' | 'lasClass' | 'lasIfc' | 'e57Room' | 'e57Point'
 
 export interface ShotImage {
+  /** One of the workspace's own captures (../clear-story), with its words and its phone version. The rest does not apply to it. */
+  clear?: MoreStep
   /** Name of the capture written by capture.cjs. */
   capture: string
   /** Published file name without extension, under IMAGE_DIR. */
@@ -134,6 +137,7 @@ export interface ShotImage {
 const IGN_DATA = { credit: 'IGN – LiDAR HD, Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/lidarhd' }
 const TLS_DATA = { credit: 'TLS-SMF (Kim, Song, Kim, Kim & Kuc, 2026), CC BY 4.0', url: 'https://doi.org/10.5281/zenodo.22590752' }
 
+const clear = (step: MoreStep): ShotImage => ({ clear: step, capture: step, file: step, width: 0, height: 0, webp: [0, 0] })
 export const SHOTS: Record<ShotId, ShotImage> = {
   score3d: { capture: 'score-3d', file: 'ifc-validation-health-score-failing-elements-3d', width: 1600, height: 1000, webp: [800, 1600] },
   issues: { capture: 'issues', file: 'ifc-validation-issues-grouped-by-rule-how-to-fix', width: 1600, height: 1000, webp: [800, 1600] },
@@ -142,12 +146,7 @@ export const SHOTS: Record<ShotId, ShotImage> = {
   export: { capture: 'export', file: 'ifc-validation-export-bcf-csv-cobie-report', width: 1600, height: 1000, webp: [800, 1600] },
   profile: { capture: 'profile', file: 'ifc-validation-requirement-profiles', width: 1600, height: 1000, webp: [800, 1600] },
   macProperties: { capture: 'mac-properties', file: 'ifc-viewer-mac-1440x900-wall-properties', width: 1440, height: 900, webp: [720, 1440] },
-  tenderRegister: { capture: 'tender-register', file: 'tender-requirements-register-eir-clauses-status', width: 1600, height: 1000, webp: [800, 1600] },
-  tenderEvidence: { capture: 'tender-evidence', file: 'tender-requirement-ids-evidence-from-ifc-model', width: 1600, height: 1000, webp: [800, 1600] },
-  cdeFiles: { capture: 'cde-files', file: 'lightweight-cde-folders-pins-assigned-files', width: 1600, height: 1000, webp: [800, 1600] },
-  cdeRoles: { capture: 'cde-roles', file: 'bim-team-roles-plain-language-role-builder', width: 1600, height: 1000, webp: [800, 1600] },
-  wfTemplates: { capture: 'wf-templates', file: 'bim-client-template-register-gate-checklist', width: 1600, height: 1000, webp: [800, 1600] },
-  wfRun: { capture: 'wf-run', file: 'bim-guided-workflow-steps-next-action', width: 1600, height: 1000, webp: [800, 1600] },
+  tenderRegister: clear('register'), tenderEvidence: clear('asked'), cdeFiles: clear('papers'), cdeSearch: clear('search'), wfRun: clear('flow'), wfJobs: clear('flows'),
   macSection: { capture: 'mac-section', file: 'ifc-viewer-mac-1440x900-section-cut', width: 1440, height: 900, webp: [720, 1440] },
   // Labelled close-up of the blog set (scripts/blog/product-closeups.mjs).
   spaceArea: { capture: 'space-area', file: 'ifc-space-missing-floor-area-fix', width: 1600, height: 900, webp: [800, 1600] },
@@ -166,8 +165,8 @@ export const FAMILY_SHOTS: Record<Family, [ShotId, ShotId]> = {
   webchecker: ['issues', 'export'],
   mac: ['macProperties', 'macSection'],
   tender: ['tenderRegister', 'tenderEvidence'],
-  cde: ['cdeFiles', 'cdeRoles'],
-  workflows: ['wfTemplates', 'wfRun'],
+  cde: ['cdeFiles', 'cdeSearch'],
+  workflows: ['wfRun', 'wfJobs'],
   las: ['lasClass', 'lasIfc'],
   e57: ['e57Room', 'e57Point'],
 }

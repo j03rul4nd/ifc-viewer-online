@@ -14,7 +14,8 @@
 
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
-import { CLEAR_STORY, storyCss, storySection } from './clear-story'
+import { SOON } from '../../src/lib/videos/videos-page'
+import { CLEAR_STORY, storyCss, storyPicture, storySection, type StoryStep } from './clear-story'
 import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -39,7 +40,7 @@ import { SOON, isNewScreen } from '../../src/lib/videos/videos-page'
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
 /** Day the content last changed, for the sitemap: change it with the content. A fixed day, so writing the same pages again changes nothing. */
-const LASTMOD = '2026-12-29'
+const LASTMOD = '2027-01-02'
 const LANG_NAME: Record<PricingLang, string> = {
   en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português', it: 'Italiano', ca: 'Català', zh: '中文', ja: '日本語', th: 'ไทย',
 }
@@ -51,16 +52,33 @@ const jsonEsc = (s: string): string => s.replace(/</g, '\\u003c').replace(/>/g, 
 /** A still (jpg + webp) or a clip (webm + poster). */
 export type Media = { still: string } | { clip: string }
 
-const P = '/screens/plans/', R = '/screens/proof/'
+/** What the first picture of the report and of Pro shows; Project's says it itself. */
+const HERO_SAYS: Record<PricingLang, { report: string; pro: string }> = {
+  en: { report: 'The report your client opens: whether the file meets what was asked, and why.', pro: 'Three models of the Hotel Vela open together, one per discipline.' },
+  es: { report: 'El informe que abre tu cliente: si el archivo cumple lo que se pidió, y por qué.', pro: 'Tres modelos del Hotel Vela abiertos a la vez, uno por disciplina.' },
+  de: { report: 'Der Bericht, den Ihr Auftraggeber öffnet: ob die Datei die Anforderungen erfüllt und warum.', pro: 'Drei Modelle des Hotels Vela gleichzeitig geöffnet, eines pro Fachdisziplin.' },
+  fr: { report: 'Le rapport que votre client ouvre : si le fichier répond à la demande, et pourquoi.', pro: 'Trois modèles de l’hôtel Vela ouverts ensemble, un par discipline.' },
+  pt: { report: 'O relatório que o seu cliente abre: se o ficheiro cumpre o que foi pedido, e porquê.', pro: 'Três modelos do Hotel Vela abertos em conjunto, um por disciplina.' },
+  it: { report: 'Il report che apre il tuo cliente: se il file rispetta ciò che è stato chiesto, e perché.', pro: 'Tre modelli dell’Hotel Vela aperti insieme, uno per disciplina.' },
+  ca: { report: 'L\'informe que obre el teu client: si el fitxer compleix el que es va demanar, i per què.', pro: 'Tres models de l\'Hotel Vela oberts alhora, un per disciplina.' },
+  zh: { report: '客户打开的报告：文件是否符合要求，以及原因。', pro: '同时打开 Hotel Vela 的三个模型，每个专业一个。' },
+  ja: { report: '発注者が開くレポート：ファイルが要件を満たすかどうかと、その理由。', pro: 'Hotel Vela の 3 つのモデルを同時に表示。専門分野ごとに 1 つです。' },
+  th: { report: 'รายงานที่ลูกค้าของคุณเปิดดู: ไฟล์ตรงตามที่ขอหรือไม่ และเพราะอะไร', pro: 'เปิดโมเดลของ Hotel Vela สามโมเดลพร้อมกัน แยกตามสาขางาน' },
+}
+
+const P = '/screens/plans/', R = '/screens/proof/', C = '/screens/clear/'
+/** A screen of today's workspace, with its words (./clear-story). */
+const clear = (step: StoryStep): Media => ({ still: `${C}${step}.jpg` })
+export const clearStep = (m: Media): StoryStep | null => ('still' in m && m.still.startsWith(C) ? (m.still.slice(C.length, -4) as StoryStep) : null)
 export const HERO: Record<DetailPlan, Media> = {
-  report: { still: `${P}wukang-health.jpg` },
-  pro: { still: `${P}wukang-hero.jpg` },
-  project: { still: '/screens/clear/problems.jpg' },
+  report: { still: `${R}certificate-crop.jpg` },
+  pro: { still: `${R}federation-light.jpg` },
+  project: clear('problems'),
 }
 export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
   report: [{ still: `${P}wukang-health.jpg` }, { clip: `${P}clip-health` }, { still: `${R}delivery-report.jpg` }],
   pro: [{ still: `${P}wukang-clash.jpg` }, { clip: `${P}clip-clash` }, { still: `${R}delivery-report.jpg` }, { still: `${P}wukang-3d-light.jpg` }],
-  project: [{ still: `${R}delivery-result-light.jpg` }, { still: `${R}ids-editor.jpg` }, { still: `${R}delivery-result-dark.jpg` }, { still: `${P}wukang-health.jpg` }],
+  project: [clear('reply'), clear('register'), clear('link'), clear('answer')],
 }
 
 /** Pro's section about opening heavy files on our servers. */
@@ -69,8 +87,8 @@ const HEAVY_FILES = 3
 /** Launch clips (public/media/launch, ×10 languages) matched to each plan's features. Played only on request. */
 export const PLAN_CLIPS: Record<DetailPlan, string[]> = {
   report: [],
-  pro: ['files', 'workflow', 'tender', 'brand', 'search'],
-  // What these clips showed of Project is in its pictures now, with today's screens.
+  // They showed the workspace as it was, which nobody gets: Project shows today's in its pictures, and Pro what opens today.
+  pro: [],
   project: [],
 }
 const CLIPS_H: Record<PricingLang, string> = {
@@ -96,6 +114,8 @@ function launchClips(lang: PricingLang, plan: DetailPlan): string {
 }
 
 function media(m: Media, lang: PricingLang, alt: string, note: string, eager = false): string {
+  const step = clearStep(m)
+  if (step) return storyPicture(step, lang, eager)
   if ('still' in m) {
     const src = localizedSrc(m.still, true, lang), { w, h } = jpgSize(src)
     return `<picture><source srcset="${src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${src}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
@@ -184,7 +204,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
   const hero = HERO[plan]
   // Project opens with what it finds in a building, and then follows one problem to the client.
-  const first = CLEAR_STORY[lang].steps.problems, heroAlt = plan === 'project' ? first.alt : d.realCapture, heroSays = plan === 'project' ? first.p : d.realCapture
+  const first = CLEAR_STORY[lang].steps.problems, heroAlt = plan === 'project' ? first.alt : HERO_SAYS[lang][plan], heroSays = plan === 'project' ? first.p : HERO_SAYS[lang][plan]
   const image = `${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}`
   const ld = {
     '@context': 'https://schema.org',
@@ -199,7 +219,9 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
     ],
   }
   // Pro's report section shows the delivery report picture: use the report page's caption for it.
-  const altOf = (i: number) => (plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt)
+  const altOf = (i: number) => { const step = clearStep(FEATURE_MEDIA[plan][i]); return step ? CLEAR_STORY[lang].steps[step].alt : plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt }
+  // The register is in the free page already; the rest is of the version to come.
+  const soonOf = (i: number) => { const step = clearStep(FEATURE_MEDIA[plan][i]); return step && step !== 'register' ? ` ${esc(SOON[lang])}` : '' }
   // Pro explains the conversion in its heavy files section; Project has none, so it goes under its table.
   const limits = plan === 'report' ? '' : `<p class="proof-note" data-convert-limits>${esc(conversionLimits(lang, plan))}</p>`
   const features = t.features.map((x, i) => `
@@ -214,7 +236,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
           </dl>${plan === 'pro' && i === HEAVY_FILES ? `
           ${limits}` : ''}
         </div>
-        <figure class="frame">${media(FEATURE_MEDIA[plan][i], lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
+        <figure class="frame">${media(FEATURE_MEDIA[plan][i], lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}${soonOf(i)}</figcaption></figure>
       </section>${PLAN_EXPLAINERS[plan][i] ? `
       ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
@@ -261,7 +283,7 @@ ${alternates}
       <figure class="frame hero-frame">${media(hero, lang, heroAlt, d.clipNote, true)}<figcaption>${esc(heroSays)}</figcaption></figure>
     </section>
 ${plan === 'project' ? `
-    <div class="wrap">${storySection(lang, ['clash', 'moved', 'work', 'client'])}</div>
+    <div class="wrap">${storySection(lang, ['clash', 'work', 'dates', 'client'])}</div>
 ` : ''}
 ${launchClips(lang, plan)}
     <section class="wrap proof" aria-labelledby="proof-h">

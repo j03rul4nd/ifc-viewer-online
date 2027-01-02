@@ -9,11 +9,7 @@ export const workflows: PageCopy = {
   lead: "Cada cliente pede as mesmas coisas à sua maneira. Traga uma vez o IDS, o EIR em PDF ou a lista em Excel e obtenha um modelo com os requisitos, as verificações da porta de qualidade, uma checklist e o fluxo, propostos para os rever. O próximo projeto desse cliente parte dele, e um fluxo guiado mostra o passo seguinte como um botão.",
   cta: "Aderir ao acesso antecipado",
   cta2: '',
-  note: "Faz parte dos planos pagos, em acesso antecipado. A faturação começa em janeiro de 2027; até lá os modelos e os fluxos ficam no seu navegador e nada é cobrado.",
-  shots: [
-    { alt: "Modelos de cliente no espaço de trabalho: comparação do modelo Hospitals: EIR rev C com Schools: BIM requirements 2026, parte a parte — requisitos, porta de qualidade, checklist e passos do fluxo —, com três requisitos que só existem no modelo do hospital, e colar acrescentando o que falta", cap: "Dois modelos de cliente comparados parte a parte. Escolha o que trazer e se acrescenta o que falta ou substitui." },
-    { alt: "Um fluxo guiado em curso: preparar um registo de requisitos de concurso, 2 de 4 passos, os dois primeiros assinalados sozinhos, e o passo seguinte, usar o registo na porta de qualidade, com um botão para o abrir", cap: "Um fluxo em curso. Os passos ficam assinalados sozinhos quando o trabalho é feito nas ferramentas de entrega, e a ação seguinte está a um botão." },
-  ],
+  note: "Faz parte dos planos pagos, brevemente. Ainda não está aberto: por agora os modelos e os fluxos ficam no seu navegador e nada é cobrado.",
   sections: [
     {
       kind: 'steps', label: "Como funciona", h2: "Dos documentos do cliente a um projeto que avança sozinho, em quatro passos",
@@ -38,14 +34,14 @@ export const workflows: PageCopy = {
           "Ler os documentos do cliente com IA. As propostas vêm de regras sobre as frases e do próprio IDS, e uma pessoa revê-as.",
           "Enviar os documentos. Tudo é lido no seu navegador.",
           "Partilhar modelos com a equipa automaticamente, por enquanto. Hoje copiam-se e colam-se; os modelos partilhados chegam com o servidor pago.",
-          "Cobrar nada antes de janeiro de 2027.",
+          "Cobrar por isto antes de abrir.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preço", h2: "Quanto custa",
       ps: [
-        "Fluxos, modelos de cliente, checklists e objetivos fazem parte dos planos pagos. A faturação começa em janeiro de 2027 e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
+        "Fluxos, modelos de cliente, checklists e objetivos fazem parte dos planos pagos. Esta parte ainda não está aberta e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
         "O registo de concurso, a porta de qualidade e o [controlo de entregas](delivery) que estes fluxos movimentam continuam gratuitos.",
       ],
     },
@@ -55,7 +51,7 @@ export const workflows: PageCopy = {
     ["Consegue criar o modelo a partir do EIR do cliente?", "Propõe um. As frases com uma obrigação (deverá, shall, must, is required to…) do EIR em PDF tornam-se requisitos com a cláusula e a página, uma lista em Excel ou CSV é lida linha a linha e um IDS entra como regras. Revê tudo antes de guardar. Não é usada IA."],
     ["Posso copiar um modelo de um cliente para outro?", "Sim. Duplique-o, copie-o como texto e cole-o noutro lado, ou compare dois modelos parte a parte (requisitos, porta, checklist, passos) e cole acrescentando o que falta ou substituindo."],
     ["Como sabe um fluxo que um passo está feito?", "Alguns passos ficam assinalados sozinhos a partir do que as ferramentas de entrega deixam neste navegador: um registo guardado ou revisto, uma política de porta guardada, uma decisão de entrega registada. Os restantes assinala-os o utilizador."],
-    ["Já está disponível?", "Está em acesso antecipado, na pré-visualização do espaço de trabalho, com tudo guardado no seu navegador. A faturação começa em janeiro de 2027."],
+    ["Já está disponível?", "Está em acesso antecipado, na pré-visualização do espaço de trabalho, com tudo guardado no seu navegador. Ainda não está aberto."],
   ],
-  bottom: ["Comece o próximo projeto de cada cliente a partir de um modelo", "Plano pago em acesso antecipado. A faturação começa em janeiro de 2027."],
+  bottom: ["Comece o próximo projeto de cada cliente a partir de um modelo", "Plano pago em acesso antecipado. Ainda não está aberto."],
 }

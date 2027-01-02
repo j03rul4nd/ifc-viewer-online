@@ -9,11 +9,7 @@ export const cde: PageCopy = {
   lead: "Un seul endroit pour les fichiers de projet d’une petite agence : déposez un ZIP et il se décompresse en dossiers, épinglez ce qui compte, signalez ce qui est urgent et confiez un fichier à un collègue avec un commentaire et une échéance. Les rôles disent en mots simples qui peut voir, modifier ou approuver, et Ctrl+K retrouve n’importe quel fichier, personne ou écran.",
   cta: "Rejoindre l’accès anticipé",
   cta2: '',
-  note: "Inclus dans les offres payantes, en accès anticipé. La facturation ouvre en janvier 2027 ; d’ici là, l’aperçu garde vos fichiers sur cet appareil et rien n’est facturé.",
-  shots: [
-    { alt: "Section Fichiers de l’espace de travail : le dossier 02 Shared d’un projet d’hôpital, une maquette IFC signalée comme importante et attribuée à Marta Soler avec le commentaire « Clashes with structure on level 2 — please review before Friday » et une échéance, et un tableur, tous deux au statut ISO 19650 Shared", cap: "Un dossier partagé d’un projet : la maquette CVC est signalée, attribuée avec un commentaire et une échéance, et les deux fichiers portent leur statut ISO 19650." },
-    { alt: "Fenêtre Créer un rôle : domaines Projets, Fichiers, Qualité, Livraison, Équipe et Facturation avec des interrupteurs voir, modifier et approuver, un résumé de ce que la personne pourra et ne pourra pas faire, le siège payant occupé et un avertissement sur la suppression", cap: "Un rôle construit avec des interrupteurs. Le résumé dit en mots simples ce que la personne peut et ne peut pas faire, et quel siège il occupe." },
-  ],
+  note: "Inclus dans les offres payantes, bientôt disponible. Ce n’est pas encore ouvert : pour l’instant, l’aperçu garde vos fichiers sur cet appareil et rien n’est facturé.",
   sections: [
     {
       kind: 'steps', label: "Comment ça marche", h2: "D’un ZIP à un projet rangé, en quatre étapes",
@@ -46,14 +42,14 @@ export const cde: PageCopy = {
           "Remplacer un grand CDE d’entreprise avec transmittals et circuits d’approbation entre sociétés. Il est fait pour les fichiers d’une agence.",
           "Partager les fichiers avec l’équipe pour l’instant. En accès anticipé, tout reste sur cet appareil ; le stockage partagé arrive avec le serveur payant.",
           "Envoyer quoi que ce soit pour lire vos fichiers : vignettes, aperçu rapide et décompression des ZIP se font dans votre navigateur.",
-          "Facturer quoi que ce soit avant janvier 2027.",
+          "Facturer cette partie avant son ouverture.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Prix", h2: "Ce que ça coûte",
       ps: [
-        "Fichiers et recherche font partie des offres payantes ; les rôles d’équipe font partie de l’offre Projet. La facturation ouvre en janvier 2027 et les prix sont sur la [page des tarifs](pricing). Rejoignez-y l’accès anticipé et nous vous écrirons à l’ouverture.",
+        "Fichiers et recherche font partie des offres payantes ; les rôles d’équipe font partie de l’offre Projet. Cette partie n’est pas encore ouverte et les prix sont sur la [page des tarifs](pricing). Rejoignez-y l’accès anticipé et nous vous écrirons à l’ouverture.",
         "La visionneuse, le validateur et le [contrôle des livraisons](delivery) restent gratuits et tournent toujours dans votre navigateur.",
       ],
     },
@@ -62,8 +58,8 @@ export const cde: PageCopy = {
     ["Qu’est-ce qu’un CDE léger ?", "Un environnement commun de données gardé simple : un seul endroit pour les fichiers d’un projet, avec dossiers, statuts, responsables et droits de chacun, sans le paramétrage ni la formation d’une plateforme d’entreprise. Il s’adresse aux agences et petites structures qui utilisent aujourd’hui un disque partagé."],
     ["Puis-je déposer un ZIP avec tout le projet ?", "Oui. Déposez le ZIP et il est décompressé dans le navigateur, dans un dossier du même nom avec ses sous-dossiers. Les ZIP imbriqués restent des fichiers et peuvent être décompressés depuis l’aperçu rapide."],
     ["Comment fonctionnent les rôles ?", "Chaque personne reçoit un rôle. Un rôle est un ensemble d’interrupteurs par domaine (projets, fichiers, qualité, livraison, équipe, facturation) à trois niveaux : voir, modifier et approuver. L’écran dit en mots simples ce que la personne pourra et ne pourra pas faire, et si le rôle occupe un siège payant."],
-    ["Est-ce disponible maintenant ?", "C’est en accès anticipé : vous pouvez l’essayer dans l’aperçu de l’espace de travail, où les fichiers restent sur cet appareil. La facturation ouvre en janvier 2027, et le partage avec votre équipe arrive avec le serveur payant."],
+    ["Est-ce disponible maintenant ?", "C’est en accès anticipé : vous pouvez l’essayer dans l’aperçu de l’espace de travail, où les fichiers restent sur cet appareil. Le partage avec votre équipe arrive avec le serveur payant."],
     ["Mes fichiers sont-ils envoyés quelque part ?", "Pas en accès anticipé. Les fichiers sont conservés dans le stockage de ce navigateur et les vignettes sont générées localement. Quand le stockage partagé ouvrira, les offres payantes garderont les projets sur des serveurs dans l’UE."],
   ],
-  bottom: ["Rangez les fichiers de votre agence", "Offre payante en accès anticipé. La facturation ouvre en janvier 2027."],
+  bottom: ["Rangez les fichiers de votre agence", "Offre payante en accès anticipé. Ce n’est pas encore ouvert."],
 }

@@ -9,11 +9,7 @@ export const workflows: PageCopy = {
   lead: "Cada client demana el mateix a la seva manera. Porta un cop el seu IDS, el seu EIR en PDF o la seva llista en Excel i obtén una plantilla amb els requisits, les comprovacions de la porta de qualitat, un checklist i el flux, proposats perquè els revisis. El següent projecte d'aquest client en parteix, i un flux guiat mostra el pas següent com un botó.",
   cta: "Uneix-te a l'accés anticipat",
   cta2: '',
-  note: "Forma part dels plans de pagament, en accés anticipat. El cobrament comença el gener de 2027; fins aleshores les plantilles i els fluxos es desen al teu navegador i no es cobra res.",
-  shots: [
-    { alt: "Plantilles de client a l'espai de treball: comparació de la plantilla Hospitals: EIR rev C amb Schools: BIM requirements 2026, part per part —requisits, porta de qualitat, checklist i passos del flux—, amb tres requisits que només són a la plantilla de l'hospital, i enganxar afegint el que falta", cap: "Dues plantilles de client comparades part per part. Tria què portar i si afegir el que falta o reemplaçar." },
-    { alt: "Un flux guiat en curs: preparar un registre de requisits de licitació, 2 de 4 passos, els dos primers marcats sols, i el pas següent, fer servir el registre a la porta de qualitat, amb un botó per obrir-lo", cap: "Un flux en curs. Els passos es marquen sols quan la feina es fa a les eines de lliurament, i la següent acció és a un botó." },
-  ],
+  note: "Forma part dels plans de pagament, ben aviat. Encara no és obert: de moment les plantilles i els fluxos es desen al teu navegador i no es cobra res.",
   sections: [
     {
       kind: 'steps', label: "Com funciona", h2: "Dels documents del client a un projecte que avança sol, en quatre passos",
@@ -38,14 +34,14 @@ export const workflows: PageCopy = {
           "Llegir els documents del client amb IA. Les propostes surten de regles sobre les frases i del mateix IDS, i una persona les revisa.",
           "Pujar els documents. Tot es llegeix al teu navegador.",
           "Compartir plantilles amb l'equip automàticament encara. Avui es copien i s'enganxen; les plantilles compartides arriben amb el servidor de pagament.",
-          "Cobrar res abans del gener de 2027.",
+          "Cobrar per això abans que obri.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preu", h2: "Quant costa",
       ps: [
-        "Fluxos, plantilles de client, checklists i objectius formen part dels plans de pagament. El cobrament comença el gener de 2027 i els preus són a la [pàgina de preus](pricing). Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.",
+        "Fluxos, plantilles de client, checklists i objectius formen part dels plans de pagament. Aquesta part encara no és oberta i els preus són a la [pàgina de preus](pricing). Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.",
         "El registre de licitació, la porta de qualitat i el [control de lliuraments](delivery) que mouen aquests fluxos continuen sent gratuïts.",
       ],
     },
@@ -55,7 +51,7 @@ export const workflows: PageCopy = {
     ["Pot crear la plantilla a partir de l'EIR del client?", "En proposa una. Les frases amb una obligació (haurà de, shall, must, is required to…) de l'EIR en PDF es converteixen en requisits amb la seva clàusula i pàgina, una llista en Excel o CSV es llegeix fila a fila i un IDS entra com a regles. Ho revises tot abans de desar. No es fa servir IA."],
     ["Puc copiar una plantilla d'un client a un altre?", "Sí. Duplica-la, copia-la com a text i enganxa-la en un altre lloc, o compara dues plantilles part per part (requisits, porta, checklist, passos) i enganxa afegint el que falta o reemplaçant."],
     ["Com sap un flux que un pas està fet?", "Alguns passos es marquen sols a partir del que les eines de lliurament deixen en aquest navegador: un registre desat o revisat, una política de porta desada, una decisió de lliurament registrada. La resta els marques tu."],
-    ["Ja està disponible?", "És en accés anticipat, a la previsualització de l'espai de treball, amb tot desat al teu navegador. El cobrament comença el gener de 2027."],
+    ["Ja està disponible?", "És en accés anticipat, a la previsualització de l'espai de treball, amb tot desat al teu navegador. Encara no és obert."],
   ],
-  bottom: ["Comença el proper projecte de cada client des d'una plantilla", "Pla de pagament en accés anticipat. El cobrament comença el gener de 2027."],
+  bottom: ["Comença el proper projecte de cada client des d'una plantilla", "Pla de pagament en accés anticipat. Encara no és obert."],
 }

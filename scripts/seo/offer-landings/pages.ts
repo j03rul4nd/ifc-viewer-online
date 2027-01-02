@@ -11,6 +11,8 @@ export const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 export const OFFERS: Offer[] = ['delivery', 'report']
 export const LASTMOD = '2026-12-04'
+/** The delivery page was given new pictures later. */
+export const DELIVERY_LASTMOD = '2027-01-02'
 
 /**
  * Path of each page, without slashes at the ends. Deliberately not the buyer
@@ -32,13 +34,13 @@ export const PRICE = { project: 149, projectAnnual: 119, report: 19, pack5: 69, 
 export const LIVE_DEMO: string | null = DELIVERY_DEMO
 
 // ── Captures ────────────────────────────────────────────────────────────────
-export interface Shot { path: string; width: number; height: number; webp: [number, string][] }
+export interface Shot { path: string; width: number; height: number; webp: [number, string][]; /** The same screen on a phone, a .webp. */ phone?: string }
 
 export const HERO: Record<Offer, Shot> = {
   delivery: {
     // Proof captures: scripts/seo/proof-captures/capture.cjs (real run of the /delivery/ demo).
     path: '/screens/proof/delivery-result-light.jpg', width: 2080, height: 961,
-    webp: [[2080, '/screens/proof/delivery-result-light.webp']],
+    webp: [[2080, '/screens/proof/delivery-result-light.webp']], phone: '/screens/proof/delivery-result-phone.webp',
   },
   report: {
     path: '/screens/proof/delivery-report.jpg', width: 1616, height: 1072,

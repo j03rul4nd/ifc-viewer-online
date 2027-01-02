@@ -10,10 +10,6 @@ export const tender: PageCopy = {
   cta: "Register öffnen",
   cta2: '',
   note: "Kein Konto. Das Register bleibt in Ihrem Browser und wird als Datei exportiert; Ausschreibungsunterlagen und Modelle werden nicht hochgeladen.",
-  shots: [
-    { alt: "Anforderungsregister zu den AIA eines Krankenhauses: acht Klauseln mit Abschnittsnummer, Prüfweg (IDS-Regel, Dateiname, manuelle Freigabe, Dokument) und Status erfüllt, nicht erfüllt, offen oder nicht anwendbar", cap: "Ein Register aus AIA. Jede Zeile behält ihre Klausel, ihren Prüfweg und einen Status, der aus dem Nachweis kommt, nicht aus einem Häkchen." },
-    { alt: "Eine geöffnete Anforderung: das Zitat von Seite 12 der AIA, die IDS-Regel IfcWall Pset_WallCommon FireRating und der Nachweis aus dem geprüften IFC: nicht bestanden, 9 von 57 Wänden", cap: "Die nicht erfüllte Anforderung geöffnet: der Satz aus dem Dokument, die IDS-Regel, die ihn prüft, und das Ergebnis am zuletzt geprüften Modell mit den fehlerhaften Wänden." },
-  ],
   sections: [
     {
       kind: 'steps', label: "So funktioniert es", h2: "Von der Ausschreibung zum Nachweis in vier Schritten",

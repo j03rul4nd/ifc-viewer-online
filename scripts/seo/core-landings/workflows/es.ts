@@ -9,11 +9,7 @@ export const workflows: PageCopy = {
   lead: "Cada cliente pide lo mismo a su manera. Trae una vez su IDS, su EIR en PDF o su lista en Excel y obtén una plantilla con los requisitos, las comprobaciones de la puerta de calidad, un checklist y el flujo, propuestos para que los revises. El siguiente proyecto de ese cliente parte de ella, y un flujo guiado muestra el siguiente paso como un botón.",
   cta: "Unirse al acceso anticipado",
   cta2: '',
-  note: "Forma parte de los planes de pago, en acceso anticipado. El cobro empieza en enero de 2027; hasta entonces las plantillas y los flujos se guardan en tu navegador y no se cobra nada.",
-  shots: [
-    { alt: "Plantillas de cliente en el espacio de trabajo: comparación de la plantilla Hospitals: EIR rev C con Schools: BIM requirements 2026, parte por parte —requisitos, puerta de calidad, checklist y pasos del flujo—, con tres requisitos que solo están en la plantilla del hospital, y pegar añadiendo lo que falta", cap: "Dos plantillas de cliente comparadas parte por parte. Elige qué traer y si añadir lo que falta o reemplazar." },
-    { alt: "Un flujo guiado en curso: preparar un registro de requisitos de licitación, 2 de 4 pasos, los dos primeros marcados solos, y el siguiente paso, usar el registro en la puerta de calidad, con un botón para abrirlo", cap: "Un flujo en curso. Los pasos se marcan solos cuando el trabajo se hace en las herramientas de entrega, y la siguiente acción está a un botón." },
-  ],
+  note: "Forma parte de los planes de pago, muy pronto. Todavía no está abierto: por ahora las plantillas y los flujos se guardan en tu navegador y no se cobra nada.",
   sections: [
     {
       kind: 'steps', label: "Cómo funciona", h2: "De los documentos del cliente a un proyecto que avanza solo, en cuatro pasos",
@@ -38,14 +34,14 @@ export const workflows: PageCopy = {
           "Leer los documentos del cliente con IA. Las propuestas salen de reglas sobre las frases y del propio IDS, y una persona las revisa.",
           "Subir los documentos. Todo se lee en tu navegador.",
           "Compartir plantillas con el equipo automáticamente todavía. Hoy se copian y se pegan; las plantillas compartidas llegan con el servidor de pago.",
-          "Cobrar nada antes de enero de 2027.",
+          "Cobrar por esto antes de que abra.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Precio", h2: "Cuánto cuesta",
       ps: [
-        "Flujos, plantillas de cliente, checklists y objetivos forman parte de los planes de pago. El cobro empieza en enero de 2027 y los precios están en la [página de precios](pricing). Únete allí al acceso anticipado y te escribiremos cuando abra.",
+        "Flujos, plantillas de cliente, checklists y objetivos forman parte de los planes de pago. Esta parte todavía no está abierta y los precios están en la [página de precios](pricing). Únete allí al acceso anticipado y te escribiremos cuando abra.",
         "El registro de licitación, la puerta de calidad y el [control de entregas](delivery) que mueven estos flujos siguen siendo gratis.",
       ],
     },
@@ -55,7 +51,7 @@ export const workflows: PageCopy = {
     ["¿Puede crear la plantilla a partir del EIR del cliente?", "Propone una. Las frases con una obligación (deberá, shall, must, is required to…) del EIR en PDF se convierten en requisitos con su cláusula y página, una lista en Excel o CSV se lee fila a fila y un IDS entra como reglas. Lo revisas todo antes de guardar. No se usa IA."],
     ["¿Puedo copiar una plantilla de un cliente a otro?", "Sí. Duplícala, cópiala como texto y pégala en otro sitio, o compara dos plantillas parte por parte (requisitos, puerta, checklist, pasos) y pega añadiendo lo que falta o reemplazando."],
     ["¿Cómo sabe un flujo que un paso está hecho?", "Algunos pasos se marcan solos a partir de lo que las herramientas de entrega dejan en este navegador: un registro guardado o revisado, una política de puerta guardada, una decisión de entrega registrada. El resto los marcas tú."],
-    ["¿Ya está disponible?", "Está en acceso anticipado, en la vista previa del espacio de trabajo, con todo guardado en tu navegador. El cobro empieza en enero de 2027."],
+    ["¿Ya está disponible?", "Está en acceso anticipado, en la vista previa del espacio de trabajo, con todo guardado en tu navegador. Todavía no está abierto."],
   ],
-  bottom: ["Empieza el próximo proyecto de cada cliente desde una plantilla", "Plan de pago en acceso anticipado. El cobro empieza en enero de 2027."],
+  bottom: ["Empieza el próximo proyecto de cada cliente desde una plantilla", "Plan de pago en acceso anticipado. Todavía no está abierto."],
 }

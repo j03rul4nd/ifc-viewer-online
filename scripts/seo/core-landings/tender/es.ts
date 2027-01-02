@@ -10,10 +10,6 @@ export const tender: PageCopy = {
   cta: "Abrir el registro",
   cta2: '',
   note: "Sin cuenta. El registro se guarda en tu navegador y se exporta como archivo; ni los pliegos ni los modelos se suben.",
-  shots: [
-    { alt: "Registro de requisitos de un EIR de hospital: ocho cláusulas con su número de apartado, cómo se verifica cada una (regla IDS, nombre de archivo, firma manual, documento) y su estado: cumplido, no cumplido, abierto o no aplicable", cap: "Un registro creado a partir de un EIR. Cada línea guarda su cláusula, cómo se verifica y un estado que sale de la evidencia, no de una casilla." },
-    { alt: "Un requisito abierto: la cita de la página 12 del EIR, la regla IDS IfcWall Pset_WallCommon FireRating y la evidencia del IFC comprobado: fallido, 9 de 57 muros", cap: "El requisito no cumplido, abierto: la frase del documento, la regla IDS que lo comprueba y el resultado en el último modelo comprobado, con los muros que fallan." },
-  ],
   sections: [
     {
       kind: 'steps', label: "Cómo funciona", h2: "Del pliego a la prueba, en cuatro pasos",
