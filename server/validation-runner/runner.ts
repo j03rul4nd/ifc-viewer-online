@@ -12,6 +12,10 @@
 // at once and tries again. Settings (all optional): POLL_S (10), JOB_TIMEOUT_S
 // (600, always under the API's 15-minute lease), MAX_FILE_MB (3072), WORK_DIR.
 //
+// On a computer shared with others: with MIN_FREE_MB it takes no file while the host
+// has less memory available, and with HOST_FLOOR_MB it stops the one it is reading
+// when the host falls under that. Both read MEMINFO_PATH, the host's /proc/meminfo.
+//
 // Exit codes: 0 done (--once, or asked to stop) · 1 configuration error.
 
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -38,6 +42,9 @@ export function settings(env: NodeJS.ProcessEnv = process.env) {
     timeoutMs: Math.min(num(env.JOB_TIMEOUT_S, 600), 840) * 1000,
     maxBytes: num(env.MAX_FILE_MB, 3072) * 1024 ** 2,
     workDir: env.WORK_DIR || tmpdir(),
+    minFreeMb: num(env.MIN_FREE_MB, 0),
+    hostFloorMb: num(env.HOST_FLOOR_MB, 0),
+    meminfo: env.MEMINFO_PATH || '/proc/meminfo',
   }
 }
 type Settings = ReturnType<typeof settings>
@@ -79,6 +86,28 @@ export async function evaluate(bytes: Uint8Array, requirements: string, profile 
   return { outcome: 'validated', score: v.score, failed_specs: ids?.failedSpecs ?? 0, failed_spec_names: ids?.failedNames ?? [], issues: v.issues, errors: v.errors, engine: ENGINE, failed_rules: v.rules.slice(0, 100) }
 }
 
+// ── A computer shared with others ────────────────────────────────────────────
+
+/** Memory available on the host, in MB. Null when it cannot be read. */
+export async function hostFreeMb(path: string): Promise<number | null> {
+  const kb = /^MemAvailable:\s+(\d+)\s*kB/m.exec(await readFile(path, 'utf8').catch(() => ''))
+  return kb ? Math.floor(Number(kb[1]) / 1024) : null
+}
+
+/** With no limit set, always. With one, a host that cannot be read counts as full. */
+export async function hasRoom(s: Pick<Settings, 'minFreeMb' | 'meminfo'>): Promise<boolean> {
+  return !s.minFreeMb || (await hostFreeMb(s.meminfo) ?? 0) >= s.minFreeMb
+}
+
+/** Somebody may have started something during the download. Waiting costs nothing; a retry is one of three. */
+async function waitForRoom(s: Settings): Promise<boolean> {
+  for (let n = 0; n < 20 && !stopping; n++) {
+    if (await hasRoom(s)) return true
+    await sleep(10_000)
+  }
+  return false
+}
+
 // ── The process that reads one file ──────────────────────────────────────────
 
 /** `--evaluate <dir>`: reads model.ifc, requirements and profile, writes outcome.json. */
@@ -93,12 +122,19 @@ let stopping = false
 async function evaluateApart(dir: string, s: Settings): Promise<Outcome> {
   const p = spawn(process.execPath, [process.argv[1], '--evaluate', dir], { stdio: ['ignore', 'ignore', 'pipe'], env: { PATH: process.env.PATH } })
   running = p
-  let said = '', late = false
+  // If memory runs out all the same, the system ends this process before any other.
+  if (s.minFreeMb) await writeFile(`/proc/${p.pid}/oom_score_adj`, '1000').catch(() => {})
+  let said = '', late = false, full = false
   p.stderr!.on('data', (c) => { said = (said + String(c)).slice(-2000) })
   const timer = setTimeout(() => { late = true; p.kill('SIGKILL') }, s.timeoutMs)
+  const watch = s.hostFloorMb ? setInterval(async () => {
+    const free = await hostFreeMb(s.meminfo)
+    if (free !== null && free < s.hostFloorMb) { full = true; p.kill('SIGKILL') }
+  }, 1000) : undefined
   const code = await new Promise<number | null>((done) => { p.on('close', done).on('error', () => done(-1)) })
-  clearTimeout(timer); running = null
+  clearTimeout(timer); clearInterval(watch); running = null
   if (stopping) return { outcome: 'retry', reason: 'the runner was restarted' }
+  if (full) return { outcome: 'retry', reason: 'the server ran low on memory' }
   if (late) return { outcome: 'retry', reason: `not finished in ${s.timeoutMs / 60_000} minutes` }
   if (code !== 0) {
     if (said) console.error(said.trim().split('\n').slice(-6).join('\n'))
@@ -135,6 +171,7 @@ async function download(url: string, path: string, expectedHash: string): Promis
 
 /** One claim → evaluate → report cycle. Returns false when there was nothing to do. */
 export async function runOnce(s: Settings, log = console.log): Promise<boolean> {
+  if (!await hasRoom(s)) return false
   const res = await api(s, '/internal/jobs/claim')
   if (res.status === 204) return false
   if (!res.ok) throw new Error(res.status === 404 ? 'the API refused the runner: check RUNNER_TOKEN, and that a feature that validates files is on' : `claim failed: HTTP ${res.status}`)
@@ -143,12 +180,13 @@ export async function runOnce(s: Settings, log = console.log): Promise<boolean> 
   const dir = await mkdtemp(join(s.workDir, 'ifcvo-'))
   let outcome: Outcome
   try {
-    if (job.size_bytes > s.maxBytes) outcome = { outcome: 'invalid_file', reason: `larger than the ${Math.round(s.maxBytes / 1024 ** 2)} MB this server takes` }
+    // Our limit, not the file's fault: `invalid_file` would reject the supplier's delivery.
+    if (job.size_bytes > s.maxBytes) outcome = { outcome: 'retry', reason: `larger than the ${Math.round(s.maxBytes / 1024 ** 2)} MB this server takes` }
     else if (!await download(file_url, join(dir, 'model.ifc'), job.file_hash)) outcome = { outcome: 'invalid_file', reason: 'the file does not match the declared SHA-256' }
     else {
       await writeFile(join(dir, 'requirements'), requirements)
       await writeFile(join(dir, 'profile'), profile ?? '')
-      outcome = await evaluateApart(dir, s)
+      outcome = await waitForRoom(s) ? await evaluateApart(dir, s) : { outcome: 'retry', reason: 'the server was busy' }
     }
   } catch (e) {
     outcome = { outcome: 'retry', reason: (e instanceof Error ? e.message : String(e)).slice(0, 280) }
