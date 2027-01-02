@@ -3772,7 +3772,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         title: "免费与 Pro",
         text: [
           "现在就可以用你自己的文件运行碰撞检查。计数是完整的，并列出前 20 个问题分组；完整列表和导出属于 Pro 功能。截图使用的是示例模型。如需完整列表，请",
-          { text: "购买 Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "购买 Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=zh&from=clash" },
           "。",
         ],
       },
@@ -4064,12 +4064,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         ],
       },
       { type: 'p', text: "现在就可以用你自己的文件运行碰撞测试。所有计数都是完整的——碰撞、分组、构件和估算返工——并列出前 20 个问题分组及其构件。完整列表、状态流程以及 BCF、CSV 和报告导出属于 Pro 功能。" },
-      { type: "h2", text: "想在 Pro 开放时使用完整版吗？" },
+      { type: "h2", text: "想使用完整版吗？" },
       {
         type: "p",
         text: [
           "如果您负责协调模型，需要完整列表、状态和导出，请",
-          { text: "购买 Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "购买 Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=zh&from=clash" },
           "。如果您的团队协调多个项目，请",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           "。",

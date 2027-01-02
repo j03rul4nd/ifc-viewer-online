@@ -72,7 +72,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { q: 'How much will it cost?', a: 'Clash detection is planned for the Pro plan, and coordination (assigning, shared states, the report) for Project. The planned prices are on the pricing page.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Free and Pro', text: ['You can run clash detection on your own files today. The counts are complete and the first 20 issue groups are listed; the full list and the exports are part of Pro. The screenshots use sample models. For the full list, ', { text: 'buy Pro', href: `${SITE}/billing/buy?plan=pro&interval=month&from=clash` }, '.'] },
+      { type: 'callout', variant: 'info', title: 'Free and Pro', text: ['You can run clash detection on your own files today. The counts are complete and the first 20 issue groups are listed; the full list and the exports are part of Pro. The screenshots use sample models. For the full list, ', { text: 'buy Pro', href: `${SITE}/billing/buy?plan=pro&interval=month&lang=en&from=clash` }, '.'] },
       { type: 'p', text: 'If you coordinate architecture, structure and MEP models, you know how it goes: you run the clash test, four thousand results come out, and at Thursday\'s meeting nobody knows where to start. The problem is rarely finding clashes. It is finding the ones that matter, and keeping them from coming back as "new" every time someone exports the IFC again.' },
       { type: 'p', text: 'This post explains how the clash detection we are preparing for IFC Viewer Online works: it runs entirely in the browser, the check does not upload the model, and it works on the IFC files directly, with no conversion to another format. It also says where it falls short of desktop tools.' },
       {
@@ -181,8 +181,8 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'What you can already do for free' },
       { type: 'p', text: ['None of this takes away what is already free: ', { text: 'opening and federating several IFC files', href: `${SITE}/` }, ', colouring by discipline, importing and exporting BCF, comparing versions and ', { text: 'checking each model with its Health Score', to: 'ifc-model-checker' }, '. Clash detection is a new tool: the preview is free and the full version will be paid. For a broader comparison with Solibri, see the ', { text: 'Solibri alternative', href: `${SITE}/solibri-alternative/` }, ' page.'] },
       { type: 'p', text: "You can also run the clash tests on your own files today. Every count is complete — clashes, groups, elements and the estimated rework — and the first 20 issue groups are listed with their elements. The full list, the status workflow and the BCF, CSV and report exports are what Pro adds." },
-      { type: 'h2', text: 'Want the full version when Pro opens?' },
-      { type: 'p', text: ['If you coordinate models and want the full list, the statuses and the exports, ', { text: 'buy Pro', href: `${SITE}/billing/buy?plan=pro&interval=month&from=clash` }, '. If your team coordinates several projects, ', { text: 'write to us', href: `${SITE}/for-engineering/` }, '.'] },
+      { type: 'h2', text: 'Want the full version?' },
+      { type: 'p', text: ['If you coordinate models and want the full list, the statuses and the exports, ', { text: 'buy Pro', href: `${SITE}/billing/buy?plan=pro&interval=month&lang=en&from=clash` }, '. If your team coordinates several projects, ', { text: 'write to us', href: `${SITE}/for-engineering/` }, '.'] },
       { type: 'related', to: 'write-test-custom-bim-rules' },
     ],
   },

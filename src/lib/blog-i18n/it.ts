@@ -4428,7 +4428,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         title: "Gratis e Pro",
         text: [
           "Puoi già eseguire la clash detection sui tuoi file. I conteggi sono completi e vengono elencati i primi 20 gruppi di problemi; l'elenco completo e le esportazioni fanno parte di Pro. Gli screenshot usano modelli di esempio. Per l’elenco completo, ",
-          { text: "acquista Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "acquista Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=it&from=clash" },
           ".",
         ],
       },
@@ -4773,12 +4773,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Puoi già eseguire i test di interferenza sui tuoi file. Tutti i conteggi sono completi — interferenze, gruppi, elementi e rilavorazione stimata — e i primi 20 gruppi di problemi sono elencati con i loro elementi. L'elenco completo, il flusso degli stati e le esportazioni BCF, CSV e report sono ciò che aggiunge Pro." },
-      { type: "h2", text: "Vuoi la versione completa quando aprirà Pro?" },
+      { type: "h2", text: "Vuoi la versione completa?" },
       {
         type: "p",
         text: [
           "Se coordini modelli e vuoi l’elenco completo, gli stati e le esportazioni, ",
-          { text: "acquista Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "acquista Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=it&from=clash" },
           ". Se il tuo team coordina più progetti, ",
           { text: "parla con noi", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",

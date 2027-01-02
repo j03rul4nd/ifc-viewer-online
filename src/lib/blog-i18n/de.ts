@@ -4468,7 +4468,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           "Sie können die Kollisionsprüfung schon heute mit Ihren eigenen Dateien ausführen. Die Zählungen sind vollständig, und die ersten 20 Issue-Gruppen werden aufgelistet; die vollständige Liste und die Exporte gehören zu Pro. Die Screenshots zeigen Beispielmodelle. Für die vollständige Liste ",
           {
             text: "kaufen Sie Pro",
-            href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash",
+            href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=de&from=clash",
           },
           ".",
         ],
@@ -4814,14 +4814,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Die Kollisionstests kannst du schon heute mit deinen eigenen Dateien ausführen. Alle Zählungen sind vollständig — Kollisionen, Gruppen, Elemente und der geschätzte Nacharbeitsaufwand —, und die ersten 20 Issue-Gruppen werden mit ihren Elementen aufgelistet. Die vollständige Liste, der Status-Workflow und die Exporte als BCF, CSV und Bericht kommen mit Pro." },
-      { type: "h2", text: "Möchten Sie die Vollversion, sobald Pro startet?" },
+      { type: "h2", text: "Möchten Sie die Vollversion?" },
       {
         type: "p",
         text: [
           "Wenn Sie Modelle koordinieren und die vollständige Liste, die Status und die Exporte möchten, ",
           {
             text: "kaufen Sie Pro",
-            href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash",
+            href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=de&from=clash",
           },
           ". Wenn Ihr Team mehrere Projekte koordiniert, ",
           { text: "sprechen Sie uns an", href: "https://www.ifcvieweronline.eu/for-engineering/" },

@@ -4456,7 +4456,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         title: "Grátis e Pro",
         text: [
           "Você já pode rodar a detecção de conflitos nos seus próprios arquivos. As contagens são completas e os primeiros 20 grupos de problemas são listados; a lista completa e as exportações fazem parte do Pro. As capturas de tela usam modelos de exemplo. Para ter a lista completa, ",
-          { text: "compre o Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "compre o Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=pt&from=clash" },
           ".",
         ],
       },
@@ -4801,12 +4801,12 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Já pode executar os testes de colisões nos seus próprios ficheiros. Todas as contagens são completas — colisões, grupos, elementos e retrabalho estimado — e os primeiros 20 grupos de problemas são listados com os seus elementos. A lista completa, o fluxo de estados e as exportações BCF, CSV e relatório são o que o Pro acrescenta." },
-      { type: "h2", text: "Quer a versão completa quando o Pro abrir?" },
+      { type: "h2", text: "Quer a versão completa?" },
       {
         type: "p",
         text: [
           "Se você coordena modelos e quer a lista completa, os estados e as exportações, ",
-          { text: "compre o Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "compre o Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=pt&from=clash" },
           ". Se a sua equipe coordena vários projetos, ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",

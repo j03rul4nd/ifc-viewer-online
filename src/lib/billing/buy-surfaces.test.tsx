@@ -12,11 +12,13 @@ import { PRICES, formatEur } from '../pricing/plans'
 
 const ROOT = resolve(__dirname, '../..')
 const OPENS = /billingBuyUrl\(|goToBillingBuy\(|proGoUrl\(|buyUrlAgain\(|\/billing\/buy\?|actions\.buy\(|setCheckout\(|onUpgrade\(/
+const BLOG_LANGS = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 const KNOWN: Record<string, string> = {
   'components/account/AccountModal.tsx': 'month and year, each with its price: dashboard/__tests__/plan-links.test.tsx',
   'components/dashboard/DashboardView.tsx': 'the same test',
   'components/billing/BillingBuyPage.tsx': 'the page itself',
   'components/billing/BillingReturnPage.tsx': 'the choice made before: buy.test.ts',
+  'components/clash/ClashGate.tsx': 'monthly, with the monthly price: ClashGate.test.tsx',
   'components/honey/LargeFragOffer.tsx': 'monthly, with the monthly price: LargeFragOffer.flow.test.tsx',
   'components/landing/HomeStory.tsx': 'yearly founder offer: founder-block.test.tsx',
   'components/plans/PlansSite.tsx': 'monthly, beside the monthly price: PlansSite.test.tsx',
@@ -26,6 +28,8 @@ const KNOWN: Record<string, string> = {
   'components/workspace/sections/BillingNone.tsx': 'the plan table, monthly: PlanComparison passes the plan and the page asks for the month',
   'lib/billing/buy.ts': 'the functions', 'lib/billing/billing-paths.ts': 'the functions',
   'lib/pricing/checkout-provider.ts': 'remembers the order',
+  'lib/blog-preview-features-en.ts': 'the clash post, below',
+  ...Object.fromEntries(BLOG_LANGS.map((l) => [`lib/blog-i18n/${l}.ts`, 'the clash post, below'])),
 }
 afterEach(() => { document.body.innerHTML = ''; vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
@@ -34,6 +38,13 @@ it('every file that opens a purchase is known', () => {
     .filter((f) => /\.tsx?$/.test(f) && !/\.test\.|__tests__/.test(f))
   const found = files.filter((f) => OPENS.test(readFileSync(join(ROOT, f), 'utf8').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')))
   expect(found.filter((f) => !KNOWN[f])).toEqual([])
+})
+
+it('the clash post names no price: it opens the page that does, in its language', () => {
+  for (const l of ['en', ...BLOG_LANGS]) {
+    const s = readFileSync(join(ROOT, l === 'en' ? 'lib/blog-preview-features-en.ts' : `lib/blog-i18n/${l}.ts`), 'utf8')
+    expect(s.match(/\/billing\/buy\?[^"'`]*/g), l).toEqual(Array(2).fill(`/billing/buy?plan=pro&interval=month&lang=${l}&from=clash`))
+  }
 })
 
 async function render(node: React.ReactNode): Promise<HTMLElement> {

@@ -4444,7 +4444,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         title: "Gratis y Pro",
         text: [
           "Ya puedes ejecutar la detección de colisiones con tus archivos. Los recuentos son completos y se listan los 20 primeros grupos de incidencias; la lista completa y las exportaciones son de Pro. Las capturas usan modelos de ejemplo. Para tener la lista completa, ",
-          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=es&from=clash" },
           ".",
         ],
       },
@@ -4786,12 +4786,12 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Ya puedes ejecutar las pruebas de colisiones con tus propios archivos. Todos los recuentos son completos —colisiones, grupos, elementos y el retrabajo estimado— y se listan los 20 primeros grupos de incidencias con sus elementos. La lista completa, el flujo de estados y las exportaciones BCF, CSV e informe son lo que añade Pro." },
-      { type: "h2", text: "¿Quieres la versión completa cuando se abra Pro?" },
+      { type: "h2", text: "¿Quieres la versión completa?" },
       {
         type: "p",
         text: [
           "Si coordinas modelos y quieres la lista completa, los estados y las exportaciones, ",
-          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=es&from=clash" },
           ". Si tu equipo coordina varios proyectos, ",
           { text: "habla con nosotros", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",

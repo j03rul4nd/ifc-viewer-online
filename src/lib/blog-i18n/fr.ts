@@ -4473,7 +4473,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         title: "Gratuit et Pro",
         text: [
           "Vous pouvez déjà lancer la détection de conflits sur vos propres fichiers. Les comptages sont complets et les 20 premiers groupes d'anomalies sont listés ; la liste complète et les exports font partie de Pro. Les captures utilisent des maquettes d'exemple. Pour la liste complète, ",
-          { text: "achetez Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "achetez Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=fr&from=clash" },
           ".",
         ],
       },
@@ -4818,12 +4818,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Vous pouvez déjà lancer les tests de clash sur vos propres fichiers. Tous les comptages sont complets — clashs, groupes, éléments et reprise estimée — et les 20 premiers groupes d'anomalies sont listés avec leurs éléments. La liste complète, le suivi des statuts et les exports BCF, CSV et rapport sont ce qu'ajoute Pro." },
-      { type: "h2", text: "Envie de la version complète à l'ouverture de Pro ?" },
+      { type: "h2", text: "Envie de la version complète ?" },
       {
         type: "p",
         text: [
           "Si vous coordonnez des maquettes et voulez la liste complète, les états et les exports, ",
-          { text: "achetez Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "achetez Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=fr&from=clash" },
           ". Si votre équipe coordonne plusieurs projets, ",
           { text: "parlez-nous", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",

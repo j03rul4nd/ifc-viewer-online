@@ -4303,7 +4303,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         title: "ฟรีและ Pro",
         text: [
           "คุณตรวจสอบการชนกันกับไฟล์ของคุณเองได้แล้ววันนี้ ตัวเลขครบถ้วนและแสดงรายการ 20 กลุ่มแรก ส่วนรายการทั้งหมดและการส่งออกเป็นของ Pro ภาพหน้าจอใช้โมเดลตัวอย่าง หากต้องการรายการทั้งหมด ",
-          { text: "ซื้อ Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "ซื้อ Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=th&from=clash" },
         ],
       },
       {
@@ -4639,12 +4639,12 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
       },
       { type: 'p', text: "คุณรันการทดสอบการชนกับไฟล์ของคุณเองได้แล้ววันนี้ ตัวเลขทั้งหมดครบถ้วน ทั้งจำนวนการชน กลุ่ม องค์ประกอบ และค่าแก้งานโดยประมาณ และแสดงรายการ 20 กลุ่มแรกพร้อมองค์ประกอบ ส่วนรายการทั้งหมด การติดตามสถานะ และการส่งออก BCF, CSV และรายงาน คือสิ่งที่ Pro เพิ่มเข้ามา" },
-      { type: "h2", text: "อยากได้เวอร์ชันเต็มเมื่อ Pro เปิดตัวไหม" },
+      { type: "h2", text: "อยากได้เวอร์ชันเต็มไหม" },
       {
         type: "p",
         text: [
           "หากคุณประสานโมเดลและต้องการรายการทั้งหมด สถานะ และการส่งออก ",
-          { text: "ซื้อ Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "ซื้อ Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=th&from=clash" },
           " หากทีมของคุณประสานหลายโครงการ ",
           { text: "พูดคุยกับเรา", href: "https://www.ifcvieweronline.eu/for-engineering/" },
         ],

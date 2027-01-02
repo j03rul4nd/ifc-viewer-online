@@ -4451,7 +4451,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         title: "Gratuït i Pro",
         text: [
           "Ja pots executar la detecció de col·lisions amb els teus fitxers. Els recomptes són complets i es llisten els 20 primers grups d'incidències; la llista completa i les exportacions són de Pro. Les captures fan servir models d'exemple. Per tenir la llista completa, ",
-          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=ca&from=clash" },
           ".",
         ],
       },
@@ -4790,12 +4790,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
       },
       { type: 'p', text: "També pots executar les proves de col·lisions amb els teus fitxers avui mateix. Tots els recomptes són complets —col·lisions, grups, elements i el retreball estimat— i es llisten els 20 primers grups d'incidències amb els seus elements. La llista completa, el flux d'estats i les exportacions BCF, CSV i d'informe són el que afegeix Pro." },
-      { type: "h2", text: "Vols la versió completa quan s'obri Pro?" },
+      { type: "h2", text: "Vols la versió completa?" },
       {
         type: "p",
         text: [
           "Si coordines models i vols la llista completa, els estats i les exportacions, ",
-          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=ca&from=clash" },
           ". Si el teu equip coordina diversos projectes, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",

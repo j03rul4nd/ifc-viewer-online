@@ -3989,7 +3989,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         title: "無料と Pro",
         text: [
           "干渉チェックは、今日から自分のファイルで実行できます。件数はすべて完全に表示され、最初の20グループが一覧表示されます。全件リストと書き出しはProの機能です。スクリーンショットはサンプルモデルを使っています。全件リストが必要な場合は、",
-          { text: "Pro を購入", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "Pro を購入", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=ja&from=clash" },
           "してください。",
         ],
       },
@@ -4297,12 +4297,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         ],
       },
       { type: 'p', text: "干渉テストは、今日から自分のファイルで実行できます。件数はすべて完全に表示されます（干渉、グループ、要素、推定手戻り費用）。最初の20グループは要素付きで一覧表示されます。全件リスト、ステータス管理、BCF・CSV・レポートの書き出しがProで加わる部分です。" },
-      { type: "h2", text: "Proの提供開始時に完全版を使ってみませんか？" },
+      { type: "h2", text: "完全版を使ってみませんか？" },
       {
         type: "p",
         text: [
           "モデルを調整していて、全件リスト、ステータス、エクスポートが必要な場合は、",
-          { text: "Pro を購入", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          { text: "Pro を購入", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=ja&from=clash" },
           "してください。チームで複数のプロジェクトを調整している場合は、",
           { text: "お問い合わせ", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           "。",
