@@ -10,10 +10,6 @@ export const tender: PageCopy = {
   cta: "Ouvrir le registre",
   cta2: '',
   note: "Sans compte. Le registre reste dans votre navigateur et s’exporte en fichier ; ni le DCE ni les maquettes ne sont envoyés.",
-  shots: [
-    { alt: "Registre des exigences d’un EIR d’hôpital : huit articles avec leur numéro, leur mode de vérification (règle IDS, nom de fichier, validation manuelle, document) et leur état : satisfaite, non satisfaite, ouverte ou sans objet", cap: "Un registre créé à partir d’un EIR. Chaque ligne garde son article, sa vérification et un état qui vient de la preuve, pas d’une case cochée." },
-    { alt: "Une exigence ouverte : la citation de la page 12 de l’EIR, la règle IDS IfcWall Pset_WallCommon FireRating et la preuve issue de l’IFC contrôlé : échec, 9 murs sur 57", cap: "L’exigence non satisfaite, ouverte : la phrase du document, la règle IDS qui la vérifie et le résultat sur la dernière maquette contrôlée, avec les murs en échec." },
-  ],
   sections: [
     {
       kind: 'steps', label: "Comment ça marche", h2: "Du DCE à la preuve, en quatre étapes",

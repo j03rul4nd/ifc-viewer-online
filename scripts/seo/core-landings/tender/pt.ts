@@ -10,10 +10,6 @@ export const tender: PageCopy = {
   cta: "Abrir o registo",
   cta2: '',
   note: "Sem conta. O registo fica no seu navegador e exporta-se como ficheiro; nem as peças do concurso nem os modelos são enviados.",
-  shots: [
-    { alt: "Registo de requisitos de um EIR hospitalar: oito cláusulas com número de secção, forma de verificação (regra IDS, nome de ficheiro, aprovação manual, documento) e estado: cumprido, não cumprido, aberto ou não aplicável", cap: "Um registo criado a partir de um EIR. Cada linha guarda a cláusula, a verificação e um estado que vem da evidência, não de uma caixa assinalada." },
-    { alt: "Um requisito aberto: a citação da página 12 do EIR, a regra IDS IfcWall Pset_WallCommon FireRating e a evidência do IFC verificado: falhou, 9 de 57 paredes", cap: "O requisito não cumprido, aberto: a frase do documento, a regra IDS que o verifica e o resultado no último modelo verificado, com as paredes que falham." },
-  ],
   sections: [
     {
       kind: 'steps', label: "Como funciona", h2: "Do caderno de encargos à evidência, em quatro passos",

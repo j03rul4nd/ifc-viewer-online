@@ -9,11 +9,7 @@ export const cde: PageCopy = {
   lead: "Um só lugar para os ficheiros de projeto de um pequeno gabinete: largue um ZIP e ele é descompactado em pastas, fixe o que importa, assinale o que é urgente e passe um ficheiro a um colega com um comentário e uma data. As funções dizem em palavras simples quem pode ver, editar ou aprovar, e Ctrl+K encontra qualquer ficheiro, pessoa ou ecrã.",
   cta: "Aderir ao acesso antecipado",
   cta2: '',
-  note: "Faz parte dos planos pagos, em acesso antecipado. A faturação começa em janeiro de 2027; até lá a pré-visualização guarda os seus ficheiros neste dispositivo e nada é cobrado.",
-  shots: [
-    { alt: "Secção Ficheiros do espaço de trabalho: a pasta 02 Shared de um projeto hospitalar, um modelo IFC assinalado como importante e atribuído a Marta Soler com o comentário “Clashes with structure on level 2 — please review before Friday” e uma data-limite, e uma folha de cálculo, ambos com estado ISO 19650 Partilhado", cap: "Uma pasta partilhada de um projeto: o modelo MEP está assinalado, atribuído com um comentário e uma data-limite, e os dois ficheiros têm o seu estado ISO 19650." },
-    { alt: "Diálogo para criar uma função: áreas Projetos, Ficheiros, Qualidade, Entregas, Equipa e Faturação com interruptores de ver, editar e aprovar, um resumo do que a pessoa poderá e não poderá fazer, o lugar pago que ocupa e um aviso sobre a eliminação", cap: "Uma função feita com interruptores. O resumo diz em palavras simples o que a pessoa pode e não pode fazer, e que lugar ocupa." },
-  ],
+  note: "Faz parte dos planos pagos, brevemente. Ainda não está aberto: por agora a pré-visualização guarda os seus ficheiros neste dispositivo e nada é cobrado.",
   sections: [
     {
       kind: 'steps', label: "Como funciona", h2: "De um ZIP a um projeto organizado, em quatro passos",
@@ -46,14 +42,14 @@ export const cde: PageCopy = {
           "Substituir um grande CDE empresarial com transmittals e fluxos de aprovação entre empresas. Foi feito para os ficheiros de um gabinete.",
           "Partilhar ficheiros com a equipa, por enquanto. No acesso antecipado tudo fica neste dispositivo; o armazenamento partilhado chega com o servidor pago.",
           "Enviar nada para ler os seus ficheiros: capas, vista rápida e descompactação de ZIP correm no seu navegador.",
-          "Cobrar nada antes de janeiro de 2027.",
+          "Cobrar por isto antes de abrir.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preço", h2: "Quanto custa",
       ps: [
-        "Ficheiros e pesquisa fazem parte dos planos pagos; as funções para uma equipa fazem parte do plano Projeto. A faturação começa em janeiro de 2027 e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
+        "Ficheiros e pesquisa fazem parte dos planos pagos; as funções para uma equipa fazem parte do plano Projeto. Esta parte ainda não está aberta e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
         "O visualizador, o validador e o [controlo de entregas](delivery) continuam gratuitos e a funcionar no seu navegador.",
       ],
     },
@@ -62,8 +58,8 @@ export const cde: PageCopy = {
     ["O que é um CDE leve?", "Um ambiente comum de dados mantido simples: um só lugar para os ficheiros de um projeto, com pastas, estados, responsáveis e quem pode fazer o quê, sem a configuração e a formação de uma plataforma empresarial. Destina-se a gabinetes e pequenas empresas que hoje usam uma unidade partilhada."],
     ["Posso enviar um ZIP com o projeto inteiro?", "Sim. Largue o ZIP e ele é descompactado no navegador numa pasta com o mesmo nome e as suas subpastas. Os ZIP aninhados ficam como ficheiros e podem ser descompactados a partir da vista rápida."],
     ["Como funcionam as funções?", "Cada pessoa tem uma função. Uma função é um conjunto de interruptores por área (projetos, ficheiros, qualidade, entregas, equipa, faturação) em três níveis: ver, editar e aprovar. O ecrã diz em palavras simples o que a pessoa poderá e não poderá fazer, e se a função ocupa um lugar pago."],
-    ["Já está disponível?", "Está em acesso antecipado: pode experimentá-lo na pré-visualização do espaço de trabalho, onde os ficheiros ficam neste dispositivo. A faturação começa em janeiro de 2027 e a partilha com a equipa chega com o servidor pago."],
+    ["Já está disponível?", "Está em acesso antecipado: pode experimentá-lo na pré-visualização do espaço de trabalho, onde os ficheiros ficam neste dispositivo. A partilha com a equipa chega com o servidor pago."],
     ["Os meus ficheiros são enviados para algum lado?", "Não no acesso antecipado. Os ficheiros ficam no armazenamento deste navegador e as capas são desenhadas localmente. Quando o armazenamento partilhado abrir, os planos pagos guardam os projetos em servidores na UE."],
   ],
-  bottom: ["Ponha em ordem os ficheiros do seu gabinete", "Plano pago em acesso antecipado. A faturação começa em janeiro de 2027."],
+  bottom: ["Ponha em ordem os ficheiros do seu gabinete", "Plano pago em acesso antecipado. Ainda não está aberto."],
 }

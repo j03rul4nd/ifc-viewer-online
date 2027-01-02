@@ -9,11 +9,7 @@ export const workflows: PageCopy = {
   lead: "Ogni cliente chiede le stesse cose a modo suo. Porta una volta il suo IDS, l’EIR in PDF o l’elenco Excel e ottieni un modello con i requisiti, i controlli del quality gate, una checklist e il workflow, proposti perché tu li riveda. Il progetto successivo per quel cliente parte da lì, e un workflow guidato mostra il passo successivo come un solo pulsante.",
   cta: "Partecipa all’accesso anticipato",
   cta2: '',
-  note: "Parte dei piani a pagamento, in accesso anticipato. La fatturazione apre a gennaio 2027; fino ad allora modelli e workflow restano nel tuo browser e non viene addebitato nulla.",
-  shots: [
-    { alt: "Modelli cliente nel workspace: confronto del modello Hospitals: EIR rev C con Schools: BIM requirements 2026, parte per parte — requisiti, quality gate, checklist e passi del workflow —, con tre requisiti presenti solo nel modello ospedaliero, e incolla aggiungendo ciò che manca", cap: "Due modelli cliente confrontati parte per parte. Scegli cosa riportare e se aggiungere ciò che manca o sostituire." },
-    { alt: "Un workflow guidato in corso: Prepare a tender requirement register, 2 passi su 4, i primi due spuntati da soli, e il passo successivo, Use the register in the quality gate, con un pulsante per aprirlo", cap: "Un workflow in corso. I passi si spuntano da soli quando il lavoro è fatto negli strumenti di consegna, e l’azione successiva è a un pulsante di distanza." },
-  ],
+  note: "Parte dei piani a pagamento, in arrivo. Non è ancora aperto: per ora modelli e workflow restano nel tuo browser e non viene addebitato nulla.",
   sections: [
     {
       kind: 'steps', label: "Come funziona", h2: "Dai documenti del cliente a un progetto che va avanti da sé, in quattro passi",
@@ -38,14 +34,14 @@ export const workflows: PageCopy = {
           "Leggere i documenti del cliente con l’IA. Le proposte nascono da regole sulle frasi e dall’IDS stesso, e una persona le rivede.",
           "Caricare i documenti. Tutto viene letto nel tuo browser.",
           "Condividere ancora i modelli con il team in automatico. Oggi li copi e incolli; i modelli condivisi arrivano con il server a pagamento.",
-          "Addebitare nulla prima di gennaio 2027.",
+          "Addebitare questa parte prima dell’apertura.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Prezzo", h2: "Quanto costa",
       ps: [
-        "Workflow, modelli cliente, checklist e obiettivi fanno parte dei piani a pagamento. La fatturazione apre a gennaio 2027 e i prezzi sono nella [pagina dei prezzi](pricing). Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.",
+        "Workflow, modelli cliente, checklist e obiettivi fanno parte dei piani a pagamento. Questa parte non è ancora aperta e i prezzi sono nella [pagina dei prezzi](pricing). Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.",
         "Il registro di gara, il quality gate e il [controllo consegne](delivery) che questi workflow guidano restano gratuiti.",
       ],
     },
@@ -55,7 +51,7 @@ export const workflows: PageCopy = {
     ["Può costruire il modello dall’EIR del cliente?", "Ne propone uno. Le frasi con un obbligo (deve, è tenuto a, shall, must…) nell’EIR in PDF diventano requisiti con clausola e pagina, un elenco Excel o CSV viene letto riga per riga e un IDS entra come regole. Rivedi tutto prima di salvare. Non viene usata l’IA."],
     ["Posso copiare un modello da un cliente a un altro?", "Sì. Duplicalo, copialo come testo e incollalo altrove, oppure confronta due modelli parte per parte (requisiti, gate, checklist, passi) e incolla aggiungendo ciò che manca o sostituendo."],
     ["Come fa un workflow a sapere che un passo è fatto?", "Alcuni passi si spuntano da soli in base a ciò che gli strumenti di consegna lasciano in questo browser: un registro salvato o rivisto, una policy del gate salvata, una decisione di consegna registrata. Gli altri li spunti tu."],
-    ["È già disponibile?", "È in accesso anticipato, nell’anteprima del workspace, con tutto conservato nel tuo browser. La fatturazione apre a gennaio 2027."],
+    ["È già disponibile?", "È in accesso anticipato, nell’anteprima del workspace, con tutto conservato nel tuo browser. Non è ancora aperto."],
   ],
-  bottom: ["Avvia il prossimo progetto di ogni cliente da un modello", "Piano a pagamento in accesso anticipato. La fatturazione apre a gennaio 2027."],
+  bottom: ["Avvia il prossimo progetto di ogni cliente da un modello", "Piano a pagamento in accesso anticipato. Non è ancora aperto."],
 }

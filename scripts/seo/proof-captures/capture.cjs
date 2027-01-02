@@ -423,6 +423,15 @@ const JOBS = {
   // 1. Delivery control: the demo decided — one accepted, three rejected with the reason.
   'delivery-result-light': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'light', run: deliveryMarked, clip: deliveryClip },
   'delivery-result-dark': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'dark', run: deliveryMarked, clip: deliveryClip },
+  // The same on a phone, down to the second file: the words of the wide one are too small there.
+  'delivery-result-phone': { width: 390, height: 2600, url: '/delivery/?demo=1', theme: 'light', run: deliveryMarked, clip: async (page) => {
+    // A change of language puts the bars back: the top of the page, every time, with none of them floating.
+    await page.evaluate(() => {
+      for (const e of document.querySelectorAll('*')) { if (/sticky|fixed/.test(getComputedStyle(e).position)) e.style.setProperty('position', 'static', 'important'); if (e.scrollTop) e.scrollTop = 0 }
+      window.scrollTo(0, 0)
+    }); await sleep(page, 700)
+    return { ...(await deliveryClip(page)), x: 0, width: 390, height: 620 }
+  } },
   // 1b. The IDS editor of the same page: the requirement the deliveries were checked against.
   'ids-editor': { width: 1280, height: 860, url: '/delivery/?demo=1', theme: 'light', run: async (page) => {
     await waitText(page, /\d of 4 meet the requirements/, 240000)
@@ -652,6 +661,11 @@ const JOBS = {
     await sleep(page, 2500)
   }, clip: drawerClip },
   // 5b. Federation coordination check in the Scene panel.
+  // The three models of the Hotel Vela together, in the light viewer: what Pro opens with.
+  'federation-light': { width: 1280, height: 720, url: `/?lang=en&validate=0&model=${HOTEL}`, theme: 'light', run: async (page) => {
+    await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await page.getByRole('button', { name: 'Scene', exact: true }).first().click(); await sleep(page, 2500); await page.mouse.move(5, 5); await sleep(page, 1500)
+  } },
   'viewer-federation-check': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)
     await collapseDrawer(page)

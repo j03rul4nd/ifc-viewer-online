@@ -3,7 +3,7 @@ import type { PageCopy } from '../types'
 // The workspace's Files, Team and search (src/components/workspace/sections/
 // Files.tsx, sections/team/, search/). Paid, in early access: today the
 // preview keeps everything on this device (src/lib/workspace/cde/store.ts);
-// sharing with the team comes with the paid server. Billing opens January 2027.
+// sharing with the team comes with the paid server.
 export const cde: PageCopy = {
   title: 'Lightweight CDE for Small BIM Studios — Files and Roles',
   desc: 'Project files, folders, pins and assignments for a small BIM team, with roles in plain language and Ctrl+K search. Paid plan in early access.',
@@ -13,11 +13,7 @@ export const cde: PageCopy = {
   lead: 'One place for the project files of a small studio: drop a ZIP and it unpacks into folders, pin what matters, flag what is urgent and hand a file to a colleague with a comment and a date. Roles say in plain words who can see, edit or approve, and Ctrl+K finds any file, person or screen.',
   cta: 'Join the early access',
   cta2: '',
-  note: 'Part of the paid plans, in early access. Billing opens in January 2027; until then the preview keeps your files on this device and nothing is charged.',
-  shots: [
-    { alt: 'Files section of the workspace: the folder 02 Shared of a hospital project, an IFC model flagged important and assigned to Marta Soler with the comment “Clashes with structure on level 2 — please review before Friday” and a due date, and a spreadsheet, both with ISO 19650 status Shared', cap: 'A shared folder of a project: the MEP model is flagged, assigned with a comment and a due date, and both files carry their ISO 19650 status.' },
-    { alt: 'Create a role dialog: areas Projects, Files, Quality, Delivery, Team and Billing with view, edit and approve switches, a summary of what the person will and will not be able to do, the paid seat it takes and a warning about deletion', cap: 'A role built from switches. The summary says in plain words what the person can and cannot do, and which seat it takes.' },
-  ],
+  note: 'Part of the paid plans, coming soon. It is not open yet: for now the preview keeps your files on this device and nothing is charged.',
   sections: [
     {
       kind: 'steps', label: 'How it works', h2: 'From a ZIP to an ordered project, in four steps',
@@ -50,14 +46,14 @@ export const cde: PageCopy = {
           'Replace a large enterprise CDE with transmittals and approval workflows across companies. It is built for the files of one studio.',
           'Share files with the team yet. In the early access everything stays on this device; shared storage comes with the paid server.',
           'Upload anything to read your files: covers, quick look and ZIP unpacking run in your browser.',
-          'Charge anything before January 2027.',
+          'Charge for this before it opens.',
         ] },
       ],
     },
     {
       kind: 'text', label: 'Price', h2: 'What it costs',
       ps: [
-        'Files and search are part of the paid plans; roles for a team are part of the Project plan. Billing opens in January 2027, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
+        'Files and search are part of the paid plans; roles for a team are part of the Project plan. This part is not open yet, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
         'The viewer, the validator and [delivery control](delivery) stay free and keep running in your browser.',
       ],
     },
@@ -66,8 +62,8 @@ export const cde: PageCopy = {
     ['What is a lightweight CDE?', 'A common data environment kept simple: one place for a project\'s files, with folders, statuses, owners and who can do what, without the setup and training of an enterprise platform. It is meant for studios and small firms that today use a shared drive.'],
     ['Can I upload a ZIP with the whole project?', 'Yes. Drop the ZIP and it is unpacked into a folder of the same name with its subfolders, in the browser. Nested ZIPs stay as files and can be unpacked from quick look.'],
     ['How do roles work?', 'Each person gets a role. A role is a set of switches by area (projects, files, quality, delivery, team, billing) at three levels: view, edit and approve. The screen says in plain words what the person will and will not be able to do, and whether the role takes a paid seat.'],
-    ['Is it available now?', 'It is in early access: you can try it in the workspace preview, where files stay on this device. Billing opens in January 2027, and sharing with your team comes with the paid server.'],
+    ['Is it available now?', 'It is in early access: you can try it in the workspace preview, where files stay on this device. Sharing with your team comes with the paid server.'],
     ['Are my files sent anywhere?', 'Not in the early access. Files are kept in this browser\'s storage and covers are drawn locally. When shared storage opens, the paid plans keep projects on servers in the EU.'],
   ],
-  bottom: ['Put your studio\'s files in order', 'Paid plan in early access. Billing opens in January 2027.'],
+  bottom: ['Put your studio\'s files in order', 'Paid plan in early access. It is not open yet.'],
 }

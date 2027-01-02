@@ -10,10 +10,6 @@ export const tender: PageCopy = {
   cta: "Obre el registre",
   cta2: '',
   note: "Sense compte. El registre es desa al teu navegador i s’exporta com a fitxer; ni els plecs ni els models es pugen.",
-  shots: [
-    { alt: "Registre de requisits d’un EIR d’hospital: vuit clàusules amb el número d’apartat, com es verifica cadascuna (regla IDS, nom de fitxer, signatura manual, document) i l’estat: complert, no complert, obert o no aplicable", cap: "Un registre creat a partir d’un EIR. Cada línia guarda la clàusula, com es verifica i un estat que surt de l’evidència, no d’una casella." },
-    { alt: "Un requisit obert: la cita de la pàgina 12 de l’EIR, la regla IDS IfcWall Pset_WallCommon FireRating i l’evidència de l’IFC comprovat: fallit, 9 de 57 murs", cap: "El requisit no complert, obert: la frase del document, la regla IDS que el comprova i el resultat a l’últim model comprovat, amb els murs que fallen." },
-  ],
   sections: [
     {
       kind: 'steps', label: "Com funciona", h2: "Del plec a la prova, en quatre passos",

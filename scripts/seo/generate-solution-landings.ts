@@ -31,7 +31,7 @@ import {
 } from './solution-landings/pages'
 import type { Lang, PageCopy, Section, Solution, SourceKey } from './solution-landings/types'
 import { COPY } from './solution-landings/copy'
-import { CLEAR_STORY, storyCss, storyPicture, storySection, storySrc, type StoryStep } from './clear-story'
+import { CLEAR_STORY, storyCss, storyPicture, storyPreload, storySection, storySrc, type StoryStep } from './clear-story'
 import { jpgSize } from './jpg-size'
 import { SLUGS as OFFER_SLUGS } from './offer-landings/pages'
 import { COPY as OFFER_COPY } from './offer-landings/copy'
@@ -222,7 +222,7 @@ export function renderRaw(s: Solution, l: Lang): string {
   <meta name="twitter:description" content="${esc(p.desc)}" />
   <meta name="twitter:image" content="${image}" />
 ${hreflang(s)}
-  <link rel="preload" as="image" type="image/webp" href="${storySrc(hero, l).replace(/\.jpg$/, '.webp')}" fetchpriority="high" />
+  ${storyPreload(hero, l)}
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

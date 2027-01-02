@@ -12,10 +12,6 @@ export const tender: PageCopy = {
   cta: 'Open the register',
   cta2: '',
   note: 'No account. The register is kept in your browser and exported as a file; tender documents and models are not uploaded.',
-  shots: [
-    { alt: 'Requirement register for a hospital EIR: eight clauses with their section number, how each is verified (IDS rule, file name, manual sign-off, document) and status met, not met, open or not applicable', cap: 'A register built from an EIR. Each line keeps its clause, the way it is verified and a status that comes from the evidence, not from a tick box.' },
-    { alt: 'One requirement opened: the quote from page 12 of the EIR, the IDS rule IfcWall Pset_WallCommon FireRating, and the evidence from the checked IFC: failed, 9 of 57 walls', cap: 'The unmet requirement opened: the sentence from the document, the IDS rule that checks it and the result on the last model checked, with the walls that fail.' },
-  ],
   sections: [
     {
       kind: 'steps', label: 'How it works', h2: 'From the tender document to proof, in four steps',

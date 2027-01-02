@@ -9,11 +9,7 @@ export const workflows: PageCopy = {
   lead: "Jeder Auftraggeber verlangt dasselbe auf seine Weise. Bringen Sie einmal seine IDS, sein AIA-PDF oder seine Excel-Liste mit und erhalten Sie eine Vorlage mit den Anforderungen, den Prüfungen des Quality Gates, einer Checkliste und dem Workflow, als Vorschlag zur Durchsicht. Das nächste Projekt dieses Auftraggebers startet daraus, und ein geführter Workflow zeigt den nächsten Schritt als einen Button.",
   cta: "Am Early Access teilnehmen",
   cta2: '',
-  note: "Teil der Bezahlpläne, im Early Access. Die Abrechnung startet im Januar 2027; bis dahin bleiben Vorlagen und Workflows in Ihrem Browser, und es wird nichts berechnet.",
-  shots: [
-    { alt: "Auftraggeber-Vorlagen im Workspace: Vergleich der Vorlage Hospitals: EIR rev C mit Schools: BIM requirements 2026, Teil für Teil — Anforderungen, Quality Gate, Checkliste und Workflow-Schritte —, mit drei Anforderungen nur in der Krankenhaus-Vorlage, und Einfügen durch Ergänzen des Fehlenden", cap: "Zwei Auftraggeber-Vorlagen Teil für Teil verglichen. Wählen Sie, was übernommen wird und ob Fehlendes ergänzt oder ersetzt wird." },
-    { alt: "Ein laufender geführter Workflow: Prepare a tender requirement register, 2 von 4 Schritten, die ersten beiden von selbst abgehakt, und der nächste Schritt, Use the register in the quality gate, mit einem Button zum Öffnen", cap: "Ein laufender Workflow. Schritte haken sich selbst ab, wenn die Arbeit in den Liefer-Werkzeugen erledigt ist, und die nächste Aktion ist einen Button entfernt." },
-  ],
+  note: "Teil der Bezahlpläne, demnächst verfügbar. Noch nicht geöffnet: Vorerst bleiben Vorlagen und Workflows in Ihrem Browser, und es wird nichts berechnet.",
   sections: [
     {
       kind: 'steps', label: "So funktioniert es", h2: "Von den Unterlagen des Auftraggebers zum Projekt, das von selbst läuft, in vier Schritten",
@@ -38,14 +34,14 @@ export const workflows: PageCopy = {
           "Die Unterlagen des Auftraggebers mit KI lesen. Vorschläge entstehen aus Satzregeln und der IDS selbst, und eine Person prüft sie.",
           "Die Unterlagen hochladen. Alles wird in Ihrem Browser gelesen.",
           "Vorlagen schon automatisch mit dem Team teilen. Heute kopieren und fügen Sie sie ein; geteilte Vorlagen kommen mit dem kostenpflichtigen Server.",
-          "Vor Januar 2027 etwas berechnen.",
+          "Etwas dafür berechnen, bevor es geöffnet ist.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preis", h2: "Was es kostet",
       ps: [
-        "Workflows, Auftraggeber-Vorlagen, Checklisten und Ziele sind Teil der Bezahlpläne. Die Abrechnung startet im Januar 2027, die Preise stehen auf der [Preisseite](pricing). Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.",
+        "Workflows, Auftraggeber-Vorlagen, Checklisten und Ziele sind Teil der Bezahlpläne. Dieser Teil ist noch nicht geöffnet, die Preise stehen auf der [Preisseite](pricing). Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.",
         "Das Ausschreibungsregister, das Quality Gate und die [Lieferkontrolle](delivery), die diese Workflows steuern, bleiben kostenlos.",
       ],
     },
@@ -55,7 +51,7 @@ export const workflows: PageCopy = {
     ["Kann es die Vorlage aus den AIA des Auftraggebers erstellen?", "Es schlägt eine vor. Sätze mit einer Pflicht (muss, ist zu, shall, must…) im AIA-PDF werden mit Klausel und Seite zu Anforderungen, eine Excel- oder CSV-Liste wird Zeile für Zeile gelesen und eine IDS kommt als Regeln herein. Sie prüfen alles vor dem Speichern. Es wird keine KI verwendet."],
     ["Kann ich eine Vorlage von einem Auftraggeber auf einen anderen übertragen?", "Ja. Duplizieren Sie sie, kopieren Sie sie als Text und fügen Sie sie anderswo ein, oder vergleichen Sie zwei Vorlagen Teil für Teil (Anforderungen, Gate, Checkliste, Schritte) und übernehmen Sie durch Ergänzen des Fehlenden oder Ersetzen."],
     ["Woher weiß ein Workflow, dass ein Schritt erledigt ist?", "Manche Schritte haken sich selbst ab anhand dessen, was die Liefer-Werkzeuge in diesem Browser hinterlassen: ein gespeichertes oder geprüftes Register, eine gespeicherte Gate-Richtlinie, eine festgehaltene Lieferentscheidung. Den Rest haken Sie selbst ab."],
-    ["Ist es schon verfügbar?", "Es ist im Early Access, in der Workspace-Vorschau, und alles bleibt in Ihrem Browser. Die Abrechnung startet im Januar 2027."],
+    ["Ist es schon verfügbar?", "Es ist im Early Access, in der Workspace-Vorschau, und alles bleibt in Ihrem Browser. Noch nicht geöffnet."],
   ],
-  bottom: ["Starten Sie das nächste Projekt jedes Auftraggebers aus einer Vorlage", "Bezahlplan im Early Access. Die Abrechnung startet im Januar 2027."],
+  bottom: ["Starten Sie das nächste Projekt jedes Auftraggebers aus einer Vorlage", "Bezahlplan im Early Access. Noch nicht geöffnet."],
 }

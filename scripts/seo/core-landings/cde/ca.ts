@@ -9,11 +9,7 @@ export const cde: PageCopy = {
   lead: "Un sol lloc per als fitxers de projecte d'un estudi petit: deixa anar un ZIP i es descomprimeix en carpetes, fixa el que importa, marca el que és urgent i passa un fitxer a un company amb un comentari i una data. Els rols diuen amb paraules clares qui pot veure, editar o aprovar, i Ctrl+K troba qualsevol fitxer, persona o pantalla.",
   cta: "Uneix-te a l'accés anticipat",
   cta2: '',
-  note: "Forma part dels plans de pagament, en accés anticipat. El cobrament comença el gener de 2027; fins aleshores la previsualització desa els teus fitxers en aquest dispositiu i no es cobra res.",
-  shots: [
-    { alt: "Secció Fitxers de l'espai de treball: la carpeta 02 Shared d'un projecte d'hospital, un model IFC marcat com a important i assignat a Marta Soler amb el comentari “Clashes with structure on level 2 — please review before Friday” i una data límit, i un full de càlcul, tots dos amb estat ISO 19650 Compartit", cap: "Una carpeta compartida d'un projecte: el model MEP està marcat, assignat amb un comentari i una data límit, i els dos fitxers porten el seu estat ISO 19650." },
-    { alt: "Diàleg per crear un rol: àrees Projectes, Fitxers, Qualitat, Lliuraments, Equip i Facturació amb interruptors de veure, editar i aprovar, un resum del que la persona podrà i no podrà fer, la plaça de pagament que ocupa i un avís sobre l'eliminació", cap: "Un rol fet amb interruptors. El resum diu amb paraules clares què pot i què no pot fer la persona, i quina plaça ocupa." },
-  ],
+  note: "Forma part dels plans de pagament, ben aviat. Encara no és obert: de moment la previsualització desa els teus fitxers en aquest dispositiu i no es cobra res.",
   sections: [
     {
       kind: 'steps', label: "Com funciona", h2: "D'un ZIP a un projecte ordenat, en quatre passos",
@@ -46,14 +42,14 @@ export const cde: PageCopy = {
           "Substituir un CDE empresarial gran amb transmittals i fluxos d'aprovació entre empreses. Està fet per als fitxers d'un estudi.",
           "Compartir fitxers amb l'equip encara. En l'accés anticipat tot es queda en aquest dispositiu; l'emmagatzematge compartit arriba amb el servidor de pagament.",
           "Pujar res per llegir els teus fitxers: portades, vista ràpida i descompressió de ZIP s'executen al teu navegador.",
-          "Cobrar res abans del gener de 2027.",
+          "Cobrar per això abans que obri.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preu", h2: "Quant costa",
       ps: [
-        "Fitxers i cerca formen part dels plans de pagament; els rols per a un equip formen part del pla Projecte. El cobrament comença el gener de 2027 i els preus són a la [pàgina de preus](pricing). Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.",
+        "Fitxers i cerca formen part dels plans de pagament; els rols per a un equip formen part del pla Projecte. Aquesta part encara no és oberta i els preus són a la [pàgina de preus](pricing). Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.",
         "El visor, el validador i el [control de lliuraments](delivery) continuen sent gratuïts i funcionant al teu navegador.",
       ],
     },
@@ -62,8 +58,8 @@ export const cde: PageCopy = {
     ["Què és un CDE lleuger?", "Un entorn comú de dades sense complicacions: un sol lloc per als fitxers d'un projecte, amb carpetes, estats, responsables i qui pot fer què, sense la configuració ni la formació d'una plataforma empresarial. Està pensat per a estudis i empreses petites que avui fan servir una unitat compartida."],
     ["Puc pujar un ZIP amb tot el projecte?", "Sí. Deixa anar el ZIP i es descomprimeix al navegador en una carpeta amb el mateix nom i les seves subcarpetes. Els ZIP niats es queden com a fitxers i es poden descomprimir des de la vista ràpida."],
     ["Com funcionen els rols?", "Cada persona té un rol. Un rol és un conjunt d'interruptors per àrea (projectes, fitxers, qualitat, lliuraments, equip, facturació) en tres nivells: veure, editar i aprovar. La pantalla diu amb paraules clares què podrà i què no podrà fer la persona, i si el rol ocupa una plaça de pagament."],
-    ["Ja està disponible?", "És en accés anticipat: el pots provar a la previsualització de l'espai de treball, on els fitxers es queden en aquest dispositiu. El cobrament comença el gener de 2027 i compartir amb el teu equip arriba amb el servidor de pagament."],
+    ["Ja està disponible?", "És en accés anticipat: el pots provar a la previsualització de l'espai de treball, on els fitxers es queden en aquest dispositiu. Compartir amb el teu equip arriba amb el servidor de pagament."],
     ["S'envien els meus fitxers enlloc?", "No en l'accés anticipat. Els fitxers es desen a l'emmagatzematge d'aquest navegador i les portades es dibuixen en local. Quan obri l'emmagatzematge compartit, els plans de pagament desen els projectes en servidors de la UE."],
   ],
-  bottom: ["Posa en ordre els fitxers del teu estudi", "Pla de pagament en accés anticipat. El cobrament comença el gener de 2027."],
+  bottom: ["Posa en ordre els fitxers del teu estudi", "Pla de pagament en accés anticipat. Encara no és obert."],
 }

@@ -13,11 +13,7 @@ export const workflows: PageCopy = {
   lead: 'Every client asks for the same things in their own way. Bring their IDS, EIR PDF or Excel list once and get a template with the requirements, the quality gate checks, a checklist and the workflow, proposed for you to review. The next project for that client starts from it, and a guided workflow shows the next step as one button.',
   cta: 'Join the early access',
   cta2: '',
-  note: 'Part of the paid plans, in early access. Billing opens in January 2027; until then templates and workflows are kept in your browser and nothing is charged.',
-  shots: [
-    { alt: 'Client templates in the workspace: compare the template Hospitals: EIR rev C with Schools: BIM requirements 2026, part by part — requirements, quality gate, checklist and workflow steps — showing three requirements only in the hospital template, and paste by adding what is missing', cap: 'Two client templates compared part by part. Pick what to bring across and whether to add what is missing or replace.' },
-    { alt: 'A guided workflow in progress: Prepare a tender requirement register, 2 of 4 steps, the first two ticked on their own, and the next step, Use the register in the quality gate, with one button to open it', cap: 'A workflow in progress. Steps tick on their own when the work is done in the delivery tools, and the next action is one button away.' },
-  ],
+  note: 'Part of the paid plans, coming soon. It is not open yet: for now templates and workflows are kept in your browser and nothing is charged.',
   sections: [
     {
       kind: 'steps', label: 'How it works', h2: 'From the client\'s documents to a project that runs itself, in four steps',
@@ -42,14 +38,14 @@ export const workflows: PageCopy = {
           'Read the client\'s documents with AI. Proposals come from sentence rules and the IDS itself, and a person reviews them.',
           'Upload the documents. Everything is read in your browser.',
           'Share templates with the team automatically yet. Today you copy and paste them; shared templates come with the paid server.',
-          'Charge anything before January 2027.',
+          'Charge for this before it opens.',
         ] },
       ],
     },
     {
       kind: 'text', label: 'Price', h2: 'What it costs',
       ps: [
-        'Workflows, client templates, checklists and goals are part of the paid plans. Billing opens in January 2027, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
+        'Workflows, client templates, checklists and goals are part of the paid plans. This part is not open yet, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
         'The tender register, the quality gate and [delivery control](delivery) that these workflows drive stay free.',
       ],
     },
@@ -59,7 +55,7 @@ export const workflows: PageCopy = {
     ['Can it build the template from the client\'s EIR?', 'It proposes one. Sentences with an obligation (shall, must, is required to…) in the EIR PDF become requirements with their clause and page, an Excel or CSV list is read row by row and an IDS comes in as rules. You review everything before saving. No AI is used.'],
     ['Can I copy a template from one client to another?', 'Yes. Duplicate it, copy it as text and paste it elsewhere, or compare two templates part by part (requirements, gate, checklist, steps) and paste by adding what is missing or replacing.'],
     ['How does a workflow know a step is done?', 'Some steps tick on their own from what the delivery tools leave in this browser: a register saved or reviewed, a gate policy saved, a delivery decision recorded. The rest you tick yourself.'],
-    ['Is it available now?', 'It is in early access, in the workspace preview, with everything kept in your browser. Billing opens in January 2027.'],
+    ['Is it available now?', 'It is in early access, in the workspace preview, with everything kept in your browser. It is not open yet.'],
   ],
-  bottom: ['Start every client\'s next project from a template', 'Paid plan in early access. Billing opens in January 2027.'],
+  bottom: ['Start every client\'s next project from a template', 'Paid plan in early access. It is not open yet.'],
 }

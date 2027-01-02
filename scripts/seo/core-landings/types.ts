@@ -53,8 +53,8 @@ export interface PageCopy {
   note: string
   /** Sources for anything the first screen says about a competitor. */
   heroSources?: SourceKey[]
-  /** The two captures: alt text and visible caption. */
-  shots: [{ alt: string; cap: string }, { alt: string; cap: string }]
+  /** The two captures: alt text and visible caption. A page whose captures are in ../clear-story has their words there. */
+  shots?: [{ alt: string; cap: string }, { alt: string; cap: string }]
   sections: Section[]
   faq: [string, string][]
   faqSources?: SourceKey[]
