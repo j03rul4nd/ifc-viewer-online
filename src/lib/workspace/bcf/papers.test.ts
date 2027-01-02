@@ -14,6 +14,9 @@ beforeAll(async () => {
 })
 beforeEach(() => clearDbs())
 
+// The papers come after the issue: a fixed day before them, whatever today is.
+vi.setSystemTime(new Date('2026-12-20T09:00:00Z'))
+
 const paper = (name: string, text: string, id: string): Paper => ({ id: id.repeat(64), name, b: strToU8(text), at: '2027-01-02T10:00:00.000Z', by: 'Marta' })
 const came = async (files: Record<string, Uint8Array>, name = 'a.bcfzip'): Promise<Came> => { const c = await F.bring(files); return { name, version: '2.1', topics: c.topics, kept: c.kept, whole: c.whole, left: [] } }
 const comes = async (files: Record<string, Uint8Array>, by = 'Ivan', theirs = false): Promise<{ asked: string[]; n: number; files: number; undo: () => Promise<boolean> }> => {

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LANGS, SITEMAP_START, render, sitemapBlock, updateLlms, updateSitemap } from './generate-videos-page'
 import { SLUGS } from './core-landings/pages'
+import { NOT_YET } from './not-yet'
 import {
   FEATURED, REPLACED, LANDING_PATHS, VIDEOS_COPY, allClips, clipHref, clipIds, clipLine, videoClip, videosPath,
 } from '../../src/lib/videos/videos-page'
@@ -106,7 +107,7 @@ describe('videos page', () => {
       expect(c.secs, l).toContain('{s}')
       expect(c.title.length, l).toBeLessThanOrEqual(60)
       expect(c.desc.length, l).toBeLessThanOrEqual(160)
-      expect(c.bottomP, l).toContain('2027')
+      expect(c.bottomP, l).not.toMatch(NOT_YET[l])
       for (const id of clipIds()) expect(clipLine(id, l), `${l} ${id}`).toBeTruthy()
     }
     expect(clipLine('future-clip', 'de')).toBe(VIDEOS_COPY.de.fallback)
