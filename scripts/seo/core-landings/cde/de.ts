@@ -2,31 +2,31 @@ import type { PageCopy } from '../types'
 
 export const cde: PageCopy = {
   title: "Schlanke CDE für kleine BIM-Büros — Dateien und Rollen",
-  desc: "Projektdateien, Ordner, Pins und Zuweisungen für kleine BIM-Teams, mit Rollen in klarer Sprache und Suche per Ctrl+K. Bezahlplan im Early Access.",
+  desc: "Modelle, Pläne, Baustellenfotos und Aufgaben eines kleinen BIM-Büros an einem Ort. Alle wissen, welche Datei gilt, wer sie hat und bis wann.",
   nav: "Schlanke CDE für kleine Büros",
-  kicker: "Dateien · ZIP · ISO-19650-Status · Rollen · Suche mit Ctrl+K · Early Access",
+  kicker: "Modelle · Pläne · Fotos · Aufgaben · Eine Suche",
   h1: ["Schlanke CDE", "für kleine BIM-Büros"],
-  lead: "Ein Ort für die Projektdateien eines kleinen Büros: Legen Sie ein ZIP ab, und es wird in Ordner entpackt. Heften Sie Wichtiges an, markieren Sie Dringendes und übergeben Sie eine Datei mit Kommentar und Termin an eine Kollegin. Rollen sagen in klaren Worten, wer sehen, bearbeiten oder freigeben darf, und Ctrl+K findet jede Datei, jede Person und jede Ansicht.",
-  cta: "Am Early Access teilnehmen",
-  cta2: '',
-  note: "Teil der Bezahlpläne, demnächst verfügbar. Noch nicht geöffnet: Vorerst bleiben Ihre Dateien in der Vorschau auf diesem Gerät, und es wird nichts berechnet.",
+  lead: "Modelle, Pläne, Fotos der Baustelle und Aufgaben an einem Ort. Kein Suchen mehr nach der letzten Version in den E-Mails, kein Fragen, wer den richtigen Plan hat: Sie geben ein Wort ein, und er ist da.",
+  cta: "Für mein Büro anfragen",
+  cta2: "oder das Beispielmodell öffnen",
+  note: "Teil des Projekt-Plans: Wir richten ihn mit Ihnen ein, Büro für Büro. Hinterlassen Sie Ihre E-Mail, und wir schreiben Ihnen.",
   sections: [
     {
-      kind: 'steps', label: "So funktioniert es", h2: "Vom ZIP zum geordneten Projekt in vier Schritten",
+      kind: 'steps', label: "So funktioniert es", h2: "Von losen Ordnern und E-Mails zum geordneten Projekt",
       steps: [
-        ["Dateien ablegen", "Dateien, ganze Ordner oder ZIP-Archive. Ein ZIP wird im Browser zu einem Ordner mit seiner Struktur entpackt; Systemreste und Pfade, die den Ordner verlassen wollen, werden übersprungen."],
-        ["Ordnung schaffen", "Ordner mit Farbe und Symbol, Dateien mit ISO-19650-Status (in Bearbeitung, geteilt, veröffentlicht, archiviert), Pins für das, was Sie täglich öffnen, und eine Markierung für Wichtiges. Ziehen zum Verschieben, mehrere auswählen, um alle auf einmal zu bearbeiten."],
-        ["Übergeben", "Weisen Sie eine Datei mit Kommentar und Termin einer Kollegin oder einem Kollegen zu. Jede Person hat eine Ansicht „Mir zugewiesen“ mit dem, was auf sie wartet."],
-        ["Finden und öffnen", "Jede Datei hat ein Vorschaubild aus ihrem eigenen Inhalt und eine Schnellansicht: PDF-Seiten, Tabellenzeilen, der Inhalt eines ZIP oder die Eckdaten eines IFC. Öffnen bringt das IFC in den [Viewer](viewer). Ctrl+K (Cmd+K auf dem Mac) durchsucht Dateien, Projekte, Personen und Ansichten, mit Favoriten und zuletzt verwendeten Elementen."],
+        ["Ablegen, was Sie haben", "Dateien, ganze Ordner oder ein ZIP. Sie kommen in ihren Ordnern an, so wie sie waren."],
+        ["Sagen, welche Datei gilt", "Jede Datei zeigt, ob sie Entwurf, geteilt oder endgültig ist, mit den Status der ISO 19650. Was Sie täglich öffnen, heften Sie an."],
+        ["Weitergeben", "Sie geben eine Datei mit Kommentar und Datum an jemanden aus dem Team. Dort steht sie in der eigenen Liste, ohne weitere E-Mail."],
+        ["In Sekunden finden", "Eine Suche sieht im Gebäude, in den Problemen und in den Dokumenten nach. Ein Klick öffnet das Modell im [Viewer](viewer)."],
       ],
     },
     {
       kind: 'text', label: "Enthalten", h2: "Was zum Arbeitsbereich gehört",
       ps: [
-        "Dateien: ZIP-Archive, die im Browser entpackt werden, Ordner mit Farbe und Symbol, Anheften, eine Markierung als wichtig, Zuweisen einer Datei mit Kommentar und Fälligkeitsdatum und eine Schnellansicht, die auch auf dem Handy funktioniert. Siehe die [Anleitung zu Dateien](helpFiles).",
-        "Team: Rollen in klaren Worten, ein Rollen-Editor mit Schaltern für Ansehen, Bearbeiten und Freigeben je Bereich und eine andere Rolle für eine Person in einem einzelnen Projekt. Siehe die [Anleitung zum Team](helpTeam).",
-        "Suche und Marke: Strg+K (Cmd+K auf dem Mac) findet Dateien, Projekte, Personen, Ansichten und Anleitungen, mit Favoriten und zuletzt Verwendetem. Im Projekt-Plan stehen Ihr Logo, Name und Ihre Farbe auf Berichten, dem Zertifikat, dem Gate-Bericht, der Compliance-Matrix, BCF-Issues und geteilten Viewer-Links. Siehe die [Anleitung zur Suche](helpSearch) und die [Anleitung zur Marke](helpBrand).",
-        "Jeder Bereich hat eine kurze geführte Tour, und die Hilfe hat Anleitungen zu [Workflows](helpWorkflows), [Checklisten](helpChecklists), [Lieferungen](helpDelivery) und [Integrationen](helpIntegrations), mit Audit-Log, CSV-Export und mit HMAC-SHA256 signierten Webhooks. Im Early Access bleibt all das in diesem Browser.",
+        "Dateien, die man ohne Öffnen versteht. Das Titelbild kommt aus dem Inhalt: die ersten Zeilen des Protokolls, der Plan, die Summe des Lieferscheins. Siehe die [Dateien-Anleitung](helpFiles).",
+        "Jede Person sieht, was sie braucht. Sie wählen, wer ansehen, bearbeiten oder freigeben darf, und der Bildschirm sagt es in einfachen Worten. Auftraggeber und Nachunternehmer belegen keinen bezahlten Platz. Siehe die [Team-Anleitung](helpTeam).",
+        "Es trägt Ihren Namen. Ihr Logo und Ihre Farbe stehen auf den Berichten und auf dem, was Ihr Kunde öffnet. Siehe die [Marken-Anleitung](helpBrand) und die [Such-Anleitung](helpSearch).",
+        "Niemand braucht einen Kurs. Jeder Bereich hat eine kurze Tour, und es gibt Anleitungen zu [Workflows](helpWorkflows), [Checklisten](helpChecklists), [Lieferungen](helpDelivery) und [Integrationen](helpIntegrations).",
       ],
     },
     {
@@ -40,16 +40,15 @@ export const cde: PageCopy = {
         ] },
         { h: "Es tut nicht", items: [
           "Eine große Enterprise-CDE mit Transmittals und firmenübergreifenden Freigabeprozessen ersetzen. Es ist für die Dateien eines Büros gebaut.",
-          "Dateien schon mit dem Team teilen. Im Early Access bleibt alles auf diesem Gerät; gemeinsamer Speicher kommt mit dem kostenpflichtigen Server.",
+          "Die Dateien schon online für das ganze Team speichern: Dieser Teil ist unterwegs. Heute behält jede Person ihre Dateien im eigenen Browser.",
           "Etwas hochladen, um Ihre Dateien zu lesen: Vorschaubilder, Schnellansicht und ZIP-Entpacken laufen in Ihrem Browser.",
-          "Etwas dafür berechnen, bevor es geöffnet ist.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preis", h2: "Was es kostet",
       ps: [
-        "Dateien und Suche sind Teil der Bezahlpläne; Rollen für ein Team gehören zum Projekt-Plan. Dieser Teil ist noch nicht geöffnet, die Preise stehen auf der [Preisseite](pricing). Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.",
+        "Der Arbeitsbereich auf dieser Seite gehört zum Projekt-Plan: ein Preis für Ihr Büro, mit allen Projekten. Er beginnt mit einer E-Mail, und wir richten ihn mit Ihnen ein. Wer allein arbeitet, kauft Pro heute online. Beides steht auf der [Preisseite](pricing).",
         "Viewer, Validator und [Lieferkontrolle](delivery) bleiben kostenlos und laufen weiter in Ihrem Browser.",
       ],
     },
@@ -58,8 +57,8 @@ export const cde: PageCopy = {
     ["Was ist eine schlanke CDE?", "Eine einfach gehaltene gemeinsame Datenumgebung: ein Ort für die Dateien eines Projekts, mit Ordnern, Status, Verantwortlichen und Rechten, ohne die Einrichtung und Schulung einer Enterprise-Plattform. Sie ist für Büros und kleine Firmen gedacht, die heute ein gemeinsames Laufwerk nutzen."],
     ["Kann ich ein ZIP mit dem ganzen Projekt hochladen?", "Ja. Legen Sie das ZIP ab, und es wird im Browser in einen gleichnamigen Ordner mit seinen Unterordnern entpackt. Verschachtelte ZIPs bleiben Dateien und lassen sich aus der Schnellansicht entpacken."],
     ["Wie funktionieren Rollen?", "Jede Person erhält eine Rolle. Eine Rolle ist ein Satz Schalter je Bereich (Projekte, Dateien, Qualität, Lieferung, Team, Abrechnung) auf drei Stufen: Ansehen, Bearbeiten und Freigeben. Die Ansicht sagt in klaren Worten, was die Person tun kann und was nicht und ob die Rolle einen Bezahlplatz belegt."],
-    ["Ist es schon verfügbar?", "Es ist im Early Access: Sie können es in der Workspace-Vorschau ausprobieren, in der die Dateien auf diesem Gerät bleiben. Das Teilen mit dem Team kommt mit dem kostenpflichtigen Server."],
-    ["Werden meine Dateien irgendwohin gesendet?", "Im Early Access nicht. Die Dateien liegen im Speicher dieses Browsers, und Vorschaubilder werden lokal erzeugt. Wenn der gemeinsame Speicher startet, halten die Bezahlpläne Projekte auf Servern in der EU."],
+    ["Ist es schon verfügbar?", "Die Bezahlpläne sind geöffnet. Pro und den Einzelbericht kaufen Sie online. Dieser Arbeitsbereich gehört zu Projekt, das wir mit jedem Büro einrichten: Hinterlassen Sie Ihre E-Mail auf der [Preisseite](pricing), und wir schreiben Ihnen. Dateien online für das ganze Team zu speichern, ist noch unterwegs."],
+    ["Werden meine Dateien irgendwohin gesendet?", "Nein. Die Dateien bleiben in diesem Browser, und die Titelbilder entstehen auf Ihrem Computer. Sobald Dateien online für das Team gespeichert werden können, liegen sie auf Servern in der EU."],
   ],
-  bottom: ["Bringen Sie die Dateien Ihres Büros in Ordnung", "Bezahlplan im Early Access. Noch nicht geöffnet."],
+  bottom: ["Bringen Sie die Dateien Ihres Büros in Ordnung", "Erzählen Sie uns, wie Sie heute arbeiten, und wir richten es mit Ihnen ein."],
 }

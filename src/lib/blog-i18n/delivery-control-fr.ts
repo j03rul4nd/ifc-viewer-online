@@ -17,7 +17,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: "Les sous-traitants ont-ils besoin d’un compte pour vérifier leur IFC ?", a: "Non. Ils ouvrent le lien que vous leur envoyez, déposent leurs fichiers IFC et obtiennent un rapport. Le contrôle s’exécute dans leur navigateur et rien n’est téléversé." },
       { q: "Que peut contenir un paquet d’exigences ?", a: "Un Health Score minimum avec le profil de règles associé, un fichier IDS que la maquette doit satisfaire et une convention de nommage de fichier ISO 19650. Vous pouvez en utiliser un, deux ou les trois." },
-      { q: "La décision d’acceptation ou de refus est-elle enregistrée en ligne ?", a: "Pas aujourd’hui. Elle est conservée dans votre navigateur, associée au paquet et au fichier exact. Exportez la synthèse en CSV ou en PDF pour garder une trace. Un historique hébergé est en accès anticipé." },
+      { q: "La décision d’acceptation ou de refus est-elle enregistrée en ligne ?", a: "Pas aujourd’hui. Elle est conservée dans votre navigateur, associée au paquet et au fichier exact. Exportez la synthèse en CSV ou en PDF pour garder une trace. Un historique hébergé fait partie de l’offre Projet." },
       { q: "Puis-je renvoyer les anomalies au logiciel de modélisation ?", a: "Oui. Exportez un BCF pour un fichier ou pour tous les fichiers en échec : les problèmes d’éléments et les échecs IDS s’ouvrent comme des sujets dans Revit, Archicad, Tekla ou tout outil compatible BCF." },
     ],
     intro1: "Sur la plupart des projets, une livraison IFC est acceptée dès qu’elle arrive dans le dossier partagé. Quelqu’un l’ouvre deux semaines plus tard, constate que les murs n’ont aucune propriété et que le nom du fichier ne respecte pas la convention, et la discussion commence : qu’avait-on demandé exactement, et quand ?",
@@ -84,7 +84,7 @@ const T: DeliveryControlText = {
     demoTitle: "Essayez avec des données d’exemple",
     demoText: ["La ", "démo du contrôle des livraisons", " s’ouvre avec un paquet déjà rempli et quatre maquettes d’exemple déjà contrôlées. Modifiez une exigence et redéposez les fichiers pour voir les verdicts changer."],
     earlyH: "Si vous recevez des maquettes chaque semaine",
-    early1: "Un portail de réception, un historique hébergé de chaque envoi et de chaque décision, et des notifications à l’arrivée d’une livraison sont en accès anticipé. Le formulaire d’accès anticipé se trouve en bas de la page de contrôle des livraisons. Ce qui est gratuit aujourd’hui le reste.",
+    early1: "Un portail de réception, un historique hébergé de chaque envoi et décision, et des alertes à l’arrivée d’une livraison font partie de l’offre Projet, qui commence par un pilote gratuit. Demandez une place en bas de la page de contrôle des livraisons. Ce qui est gratuit aujourd’hui le reste.",
     relReview: "L’espace de réception en préversion : une boîte de réception, des décisions et un journal pour toute l’équipe.",
     relCriteria: "Comment rédiger des critères de réception acceptés par les deux parties avant la première livraison.",
     relIds: "Un IDS court à envoyer dès aujourd’hui aux sous-traitants, avec un fichier d’exemple.",
@@ -268,7 +268,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: "Qu’est-ce que l’empreinte du rapport ?", a: "Le SHA-256 du contenu du rapport. Si quelqu’un modifie un résultat, un score ou une date dans le rapport, l’empreinte ne correspond plus et la page indique que le rapport a été modifié après le contrôle." },
       { q: "Comment le client sait-il que le rapport concerne son fichier ?", a: "Le rapport contient le SHA-256 de l’IFC. Quand le client dépose ensemble le rapport et l’IFC, la page confirme s’il s’agit bien du même fichier." },
-      { q: "Le rapport prouve-t-il qui a lancé le contrôle ?", a: "Non. Il montre si le rapport a été modifié à la main et quel fichier il décrit. Un certificat hébergé et signé par notre serveur, qui prouverait aussi quand et où le contrôle a été lancé, est en accès anticipé." },
+      { q: "Le rapport prouve-t-il qui a lancé le contrôle ?", a: "Non. Il montre si le rapport a été modifié à la main et quel fichier il décrit. Un certificat hébergé et signé par notre serveur, qui prouve aussi quand et où la vérification a eu lieu, s’achète pour une seule maquette." },
       { q: "Le rapport est-il une certification officielle ?", a: "Non. C’est un contrôle automatique par rapport aux exigences que vous avez fixées. Le rapport le précise lui-même." },
     ],
     intro1: "Tout consultant BIM a déjà envoyé à un client la capture d’un tableau de bord vert. Tout client a appris qu’une capture prouve très peu : ce peut être un autre fichier, une révision plus ancienne ou un meilleur chiffre saisi à la main.",
@@ -325,7 +325,7 @@ const T: DeliveryControlText = {
       "Cela ne prouve pas qui a lancé le contrôle ni sur quel ordinateur. Un émetteur déterminé pourrait le lancer, ne pas aimer le résultat, modifier la maquette et relancer ; le rapport final resterait honnête sur le fichier final.",
       "Ce n’est pas une certification officielle, et le rapport le dit.",
     ],
-    limits2: "Dans la plupart des relations client, cela suffit : le client ne cherche pas à démasquer une fraude, il veut cesser de revérifier votre travail. Quand l’indépendance compte, le client peut simplement exécuter lui-même le même paquet sur le même fichier. Un certificat signé par le serveur, qui ajoute qui et quand, est en accès anticipé.",
+    limits2: "Dans la plupart des relations client, cela suffit : le client ne cherche pas à démasquer une fraude, il veut cesser de revérifier votre travail. Quand l’indépendance compte, le client peut simplement exécuter lui-même le même paquet sur le même fichier. Un certificat hébergé et signé par notre serveur, qui prouve aussi quand et où la vérification a eu lieu, s’achète pour une seule maquette.",
     clientH: "Une routine que votre client appréciera",
     client1: "Faites-en une habitude à chaque jalon :",
     clientList: [

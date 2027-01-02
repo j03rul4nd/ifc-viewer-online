@@ -26,9 +26,9 @@ export function isoCss(): string {
 
 export const isoFigure = (id: SceneId, lang: string): string => explainerFigure(id, lang)
 
-/** Scene shown after feature i of each plan detail page (never two in a row). */
+/** Scene shown after feature i of each plan detail page (one per page: a drawing explains one idea). */
 export const PLAN_EXPLAINERS: Record<'report' | 'pro' | 'project', Partial<Record<number, SceneId>>> = {
-  report: { 1: 'ids' },
-  pro: { 0: 'clash', 1: 'bcf' },
-  project: { 0: 'flow', 1: 'ids' },
+  report: { 0: 'ids' },
+  pro: { 0: 'clash' },
+  project: { 0: 'flow' },
 }

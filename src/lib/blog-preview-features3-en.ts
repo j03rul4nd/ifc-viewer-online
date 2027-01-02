@@ -42,7 +42,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
 
 const LIVE = 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet.'
 
-const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
+const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Prices of the plans.' }
 const ADSK_BYOS = { id: 'autodesk-byos', title: 'Bring Your Own Subscription (BYOS) for BIM Collaborate Pro', source: 'Autodesk', year: '2026', url: 'https://help.autodesk.com/cloudhelp/ENU/About-BIM360/files/about-bim-360-design/About_BIM360_about_bim_360_design_bring_your_own_subscription_html.html', note: `Hosts can invite members from other companies who hold valid subscriptions. Read on ${READ}.` }
 const ADSK_SIGNIN = { id: 'autodesk-docs-signin', title: 'Launch BIM 360 Docs and Sign In', source: 'Autodesk', year: '2026', url: 'https://help.autodesk.com/cloudhelp/ENU/BIM360D-Document-Management/files/About-Autodesk-BIM-360-Document/GUID-B2A283BC-2F01-4810-A2B0-36DC4ED81612.html', note: `Invitees sign in with an Autodesk ID or create one. Read on ${READ}.` }
 const UK_PART_C = { id: 'uk-bim-part-c', title: 'Guidance Part C: Facilitating the common data environment', source: 'UK BIM Framework', year: '2021', url: 'https://ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-C_Facilitating-the-common-data-environment-workflow-and-technical-solutions_Edition-1.pdf', note: `Describes the review and acceptance of information by the party that receives it. Read on ${READ}.` }
@@ -70,11 +70,11 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
     faqs: [
       { q: 'Does the subcontractor need an account?', a: 'No. They open the link you send them. The link carries a token for that supplier and that project only.' },
       { q: 'Is the file uploaded before it is checked?', a: 'No. It is checked first in the supplier\'s browser with the same validator as the free viewer, and only sent when they press send.' },
-      { q: 'What can I use today, for free?', a: 'The requirements link: your rules, a minimum score and your ISO 19650 naming convention, checked in the supplier\'s browser. Sending the file to your inbox, the receipt and the decision are part of the Reception plan, in preview.' },
+      { q: 'What can I use today, for free?', a: 'The requirements link: your rules, a minimum score and your ISO 19650 naming convention, checked in the supplier\'s browser. Sending the file to your inbox, the receipt and the decision are part of the Project plan, in preview.' },
       { q: 'Which plan will it be in?', a: 'The Project plan: one price per company, with all its projects. The planned prices are on the pricing page.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Preview', text: ['The requirements link is free today. Delivering the file to your inbox, the receipt and the decision are built and tested with real IFC files on our own server, but not open yet. We are looking for a few contractors to pilot it: ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
+      { type: 'callout', variant: 'info', title: 'Preview', text: ['The requirements link is free today. Delivering the file to your inbox, the receipt and the decision are built and tested with real IFC files on our own server. They go with the Project plan, which starts with a free pilot: ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
       { type: 'p', text: 'Ask a BIM manager how models arrive from subcontractors and the answer is rarely "through the CDE". They arrive by email, by WeTransfer, on a USB stick. Not because subcontractors are careless, but because every common data environment asks them for something first: an account, an invitation, sometimes a licence.' },
       { type: 'p', text: ['Autodesk\'s own help pages describe that path: an invitee signs in with an Autodesk ID or creates one, and members from other companies are invited under "Bring Your Own Subscription", as long as they hold valid subscriptions. ', { cite: 'autodesk-docs-signin' }, ' ', { cite: 'autodesk-byos' }, ' For a team that delivers to one contractor twice a month, that is a lot to ask.'] },
       {
@@ -151,7 +151,7 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { q: 'Where can I see the IT questions about the free viewer?', a: 'In the BIM tool IT security checklist, linked at the end of this post.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Preview', text: ['Reception is built and tested with real IFC files on our own server, and not open yet. Everything below was checked by automated tests that run against that server. If you want to test it on one of your projects, ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
+      { type: 'callout', variant: 'info', title: 'Preview', text: ['Reception is built and tested with real IFC files on our own server. It goes with the Project plan, which starts with a free pilot. Everything below was checked by automated tests that run against that server. If you want to test it on one of your projects, ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
       { type: 'p', text: 'A contractor\'s delivery workspace is an odd place. The structural engineer, the MEP installer and the façade company all deliver into it, and each one is, on another project, the other\'s competitor. They must see the requirements and their own work. They must not see each other\'s.' },
       { type: 'p', text: ['ISO 19650-5 sets out a security-minded approach to managing sensitive information on built assets, whether or not the project uses BIM. ', { cite: 'iso-19650-5' }, ' You do not need to apply the whole standard to ask a CDE five plain questions.'] },
       {
@@ -236,7 +236,7 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { q: 'Can I see it before a pilot?', a: 'Yes: the guided demo in the workspace walks through the eight steps with sample data, in your browser.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Preview', text: ['Reception is built and tested with real IFC files on our own server, and not open yet. We are looking for a few contractors to run this pilot with us: ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '. You can also walk through the ', { text: 'guided demo', href: `${SITE}/workspace?demo=reception-flow` }, ' in your browser.'] },
+      { type: 'callout', variant: 'info', title: 'Preview', text: ['Reception is built and tested with real IFC files on our own server. It goes with the Project plan, and we are looking for a few contractors to run this pilot with us: ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '. You can also walk through the ', { text: 'guided demo', href: `${SITE}/workspace?demo=reception-flow` }, ' in your browser.'] },
       { type: 'p', text: 'Nobody changes how a whole company receives models in one go. The sensible way is one project, three or four suppliers, a few weeks. These are the steps, as we ran them on our Hotel Vela test project with real IFC files from the architecture, structure and MEP models.' },
       {
         type: 'takeaways',

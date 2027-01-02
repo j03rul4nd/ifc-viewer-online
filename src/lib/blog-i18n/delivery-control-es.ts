@@ -18,7 +18,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: '¿Necesitan los subcontratistas una cuenta para revisar su IFC?', a: 'No. Abren el enlace que les envías, arrastran sus archivos IFC y obtienen un informe. La revisión se ejecuta en su navegador y no se sube nada.' },
       { q: '¿Qué puede contener un paquete de requisitos?', a: 'Un Health Score mínimo con el perfil de reglas que lo respalda, un archivo IDS que el modelo debe superar y una convención de nombres de archivo según ISO 19650. Puedes usar uno, dos o los tres.' },
-      { q: '¿La decisión de aceptar o rechazar se guarda en línea?', a: 'Hoy no. Se guarda en tu navegador, asociada al paquete y al archivo exacto. Exporta el resumen en CSV o PDF para conservar un registro. Un historial alojado está en acceso anticipado.' },
+      { q: '¿La decisión de aceptar o rechazar se guarda en línea?', a: 'Hoy no. Se guarda en tu navegador, asociada al paquete y al archivo exacto. Exporta el resumen en CSV o PDF para conservar un registro. El historial alojado va con el plan Proyecto.' },
       { q: '¿Puedo devolver los errores al software de autoría?', a: 'Sí. Exporta BCF de un archivo o de todos los que fallan: las incidencias de elementos y los fallos de IDS se abren como temas en Revit, Archicad, Tekla o cualquier herramienta compatible con BCF.' },
     ],
     intro1: 'En la mayoría de los proyectos, una entrega IFC se da por buena en cuanto llega a la carpeta compartida. Alguien la abre dos semanas después, descubre que los muros no tienen propiedades y que el nombre del archivo incumple la convención, y empieza la discusión: ¿qué pedimos exactamente y cuándo?',
@@ -85,7 +85,7 @@ const T: DeliveryControlText = {
     demoTitle: 'Pruébalo con datos de ejemplo',
     demoText: ['La ', 'demo de control de entregas', ' se abre con un paquete ya rellenado y cuatro modelos de ejemplo ya revisados. Cambia un requisito y vuelve a soltar los archivos para ver cómo se mueven los veredictos.'],
     earlyH: 'Si recibes modelos cada semana',
-    early1: 'Un portal de recepción, un historial alojado de cada envío y decisión, y avisos cuando llega una entrega están en acceso anticipado. El formulario de acceso anticipado está al final de la página de control de entregas. Lo que hoy es gratis seguirá siéndolo.',
+    early1: 'Un portal de recepción, un historial alojado de cada envío y decisión, y avisos cuando llega una entrega van con el plan Proyecto, que empieza con un piloto gratuito. Pide tu plaza al final de la página de control de entregas. Lo que hoy es gratis seguirá siéndolo.',
     relReview: 'El espacio de recepción en vista previa: una bandeja de entrada, decisiones y un registro para todo el equipo.',
     relCriteria: 'Cómo redactar criterios de aceptación que ambas partes acuerden antes de la primera entrega.',
     relIds: 'Un IDS corto que puedes enviar hoy a tus subcontratistas, con un archivo de ejemplo.',
@@ -269,7 +269,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: '¿Qué es la huella del informe?', a: 'El SHA-256 del contenido del informe. Si alguien cambia un resultado, una puntuación o una fecha del informe, la huella deja de coincidir y la página indica que el informe se editó después de la revisión.' },
       { q: '¿Cómo sabe el cliente que el informe es de su archivo?', a: 'El informe incluye el SHA-256 del IFC. Cuando el cliente suelta juntos el informe y el IFC, la página confirma si son el mismo archivo.' },
-      { q: '¿El informe demuestra quién ejecutó la revisión?', a: 'No. Muestra si el informe se cambió a mano y qué archivo describe. Un certificado alojado y firmado por nuestro servidor, que además demostraría cuándo y dónde se ejecutó, está en acceso anticipado.' },
+      { q: '¿El informe demuestra quién ejecutó la revisión?', a: 'No. Muestra si el informe se cambió a mano y qué archivo describe. Un certificado alojado y firmado por nuestro servidor, que además demuestra cuándo y dónde se hizo la comprobación, se compra para un solo modelo.' },
       { q: '¿Es el informe una certificación oficial?', a: 'No. Es una comprobación automática contra los requisitos que tú fijas. Así lo indica el propio informe.' },
     ],
     intro1: 'Todo consultor BIM ha enviado alguna vez a un cliente la captura de un panel en verde. Y todo cliente ha aprendido que una captura demuestra muy poco: puede ser otro archivo, una revisión anterior o un número más bonito escrito a mano.',
@@ -326,7 +326,7 @@ const T: DeliveryControlText = {
       'No demuestra quién ejecutó la revisión ni en qué ordenador. Un emisor decidido podría ejecutarla, no gustarle el resultado, cambiar el modelo y volver a ejecutarla; el informe final seguiría siendo honesto sobre el archivo final.',
       'No es una certificación oficial, y el informe lo dice.',
     ],
-    limits2: 'Para la mayoría de las relaciones con clientes, eso basta: el cliente no intenta cazar un fraude, quiere dejar de revisar tu trabajo. Cuando la independencia importa, el cliente puede ejecutar él mismo el mismo paquete sobre el mismo archivo. Un certificado firmado por servidor, que añade quién y cuándo, está en acceso anticipado.',
+    limits2: 'Para la mayoría de las relaciones con clientes, eso basta: el cliente no intenta cazar un fraude, quiere dejar de revisar tu trabajo. Cuando la independencia importa, el cliente puede ejecutar él mismo el mismo paquete sobre el mismo archivo. Un certificado alojado y firmado por nuestro servidor, que además demuestra cuándo y dónde se hizo la comprobación, se compra para un solo modelo.',
     clientH: 'Una rutina que tu cliente agradecerá',
     client1: 'Conviértelo en hábito en cada hito:',
     clientList: [

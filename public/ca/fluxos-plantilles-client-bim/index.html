@@ -149,7 +149,7 @@
           "name": "Ja està disponible?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "És en accés anticipat, a la previsualització de l'espai de treball, amb tot desat al teu navegador. Encara no és obert."
+            "text": "Els plans de pagament ja són oberts. Pro i l’informe puntual es compren en línia. Aquest espai de treball va amb Projecte, que posem en marxa amb cada estudi: deixa el teu correu a la pàgina de preus i t’escrivim. Avui les teves plantilles i els teus fluxos es desen al teu navegador."
           }
         }
       ]
@@ -252,12 +252,13 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
-  </style>
+.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}  </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
 :root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
@@ -521,16 +522,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">IDS · EIR en PDF · Excel · Porta de qualitat · Checklists · Accés anticipat</p>
+        <p class="badge">IDS · EIR en PDF · Excel · Porta de qualitat · Checklists</p>
         <h1>Fluxos BIM per client <span>i plantilles que reutilitzes</span></h1>
         <p class="lead">Cada client demana el mateix a la seva manera. Porta un cop el seu IDS, el seu EIR en PDF o la seva llista en Excel i obtén una plantilla amb els requisits, les comprovacions de la porta de qualitat, un checklist i el flux, proposats perquè els revisis. El següent projecte d'aquest client en parteix, i un flux guiat mostra el pas següent com un botó.</p>
         <div class="go">
-          <a href="/ca/preus/#notify" class="btn">Uneix-te a l'accés anticipat</a>
+          <a href="/ca/preus/#notify" class="btn">El vull per al meu estudi</a>
+          <a href="/ca/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">o obre el model d’exemple</a>
         </div>
-        <p class="note">Forma part dels plans de pagament, ben aviat. Encara no és obert: de moment les plantilles i els fluxos es desen al teu navegador i no es cobra res.</p>
+        <p class="note">Va amb el pla Projecte: el posem en marxa amb tu, estudi a estudi. Deixa el teu correu i t’escrivim.</p>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flow-ca.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-ca.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/flow-ca.webp" type="image/webp" /><img src="/screens/clear/flow-ca.jpg" width="1600" height="802" alt="Una feina en quatre passos amb els dos primers fets i el següent amb el seu botó" fetchpriority="high" decoding="async" /></picture></a>
+          <a href="/screens/clear/flow-ca.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-ca.webp" width="860" height="946" type="image/webp" /><source srcset="/screens/clear/flow-ca.webp" type="image/webp" /><img src="/screens/clear/flow-ca.jpg" width="1600" height="802" alt="Una feina en quatre passos amb els dos primers fets i el següent amb el seu botó" fetchpriority="high" decoding="async" /></picture></a>
           <figcaption>La feina va per passos. El que està fet es marca sol i el que toca ara és un botó.</figcaption>
         </figure></div>
       </div>
@@ -549,6 +551,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </div>
     </section>
 
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">Mira-ho amb un exemple</h2>
+      <p class="cst-note">Pantalles reals de l’espai de treball, amb un edifici d’exemple. Va amb el pla Projecte, que posem en marxa amb tu.</p>
+      <div class="cst-step cst-moved">
+        <div><h3>Saps què ha canviat</h3><p>Arriba una versió nova del model. Et diu què s’ha mogut, quant i si aquella part ja estava construïda.</p></div>
+        <figure><picture><source media="(max-width: 640px)" srcset="/screens/clear/moved-m-ca.webp" width="860" height="1060" type="image/webp" /><source srcset="/screens/clear/moved-ca.webp" type="image/webp" /><img src="/screens/clear/moved-ca.jpg" width="1600" height="796" alt="L’estructura de l’edifici amb una biga i dos pilars en blau: on són ara i on eren abans" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
+
     <section class="section">
       <div class="container">
         <p class="label">Què fa</p>
@@ -564,8 +575,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="col"><h3>No fa</h3><ul>
             <li>Llegir els documents del client amb IA. Les propostes surten de regles sobre les frases i del mateix IDS, i una persona les revisa.</li>
             <li>Pujar els documents. Tot es llegeix al teu navegador.</li>
-            <li>Compartir plantilles amb l'equip automàticament encara. Avui es copien i s'enganxen; les plantilles compartides arriben amb el servidor de pagament.</li>
-            <li>Cobrar per això abans que obri.</li>
+            <li>Compartir plantilles amb l’equip automàticament, encara. Avui es copien i s’enganxen; compartir-les en línia està en camí.</li>
           </ul></div>
         </div>
         <figure class="shot">
@@ -579,7 +589,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Preu</p>
         <h2>Quant costa</h2>
-        <p class="prose">Fluxos, plantilles de client, checklists i objectius formen part dels plans de pagament. Aquesta part encara no és oberta i els preus són a la <a href="/ca/preus/">pàgina de preus</a>. Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.</p>
+        <p class="prose">Els fluxos, les plantilles de client, les llistes de control i els objectius van amb el pla Projecte: un preu per a la teva empresa, amb tots els teus projectes. Comença amb un correu i el posem en marxa amb tu. Els preus són a la <a href="/ca/preus/">pàgina de preus</a>.</p>
         <p class="prose">El registre de licitació, la porta de qualitat i el <a href="/delivery/">control de lliuraments</a> que mouen aquests fluxos continuen sent gratuïts.</p>
       </div>
     </section>
@@ -593,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>Pot crear la plantilla a partir de l'EIR del client?</h3><p>En proposa una. Les frases amb una obligació (haurà de, shall, must, is required to…) de l'EIR en PDF es converteixen en requisits amb la seva clàusula i pàgina, una llista en Excel o CSV es llegeix fila a fila i un IDS entra com a regles. Ho revises tot abans de desar. No es fa servir IA.</p></div>
           <div><h3>Puc copiar una plantilla d'un client a un altre?</h3><p>Sí. Duplica-la, copia-la com a text i enganxa-la en un altre lloc, o compara dues plantilles part per part (requisits, porta, checklist, passos) i enganxa afegint el que falta o reemplaçant.</p></div>
           <div><h3>Com sap un flux que un pas està fet?</h3><p>Alguns passos es marquen sols a partir del que les eines de lliurament deixen en aquest navegador: un registre desat o revisat, una política de porta desada, una decisió de lliurament registrada. La resta els marques tu.</p></div>
-          <div><h3>Ja està disponible?</h3><p>És en accés anticipat, a la previsualització de l'espai de treball, amb tot desat al teu navegador. Encara no és obert.</p></div>
+          <div><h3>Ja està disponible?</h3><p>Els plans de pagament ja són oberts. Pro i l’informe puntual es compren en línia. Aquest espai de treball va amb Projecte, que posem en marxa amb cada estudi: deixa el teu correu a la <a href="/ca/preus/">pàgina de preus</a> i t’escrivim. Avui les teves plantilles i els teus fluxos es desen al teu navegador.</p></div>
         </div>
       </div>
     </section>
@@ -621,8 +631,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Comença el proper projecte de cada client des d'una plantilla</h2>
-        <p>Pla de pagament en accés anticipat. Encara no és obert.</p>
-        <a href="/ca/preus/#notify" class="btn">Uneix-te a l'accés anticipat</a>
+        <p>Explica’ns com treballes avui i el posem en marxa amb tu.</p>
+        <a href="/ca/preus/#notify" class="btn">El vull per al meu estudi</a>
       </div>
     </section>
   </main>

@@ -17,7 +17,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Brauchen Nachunternehmer ein Konto, um ihre IFC-Datei zu prüfen?', a: 'Nein. Sie öffnen den Link, den Sie ihnen schicken, legen ihre IFC-Dateien ab und erhalten einen Bericht. Die Prüfung läuft in ihrem Browser, es wird nichts hochgeladen.' },
       { q: 'Was kann ein Anforderungspaket enthalten?', a: 'Einen Mindest-Health-Score mit dem zugehörigen Regelprofil, eine IDS-Datei, die das Modell bestehen muss, und eine Dateinamenskonvention nach ISO 19650. Sie können eines, zwei oder alle drei verwenden.' },
-      { q: 'Wird die Entscheidung zur Abnahme oder Ablehnung online gespeichert?', a: 'Derzeit nicht. Sie bleibt in Ihrem Browser, bezogen auf das Paket und die exakte Datei. Exportieren Sie die Übersicht als CSV oder PDF, um sie zu dokumentieren. Ein gehosteter Verlauf ist im Early Access.' },
+      { q: 'Wird die Entscheidung zur Abnahme oder Ablehnung online gespeichert?', a: 'Derzeit nicht. Sie bleibt in Ihrem Browser, bezogen auf das Paket und die exakte Datei. Exportieren Sie die Übersicht als CSV oder PDF, um sie zu dokumentieren. Ein gehosteter Verlauf gehört zum Tarif Projekt.' },
       { q: 'Kann ich die Fehler an die Autorensoftware zurückgeben?', a: 'Ja. Exportieren Sie BCF für eine Datei oder für alle fehlerhaften Dateien: Elementprobleme und IDS-Fehler öffnen sich als Themen in Revit, Archicad, Tekla oder jedem BCF-fähigen Werkzeug.' },
     ],
     intro1: 'In den meisten Projekten gilt eine IFC-Lieferung als abgenommen, sobald sie im gemeinsamen Ordner liegt. Zwei Wochen später öffnet sie jemand, stellt fest, dass die Wände keine Eigenschaften haben und der Dateiname gegen die Konvention verstößt, und die Diskussion beginnt: Was haben wir eigentlich verlangt, und wann?',
@@ -84,7 +84,7 @@ const T: DeliveryControlText = {
     demoTitle: 'Mit Beispieldaten ausprobieren',
     demoText: ['Die ', 'Demo zur Lieferkontrolle', ' öffnet sich mit einem ausgefüllten Paket und vier bereits geprüften Beispielmodellen. Ändern Sie eine Anforderung und legen Sie die Dateien erneut ab, um zu sehen, wie sich die Urteile verschieben.'],
     earlyH: 'Wenn Sie jede Woche Modelle erhalten',
-    early1: 'Ein Empfangsportal, ein gehosteter Verlauf aller Lieferungen und Entscheidungen sowie Benachrichtigungen bei Eingang einer Lieferung sind im Early Access. Das Formular für den Early Access finden Sie unten auf der Seite zur Lieferkontrolle. Was heute kostenlos ist, bleibt kostenlos.',
+    early1: 'Ein Empfangsportal, ein gehosteter Verlauf aller Einreichungen und Entscheidungen sowie Benachrichtigungen bei neuen Lieferungen gehören zum Tarif Projekt, der mit einem kostenlosen Pilot beginnt. Einen Platz fragen Sie unten auf der Seite zur Lieferkontrolle an. Was heute kostenlos ist, bleibt kostenlos.',
     relReview: 'Der Empfangsbereich in der Vorschau: Posteingang, Entscheidungen und ein Protokoll für das ganze Team.',
     relCriteria: 'Wie Sie Abnahmekriterien formulieren, denen beide Seiten vor der ersten Lieferung zustimmen.',
     relIds: 'Eine kurze IDS, die Sie heute an Nachunternehmer schicken können, mit Beispieldatei.',
@@ -268,7 +268,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Was ist der Fingerprint des Berichts?', a: 'Der SHA-256 des Berichtsinhalts. Ändert jemand ein Ergebnis, einen Score oder ein Datum im Bericht, stimmt der Fingerprint nicht mehr, und die Seite meldet, dass der Bericht nach der Prüfung bearbeitet wurde.' },
       { q: 'Woher weiß der Auftraggeber, dass der Bericht zu seiner Datei gehört?', a: 'Der Bericht enthält den SHA-256 der IFC-Datei. Legt der Auftraggeber Bericht und IFC-Datei gemeinsam ab, bestätigt die Seite, ob es dieselbe Datei ist.' },
-      { q: 'Belegt der Bericht, wer die Prüfung durchgeführt hat?', a: 'Nein. Er zeigt, ob der Bericht von Hand geändert wurde und welche Datei er beschreibt. Ein gehostetes, von unserem Server signiertes Zertifikat, das auch belegen würde, wann und wo geprüft wurde, ist im Early Access.' },
+      { q: 'Belegt der Bericht, wer die Prüfung durchgeführt hat?', a: 'Nein. Er zeigt, ob der Bericht von Hand geändert wurde und welche Datei er beschreibt. Ein gehostetes, von unserem Server signiertes Zertifikat, das auch belegt, wann und wo geprüft wurde, können Sie für ein einzelnes Modell kaufen.' },
       { q: 'Ist der Bericht eine offizielle Zertifizierung?', a: 'Nein. Er ist eine automatische Prüfung gegen die von Ihnen festgelegten Anforderungen. Das steht auch im Bericht selbst.' },
     ],
     intro1: 'Jeder BIM-Berater hat einem Auftraggeber schon einmal den Screenshot eines grünen Dashboards geschickt. Jeder Auftraggeber hat gelernt, dass ein Screenshot sehr wenig beweist: Es kann eine andere Datei sein, eine ältere Revision oder eine schönere, eingetippte Zahl.',
@@ -325,7 +325,7 @@ const T: DeliveryControlText = {
       'Er belegt nicht, wer die Prüfung auf welchem Rechner durchgeführt hat. Ein entschlossener Absender könnte sie ausführen, das Ergebnis nicht mögen, das Modell ändern und erneut prüfen; der endgültige Bericht wäre trotzdem ehrlich über die endgültige Datei.',
       'Er ist keine offizielle Zertifizierung, und der Bericht sagt das auch.',
     ],
-    limits2: 'Für die meisten Auftraggeberbeziehungen reicht das: Der Auftraggeber will keinen Betrug aufdecken, er will aufhören, Ihre Arbeit erneut zu prüfen. Wo Unabhängigkeit zählt, kann der Auftraggeber dasselbe Paket einfach selbst auf dieselbe Datei anwenden. Ein vom Server signiertes Zertifikat, das zusätzlich belegt, wer und wann, ist im Early Access.',
+    limits2: 'Für die meisten Auftraggeberbeziehungen reicht das: Der Auftraggeber will keinen Betrug aufdecken, er will aufhören, Ihre Arbeit erneut zu prüfen. Wo Unabhängigkeit zählt, kann der Auftraggeber dasselbe Paket einfach selbst auf dieselbe Datei anwenden. Ein gehostetes, von unserem Server signiertes Zertifikat, das auch belegt, wann und wo geprüft wurde, können Sie für ein einzelnes Modell kaufen.',
     clientH: 'Ein Ablauf, den Ihr Auftraggeber zu schätzen weiß',
     client1: 'Machen Sie daraus bei jedem Meilenstein eine Gewohnheit:',
     clientList: [

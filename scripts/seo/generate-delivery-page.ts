@@ -35,7 +35,7 @@ function body(): string {
     '<main>',
     '<h1>IFC delivery control</h1>',
     `<p>${esc(DELIVERY_OUTCOME)}</p>`,
-    '<p><a href="/ifc-delivery-control/">Hosted delivery control for teams: early access</a></p>',
+    '<p><a href="/ifc-delivery-control/">Hosted delivery control for teams</a></p>',
     `<p>${esc(DELIVERY_SEO.description)}</p>`,
     ``,
     '<h2>Questions</h2>',

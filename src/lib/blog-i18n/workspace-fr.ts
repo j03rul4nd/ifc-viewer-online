@@ -4,13 +4,13 @@
 import type { BlogPost } from '../blog-posts'
 import { buildWorkspacePosts, type WorkspaceText } from '../blog-workspace-en'
 
-const EARLY_FILES = "Fichiers, scènes et le reste de l’espace de travail sont des fonctions payantes en accès anticipé. La facturation ouvre en janvier 2027 et rien n’est facturé avant. Tant que le serveur payant n’est pas en service, ce que vous créez reste dans ce navigateur : rien n’est envoyé à nos serveurs et un autre appareil ne le verra pas."
+const EARLY_FILES = "Les fichiers, les scènes et le reste de l’espace de travail font partie de l’offre Projet, qui commence par un pilote accompagné. Tant que le serveur partagé n’est pas actif pour votre équipe, ce que vous créez reste dans ce navigateur : rien n’est envoyé à nos serveurs et un autre appareil ne le verra pas."
 
 export const WORKSPACE_TEXT: WorkspaceText = {
   lang: 'fr',
   catTools: 'Outils',
   catDelivery: 'Livraison & ISO 19650',
-  earlyTitle: 'Accès anticipé',
+  earlyTitle: 'Avec l’offre Projet',
   scenes: {
     title: "BIM et SIG dans une seule scène : IFC, nuages de points, GeoJSON et WFS sur la vraie carte",
     seoTitle: "BIM et SIG en une scène : IFC, GeoJSON, WFS, relief",
@@ -22,7 +22,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: "Faut-il un logiciel SIG ou un spécialiste SIG ?", a: "Non. Chaque fichier reçoit un réglage par défaut raisonnable : les maquettes sont placées selon leur géoréférencement, la carte et le relief s’activent dès qu’il y a une maquette à placer, et les couches sont chargées autour d’elle. Vous choisissez des fichiers, pas des projections." },
       { q: "Quels fichiers peut-on mettre dans une scène ?", a: "Des maquettes IFC, des nuages de points en E57, LAS, LAZ, PLY, XYZ, PTS ou PCD, des fichiers vectoriels en GeoJSON, KML ou GPX, des liens WFS et des URL GeoJSON. Les rasters GeoTIFF ou DEM, les 3D Tiles et les fonds WMS, WMTS ou XYZ restent dans la scène comme références et sont signalés comme pas encore affichés." },
       { q: "Que se passe-t-il si mon IFC n’est pas géoréférencé ?", a: "La carte a besoin d’une maquette qu’elle sait placer. Sans géoréférencement, la scène ouvre quand même la maquette et les autres fichiers, mais la carte ne peut pas savoir où se trouve le bâtiment. Corrigez d’abord le géoréférencement dans le logiciel de modélisation." },
-      { q: "Est-ce gratuit ?", a: "Afficher un IFC sur la carte 3D dans la visionneuse reste gratuit, comme aujourd’hui. Les scènes construites à partir de Fichiers font partie de l’espace de travail payant, en accès anticipé jusqu’à l’ouverture de la facturation en janvier 2027." },
+      { q: "Est-ce gratuit ?", a: "Afficher un IFC sur la carte 3D dans la visionneuse reste gratuit, comme aujourd’hui. Les scènes créées à partir de Fichiers font partie de l’espace de travail, inclus dans l’offre Projet." },
     ],
     early: EARLY_FILES,
     intro1: "Un bâtiment n’est jamais seul sur son terrain. Il y a une pente, une route, une zone inondable, un arbre protégé, un réseau que la collectivité publie en couche WFS. Les coordinateurs BIM le savent, et pourtant la plupart des maquettes sont examinées sur un sol gris, parce qu’associer BIM et SIG ressemble à un projet à part entière.",
@@ -78,9 +78,9 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       description: "Un ZIP décompressé en dossiers, des fichiers avec un statut, un fichier confié à un collègue.",
       caption: "Vidéo de lancement enregistrée dans l’espace de travail avec des données d’exemple. Les scènes se construisent à partir des fichiers gardés ici.",
     },
-    freeH: "Ce qui est gratuit et ce qui est en accès anticipé",
+    freeH: "Ce qui est gratuit et ce qui va avec l’offre Projet",
     free1: ["Ouvrir un IFC sur la carte 3D avec relief dans la ", "visionneuse gratuite", " reste gratuit, comme aujourd’hui. Les scènes construites à partir des fichiers d’un projet font partie de l’espace de travail payant."],
-    cta: ["L’espace de travail est en accès anticipé et la facturation ouvre en janvier 2027. Les tarifs et le formulaire d’accès anticipé se trouvent sur la ", "page des tarifs", "."],
+    cta: ["L’espace de travail fait partie de l’offre Projet, qui commence par un pilote accompagné. Les prix et notre contact sont sur la ", "page des tarifs", "."],
   },
   opencde: {
     title: "OpenCDE dans le navigateur : BCF API 3.0 et Documents API 1.0, sans serveur intermédiaire",
@@ -96,7 +96,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: "Les points de vue BCF sont-ils synchronisés ?", a: "Pas encore. Les sujets et les commentaires le sont. Pour les caméras, exportez un fichier BCF 3.0, qui contient les points de vue." },
       { q: "Conservez-vous mon mot de passe du CDE ?", a: "Aucun mot de passe n’est jamais saisi dans notre page. La connexion se fait sur la page du CDE lui-même, dans une fenêtre contextuelle, et le jeton reste uniquement dans cet onglet du navigateur." },
     ],
-    early: "La connexion OpenCDE fait partie de l’espace de travail payant, en accès anticipé jusqu’à l’ouverture de la facturation en janvier 2027. Elle est testée avec les exemples des spécifications buildingSMART, pas encore avec un serveur OpenCDE réel.",
+    early: "La connexion OpenCDE fait partie de l’espace de travail, inclus dans l’offre Projet. Elle est testée avec les exemples des spécifications buildingSMART, pas encore avec un serveur OpenCDE réel.",
     intro1: "Chaque CDE a une API, et chaque API est différente. Une petite agence qui travaille pour trois clients sur trois plateformes finit par télécharger et déposer à la main, parce que personne ne construit trois intégrations pour une équipe de six.",
     intro2: "OpenCDE est la réponse de buildingSMART : un petit ensemble d’API ouvertes que n’importe quel CDE peut implémenter et n’importe quel outil appeler. Cet article explique ce que font les trois API, comment notre espace de travail les utilise directement depuis le navigateur, et où se situent aujourd’hui les limites, en toute honnêteté.",
     takeaways: [
@@ -148,7 +148,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       "Il n’est pas certifié par buildingSMART, et nous ne prétendons pas le contraire.",
       "Il ne fonctionne qu’avec les CDE qui autorisent les requêtes du navigateur depuis notre site.",
     ],
-    cta: ["La connexion OpenCDE est en accès anticipé avec le reste de l’espace de travail. Si votre CDE prend en charge OpenCDE et que vous voulez l’essayer avec nous, laissez vos coordonnées sur la ", "page des tarifs", "."],
+    cta: ["La connexion OpenCDE va avec le reste de l’espace de travail, dans l’offre Projet. Si votre CDE prend en charge OpenCDE et que vous voulez l’essayer avec nous, laissez vos coordonnées sur la ", "page des tarifs", "."],
   },
   client: {
     title: "Une page client à votre image pour la livraison BIM : statut, qualité et certificats sous votre logo",
@@ -158,12 +158,12 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     heroAlt: "Un en-tête de rapport qui reprend le logo et la couleur d’une agence dans les réglages de marque de l’espace de travail",
     keywords: ['portail client BIM', 'page client personnalisée', 'statut de livraison BIM client', 'portail client construction', 'rapport BIM marque blanche', 'partager la qualité des maquettes avec le client'],
     faqs: [
-      { q: "Mes clients peuvent-ils voir la page dès aujourd’hui ?", a: "Pas encore. Vous pouvez la construire et la prévisualiser, et elle est conservée dans ce navigateur. La publier à une adresse publique viendra avec le serveur payant, après l’ouverture de la facturation en janvier 2027." },
+      { q: "Mes clients peuvent-ils voir la page dès aujourd’hui ?", a: "Pas encore. Vous pouvez la construire et la prévisualiser, et elle est conservée dans ce navigateur. La publier à une adresse publique viendra avec le serveur partagé de l’offre Projet." },
       { q: "Que peut-on y afficher ?", a: "Jusqu’à cinq blocs : maquettes, certificats, statut de livraison, documents et contact. Vous choisissez lesquels et dans quel ordre, et si la page montre un projet ou tous." },
       { q: "Puis-je utiliser mes propres couleurs ?", a: "Oui : une couleur principale et une couleur d’accent, une surface claire ou sombre et l’un de sept motifs de fond. Le constructeur vérifie le contraste et vous avertit quand un texte serait difficile à lire." },
       { q: "Un certificat sur la page signifie-t-il que la maquette respecte le contrat ?", a: "Il signifie ce que dit le certificat : quels contrôles ont été exécutés sur quel fichier, et leur résultat. C’est un élément de preuve pour la discussion avec le client, pas une déclaration juridique de conformité." },
     ],
-    early: "Les pages client font partie de l’espace de travail payant, en accès anticipé. Vous pouvez construire et prévisualiser une page dès aujourd’hui ; elle reste dans ce navigateur tant que le serveur payant n’est pas en service. La facturation ouvre en janvier 2027.",
+    early: "Les pages client font partie de l’espace de travail, inclus dans l’offre Projet. Vous pouvez créer une page et la prévisualiser ; elle reste dans ce navigateur jusqu’à ce que le serveur partagé soit actif pour votre équipe.",
     intro1: "Le client d’une agence BIM ouvre rarement une maquette. Il veut savoir trois choses : la livraison est-elle dans les temps, le travail est-il bon, et qui appeler. Aujourd’hui, la réponse se trouve dans des e-mails, un rapport PDF et le lien d’un dossier partagé dans lequel il ne sait pas naviguer.",
     intro2: "Les pages client rassemblent ces réponses sur une seule page à votre marque : votre logo, vos couleurs, un texte d’accueil et les blocs que vous choisissez. Cet article explique ce que contient la page, comment la marque est appliquée et ce qui n’est pas encore en service.",
     takeaways: [
@@ -213,7 +213,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     ],
     weeklyH: "Une page et un e-mail hebdomadaire se complètent",
     weekly1: "La page répond quand le client la consulte. Un court point hebdomadaire lui signale qu’il vaut la peine de regarder. Notre article sur le point hebdomadaire au client montre quoi mettre dans cet e-mail.",
-    cta: ["Les pages client sont en accès anticipé avec le reste de l’espace de travail. Les tarifs et le formulaire d’accès anticipé se trouvent sur la ", "page des tarifs", "."],
+    cta: ["Les pages client vont avec le reste de l’espace de travail, dans l’offre Projet. Les prix et notre contact sont sur la ", "page des tarifs", "."],
   },
   cde: {
     title: "Un CDE ISO 19650 pour une petite agence : du disque partagé à des statuts et des rôles clairs",
@@ -226,7 +226,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: "Faut-il un CDE d’entreprise pour travailler selon l’ISO 19650 ?", a: "Pas pour les fichiers d’une seule agence. La norme décrit des états, des responsabilités et des validations, pas un produit. Une petite équipe a besoin de connaître le statut de chaque fichier, de savoir qui porte l’étape suivante et qui peut faire quoi." },
       { q: "Quels sont les quatre états de l’ISO 19650 ?", a: "En cours (votre équipe seulement), partagé (pour la coordination avec les autres), publié (approuvé pour un usage, comme le chantier ou la remise) et archivé (la trace)." },
       { q: "Puis-je importer tout un projet d’un coup ?", a: "Oui. Déposez un ZIP : il est décompressé dans le navigateur, dans un dossier du même nom, avec son arborescence. Les fichiers système inutiles et les chemins qui tentent de sortir du dossier sont ignorés." },
-      { q: "Mon équipe peut-elle partager les fichiers dès aujourd’hui ?", a: "Pas encore. En accès anticipé, tout reste sur l’appareil où vous l’utilisez. Le stockage partagé viendra avec le serveur payant, après l’ouverture de la facturation en janvier 2027." },
+      { q: "Mon équipe peut-elle partager les fichiers dès aujourd’hui ?", a: "Pas encore. Pour l’instant, tout reste sur l’appareil où vous l’utilisez. Le stockage partagé viendra avec le serveur partagé de l’offre Projet." },
     ],
     early: EARLY_FILES,
     intro1: "La plupart des petites agences fonctionnent sur un disque partagé. Cela marche jusqu’au jour où deux personnes modifient la même maquette, où un client reçoit une version qui n’était pas prête, ou où personne ne sait dire quel fichier est parti avec l’envoi du mois dernier.",
@@ -288,13 +288,13 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     notH: "Ce que ce n’est pas",
     notList: [
       "Ce n’est pas un CDE d’entreprise avec transmissions et circuits de validation entre sociétés : il est conçu pour les fichiers d’une seule agence.",
-      "Ce n’est pas encore partagé avec votre équipe : en accès anticipé, tout reste sur cet appareil.",
+      "Pas encore partagé avec votre équipe : pour l’instant, tout reste sur cet appareil.",
       "Ce n’est pas un téléversement pour lire vos fichiers : les vignettes, l’aperçu rapide et la décompression des ZIP s’exécutent dans votre navigateur.",
     ],
     guides: "Guides pas à pas :",
     guideFiles: "Fichiers",
     guideTeam: "Rôles et droits de l’équipe",
-    cta: ["Fichiers et Équipe font partie des offres payantes, en accès anticipé jusqu’à l’ouverture de la facturation en janvier 2027. Voyez ce qui est inclus sur la ", "page du CDE léger", "."],
+    cta: ["Fichiers et Équipe font partie de l’offre Projet, qui commence par un pilote accompagné. Voyez ce qui est inclus sur la ", "page du CDE léger", "."],
   },
   tender: {
     title: "Matrice de conformité EIR : suivre chaque exigence d’appel d’offres jusqu’à une preuve tirée de la maquette",
@@ -353,7 +353,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     clipWorkflow: {
       title: "Leur IDS ou leur Excel devient votre workflow",
       description: "Un nouveau modèle client proposé à partir d’un IDS et d’une liste Excel, enregistré pour le projet suivant.",
-      caption: "Vidéo de lancement enregistrée dans l’espace de travail avec des données d’exemple. Les modèles client sont une fonction payante en accès anticipé ; la facturation ouvre en janvier 2027.",
+      caption: "Vidéo de lancement enregistrée dans l’espace de travail avec des données d’exemple. Les modèles client font partie de l’offre Projet.",
     },
     notH: "Ce que le registre ne fait pas",
     notList: [

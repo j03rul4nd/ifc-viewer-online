@@ -146,7 +146,7 @@ export const SHOTS: Record<ShotId, ShotImage> = {
   export: { capture: 'export', file: 'ifc-validation-export-bcf-csv-cobie-report', width: 1600, height: 1000, webp: [800, 1600] },
   profile: { capture: 'profile', file: 'ifc-validation-requirement-profiles', width: 1600, height: 1000, webp: [800, 1600] },
   macProperties: { capture: 'mac-properties', file: 'ifc-viewer-mac-1440x900-wall-properties', width: 1440, height: 900, webp: [720, 1440] },
-  tenderRegister: clear('register'), tenderEvidence: clear('asked'), cdeFiles: clear('papers'), cdeSearch: clear('search'), wfRun: clear('flow'), wfJobs: clear('flows'),
+  tenderRegister: clear('register'), tenderEvidence: clear('asked'), cdeFiles: clear('days'), cdeSearch: clear('search'), wfRun: clear('flow'), wfJobs: clear('flows'),
   macSection: { capture: 'mac-section', file: 'ifc-viewer-mac-1440x900-section-cut', width: 1440, height: 900, webp: [720, 1440] },
   // Labelled close-up of the blog set (scripts/blog/product-closeups.mjs).
   spaceArea: { capture: 'space-area', file: 'ifc-space-missing-floor-area-fix', width: 1600, height: 900, webp: [800, 1600] },

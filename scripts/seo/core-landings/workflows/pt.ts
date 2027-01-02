@@ -4,12 +4,12 @@ export const workflows: PageCopy = {
   title: "Fluxos e modelos BIM por cliente — a partir de IDS ou EIR",
   desc: "Guarde o que cada cliente pede como modelo: requisitos, regras IDS, porta de qualidade, checklist e fluxo, propostos a partir do IDS, EIR em PDF ou Excel.",
   nav: "Fluxos e modelos BIM por cliente",
-  kicker: "IDS · EIR em PDF · Excel · Porta de qualidade · Checklists · Acesso antecipado",
+  kicker: "IDS · EIR em PDF · Excel · Porta de qualidade · Checklists",
   h1: ["Fluxos BIM por cliente", "e modelos que reutiliza"],
   lead: "Cada cliente pede as mesmas coisas à sua maneira. Traga uma vez o IDS, o EIR em PDF ou a lista em Excel e obtenha um modelo com os requisitos, as verificações da porta de qualidade, uma checklist e o fluxo, propostos para os rever. O próximo projeto desse cliente parte dele, e um fluxo guiado mostra o passo seguinte como um botão.",
-  cta: "Aderir ao acesso antecipado",
-  cta2: '',
-  note: "Faz parte dos planos pagos, brevemente. Ainda não está aberto: por agora os modelos e os fluxos ficam no seu navegador e nada é cobrado.",
+  cta: "Quero para o meu gabinete",
+  cta2: "ou abra o modelo de exemplo",
+  note: "Faz parte do plano Projeto: pomo-lo a funcionar consigo, gabinete a gabinete. Deixe o seu e-mail e escrevemos-lhe.",
   sections: [
     {
       kind: 'steps', label: "Como funciona", h2: "Dos documentos do cliente a um projeto que avança sozinho, em quatro passos",
@@ -33,15 +33,14 @@ export const workflows: PageCopy = {
         { h: "Não faz", items: [
           "Ler os documentos do cliente com IA. As propostas vêm de regras sobre as frases e do próprio IDS, e uma pessoa revê-as.",
           "Enviar os documentos. Tudo é lido no seu navegador.",
-          "Partilhar modelos com a equipa automaticamente, por enquanto. Hoje copiam-se e colam-se; os modelos partilhados chegam com o servidor pago.",
-          "Cobrar por isto antes de abrir.",
+          "Partilhar já automaticamente os modelos com a equipa. Hoje copiam-se e colam-se; partilhá-los online está a caminho.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preço", h2: "Quanto custa",
       ps: [
-        "Fluxos, modelos de cliente, checklists e objetivos fazem parte dos planos pagos. Esta parte ainda não está aberta e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
+        "Os fluxos, os modelos de cliente, as checklists e os objetivos fazem parte do plano Projeto: um preço para a sua empresa, com todos os seus projetos. Começa com um e-mail e pomo-lo a funcionar consigo. Os preços estão na [página de preços](pricing).",
         "O registo de concurso, a porta de qualidade e o [controlo de entregas](delivery) que estes fluxos movimentam continuam gratuitos.",
       ],
     },
@@ -51,7 +50,7 @@ export const workflows: PageCopy = {
     ["Consegue criar o modelo a partir do EIR do cliente?", "Propõe um. As frases com uma obrigação (deverá, shall, must, is required to…) do EIR em PDF tornam-se requisitos com a cláusula e a página, uma lista em Excel ou CSV é lida linha a linha e um IDS entra como regras. Revê tudo antes de guardar. Não é usada IA."],
     ["Posso copiar um modelo de um cliente para outro?", "Sim. Duplique-o, copie-o como texto e cole-o noutro lado, ou compare dois modelos parte a parte (requisitos, porta, checklist, passos) e cole acrescentando o que falta ou substituindo."],
     ["Como sabe um fluxo que um passo está feito?", "Alguns passos ficam assinalados sozinhos a partir do que as ferramentas de entrega deixam neste navegador: um registo guardado ou revisto, uma política de porta guardada, uma decisão de entrega registada. Os restantes assinala-os o utilizador."],
-    ["Já está disponível?", "Está em acesso antecipado, na pré-visualização do espaço de trabalho, com tudo guardado no seu navegador. Ainda não está aberto."],
+    ["Já está disponível?", "Os planos pagos já estão abertos. O Pro e o relatório avulso compram-se online. Este espaço de trabalho faz parte do Projeto, que pomos a funcionar com cada gabinete: deixe o seu e-mail na [página de preços](pricing) e escrevemos-lhe. Hoje os seus modelos e fluxos ficam no seu navegador."],
   ],
-  bottom: ["Comece o próximo projeto de cada cliente a partir de um modelo", "Plano pago em acesso antecipado. Ainda não está aberto."],
+  bottom: ["Comece o próximo projeto de cada cliente a partir de um modelo", "Conte-nos como trabalha hoje e pomo-lo a funcionar consigo."],
 }

@@ -2,31 +2,31 @@ import type { PageCopy } from '../types'
 
 export const cde: PageCopy = {
   title: "CDE lleuger per a estudis BIM petits — fitxers i rols",
-  desc: "Fitxers, carpetes, fixats i assignacions per a un equip BIM petit, amb rols en llenguatge clar i cerca Ctrl+K. Pla de pagament en accés anticipat.",
+  desc: "Els models, els plànols, les fotos d’obra i les tasques d’un estudi BIM petit, en un sol lloc. Tothom sap quin és el fitxer bo i qui el porta.",
   nav: "CDE lleuger per a estudis petits",
-  kicker: "Fitxers · ZIP · Estat ISO 19650 · Rols · Cerca Ctrl+K · Accés anticipat",
+  kicker: "Models · Plànols · Fotos · Tasques · Un sol cercador",
   h1: ["CDE lleuger", "per a estudis BIM petits"],
-  lead: "Un sol lloc per als fitxers de projecte d'un estudi petit: deixa anar un ZIP i es descomprimeix en carpetes, fixa el que importa, marca el que és urgent i passa un fitxer a un company amb un comentari i una data. Els rols diuen amb paraules clares qui pot veure, editar o aprovar, i Ctrl+K troba qualsevol fitxer, persona o pantalla.",
-  cta: "Uneix-te a l'accés anticipat",
-  cta2: '',
-  note: "Forma part dels plans de pagament, ben aviat. Encara no és obert: de moment la previsualització desa els teus fitxers en aquest dispositiu i no es cobra res.",
+  lead: "Els models, els plànols, les fotos de l’obra i les tasques, en un sol lloc. S’ha acabat buscar l’última versió al correu o preguntar qui té el plànol bo: escrius una paraula i apareix.",
+  cta: "El vull per al meu estudi",
+  cta2: "o obre el model d’exemple",
+  note: "Va amb el pla Projecte: el posem en marxa amb tu, estudi a estudi. Deixa el teu correu i t’escrivim.",
   sections: [
     {
-      kind: 'steps', label: "Com funciona", h2: "D'un ZIP a un projecte ordenat, en quatre passos",
+      kind: 'steps', label: "Com funciona", h2: "De carpetes soltes i correus a un projecte en ordre",
       steps: [
-        ["Deixa anar els fitxers", "Fitxers, carpetes senceres o ZIP. Un ZIP es converteix en una carpeta amb el seu arbre a dins, descomprimit al navegador; els fitxers de sistema i els camins que intenten sortir de la carpeta s'ometen."],
-        ["Posa'ls en ordre", "Carpetes amb color i icona, fitxers amb estat ISO 19650 (en curs, compartit, publicat, arxivat), fixats per al que obres cada dia i una marca d'important. Arrossega per moure i selecciona'n diversos per actuar sobre tots."],
-        ["Passa'ls", "Assigna un fitxer a un company amb un comentari i una data límit. Cada persona té una vista «Assignat a mi» amb el que l'espera."],
-        ["Troba i obre", "Cada fitxer té una portada treta del seu propi contingut i una vista ràpida: pàgines de PDF, files de full de càlcul, el contingut d'un ZIP o les dades clau d'un IFC. Obrir porta l'IFC al [visor](viewer). Ctrl+K (Cmd+K en un Mac) cerca fitxers, projectes, persones i pantalles, amb preferits i recents."],
+        ["Deixa anar el que tens", "Fitxers, carpetes senceres o un ZIP. Arriben a les seves carpetes, tal com estaven."],
+        ["Digues quin és el bo", "Cada fitxer diu si és un esborrany, si està compartit o si és el definitiu, amb els estats de la ISO 19650. Fixa els que obres cada dia."],
+        ["Passa’l", "Dones un fitxer a un company amb un comentari i una data. El veu a la seva pròpia llista, sense cap més correu."],
+        ["Troba’l en segons", "Un sol cercador mira a l’edifici, als problemes i dins dels documents. Amb un clic obres el model al [visor](viewer)."],
       ],
     },
     {
       kind: 'text', label: "Inclòs", h2: "Què porta l’espai de treball",
       ps: [
-        "Fitxers: ZIP descomprimits al navegador, carpetes amb color i icona, fixats, marca d’important, un fitxer assignat amb un comentari i una data límit, i una vista ràpida que també funciona al mòbil. Consulta la [guia de fitxers](helpFiles).",
-        "Equip: rols amb paraules clares, un creador de rols amb interruptors de veure, editar i aprovar per àrea, i un rol diferent per a una persona en un sol projecte. Consulta la [guia d’equip](helpTeam).",
-        "Cerca i marca: Ctrl+K (Cmd+K al Mac) troba fitxers, projectes, persones, pantalles i guies, amb preferits i recents. Al pla Projecte, el teu logo, nom i color surten als informes, al certificat, a l’informe de la porta de qualitat, a la matriu de compliment, a les incidències BCF i als enllaços compartits del visor. Consulta la [guia de cerca](helpSearch) i la [guia de marca](helpBrand).",
-        "Cada secció té un recorregut guiat curt, i el centre d’ajuda té guies de [fluxos de treball](helpWorkflows), [llistes de control](helpChecklists), [lliuraments](helpDelivery) i [integracions](helpIntegrations), amb el registre d’auditoria, la seva exportació a CSV i webhooks signats amb HMAC-SHA256. A l’accés anticipat tot es queda en aquest navegador.",
+        "Fitxers que s’entenen sense obrir-los. La portada de cadascun surt del que porta dins: les primeres línies de l’acta, el plànol, el total de l’albarà. Consulta la [guia de fitxers](helpFiles).",
+        "Cadascú veu el que necessita. Tu tries qui pot veure, editar o aprovar, i la pantalla ho diu amb paraules normals. Els clients i les subcontractes no ocupen cap plaça de pagament. Consulta la [guia d’equip](helpTeam).",
+        "Porta el teu nom. El teu logotip i el teu color van als informes i al que obre el teu client. Consulta la [guia de marca](helpBrand) i la [guia de cerca](helpSearch).",
+        "Ningú no necessita un curs. Cada part té un recorregut curt, i hi ha guies de [fluxos de treball](helpWorkflows), [llistes de control](helpChecklists), [entregues](helpDelivery) i [integracions](helpIntegrations).",
       ],
     },
     {
@@ -40,16 +40,15 @@ export const cde: PageCopy = {
         ] },
         { h: "No fa", items: [
           "Substituir un CDE empresarial gran amb transmittals i fluxos d'aprovació entre empreses. Està fet per als fitxers d'un estudi.",
-          "Compartir fitxers amb l'equip encara. En l'accés anticipat tot es queda en aquest dispositiu; l'emmagatzematge compartit arriba amb el servidor de pagament.",
+          "Desar els fitxers en línia per a tot l’equip, encara: aquesta part està en camí. Avui cada persona desa els seus al seu navegador.",
           "Pujar res per llegir els teus fitxers: portades, vista ràpida i descompressió de ZIP s'executen al teu navegador.",
-          "Cobrar per això abans que obri.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preu", h2: "Quant costa",
       ps: [
-        "Fitxers i cerca formen part dels plans de pagament; els rols per a un equip formen part del pla Projecte. Aquesta part encara no és oberta i els preus són a la [pàgina de preus](pricing). Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.",
+        "L’espai de treball d’aquesta pàgina va amb el pla Projecte: un preu per a la teva empresa, amb tots els teus projectes. Comença amb un correu i el posem en marxa amb tu. Si treballes pel teu compte, Pro ja es compra en línia. Tots dos són a la [pàgina de preus](pricing).",
         "El visor, el validador i el [control de lliuraments](delivery) continuen sent gratuïts i funcionant al teu navegador.",
       ],
     },
@@ -58,8 +57,8 @@ export const cde: PageCopy = {
     ["Què és un CDE lleuger?", "Un entorn comú de dades sense complicacions: un sol lloc per als fitxers d'un projecte, amb carpetes, estats, responsables i qui pot fer què, sense la configuració ni la formació d'una plataforma empresarial. Està pensat per a estudis i empreses petites que avui fan servir una unitat compartida."],
     ["Puc pujar un ZIP amb tot el projecte?", "Sí. Deixa anar el ZIP i es descomprimeix al navegador en una carpeta amb el mateix nom i les seves subcarpetes. Els ZIP niats es queden com a fitxers i es poden descomprimir des de la vista ràpida."],
     ["Com funcionen els rols?", "Cada persona té un rol. Un rol és un conjunt d'interruptors per àrea (projectes, fitxers, qualitat, lliuraments, equip, facturació) en tres nivells: veure, editar i aprovar. La pantalla diu amb paraules clares què podrà i què no podrà fer la persona, i si el rol ocupa una plaça de pagament."],
-    ["Ja està disponible?", "És en accés anticipat: el pots provar a la previsualització de l'espai de treball, on els fitxers es queden en aquest dispositiu. Compartir amb el teu equip arriba amb el servidor de pagament."],
-    ["S'envien els meus fitxers enlloc?", "No en l'accés anticipat. Els fitxers es desen a l'emmagatzematge d'aquest navegador i les portades es dibuixen en local. Quan obri l'emmagatzematge compartit, els plans de pagament desen els projectes en servidors de la UE."],
+    ["Ja està disponible?", "Els plans de pagament ja són oberts. Pro i l’informe puntual es compren en línia. Aquest espai de treball va amb Projecte, que posem en marxa amb cada estudi: deixa el teu correu a la [pàgina de preus](pricing) i t’escrivim. Desar els fitxers en línia per a tot l’equip està en camí."],
+    ["S'envien els meus fitxers enlloc?", "No. Els fitxers es desen en aquest navegador i les portades es dibuixen al teu ordinador. Quan es puguin desar en línia per a l’equip, seran en servidors de la UE."],
   ],
-  bottom: ["Posa en ordre els fitxers del teu estudi", "Pla de pagament en accés anticipat. Encara no és obert."],
+  bottom: ["Posa en ordre els fitxers del teu estudi", "Explica’ns com treballes avui i el posem en marxa amb tu."],
 }

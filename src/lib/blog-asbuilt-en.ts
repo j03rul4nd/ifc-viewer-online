@@ -42,7 +42,7 @@ export const ASBUILT_POSTS_EN: BlogPost[] = [
     heroCredit: 'IFC Viewer Online',
     keywords: ['as-built vs BIM', 'point cloud vs IFC', 'construction conformance check', 'scan vs BIM deviation', 'as-built verification point cloud', 'LiDAR as-built check', 'construction tolerance check'],
     references: [
-      { id: 'pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' },
+      { id: 'pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Prices of the plans.' },
       { id: 'e57', title: 'ASTM E2807, Standard Specification for 3D Imaging Data Exchange (E57)', source: 'ASTM International', year: '2019', url: 'https://www.astm.org/e2807-11r19e01.html', note: `The E57 format most laser scanners export to. Read on ${READ}.` },
       { id: 'las', title: 'LAS Specification 1.4', source: 'ASPRS', year: '2019', url: 'https://www.asprs.org/divisions-committees/lidar-division/laser-las-file-format-exchange-activities', note: `The LAS/LAZ point cloud format and its classification codes. Read on ${READ}.` },
     ],

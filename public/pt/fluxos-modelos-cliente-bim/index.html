@@ -149,7 +149,7 @@
           "name": "Já está disponível?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Está em acesso antecipado, na pré-visualização do espaço de trabalho, com tudo guardado no seu navegador. Ainda não está aberto."
+            "text": "Os planos pagos já estão abertos. O Pro e o relatório avulso compram-se online. Este espaço de trabalho faz parte do Projeto, que pomos a funcionar com cada gabinete: deixe o seu e-mail na página de preços e escrevemos-lhe. Hoje os seus modelos e fluxos ficam no seu navegador."
           }
         }
       ]
@@ -252,12 +252,13 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
-  </style>
+.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}  </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
 :root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
@@ -521,16 +522,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">IDS · EIR em PDF · Excel · Porta de qualidade · Checklists · Acesso antecipado</p>
+        <p class="badge">IDS · EIR em PDF · Excel · Porta de qualidade · Checklists</p>
         <h1>Fluxos BIM por cliente <span>e modelos que reutiliza</span></h1>
         <p class="lead">Cada cliente pede as mesmas coisas à sua maneira. Traga uma vez o IDS, o EIR em PDF ou a lista em Excel e obtenha um modelo com os requisitos, as verificações da porta de qualidade, uma checklist e o fluxo, propostos para os rever. O próximo projeto desse cliente parte dele, e um fluxo guiado mostra o passo seguinte como um botão.</p>
         <div class="go">
-          <a href="/pt/precos/#notify" class="btn">Aderir ao acesso antecipado</a>
+          <a href="/pt/precos/#notify" class="btn">Quero para o meu gabinete</a>
+          <a href="/pt/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">ou abra o modelo de exemplo</a>
         </div>
-        <p class="note">Faz parte dos planos pagos, brevemente. Ainda não está aberto: por agora os modelos e os fluxos ficam no seu navegador e nada é cobrado.</p>
+        <p class="note">Faz parte do plano Projeto: pomo-lo a funcionar consigo, gabinete a gabinete. Deixe o seu e-mail e escrevemos-lhe.</p>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flow-pt.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-pt.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/flow-pt.webp" type="image/webp" /><img src="/screens/clear/flow-pt.jpg" width="1600" height="802" alt="Um trabalho em quatro passos com os dois primeiros feitos e o seguinte com o seu botão" fetchpriority="high" decoding="async" /></picture></a>
+          <a href="/screens/clear/flow-pt.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-pt.webp" width="860" height="1082" type="image/webp" /><source srcset="/screens/clear/flow-pt.webp" type="image/webp" /><img src="/screens/clear/flow-pt.jpg" width="1600" height="802" alt="Um trabalho em quatro passos com os dois primeiros feitos e o seguinte com o seu botão" fetchpriority="high" decoding="async" /></picture></a>
           <figcaption>O trabalho vai por passos. O que está feito marca-se sozinho e o que vem a seguir é um botão.</figcaption>
         </figure></div>
       </div>
@@ -549,6 +551,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </div>
     </section>
 
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">Veja com um exemplo</h2>
+      <p class="cst-note">Ecrãs reais do espaço de trabalho, com um edifício de exemplo. Faz parte do plano Projeto, que pomos a funcionar consigo.</p>
+      <div class="cst-step cst-moved">
+        <div><h3>Sabe o que mudou</h3><p>Chega uma nova versão do modelo. Fica a saber o que se moveu, quanto, e se essa parte já estava construída.</p></div>
+        <figure><picture><source media="(max-width: 640px)" srcset="/screens/clear/moved-m-pt.webp" width="860" height="1060" type="image/webp" /><source srcset="/screens/clear/moved-pt.webp" type="image/webp" /><img src="/screens/clear/moved-pt.jpg" width="1600" height="886" alt="A estrutura do edifício com uma viga e dois pilares a azul: onde estão agora e onde estavam antes" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
+
     <section class="section">
       <div class="container">
         <p class="label">O que faz</p>
@@ -564,8 +575,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="col"><h3>Não faz</h3><ul>
             <li>Ler os documentos do cliente com IA. As propostas vêm de regras sobre as frases e do próprio IDS, e uma pessoa revê-as.</li>
             <li>Enviar os documentos. Tudo é lido no seu navegador.</li>
-            <li>Partilhar modelos com a equipa automaticamente, por enquanto. Hoje copiam-se e colam-se; os modelos partilhados chegam com o servidor pago.</li>
-            <li>Cobrar por isto antes de abrir.</li>
+            <li>Partilhar já automaticamente os modelos com a equipa. Hoje copiam-se e colam-se; partilhá-los online está a caminho.</li>
           </ul></div>
         </div>
         <figure class="shot">
@@ -579,7 +589,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Preço</p>
         <h2>Quanto custa</h2>
-        <p class="prose">Fluxos, modelos de cliente, checklists e objetivos fazem parte dos planos pagos. Esta parte ainda não está aberta e os preços estão na <a href="/pt/precos/">página de preços</a>. Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.</p>
+        <p class="prose">Os fluxos, os modelos de cliente, as checklists e os objetivos fazem parte do plano Projeto: um preço para a sua empresa, com todos os seus projetos. Começa com um e-mail e pomo-lo a funcionar consigo. Os preços estão na <a href="/pt/precos/">página de preços</a>.</p>
         <p class="prose">O registo de concurso, a porta de qualidade e o <a href="/delivery/">controlo de entregas</a> que estes fluxos movimentam continuam gratuitos.</p>
       </div>
     </section>
@@ -593,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>Consegue criar o modelo a partir do EIR do cliente?</h3><p>Propõe um. As frases com uma obrigação (deverá, shall, must, is required to…) do EIR em PDF tornam-se requisitos com a cláusula e a página, uma lista em Excel ou CSV é lida linha a linha e um IDS entra como regras. Revê tudo antes de guardar. Não é usada IA.</p></div>
           <div><h3>Posso copiar um modelo de um cliente para outro?</h3><p>Sim. Duplique-o, copie-o como texto e cole-o noutro lado, ou compare dois modelos parte a parte (requisitos, porta, checklist, passos) e cole acrescentando o que falta ou substituindo.</p></div>
           <div><h3>Como sabe um fluxo que um passo está feito?</h3><p>Alguns passos ficam assinalados sozinhos a partir do que as ferramentas de entrega deixam neste navegador: um registo guardado ou revisto, uma política de porta guardada, uma decisão de entrega registada. Os restantes assinala-os o utilizador.</p></div>
-          <div><h3>Já está disponível?</h3><p>Está em acesso antecipado, na pré-visualização do espaço de trabalho, com tudo guardado no seu navegador. Ainda não está aberto.</p></div>
+          <div><h3>Já está disponível?</h3><p>Os planos pagos já estão abertos. O Pro e o relatório avulso compram-se online. Este espaço de trabalho faz parte do Projeto, que pomos a funcionar com cada gabinete: deixe o seu e-mail na <a href="/pt/precos/">página de preços</a> e escrevemos-lhe. Hoje os seus modelos e fluxos ficam no seu navegador.</p></div>
         </div>
       </div>
     </section>
@@ -621,8 +631,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Comece o próximo projeto de cada cliente a partir de um modelo</h2>
-        <p>Plano pago em acesso antecipado. Ainda não está aberto.</p>
-        <a href="/pt/precos/#notify" class="btn">Aderir ao acesso antecipado</a>
+        <p>Conte-nos como trabalha hoje e pomo-lo a funcionar consigo.</p>
+        <a href="/pt/precos/#notify" class="btn">Quero para o meu gabinete</a>
       </div>
     </section>
   </main>

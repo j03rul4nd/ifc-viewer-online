@@ -535,7 +535,7 @@
     "idsFailed_other": "このモデルは IDS 要件 {{total}} 件中 {{count}} 件を満たしていません",
     "scoreLow": "Health Score {{score}}：受け入れ基準 {{min}} を下回っています",
     "offer": "協力会社からの納品を、受け入れる前にこの要件で毎回チェックできます。",
-    "product": "IFC 納品チェック（早期アクセス）",
+    "product": "IFC 納品チェック",
     "cta": "納品チェックを設定",
     "emailLabel": "Project は1月に開始します。メールアドレスを残していただければお知らせします：",
     "submit": "知らせてほしい",

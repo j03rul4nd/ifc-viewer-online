@@ -42,7 +42,7 @@ export const ROLE: Record<Solution, 'receive' | 'team'> = { contractors: 'receiv
 // rest under it. No picture is twice on a page, nor on both pages, nor in the Project plan's story.
 
 export const HERO: Record<Solution, StoryStep> = { contractors: 'built', engineering: 'today' }
-export const STORY: Record<Solution, StoryStep[]> = { contractors: ['link', 'photos', 'paper'], engineering: ['stairs', 'beam', 'board'] }
+export const STORY: Record<Solution, StoryStep[]> = { contractors: ['link', 'photos', 'paper'], engineering: ['stairs', 'assign', 'board'] }
 
 /** The preview-feature blog posts (same slug in every language). */
 export const POSTS = {

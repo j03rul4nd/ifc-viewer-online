@@ -9,7 +9,8 @@
 // autoplay) → clickable step demo → ROI calculator (delivery) → price →
 // objections → trust → early-access form (email Worker) → FAQ.
 //
-// Both offers are early access: billing is off, the form captures an email
+// The report is bought online (its plan page has the button); delivery control
+// is part of Project, which starts with an email: the form captures it
 // (email_captured + lead_submitted). Events go to PostHog EU the way /pricing/
 // sends them: no cookies, no storage, skipped on opt-out, GPC, DNT or localhost.
 //
@@ -31,14 +32,12 @@ import { replaceSitemapBlock } from './sitemap-block'
 import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
 import { founderTerms } from '../../src/lib/pricing/founder-terms'
 import { explainerCss, explainerFigure } from '../iso/figure'
-
-/** Isometric explainers (scripts/iso) shown on an offer page. */
-const EXPLAINERS = (o: Offer, l: Lang): string => (o === 'delivery' ? explainerFigure('flow-gate', l) + explainerFigure('bcf-roundtrip', l) : '')
-import { CSS as CORE_CSS } from './generate-core-landings'
+import { COPY as CORE_COPY, CSS as CORE_CSS } from './generate-core-landings'
+import { COPY as SECTOR_COPY } from './solution-landings/copy'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
-import { storyCss, storySection } from './clear-story'
+import { CLEAR_STORY, storyCss, storySection, type StoryStep } from './clear-story'
 import { callouts, demoLang, DELIVERY_LASTMOD, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_MODEL, SITE, SLUGS, video, VIDEO_DIR, type Shot } from './offer-landings/pages'
 import { DETAILS } from './offer-landings/details'
 import type { Lang, Offer, OfferCopy } from './offer-landings/types'
@@ -62,6 +61,8 @@ export const pageUrl = (o: Offer, l: Lang): string => `${SITE}${pagePath(o, l)}`
 export const validatorPath = (l: Lang): string => (l === 'en' ? '/ifc-validator/' : `/${l}/${VALIDATOR_SLUG[l as keyof typeof VALIDATOR_SLUG]}/`)
 /** Where "try it" goes: the hosted delivery demo once it exists, else the free validator. */
 export const demoHref = (o: Offer, l: Lang): string => (o === 'delivery' && LIVE_DEMO ? deliveryDemo(l) : validatorPath(l))
+/** The captures of the workspace on the delivery page. None is on another page. */
+export const DELIVERY_STORY: readonly StoryStep[] = ['answer']
 export const ctaPricing = (o: Offer, l: Lang): string => `${pricingPath(l)}?role=${ROLE[o]}`
 // Captures and recordings of the app are made once per language (English has no suffix).
 export const videoSrc = (o: Offer, ext: 'webm' | 'mp4', l: Lang) => localizedSrc(`${VIDEO_DIR}${o}-demo.${ext}`, true, demoLang(o, l))
@@ -71,6 +72,11 @@ export function heroShot(o: Offer, l: Lang): Shot {
   const path = localizedSrc(HERO[o].path, true, l), { w, h } = jpgSize(path)
   const phone = HERO[o].phone && localizedSrc(HERO[o].phone.replace(/\.webp$/, '.jpg'), true, l).replace(/\.jpg$/, '.webp')
   return { path, width: w, height: h, webp: [[w, path.replace(/\.jpg$/, '.webp')]], ...(phone ? { phone } : {}) }
+}
+/** What the first picture shows, and its caption. */
+export const heroSays = (o: Offer, l: Lang): { alt: string; cap: string } => {
+  const s = CLEAR_STORY[l].steps.reply
+  return o === 'delivery' ? { alt: s.alt, cap: s.h } : page(o, l).hero
 }
 export const captionsSrc = (o: Offer, l: Lang) => `${VIDEO_DIR}captions/${o}.${l}.vtt`
 
@@ -124,47 +130,12 @@ export function vtt(o: Offer, l: Lang): string {
 }
 
 // ── Sections ─────────────────────────────────────────────────────────────────
-function videoSection(o: Offer, l: Lang): string {
-  const p = page(o, l), ui = COPY[l].ui
-  const mp4 = existsSync(join(PUBLIC, videoSrc(o, 'mp4', l))) ? `\n            <source src="${videoSrc(o, 'mp4', l)}" type="video/mp4" />` : ''
-  return sec(p.video.label, p.video.h2, `<p class="sub">${esc(p.video.sub)}</p>
-        <figure class="video">
-          <video controls playsinline preload="none" muted poster="${posterSrc(o, l)}" width="1280" height="720" data-video="${o}" aria-label="${esc(p.video.title)}">
-            <source src="${videoSrc(o, 'webm', l)}" type="video/webm" />${mp4}
-            <track kind="captions" src="${captionsSrc(o, l)}" srclang="${l}" label="${LANG_NAME[l]}" default />
-          </video>
-        </figure>
-        <details class="transcript">
-          <summary>${esc(ui.transcript)}</summary>
-          <ol>
-${p.video.cues.map((c) => `            <li>${esc(c)}</li>`).join('\n')}
-          </ol>
-        </details>`)
-}
-
+/** From the file to the report, in four lines. */
 function stepsSection(o: Offer, l: Lang): string {
-  // Dark capture by default; a light capture (when recorded) replaces it in light mode.
-  const img = (src: string, alt: string, cls: string) => `<img${cls} src="${src}" width="1280" height="720" alt="${esc(alt)}" loading="lazy" decoding="async" />`
-  const p = page(o, l), ui = COPY[l].ui, d = DETAILS[l]
-  const tabs = p.steps.items.map((s, i) => `<button type="button" role="tab" id="st-${i}" aria-controls="sp-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(ui.step)} ${i + 1}</span>${esc(s.h)}</button>`).join('\n            ')
-  const panels = p.steps.items.map((s, i) => {
-    const labels = d.callouts[o][i], light = existsSync(join(PUBLIC, stepSrc(o, i, l, true)))
-    const marks = (cls: string, lt: boolean) => callouts(o, l, lt)[i].map(([x, y], j) => `<span class="co${cls}" style="left:${x}%;top:${y}%" aria-hidden="true">${j + 1}</span>`).join('')
-    return `<div role="tabpanel" id="sp-${i}" aria-labelledby="st-${i}"${i === 0 ? '' : ' hidden'}>
-            <p>${esc(s.p)}</p>
-            <div class="cap">${img(stepSrc(o, i, l), s.alt, '')}${light ? img(stepSrc(o, i, l, true), s.alt, ' class="lt"') : ''}${light ? marks(' dk', false) + marks(' lt', true) : marks('', false)}</div>
-            <ol class="co-list">${labels.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-          </div>`
-  }).join('\n          ')
-  return sec(p.steps.label, p.steps.h2, `<p class="sub">${esc(p.steps.sub)}</p>
-        <p class="sample">${esc(d.sample)}: <code>${SAMPLE_MODEL.file}</code> <span class="num">· ${SAMPLE_MODEL.size} · ${SAMPLE_MODEL.schema}</span></p>
-        ${EXPLAINERS(o, l)}<div class="stepper" data-steps="${p.steps.items.length}">
-          <div role="tablist" class="st-tabs">
-            ${tabs}
-          </div>
-          ${panels}
-          <div class="st-nav"><button type="button" class="ghost" data-step="-1">${esc(ui.prev)}</button><button type="button" class="ghost" data-step="1">${esc(ui.next)}</button></div>
-        </div>`)
+  const p = page(o, l)
+  return sec(p.steps.label, p.steps.h2, `<ol class="steps">
+${p.steps.items.map((x) => `          <li><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></li>`).join('\n')}
+        </ol>`)
 }
 
 /** ROI defaults: an example, labelled as such in the copy. */
@@ -200,29 +171,12 @@ ${r.assumptions.map((a) => `          <li>${esc(a)}</li>`).join('\n')}
         <p class="src">${esc(r.disclaimer)}</p>`)
 }
 
-/** What changes: the calculator defaults as one row of figures (delivery), or claim → figure (report). */
+/** What you get: claim → figure. */
 function outcomesSection(o: Offer, l: Lang): string {
   const p = page(o, l)
-  if (o === 'report') {
-    return sec(p.outcomes.label, p.outcomes.h2, `<dl class="claims">
+  return sec(p.outcomes.label, p.outcomes.h2, `<dl class="claims">
 ${p.outcomes.items.map((x) => `          <div><dt><strong>${esc(x.h)}.</strong> ${rich(x.p, l, o)}</dt><dd class="num">${esc(x.n)}</dd></div>`).join('\n')}
         </dl>`)
-  }
-  const r = COPY[l].roi, d = DETAILS[l]
-  const nf = new Intl.NumberFormat(l, { maximumFractionDigits: 2 })
-  const pct = (x: number) => new Intl.NumberFormat(l, { style: 'percent' }).format(x)
-  const hours = ROI_DEFAULTS.models * ROI_DEFAULTS.hours * (1 + ROI_DEFAULTS.returned / 100) * ROI_SAVED_SHARE
-  const cells: [string, string][] = [
-    [r.models, nf.format(ROI_DEFAULTS.models)],
-    [r.hours, `${nf.format(ROI_DEFAULTS.hours)} h`],
-    [r.returned, pct(ROI_DEFAULTS.returned / 100)],
-    [d.saved, pct(ROI_SAVED_SHARE)],
-  ]
-  return sec(p.outcomes.label, p.outcomes.h2, `<dl class="figs">
-${cells.map(([k, v]) => `          <div><dt>${esc(k)}</dt><dd class="num">${v}</dd></div>`).join('\n')}
-          <div class="res"><dt>${esc(r.outHours)}</dt><dd class="num">${new Intl.NumberFormat(l, { maximumFractionDigits: 0 }).format(hours)} h</dd></div>
-        </dl>
-        <p class="src">${esc(r.assumptions[2])} ${esc(r.disclaimer)}</p>`)
 }
 
 /** Objections and FAQ as one list (delivery drops the FAQ entries about other pages and check counting). */
@@ -283,8 +237,8 @@ const CSS = `${CORE_CSS}
     :root { --hair: 1px solid var(--lc-line); }
     .num { font-variant-numeric: tabular-nums; }
     .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
-    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
-    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .btn, .ghost, .form input, .roi input, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img { border-radius: var(--r-media); }
     .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
     table.facts tbody th, table.facts td { padding-left: 0; }
     table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -293,12 +247,11 @@ const CSS = `${CORE_CSS}
     .price-line div { display: flex; gap: 10px; align-items: baseline; }
     .price-line dt { font-size: 14px; color: var(--lc-text-3); }
     .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
-    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
-    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
-    .figs div + div { padding-left: 16px; border-left: var(--hair); }
-    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
-    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
-    .figs .res dd { color: var(--lc-accent-text); }
+    .steps { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+    .steps li { counter-increment: st; border-top: var(--hair); padding-top: 14px; }
+    .steps li::before { content: counter(st); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 17px; margin: 6px 0; } .steps p { font-size: 15px; color: var(--lc-text-2); }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .steps { grid-template-columns: 1fr; gap: 18px; } }
     .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
     .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
     .claims dt { font-size: 15px; color: var(--lc-text-2); }
@@ -309,26 +262,6 @@ const CSS = `${CORE_CSS}
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
-    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
-    .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .cap { position: relative; }
-    .cap img.lt { display: none; }
-    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap:has(img.lt) img:not(.lt) { display: none; } :root:not([data-theme="dark"]) .cap img.lt { display: block; } }
-    :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
-    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
-    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent,var(--accent)); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
-    .cap .co.lt { display: none; }
-    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
-    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
-    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
-    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
-    .co-list li::before { content: counter(co); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
-    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
     .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
     .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
     .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
@@ -353,14 +286,9 @@ const CSS = `${CORE_CSS}
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
-    .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
+    .ghost:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
     @media (max-width: 860px) {
-      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
-      .figs div:nth-child(-n+2) { border-top: 0; }
-      .figs .res { grid-column: 1 / -1; }
     }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
     @media (max-width: 560px) {
       .sheet, .sheet tbody, .sheet tr { display: block; }
       .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
@@ -369,7 +297,6 @@ const CSS = `${CORE_CSS}
       .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
       .sheet td.why { grid-column: 1 / -1; padding: 0; }
       .sheet td.why:empty { display: none; }
-      .co { min-width: 18px; height: 18px; font-size: 11px; }
       .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
       .claims dd { font-size: 18px; }
       .spec th { width: 7.5rem; }
@@ -410,17 +337,6 @@ function track(n,p){var q={${PAGE_PROPS_JS},$referrer:ref(),$process_person_prof
 track('$pageview');track('landing_viewed',{});
 
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.dataset.cta})})});
-
-// Demo video: play once per page view, then 25/50/90 % marks.
-document.querySelectorAll('video[data-video]').forEach(function(v){var id=v.dataset.video,played=false,marks={};
-  v.addEventListener('play',function(){if(played)return;played=true;track('demo_video_played',{video_id:id})});
-  v.addEventListener('timeupdate',function(){if(!v.duration)return;var p=v.currentTime/v.duration*100;[25,50,90].forEach(function(m){if(p>=m&&!marks[m]){marks[m]=1;track('demo_video_progress',{video_id:id,pct:m})}})})});
-
-// Step demo: tabs with arrow keys, previous / next.
-document.querySelectorAll('.stepper').forEach(function(s){var tabs=[].slice.call(s.querySelectorAll('[role=tab]')),cur=0;
-  function go(i,user){i=(i+tabs.length)%tabs.length;tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});cur=i;if(user)track('interactive_demo_step',{step:i+1})}
-  tabs.forEach(function(t,i){t.addEventListener('click',function(){go(i,true)});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1),true);tabs[cur].focus()}})});
-  s.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){go(cur+Number(b.dataset.step),true)})})});
 
 // ROI: hours = models × hours × (1 + returned) × share saved; money = hours × rate.
 var roi=document.getElementById('roi');
@@ -468,6 +384,18 @@ function rowsOf(p: OfferCopy, l: Lang): [string, string, string, boolean?][] {
 
 const changed = (o: Offer): string => (o === 'delivery' ? DELIVERY_LASTMOD : LASTMOD)
 
+/**
+ * What is told between the hero and the price, each thing once. Delivery: the
+ * two screens, one drawing of the whole idea, and the calculator with your own
+ * numbers. Report: what you get and the four steps.
+ */
+function body(o: Offer, l: Lang): string {
+  const p = page(o, l)
+  return o === 'delivery'
+    ? `    <div class="container">${storySection(l, DELIVERY_STORY)}</div>\n\n${sec(p.steps.label, p.steps.h2, explainerFigure('flow-gate', l))}\n\n${roiSection(o, l)}`
+    : `${outcomesSection(o, l)}\n\n${stepsSection(o, l)}`
+}
+
 export function renderRaw(o: Offer, l: Lang): string {
   const p = page(o, l), ui = COPY[l].ui
   const canonical = pageUrl(o, l)
@@ -479,8 +407,6 @@ export function renderRaw(o: Offer, l: Lang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l, isPartOf: { '@id': `${SITE}/` }, dateModified: changed(o) },
-      { '@type': 'VideoObject', name: p.video.title, description: plain(p.video.cues.join(' ')), thumbnailUrl: `${SITE}${posterSrc(o, l)}`, contentUrl: `${SITE}${videoSrc(o, 'webm', l)}`,
-        uploadDate: LASTMOD, duration: `PT${video(o, l).duration}S`, inLanguage: l },
       { '@type': 'FAQPage', mainEntity: faqItems(o, l).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: ui.home, item: `${SITE}${app}` },
@@ -507,7 +433,7 @@ export function renderRaw(o: Offer, l: Lang): string {
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="${OG_LOCALE[l]}" />
   <meta property="og:image" content="${SITE}${hero.path}" />
-  <meta property="og:image:alt" content="${esc(p.hero.alt)}" />
+  <meta property="og:image:alt" content="${esc(heroSays(o, l).alt)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(p.title)}" />
   <meta name="twitter:description" content="${esc(p.desc)}" />
@@ -521,7 +447,7 @@ ${[...LANGS.map((x) => `  <link rel="alternate" hreflang="${x}" href="${pageUrl(
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}${o === 'delivery' ? storyCss('--lc-line', '--lc-text-2') : ''}${EXPLAINERS(o, l) ? explainerCss() : ''}  </style>
+  <style>${CSS}${o === 'delivery' ? storyCss('--lc-line', '--lc-text-2') + explainerCss() : ''}  </style>
 </head>
 <body>
   <header>
@@ -534,7 +460,7 @@ ${json(ld)}
         <h1>${esc(p.h1[0])} <span>${esc(p.h1[1])}</span></h1>
         <p class="lead">${rich(p.lead, l, o)}</p>
         <div class="go">
-          <a href="#early-access" class="btn" data-cta="${o}_hero">${esc(p.cta)}</a>
+          <a href="${o === 'report' ? `${pricingPath(l)}report/` : '#early-access'}" class="btn" data-cta="${o}_hero">${esc(p.cta)}</a>
           <a href="${esc(demoHref(o, l))}" class="alt" data-cta="${o}_demo">${esc(demoLabel(o, l))}</a>
         </div>
         <p class="note">${esc(p.note)}</p>
@@ -543,18 +469,12 @@ ${json(ld)}
         <dl class="price-line">
 ${rowsOf(p, l).slice(0, 2).map((r) => `          <div><dt>${esc(r[0])}</dt><dd class="num">${esc(r[1])}</dd></div>`).join('\n')}
         </dl>
-        </div>` : picture(hero, p.hero.alt, p.hero.cap)}
+        </div>` : picture(hero, heroSays(o, l).alt, heroSays(o, l).cap)}
       </div>
     </section>
 
-${o === 'delivery' ? `    <div class="container">${storySection(l, ['reply', 'answer'])}</div>\n\n` : ''}${outcomesSection(o, l)}
+${body(o, l)}
 
-${sec(p.cost.label, p.cost.h2, p.cost.ps.map((x) => `<p class="prose">${rich(x, l, o)}</p>`).join('\n        '))}
-
-${videoSection(o, l)}
-
-${stepsSection(o, l)}
-${o === 'delivery' ? `\n${roiSection(o, l)}\n` : ''}
 ${sec(p.price.label, p.price.h2, `<div class="table-wrap"><table class="facts">
           <tbody>
 ${rowsOf(p, l).map((r) => `            <tr${r[3] ? ' data-founder' : ''}><th scope="row">${esc(r[0])}</th><td><strong>${esc(r[1])}</strong></td><td>${rich(r[2], l, o)}</td></tr>`).join('\n')}
@@ -598,12 +518,9 @@ ${OFFERS.map((x) => `        <a href="${pagePath(x, l)}">${esc(page(x, l).nav)}<
 `
 }
 
-/** Link texts for the related list: the first [text](key) of that key in the copy, else the nav names. */
-function linkLabel(key: 'contractors' | 'engineering' | 'validator', l: Lang): string {
-  const all = JSON.stringify(COPY[l])
-  const m = new RegExp(`\\[([^\\]\\["]+)\\]\\(${key}\\)`).exec(all)
-  return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : key
-}
+/** Link texts for the related list: each page by its own name. */
+const linkLabel = (key: 'contractors' | 'engineering' | 'validator', l: Lang): string =>
+  key === 'validator' ? CORE_COPY[l].pages.validator.nav : SECTOR_COPY[l].pages[key].nav
 
 export function render(o: Offer, l: Lang): string {
   return applyChrome(withFounderHide(renderRaw(o, l)))
@@ -631,7 +548,7 @@ export function updateSitemap(xml: string): string {
 
 const LLMS_START = '<!-- offer-landings:start -->', LLMS_END = '<!-- offer-landings:end -->'
 export function updateLlms(text: string): string {
-  const lines = OFFERS.map((o) => `- ${page(o, 'en').nav} (EN, + 9 languages; early access): ${pageUrl(o, 'en')}`).join('\n')
+  const lines = OFFERS.map((o) => `- ${page(o, 'en').nav} (EN, + 9 languages; ${o === 'report' ? 'bought online, once' : 'Project plan, set up by email'}): ${pageUrl(o, 'en')}`).join('\n')
   const block = `${LLMS_START}\n${lines}\n${LLMS_END}`
   const a = text.indexOf(LLMS_START), b = text.indexOf(LLMS_END)
   if (a >= 0 && b > a) return text.slice(0, a) + block + text.slice(b + LLMS_END.length)

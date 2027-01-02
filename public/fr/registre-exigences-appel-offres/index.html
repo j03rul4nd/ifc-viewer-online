@@ -102,7 +102,7 @@
       "width": 1600,
       "height": 670,
       "name": "La façade du bâtiment avec une fenêtre en rouge, celle qui n’indique pas ce que demande le client, et le bouton pour l’attribuer",
-      "caption": "Une fenêtre n’indique pas la chaleur qu’elle perd, et le client l’a demandé. Elle est en rouge dans le bâtiment. Cet écran vient de la nouvelle version, qui arrive bientôt.",
+      "caption": "Une fenêtre n’indique pas la chaleur qu’elle perd, et le client l’a demandé. Elle est en rouge dans le bâtiment.",
       "inLanguage": "fr",
       "creator": {
         "@type": "Organization",
@@ -257,6 +257,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -575,7 +576,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         </div>
         <figure class="shot">
           <a href="/screens/clear/asked-fr.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/asked-m-fr.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/asked-fr.webp" type="image/webp" /><img src="/screens/clear/asked-fr.jpg" width="1600" height="670" alt="La façade du bâtiment avec une fenêtre en rouge, celle qui n’indique pas ce que demande le client, et le bouton pour l’attribuer" loading="lazy" decoding="async" /></picture></a>
-          <figcaption>Une fenêtre n’indique pas la chaleur qu’elle perd, et le client l’a demandé. Elle est en rouge dans le bâtiment. Cet écran vient de la nouvelle version, qui arrive bientôt.</figcaption>
+          <figcaption>Une fenêtre n’indique pas la chaleur qu’elle perd, et le client l’a demandé. Elle est en rouge dans le bâtiment.</figcaption>
         </figure>
       </div>
     </section>

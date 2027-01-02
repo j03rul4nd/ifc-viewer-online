@@ -23,7 +23,7 @@ const SITE = 'https://www.ifcvieweronline.eu'
 const DATE = '2026-12-09'
 const MODIFIED = '2026-12-21'
 
-const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned paid plans, which are not open yet.' }
+const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Prices of the plans.' }
 const BSI_QTO = { id: 'bsi-qto-beam', title: 'Qto_BeamBaseQuantities', source: 'buildingSMART International, IFC 4.3 documentation', year: '2024', url: 'https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/Qto_BeamBaseQuantities.htm', note: 'Base quantities of a beam, including Length, NetVolume and NetWeight.' }
 const BSI_IDS = { id: 'bsi-ids', title: 'Information Delivery Specification (IDS)', source: 'buildingSMART International', year: '2024', url: 'https://www.buildingsmart.org/standards/bsi-standards/information-delivery-specification-ids/', note: 'The buildingSMART standard for machine-readable information requirements.' }
 const SNCZI = { id: 'snczi', title: 'Sistema Nacional de Cartografía de Zonas Inundables (SNCZI)', source: 'Ministerio para la Transición Ecológica y el Reto Demográfico (Spain)', year: '2024', url: 'https://www.miteco.gob.es/es/agua/temas/gestion-de-los-riesgos-de-inundacion/snczi.html', note: 'The official Spanish flood zone maps used by the report where they exist.' }
@@ -133,7 +133,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
       { q: 'Is the Excel template free?', a: 'Yes. Download it, fill it, import it and run it as an IDS check, all in your browser and for free.' },
       { q: 'Does it cover all of IDS?', a: 'It covers the common cases: an element must exist, carry a property set or a property, have a value, a number in a range, one of a list, a pattern or a classification. For anything more specific, write it in the IDS editor of the delivery control page, which also downloads the .ids file.' },
       { q: 'Can I import an IDS back into Excel?', a: 'Yes. Import an .ids file as a profile and export the profile to Excel with the XLSX button, so the spreadsheet stays the place where people edit it.' },
-      { q: 'What is paid?', a: 'Receiving every supplier\'s files against the requirements, with a receipt and a decision for every file, is part of the Project plan. It is built; paid plans are not open for payment yet.' },
+      { q: 'What is paid?', a: 'Receiving every supplier\'s files against the requirements, with a receipt and a decision for every file, is part of the Project plan, which starts with a free pilot.' },
     ],
     content: [
       { type: 'callout', variant: 'info', title: 'Free today', text: 'The Excel template, the import, the IDS export and the requirements link are free and run in your browser. Only receiving deliveries, at the end of this post, belongs to a paid plan.' },
@@ -180,7 +180,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'Send the requirements, not the spreadsheet' },
       { type: 'p', text: 'A spreadsheet in an appendix gets read once. From the same profile the viewer makes a requirements link: the supplier opens it, drops their IFC and sees, in their own browser, which rows their model fails, before they send anything. That link is free.' },
       { type: 'h2', text: 'Where the paid plan comes in' },
-      { type: 'p', text: ['The requirements link checks a model. It does not receive it. Receiving every supplier\'s files against those requirements, with a receipt for each delivery, a decision sent back and a log you can show months later, is part of the Project plan. The delivery inbox and accept or reject with a reason are built; paid plans are not open for payment yet. ', { text: 'How a reception pilot runs', to: 'ifc-reception-pilot-step-by-step' }, ' shows it step by step; to try it on a project, ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
+      { type: 'p', text: ['The requirements link checks a model. It does not receive it. Receiving every supplier\'s files against those requirements, with a receipt for each delivery, a decision sent back and a log you can show months later, is part of the Project plan. The delivery inbox and accept or reject with a reason are built, and the plan starts with a free pilot. ', { text: 'How a reception pilot runs', to: 'ifc-reception-pilot-step-by-step' }, ' shows it step by step; to try it on a project, ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
       { type: 'related', to: 'ids-information-delivery-specification-guide' },
     ],
   },

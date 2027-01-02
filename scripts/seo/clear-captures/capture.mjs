@@ -14,7 +14,8 @@ import ffmpeg from 'ffmpeg-static'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
-import JSZip from 'jszip'
+import { unzipSync } from 'fflate'
+import { cleanCut } from './clean-cut.mjs'
 import { wordIn } from '../../../src/lib/workspace/example/corner/words.ts'
 
 const { tenderSeed } = createRequire(import.meta.url)('../core-landings/tender-seed.cjs')
@@ -43,7 +44,13 @@ const ASKED = {
   ja: ['ノース設計', '角地の建物', '意匠モデルをお願いします。金曜日までに。', '意匠.ifc', '要件.ids', '防火戸 2 か所に耐火性能の記入がありません。追記して、もう一度送ってください。'], th: ['สตูดิโอนอร์ท', 'อาคารหัวมุม', 'ขอโมเดลสถาปัตยกรรม ภายในวันศุกร์', 'architecture.ifc', 'requirements.ids', 'ประตูหนีไฟสองบานไม่ได้ระบุอัตราทนไฟ เพิ่มแล้วส่งมาใหม่'],
 }
 const LINK = 'prj_0123456789abcdef0123456789abcdef'
-let zip; const inPack = async (path, as) => (zip ??= await JSZip.loadAsync(readFileSync('src/lib/workspace/example/corner/corner.zip'))).file(path).async(as)
+let zip; const inPack = (path, as) => { const b = Buffer.from((zip ??= unzipSync(readFileSync('src/lib/workspace/example/corner/corner.zip')))[path]); return as === 'string' ? b.toString('utf8') : b }
+/** The sample's architecture with the number of the rooms that had none: what somebody sends once they have read what was missing. */
+async function complete() {
+  let n = 90000; const more = [], text = await inPack('files/f_mwrm2pbf00y8o/IVO-CB-ZZ-XX-M3-A-0001_v1.ifc', 'string')
+  const filled = text.replace(/('Pset_SpaceCommon',\$,\(#\d+)\)\);/g, (_, head) => { more.push(`#${++n}=IFCPROPERTYSINGLEVALUE('Reference',$,IFCLABEL('R-${n - 90000}'),$);`); return `${head},#${n}));` })
+  return Buffer.from(filled.replace(/ENDSEC;\s*END-ISO/, `${more.join('\n')}\n$&`), 'utf8')
+}
 /** The page that a supplier opens from the link. The check is the real one, on the sample's model and its client's requirements; only the two answers of the server are given here. */
 async function supplier(p, lang, sent) {
   const [receiver, name, note, file, asks, why] = ASKED[lang], w = wordIn(lang), ids = JSON.parse(await inPack('rules/ids%3A5626%3A1k0x1p2.json', 'string')), json = (b) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(b) })
@@ -57,7 +64,7 @@ async function supplier(p, lang, sent) {
   await p.goto(`${BASE}/deliver#t=${LINK}`, { waitUntil: 'domcontentloaded' }); await p.locator('main h1').waitFor({ timeout: 60000 })
   if (sent === 'answered') return void await p.locator('[data-testid=deliver-item]').first().waitFor()
   if (!sent) return
-  await p.getByTestId('deliver-file').setInputFiles({ name: file, mimeType: 'application/octet-stream', buffer: await inPack('files/f_mxm3gs5t4lc0b/IVO-CB-ZZ-XX-M3-A-0001_v2.ifc', 'nodebuffer') })
+  await p.getByTestId('deliver-file').setInputFiles({ name: file, mimeType: 'application/octet-stream', buffer: sent === 'right' ? await complete() : await inPack('files/f_mxm3gs5t4lc0b/IVO-CB-ZZ-XX-M3-A-0001_v2.ifc', 'nodebuffer') })
   await p.locator('[data-testid=deliver-rows] [data-is=ready]').waitFor({ timeout: 60000 })
 }
 /** A register of what a contract asks, as a firm would keep it, in the free page for deliveries or in the jobs step by step. */
@@ -98,7 +105,7 @@ const SHOTS = {
   search: { path: () => '/workspace', run: async (p, lang) => { await p.keyboard.press('Control+k'); await p.locator(id('ws-palette')).waitFor(); await p.keyboard.type(DOOR[lang], { delay: 30 }) }, show: [id('ws-palette')] },
   // What a supplier sees: the link opened, and the answer before it is sent.
   link: { own: (p, lang) => supplier(p, lang, false), wide: 760, show: ['main header', 'main section'] },
-  reply: { own: (p, lang) => supplier(p, lang, true), wide: 760, phone: ['main header', id('deliver-rows')], show: ['main header', 'main section'], max: 620 },
+  reply: { own: (p, lang) => supplier(p, lang, true), wide: 560, show: [id('deliver-rows')] },
   // What the supplier reads afterwards: what came back, with its why, and what was accepted.
   answer: { own: (p, lang) => supplier(p, lang, 'answered'), wide: 760, show: ['[aria-labelledby=deliver-list]'], max: 620 },
   // What the contract asks, line by line, and whether the models meet it.
@@ -106,6 +113,18 @@ const SHOTS = {
   // A usual job, step by step, with what comes next; and the jobs there are.
   flow: { own: async (p, lang) => { await register(p, lang, '/workspace/workflows?site=1&round=1'); await p.locator('[aria-labelledby=wf-templates] button').nth(1).click({ timeout: 60000 }) }, wide: 900, show: ['[aria-labelledby=wf-active]'] },
   flows: { own: async (p, lang) => { await register(p, lang, '/workspace/workflows?site=1&round=1'); await p.locator('[aria-labelledby=wf-templates] button').nth(3).waitFor({ timeout: 60000 }) }, wide: 1000, tall: 2400, show: ['[aria-labelledby=wf-templates]'], max: 620, phoneMax: 560 },
+  // The whole job on one line of days: the building as it should be that day, and under it the photos, the problems and the tasks.
+  days: { path: (at) => `${at}/site?view=days`, wide: 1180, rest: 3000, run: async (p) => { await p.locator(`${id('build-3d')}[data-ready]`).waitFor({ timeout: 80000 }); await p.addStyleTag({ content: `${id('build-side')}{display:none!important}` }) }, phone: [id('build-3d')], phoneMax: 620, pad: 0, show: [id('build-3d'), `${id('build-page')} section > div:has(${id('build-bar')})`] },
+  // Each photo on the plan, where it was taken and which way it looks.
+  plan: { path: (at) => `${at}/site`, wide: 1240, rest: 5000, run: async (p) => { await p.locator(id('site-plan')).waitFor(); await p.addStyleTag({ content: `${id('site-plan')}{height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;aspect-ratio:5/4;border:0!important}${id('site-plan')}>div{display:none!important}` }) }, hide: [id('site-plan') + ' button', id('site-plan') + ' button *'], phone: [id('site-plan')], show: [id('site-visit'), id('site-plan')], max: 640 },
+  // What the client asks, rule by rule.
+  rules: { path: () => '/workspace/rules', run: async (p) => { await p.locator('main ul li button').first().click(); await p.waitForTimeout(1500) }, wide: 820, show: ['main ul:has(> li + li + li + li)'] },
+  // The same link with a file that has everything: it can be sent.
+  passes: { own: (p, lang) => supplier(p, lang, 'right'), wide: 560, phone: [id('deliver-rows')], show: [id('deliver-rows'), 'main section form'] },
+  // To whom it is given and for when, beside what it is about.
+  assign: { path: (at) => at, run: async (p) => { await decide(6)(p); await p.locator(`${id('review-actions')} button`).first().click(); await p.waitForTimeout(900); await p.locator(`${id('review-actions')} input[type=date]`).fill(new Date(Date.now() + 6 * 864e5).toISOString().slice(0, 10)); await p.evaluate(() => { getSelection()?.removeAllRanges(); document.activeElement?.blur() }) }, phone: [id('review-actions')], show: REVIEW },
+  // What has happened, with its day and who did it.
+  lately: { path: (at) => `${at}?tab=activity`, wide: 1000, show: [id('real-activity')], max: 470 },
   // The page that the client reads, with what is said in it and two photos of the site.
   client: { path: (at) => `${at}?tab=minutes`, page: async (p, lang) => {
     const box = p.locator(id('client-page')), ask = box.locator('section')
@@ -178,6 +197,7 @@ for (const lang of LANGS) {
       const png = s.page ? await sheet(c, await s.page(q, lang), phone) : await q.screenshot({ clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + pad * 2, height: b.height + pad * (max && b.height === max ? 1 : 2) } })
       if (b) await q.evaluate(() => { document.getElementById('cap').remove(); document.querySelectorAll('[data-cap]').forEach((e) => e.removeAttribute('data-cap')) })
       for (const [ext, k] of phone ? [['webp', ['-quality', '80']]] : [['jpg', ['-q:v', '3']], ['webp', ['-quality', '84']]]) execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', '-', '-vf', `scale=${phone ? 860 : 1600}:-2:flags=lanczos`, ...k, `${file}.${ext}`], { input: png })
+      if (phone) cleanCut(`${file}.webp`)
       console.log(`${lang} ${name}${phone ? ' phone' : ''} ok`); go = 3
     } catch (e) { if (go === 2) { failed++; console.log(`${lang} ${name}${phone ? ' phone' : ''} FAIL ${e.message.split('\n')[0]}`) } } finally { await q.close().catch(() => undefined) } }
   }

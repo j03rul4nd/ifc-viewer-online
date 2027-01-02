@@ -719,7 +719,7 @@ function flowGate(V: VariantStrings, S: IsoStrings): Scene {
   const pins = [pin(1, [c1[0] - 30, c1[1] + 40], c1, 'muted'), pin(2, [g1[0] - 20, g1[1] - 44], g1, 'danger'), pin(3, [g2[0] + 34, g2[1] - 20], g2, 'ok'), pin(4, [c2[0] + 30, c2[1] + 36], c2, 'ok')]
   const b = grow(boxOf(r), [[c1[0] - 60, c1[1] + 60], [c2[0] + 60, c2[1] + 56], [g1[0], g1[1] - 64]])
   const T = V.flowGate
-  return scene('flow-gate', T, { defs: defs(id), body: `<g class="fc">${r.svg}</g><g class="marks">${arrows.join('')}${check([g2[0] + 34, g2[1] + 18], 10)}</g>${pins.join('')}`, viewBox: vb(b, 20, 20, 20, 20) },
+  return scene('flow-gate', T, { defs: defs(id), body: `<g class="fc">${r.svg}</g><g class="marks">${arrows.join('')}${check([g2[0] + 34, g2[1] + 18], 10)}</g>${pins.join('')}`, viewBox: vb(b, 20, 44, 20, 20) },
     T.notes.map((text, i) => ({ n: i + 1, text: fill(text, { fail: failSet.size }), tone: (['muted', 'danger', 'ok', 'ok'] as const)[i] })),
     [{ mat: 'P', label: S.legend.pass }, { mat: 'F', label: S.legend.fail }], [], {
       // the contractor's model with red walls is stopped at the closed barrier; the gate

@@ -280,6 +280,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -577,7 +578,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="cmp">
           <thead><tr><th scope="col"></th><th scope="col">Solibri</th><th scope="col">IFC Viewer Online</th></tr></thead>
           <tbody>
-            <tr><th scope="row">価格</th><td data-h="Solibri">Starter 99 ユーロ、Essential 1,428 ユーロ、Advanced 2,109 ユーロ、Premium 2,772 ユーロ：ライセンスあたり年額の開始価格。Security+ は要問い合わせ</td><td data-h="IFC Viewer Online">無料。サーバー機能の有料プランはまだ販売していません</td></tr>
+            <tr><th scope="row">価格</th><td data-h="Solibri">Starter 99 ユーロ、Essential 1,428 ユーロ、Advanced 2,109 ユーロ、Premium 2,772 ユーロ：ライセンスあたり年額の開始価格。Security+ は要問い合わせ</td><td data-h="IFC Viewer Online">無料。Pro と単発レポートは有料です</td></tr>
             <tr><th scope="row">モデルチェック</th><td data-h="Solibri">Essential から。Starter はモデルの閲覧と結果の確認用です：「Model checking is performed in Solibri Essential, Advanced, or Premium」</td><td data-h="IFC Viewer Online">含まれます：45 の固定ルール、26 は既定で有効</td></tr>
             <tr><th scope="row">干渉チェック</th><td data-h="Solibri">Essential：ルールベースの干渉チェック、ハードクラッシュとソフトクラッシュ。Advanced：許容差を設定できる分野間の干渉マトリクス</td><td data-h="IFC Viewer Online">プレビュー版：モデル間のハードクラッシュとクリアランス不足を実際のジオメトリでチェック。件数はすべて完全に表示され、最初の 20 グループを一覧表示。全件リストと書き出しは Pro</td></tr>
             <tr><th scope="row">独自のルール</th><td data-h="Solibri">Advanced と Premium：「Custom rule creation and modification」</td><td data-h="IFC Viewer Online">ルールエディターはありません。ルールのオン・オフ、重大度の変更、命名パターンと必須プロパティセットの設定ができます。それ以外は IDS として読み込みます</td></tr>
@@ -717,7 +718,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">価格</p>
         <h2>費用</h2>
         <p class="prose">ビューア、ルール、IDS、修正、エクスポートは無料で、アカウントも不要、商用プロジェクトにも使えます。ソースは MIT ライセンスで <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">GitHub</a> に公開されています。</p>
-        <p class="prose">有料プランでは、サーバーが必要な機能が加わる予定です。まだ販売していません。<a href="/ja/pricing/">料金ページ</a>をご覧ください。</p>
+        <p class="prose">有料プランでは、モデル間の完全な干渉チェック、お客様が検証できるレポート、大きなファイルを当社サーバーで開く機能が加わります。オンラインで購入できます。<a href="/ja/pricing/">料金ページ</a>をご覧ください。</p>
       </div>
     </section>
 

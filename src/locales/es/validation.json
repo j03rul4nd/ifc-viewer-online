@@ -536,7 +536,7 @@
     "idsFailed_other": "{{count}} de {{total}} requisitos IDS no se cumplen en este modelo",
     "scoreLow": "Health Score {{score}}: por debajo del {{min}} que aceptarías",
     "offer": "Comprueba cada entrega de los subcontratistas con estos requisitos antes de aceptarla.",
-    "product": "Control de entregas IFC (acceso anticipado)",
+    "product": "Control de entregas IFC",
     "cta": "Configurar control de entregas",
     "emailLabel": "Project abre en enero. Deja tu email y te avisamos:",
     "submit": "Avisadme",

@@ -45,7 +45,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
 
 const UI = 'Design preview with sample data.'
 
-const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
+const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Prices of the plans.' }
 const SOLIBRI = { id: 'solibri-pricing', title: 'Solibri pricing', source: 'Solibri', year: '2026', url: 'https://www.solibri.com/pricing', note: `Plans and starting prices per licence per year, as published on ${READ}.` }
 const BIMCOLLAB = { id: 'bimcollab-pricing', title: 'BIMcollab pricing', source: 'BIMcollab', year: '2026', url: 'https://www.bimcollab.com/pricing', note: `Platform plans per user per month, as published on ${READ}. The page states no minimum number of users.` }
 const SPECKLE = { id: 'speckle-pricing', title: 'Speckle pricing', source: 'Speckle', year: '2026', url: 'https://speckle.systems/pricing', note: `Automate is listed only in the custom plans, with no public price, as published on ${READ}.` }
@@ -425,7 +425,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       shot('client-update-reply-thread', 1600, 1266, 'A client\'s reply in a thread, with the suggestion to turn it into an issue', `${UI}`),
       { type: 'h2', text: 'Consent, unsubscribe and no tracking pixel' },
       { type: 'p', text: 'Updates only go to contacts who gave their consent, and consent is checked again at the moment of sending. Every email has one-click unsubscribe. There is no tracking pixel: we do not count opens, only clicks on the project link, per message and never per person.' },
-      { type: 'p', text: 'Without your own domain, updates go out from our address with your department\'s name and replies go to you. On the Reception plan they can come from your own domain, with a wizard for the SPF, DKIM and DMARC records.' },
+      { type: 'p', text: 'Without your own domain, updates go out from our address with your department\'s name and replies go to you. On the Project plan they can come from your own domain, with a wizard for the SPF, DKIM and DMARC records.' },
       shot('client-update-own-domain', 1600, 1266, 'Own sending domain: the SPF, DKIM and DMARC records to add, and how the email is sent', `${UI} The DNS check uses a sample answer.`),
       { type: 'h2', text: 'How it compares' },
       { type: 'p', text: ['Email tools know nothing about the project. Construction client portals report with photos and daily logs; Buildertrend, for example, describes a portal with the schedule, daily logs and photos. ', { cite: 'buildertrend-portal' }, ' We have not found one that reports with numbers measured on the BIM model.'] },

@@ -536,7 +536,7 @@
     "idsFailed_other": "{{count}} de {{total}} requisits IDS no es compleixen en aquest model",
     "scoreLow": "Health Score {{score}}: per sota del {{min}} que acceptaries",
     "offer": "Comprova cada entrega dels subcontractistes amb aquests requisits abans d'acceptar-la.",
-    "product": "Control d'entregues IFC (accés anticipat)",
+    "product": "Control d'entregues IFC",
     "cta": "Configura el control d'entregues",
     "emailLabel": "Project obre al gener. Deixa el teu correu i t'avisem:",
     "submit": "Aviseu-me",

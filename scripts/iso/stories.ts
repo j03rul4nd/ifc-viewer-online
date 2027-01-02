@@ -44,7 +44,6 @@ export function storyCss(id: string, st: Story | undefined): string {
   const out: string[] = []
   let last = 0
   const seen = (t: number, d: number) => { last = Math.max(last, t + d) }
-  out.push(rule('.fc', anim('isx-in', 0, 0.9)))
   st.notes?.forEach((t, i) => {
     const li = `.isx-notes li:nth-child(${i + 1})`
     out.push(rule(li, anim('isx-note', t, 0.5, 'ease-out')), rule(`${li}::after`, anim('isx-lit', t, 1.8, 'ease-out')))
@@ -53,7 +52,7 @@ export function storyCss(id: string, st: Story | undefined): string {
   })
   st.steps?.forEach((t, i) => {
     const li = `.isx-flow li:nth-child(${i + 1})`
-    out.push(rule(li, anim('isx-rise', t, 0.8)), rule(`${li}::after`, anim('isx-lit', t, 2, 'ease-out')))
+    out.push(rule(li, anim('isx-note', t, 0.8)), rule(`${li}::after`, anim('isx-lit', t, 2, 'ease-out')))
     seen(t, 0.8)
   })
   st.rows?.forEach((t, i) => {

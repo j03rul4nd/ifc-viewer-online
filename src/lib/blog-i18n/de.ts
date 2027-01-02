@@ -71,7 +71,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante kostenpflichtige Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -241,7 +241,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante kostenpflichtige Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -259,7 +259,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Was ist kostenpflichtig?",
-        a: "Die Dateien aller Lieferanten gegen die Anforderungen entgegenzunehmen, mit Eingangsbestätigung und Entscheidung für jede Datei, gehört zum Tarif Projekt. Die Funktion ist gebaut; die kostenpflichtigen Tarife sind aber noch nicht buchbar.",
+        a: "Die Dateien aller Lieferanten gegen die Anforderungen entgegenzunehmen, mit Eingangsbestätigung und Entscheidung für jede Datei, gehört zum Tarif Projekt. Die Funktion ist gebaut. Der Tarif beginnt mit einem kostenlosen Pilot.",
       },
     ],
     content: [
@@ -340,7 +340,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Der Anforderungslink prüft ein Modell. Er nimmt es nicht entgegen. Die Dateien aller Lieferanten gegen diese Anforderungen entgegenzunehmen, mit Eingangsbestätigung für jede Lieferung, einer zurückgesendeten Entscheidung und einem Protokoll, das Sie auch Monate später vorzeigen können, gehört zum Tarif Projekt. Der Liefereingang und das Annehmen oder Ablehnen mit Begründung sind gebaut; die kostenpflichtigen Tarife sind aber noch nicht buchbar. ",
+          "Der Anforderungslink prüft ein Modell. Er nimmt es nicht entgegen. Die Dateien aller Lieferanten gegen diese Anforderungen entgegenzunehmen, mit Eingangsbestätigung für jede Lieferung, einer zurückgesendeten Entscheidung und einem Protokoll, das Sie auch Monate später vorzeigen können, gehört zum Tarif Projekt. Der Liefereingang und das Annehmen oder Ablehnen mit Begründung sind gebaut. Der Tarif beginnt mit einem kostenlosen Pilot. ",
           { text: "So läuft ein Reception-Pilot", to: "ifc-reception-pilot-step-by-step" },
           " zeigt ihn Schritt für Schritt; wenn Sie ihn in einem Projekt ausprobieren möchten, ",
           { text: "sprechen Sie uns an", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -393,7 +393,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante kostenpflichtige Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -545,7 +545,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante kostenpflichtige Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -1132,7 +1132,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Pläne, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
       {
         id: "e57",
@@ -1633,7 +1633,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -1928,7 +1928,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -2138,7 +2138,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht verfügbar sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -2337,7 +2337,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht geöffnet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -2351,7 +2351,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Was kann ich heute kostenlos nutzen?",
-        a: "Den Anforderungslink: Ihre Regeln, einen Mindest-Score und Ihre ISO-19650-Namenskonvention, geprüft im Browser des Lieferanten. Das Senden der Datei in Ihren Eingang, die Empfangsbestätigung und die Entscheidung gehören zum Reception-Tarif, in Vorschau.",
+        a: "Den Anforderungslink: Ihre Regeln, einen Mindest-Score und Ihre ISO-19650-Namenskonvention, geprüft im Browser des Lieferanten. Das Senden der Datei in Ihren Eingang, die Empfangsbestätigung und die Entscheidung gehören zum Tarif Projekt, in Vorschau.",
       },
       {
         q: "In welchem Tarif wird es enthalten sein?",
@@ -2364,7 +2364,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         variant: "info",
         title: "Vorschau",
         text: [
-          "Der Anforderungslink ist heute kostenlos. Die Lieferung der Datei in Ihren Eingang, die Empfangsbestätigung und die Entscheidung sind gebaut und mit echten IFC-Dateien auf unserem eigenen Server getestet, aber noch nicht geöffnet. Wir suchen einige Bauunternehmen für ein Pilotprojekt: ",
+          "Der Anforderungslink ist heute kostenlos. Die Lieferung der Datei in Ihren Eingang, die Eingangsbestätigung und die Entscheidung sind gebaut und mit echten IFC-Dateien auf unserem eigenen Server getestet. Sie gehören zum Tarif Projekt, der mit einem kostenlosen Pilot beginnt: ",
           { text: "sprechen Sie mit uns", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2568,7 +2568,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht geöffnet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -2595,7 +2595,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         variant: "info",
         title: "Vorschau",
         text: [
-          "Reception ist gebaut und mit echten IFC-Dateien auf unserem eigenen Server getestet, aber noch nicht geöffnet. Alles Folgende wurde durch automatisierte Tests geprüft, die gegen diesen Server laufen. Wenn Sie es an einem Ihrer Projekte testen möchten, ",
+          "Der Empfang ist gebaut und mit echten IFC-Dateien auf unserem eigenen Server getestet. Er gehört zum Tarif Projekt, der mit einem kostenlosen Pilot beginnt. Alles Folgende wurde durch automatisierte Tests geprüft, die gegen diesen Server laufen. Wenn Sie es an einem Ihrer Projekte testen möchten, ",
           { text: "sprechen Sie mit uns", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2774,7 +2774,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht geöffnet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -2801,7 +2801,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         variant: "info",
         title: "Vorschau",
         text: [
-          "Reception ist gebaut und mit echten IFC-Dateien auf unserem eigenen Server getestet, aber noch nicht geöffnet. Wir suchen einige Bauunternehmen, die dieses Pilotprojekt mit uns durchführen: ",
+          "Der Empfang ist gebaut und mit echten IFC-Dateien auf unserem eigenen Server getestet. Er gehört zum Tarif Projekt, der mit einem kostenlosen Pilot beginnt. Wir suchen einige Bauunternehmen, die dieses Pilotprojekt mit uns durchführen: ",
           { text: "sprechen Sie mit uns", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". Sie können auch die ",
           { text: "geführte Demo", href: "https://www.ifcvieweronline.eu/workspace?demo=reception-flow" },
@@ -3007,7 +3007,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht freigeschaltet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -3315,7 +3315,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht freigeschaltet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -3560,7 +3560,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht freigeschaltet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -3843,7 +3843,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht freigeschaltet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -4146,7 +4146,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht freigeschaltet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -4308,7 +4308,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Ohne eigene Domain gehen Updates von unserer Adresse mit dem Namen Ihrer Abteilung ab, und Antworten gehen an Sie. Im Reception-Tarif können sie von Ihrer eigenen Domain kommen, mit einem Assistenten für die SPF-, DKIM- und DMARC-Einträge.",
+        text: "Ohne eigene Domain gehen Updates von unserer Adresse mit dem Namen Ihrer Abteilung ab, und Antworten gehen an Sie. Im Tarif Projekt können sie von Ihrer eigenen Domain kommen, mit einem Assistenten für die SPF-, DKIM- und DMARC-Einträge.",
       },
       {
         type: "image",
@@ -4434,7 +4434,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht geöffnet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -4463,12 +4463,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        title: "Vorschau",
+        title: "Kostenlos und Pro",
         text: [
-          "Sie können die Kollisionsprüfung schon heute mit Ihren eigenen Dateien ausführen. Die Zählungen sind vollständig, und die ersten 20 Issue-Gruppen werden aufgelistet; die vollständige Liste und die Exporte gehören zu Pro. Die Screenshots zeigen Beispielmodelle. Wenn Sie erfahren möchten, wann Pro startet, ",
+          "Sie können die Kollisionsprüfung schon heute mit Ihren eigenen Dateien ausführen. Die Zählungen sind vollständig, und die ersten 20 Issue-Gruppen werden aufgelistet; die vollständige Liste und die Exporte gehören zu Pro. Die Screenshots zeigen Beispielmodelle. Für die vollständige Liste ",
           {
-            text: "tragen Sie sich in die Warteliste ein",
-            href: "https://www.ifcvieweronline.eu/pricing/?role=team",
+            text: "kaufen Sie Pro",
+            href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=de&from=clash",
           },
           ".",
         ],
@@ -4639,7 +4639,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Eine Vorhangfassade, die eine Geschossdecke um 339 mm durchdringt, in 3D fokussiert, mit der GlobalId beider Bauteile und der Schaltfläche zum Anlegen eines Issues",
-        caption: "Lokaler Test des Arbeitsbereichs auf unserem eigenen Server mit den Testmodellen von Hotel Vela (echte IFC-Dateien). Noch nicht geöffnet. Zuweisen, gemeinsame Status und das Anlegen von Issues gehören zum Project-Tarif.",
+        caption: "Lokaler Test des Arbeitsbereichs auf unserem eigenen Server mit den Testmodellen von Hotel Vela (echte IFC-Dateien). Zuweisen, gemeinsame Status und das Anlegen von Issues gehören zum Project-Tarif.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -4814,16 +4814,16 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Die Kollisionstests kannst du schon heute mit deinen eigenen Dateien ausführen. Alle Zählungen sind vollständig — Kollisionen, Gruppen, Elemente und der geschätzte Nacharbeitsaufwand —, und die ersten 20 Issue-Gruppen werden mit ihren Elementen aufgelistet. Die vollständige Liste, der Status-Workflow und die Exporte als BCF, CSV und Bericht kommen mit Pro." },
-      { type: "h2", text: "Möchten Sie die Vollversion, sobald Pro startet?" },
+      { type: "h2", text: "Möchten Sie die Vollversion?" },
       {
         type: "p",
         text: [
-          "Die Kollisionsprüfung ist in der Vorschau. Wenn Sie Modelle koordinieren und die vollständige Liste, die Status und die Exporte brauchen, ",
+          "Wenn Sie Modelle koordinieren und die vollständige Liste, die Status und die Exporte möchten, ",
           {
-            text: "tragen Sie sich in die Warteliste ein",
-            href: "https://www.ifcvieweronline.eu/pricing/?role=team",
+            text: "kaufen Sie Pro",
+            href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=de&from=clash",
           },
-          ", und wir schreiben Ihnen, sobald Pro startet. Wenn Ihr Team mehrere Projekte koordiniert und Sie es lieber in einem Gespräch sehen möchten, ",
+          ". Wenn Ihr Team mehrere Projekte koordiniert, ",
           { text: "sprechen Sie uns an", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -4879,7 +4879,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht geöffnet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [
@@ -4972,7 +4972,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/subcontractor-requirements-link-what-to-fix.jpg",
         alt: "Die Seite, die der Lieferant sieht: sein Modell erfüllt die Anforderungen nicht, was zu korrigieren ist und wie",
-        caption: "Designvorschau mit Beispieldaten. Die Prüfung über den Link ist heute kostenlos; das Branding des Bauunternehmens und die Empfangsbestätigung gehören zum Reception-Tarif.",
+        caption: "Designvorschau mit Beispieldaten. Die Prüfung über den Link ist heute kostenlos; das Branding des Bauunternehmens und die Empfangsbestätigung gehören zum Tarif Projekt.",
         width: 1600,
         height: 1406,
         srcSet: [
@@ -4990,7 +4990,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Mit dem Reception-Tarif (Vorschau) liefert dieselbe Seite auch die Datei: Der Lieferant prüft sie, drückt auf Senden und erhält eine Empfangsbestätigung mit dem SHA-256-Fingerabdruck der Datei, und sieht dann Ihre Entscheidung zu seinen eigenen Lieferungen. Mehr zu dieser Seite in ",
+          "Mit dem Tarif Projekt (Vorschau) liefert dieselbe Seite auch die Datei: Der Lieferant prüft sie, drückt auf Senden und erhält eine Empfangsbestätigung mit dem SHA-256-Fingerabdruck der Datei, und sieht dann Ihre Entscheidung zu seinen eigenen Lieferungen. Mehr zu dieser Seite in ",
           { text: "einer Upload-Seite für Lieferanten ohne Konto", to: "supplier-ifc-upload-page-no-account" },
           ".",
         ],
@@ -4999,7 +4999,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/live-supplier-upload-check.jpg",
         alt: "Die Lieferantenseite, nachdem eine echte IFC-Datei geprüft und gesendet wurde: Score 100, der ISO-19650-Name angenommen und eine Empfangsbestätigung mit dem SHA-256 der Datei",
-        caption: "Lokaler Test des Arbeitsbereichs auf unserem eigenen Server mit den Testmodellen von Hotel Vela (echte IFC-Dateien). Noch nicht geöffnet. Lieferungen über den Server gehören zum Reception-Tarif.",
+        caption: "Lokaler Test des Arbeitsbereichs auf unserem eigenen Server mit den Testmodellen von Hotel Vela (echte IFC-Dateien). Lieferungen über den Server gehören zum Tarif Projekt.",
         width: 1320,
         height: 1616,
         srcSet: [
@@ -5143,7 +5143,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { type: "h2", text: "Und der Auftraggeber erhält ein Update, ohne etwas zu öffnen (Vorschau)" },
       {
         type: "p",
-        text: "Wenn eine Lieferung angenommen oder ein Meilenstein erreicht wird, kann der Auftraggeber eine E-Mail aus festen Sätzen erhalten, gefüllt mit den Zahlen des Projekts (Qualität, angenommene Lieferungen, nächster Meilenstein), und einen Link zu einer Projektseite, ohne Konto. Sie wird nur an Personen verschickt, die eingewilligt haben, mit Abmeldung per Klick und ohne Tracking-Pixel. Im Reception-Tarif kann die E-Mail von der eigenen Domain des Bauunternehmens kommen.",
+        text: "Wenn eine Lieferung angenommen oder ein Meilenstein erreicht wird, kann der Auftraggeber eine E-Mail aus festen Sätzen erhalten, gefüllt mit den Zahlen des Projekts (Qualität, angenommene Lieferungen, nächster Meilenstein), und einen Link zu einer Projektseite, ohne Konto. Sie wird nur an Personen verschickt, die eingewilligt haben, mit Abmeldung per Klick und ohne Tracking-Pixel. Im Tarif Projekt kann die E-Mail von der eigenen Domain des Bauunternehmens kommen.",
       },
       {
         type: "image",
@@ -5176,20 +5176,20 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "Eingang pro Projekt, Entscheidung auf einem Bildschirm, Warteschlange mit Tastenkürzeln",
             "Nein",
-            "Vorschau (Reception-Tarif)",
+            "Vorschau (Tarif Projekt)",
           ],
           [
             "Protokoll mit Fingerabdrücken und CSV, Erfüllungsblatt pro Lieferant",
             "Nein",
-            "Vorschau (Reception-Tarif)",
+            "Vorschau (Tarif Projekt)",
           ],
           [
             "Bericht für die Bauleitung",
             "Im Pilotprojekt jede Woche von Hand erstellt",
-            "Vorschau (Reception-Tarif)",
+            "Vorschau (Tarif Projekt)",
           ],
           ["Regeln pro Phase mit Freigabe und der Auswirkung jeder Änderung", "Nein", "Vorschau (Project-Tarif)"],
-          ["Automatisches Update an den Auftraggeber von Ihrer Domain", "Nein", "Vorschau (Reception-Tarif)"],
+          ["Automatisches Update an den Auftraggeber von Ihrer Domain", "Nein", "Vorschau (Tarif Projekt)"],
         ],
       },
       {
@@ -5274,7 +5274,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Geplante Preise der kostenpflichtigen Tarife, die noch nicht geöffnet sind.",
+        note: "Preise der Tarife.",
       },
     ],
     faqs: [

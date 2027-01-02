@@ -38,7 +38,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
 const SAMPLE = 'Template rendered by the product with sample data. Sending is switched off.'
 const UI = 'Preview of the workspace with sample data. Sending is switched off.'
 
-const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
+const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Prices of the plans.' }
 const GMAIL_CLIP = { id: 'gmail-clipping', title: 'Email sender guidelines and message size', source: 'Google Workspace Admin Help', year: '2026', url: 'https://support.google.com/a/answer/81126', note: 'Google\'s guidance for senders to Gmail. The 102 KB point at which Gmail clips a message is widely reported by email developers rather than stated on this page; we keep every template under it.' }
 const ISO_19650_2 = { id: 'iso-19650-2', title: 'ISO 19650-2:2018, delivery phase of the assets', source: 'ISO', year: '2018', url: 'https://www.iso.org/standard/68080.html', note: 'Defines the information exchanges of the delivery phase, including the task information delivery plans each party works to.' }
 

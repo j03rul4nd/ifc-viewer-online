@@ -280,6 +280,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -577,7 +578,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="cmp">
           <thead><tr><th scope="col"></th><th scope="col">Solibri</th><th scope="col">IFC Viewer Online</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Preço</th><td data-h="Solibri">Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: preços iniciais por licença por ano. Security+ sob consulta</td><td data-h="IFC Viewer Online">Grátis. Os planos pagos para funcionalidades de servidor ainda não estão à venda</td></tr>
+            <tr><th scope="row">Preço</th><td data-h="Solibri">Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: preços iniciais por licença por ano. Security+ sob consulta</td><td data-h="IFC Viewer Online">Grátis. O Pro e o relatório avulso são pagos</td></tr>
             <tr><th scope="row">Verificação de modelos</th><td data-h="Solibri">A partir do Essential. O Starter serve para ver modelos e rever resultados: &quot;Model checking is performed in Solibri Essential, Advanced, or Premium&quot;</td><td data-h="IFC Viewer Online">Incluída: 45 regras fixas, 26 ativas por omissão</td></tr>
             <tr><th scope="row">Deteção de colisões</th><td data-h="Solibri">Essential: verificação de colisões baseada em regras, colisões duras (hard) e suaves (soft). Advanced: uma matriz de colisões entre especialidades com tolerâncias</td><td data-h="IFC Viewer Online">Pré-visualização: colisões duras e de folga mínima entre modelos, sobre a geometria real. Todas as contagens são completas e são listados os primeiros 20 grupos de problemas; a lista completa e as exportações são do Pro</td></tr>
             <tr><th scope="row">As suas próprias regras</th><td data-h="Solibri">Advanced e Premium: &quot;Custom rule creation and modification&quot;</td><td data-h="IFC Viewer Online">Sem editor de regras. Pode ativar e desativar regras, alterar a sua gravidade e definir padrões de nomenclatura e conjuntos de propriedades obrigatórios; tudo o resto entra como IDS</td></tr>
@@ -717,7 +718,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Preço</p>
         <h2>Quanto custa</h2>
         <p class="prose">O visualizador, as regras, o IDS, as correções e as exportações são gratuitos, sem conta, também para projetos comerciais. O código-fonte é público sob a licença MIT no <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">GitHub</a>.</p>
-        <p class="prose">Os planos pagos vão acrescentar o que precisa de um servidor; ainda não estão à venda. Veja a <a href="/pt/precos/">página de preços</a>.</p>
+        <p class="prose">Os planos pagos acrescentam a deteção completa de colisões entre modelos, um relatório que o seu cliente pode verificar e ficheiros pesados abertos nos nossos servidores. Compram-se online: veja a <a href="/pt/precos/">página de preços</a>.</p>
       </div>
     </section>
 

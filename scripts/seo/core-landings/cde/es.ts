@@ -2,31 +2,31 @@ import type { PageCopy } from '../types'
 
 export const cde: PageCopy = {
   title: "CDE ligero para estudios BIM pequeños — archivos y roles",
-  desc: "Archivos, carpetas, fijados y asignaciones para un equipo BIM pequeño, con roles en lenguaje claro y búsqueda Ctrl+K. Plan de pago en acceso anticipado.",
+  desc: "Los modelos, los planos, las fotos de obra y las tareas de un estudio BIM pequeño, en un solo sitio. Todos saben cuál es el archivo bueno y quién lo lleva.",
   nav: "CDE ligero para estudios pequeños",
-  kicker: "Archivos · ZIP · Estado ISO 19650 · Roles · Búsqueda Ctrl+K · Acceso anticipado",
+  kicker: "Modelos · Planos · Fotos · Tareas · Un solo buscador",
   h1: ["CDE ligero", "para estudios BIM pequeños"],
-  lead: "Un solo sitio para los archivos de proyecto de un estudio pequeño: suelta un ZIP y se descomprime en carpetas, fija lo importante, marca lo urgente y pasa un archivo a un compañero con un comentario y una fecha. Los roles dicen con palabras claras quién puede ver, editar o aprobar, y Ctrl+K encuentra cualquier archivo, persona o pantalla.",
-  cta: "Unirse al acceso anticipado",
-  cta2: '',
-  note: "Forma parte de los planes de pago, muy pronto. Todavía no está abierto: por ahora la vista previa guarda tus archivos en este dispositivo y no se cobra nada.",
+  lead: "Los modelos, los planos, las fotos de la obra y las tareas, en un solo sitio. Se acabó buscar la última versión en el correo o preguntar quién tiene el plano bueno: escribes una palabra y aparece.",
+  cta: "Lo quiero para mi estudio",
+  cta2: "o abre el modelo de ejemplo",
+  note: "Va con el plan Proyecto: lo ponemos en marcha contigo, estudio a estudio. Deja tu correo y te escribimos.",
   sections: [
     {
-      kind: 'steps', label: "Cómo funciona", h2: "De un ZIP a un proyecto ordenado, en cuatro pasos",
+      kind: 'steps', label: "Cómo funciona", h2: "De carpetas sueltas y correos a un proyecto en orden",
       steps: [
-        ["Suelta los archivos", "Archivos, carpetas enteras o ZIP. Un ZIP se convierte en una carpeta con su árbol dentro, descomprimido en el navegador; los archivos de sistema y las rutas que intentan salir de la carpeta se omiten."],
-        ["Ponlos en orden", "Carpetas con color e icono, archivos con estado ISO 19650 (en curso, compartido, publicado, archivado), fijados para lo que abres cada día y una marca de importante. Arrastra para mover y selecciona varios para actuar sobre todos."],
-        ["Pásalos", "Asigna un archivo a un compañero con un comentario y una fecha límite. Cada persona tiene una vista «Asignado a mí» con lo que le espera."],
-        ["Encuentra y abre", "Cada archivo tiene una portada sacada de su propio contenido y una vista rápida: páginas de PDF, filas de hoja de cálculo, el contenido de un ZIP o los datos clave de un IFC. Abrir lleva el IFC al [visor](viewer). Ctrl+K (Cmd+K en Mac) busca archivos, proyectos, personas y pantallas, con favoritos y recientes."],
+        ["Suelta lo que tienes", "Archivos, carpetas enteras o un ZIP. Llegan en sus carpetas, tal como estaban."],
+        ["Di cuál es el bueno", "Cada archivo dice si es un borrador, si está compartido o si es el definitivo, con los estados de la ISO 19650. Fija los que abres cada día."],
+        ["Pásalo", "Das un archivo a un compañero con un comentario y una fecha. Lo ve en su propia lista, sin otro correo."],
+        ["Encuéntralo en segundos", "Un solo buscador mira en el edificio, en los problemas y dentro de los documentos. Con un clic abres el modelo en el [visor](viewer)."],
       ],
     },
     {
       kind: 'text', label: "Incluido", h2: "Qué trae el espacio de trabajo",
       ps: [
-        "Archivos: ZIP descomprimidos en el navegador, carpetas con color e icono, fijados, marca de importante, un archivo asignado con un comentario y una fecha límite, y una vista rápida que también funciona en el móvil. Consulta la [guía de archivos](helpFiles).",
-        "Equipo: roles con palabras claras, un creador de roles con interruptores de ver, editar y aprobar por área, y un rol distinto para una persona en un proyecto concreto. Consulta la [guía de equipo](helpTeam).",
-        "Búsqueda y marca: Ctrl+K (Cmd+K en Mac) encuentra archivos, proyectos, personas, pantallas y guías, con favoritos y recientes. En el plan Proyecto, tu logo, nombre y color aparecen en los informes, el certificado, el informe de la puerta de calidad, la matriz de cumplimiento, las incidencias BCF y los enlaces compartidos del visor. Consulta la [guía de búsqueda](helpSearch) y la [guía de marca](helpBrand).",
-        "Cada sección tiene un recorrido guiado corto, y el centro de ayuda tiene guías de [flujos de trabajo](helpWorkflows), [listas de control](helpChecklists), [entregas](helpDelivery) e [integraciones](helpIntegrations), con el registro de auditoría, su exportación a CSV y webhooks firmados con HMAC-SHA256. En el acceso anticipado todo se queda en este navegador.",
+        "Archivos que se entienden sin abrirlos. La portada de cada uno sale de lo que lleva dentro: las primeras líneas del acta, el plano, el total del albarán. Consulta la [guía de archivos](helpFiles).",
+        "Cada uno ve lo que necesita. Tú eliges quién puede ver, editar o aprobar, y la pantalla lo dice con palabras normales. Los clientes y las subcontratas no ocupan plaza de pago. Consulta la [guía de equipo](helpTeam).",
+        "Lleva tu nombre. Tu logo y tu color van en los informes y en lo que abre tu cliente. Consulta la [guía de marca](helpBrand) y la [guía de búsqueda](helpSearch).",
+        "Nadie necesita un curso. Cada parte tiene un recorrido corto, y hay guías de [flujos de trabajo](helpWorkflows), [listas de control](helpChecklists), [entregas](helpDelivery) e [integraciones](helpIntegrations).",
       ],
     },
     {
@@ -40,16 +40,15 @@ export const cde: PageCopy = {
         ] },
         { h: "No hace", items: [
           "Sustituir un CDE empresarial grande con transmittals y flujos de aprobación entre empresas. Está hecho para los archivos de un estudio.",
-          "Compartir archivos con el equipo todavía. En el acceso anticipado todo se queda en este dispositivo; el almacenamiento compartido llega con el servidor de pago.",
+          "Guardar los archivos en línea para todo el equipo, todavía: esa parte está en camino. Hoy cada persona guarda los suyos en su navegador.",
           "Subir nada para leer tus archivos: portadas, vista rápida y descompresión de ZIP se ejecutan en tu navegador.",
-          "Cobrar por esto antes de que abra.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Precio", h2: "Cuánto cuesta",
       ps: [
-        "Archivos y búsqueda forman parte de los planes de pago; los roles para un equipo forman parte del plan Proyecto. Esta parte todavía no está abierta y los precios están en la [página de precios](pricing). Únete allí al acceso anticipado y te escribiremos cuando abra.",
+        "El espacio de trabajo de esta página va con el plan Proyecto: un precio para tu empresa, con todos tus proyectos. Empieza con un correo y lo ponemos en marcha contigo. Si trabajas por tu cuenta, Pro ya se compra en línea. Los dos están en la [página de precios](pricing).",
         "El visor, el validador y el [control de entregas](delivery) siguen siendo gratis y funcionando en tu navegador.",
       ],
     },
@@ -58,8 +57,8 @@ export const cde: PageCopy = {
     ["¿Qué es un CDE ligero?", "Un entorno común de datos sin complicaciones: un solo sitio para los archivos de un proyecto, con carpetas, estados, responsables y quién puede hacer qué, sin la configuración ni la formación de una plataforma empresarial. Está pensado para estudios y empresas pequeñas que hoy usan una unidad compartida."],
     ["¿Puedo subir un ZIP con todo el proyecto?", "Sí. Suelta el ZIP y se descomprime en el navegador en una carpeta con el mismo nombre y sus subcarpetas. Los ZIP anidados se quedan como archivos y se pueden descomprimir desde la vista rápida."],
     ["¿Cómo funcionan los roles?", "Cada persona tiene un rol. Un rol es un conjunto de interruptores por área (proyectos, archivos, calidad, entregas, equipo, facturación) en tres niveles: ver, editar y aprobar. La pantalla dice con palabras claras qué podrá y qué no podrá hacer la persona, y si el rol ocupa una plaza de pago."],
-    ["¿Ya está disponible?", "Está en acceso anticipado: puedes probarlo en la vista previa del espacio de trabajo, donde los archivos se quedan en este dispositivo. Compartir con tu equipo llega con el servidor de pago."],
-    ["¿Se envían mis archivos a algún sitio?", "No en el acceso anticipado. Los archivos se guardan en el almacenamiento de este navegador y las portadas se dibujan en local. Cuando abra el almacenamiento compartido, los planes de pago guardan los proyectos en servidores de la UE."],
+    ["¿Ya está disponible?", "Los planes de pago ya están abiertos. Pro y el informe puntual se compran en línea. Este espacio de trabajo va con Proyecto, que ponemos en marcha con cada estudio: deja tu correo en la [página de precios](pricing) y te escribimos. Guardar los archivos en línea para todo el equipo está en camino."],
+    ["¿Se envían mis archivos a algún sitio?", "No. Los archivos se guardan en este navegador y las portadas se dibujan en tu ordenador. Cuando se puedan guardar en línea para el equipo, estarán en servidores de la UE."],
   ],
-  bottom: ["Pon en orden los archivos de tu estudio", "Plan de pago en acceso anticipado. Todavía no está abierto."],
+  bottom: ["Pon en orden los archivos de tu estudio", "Cuéntanos cómo trabajas hoy y lo ponemos en marcha contigo."],
 }

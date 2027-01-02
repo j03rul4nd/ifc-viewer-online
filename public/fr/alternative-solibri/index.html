@@ -280,6 +280,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -577,7 +578,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="cmp">
           <thead><tr><th scope="col"></th><th scope="col">Solibri</th><th scope="col">IFC Viewer Online</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Prix</th><td data-h="Solibri">Starter 99 €, Essential 1428 €, Advanced 2109 €, Premium 2772 € : prix de départ par licence et par an. Security+ sur demande</td><td data-h="IFC Viewer Online">Gratuit. Les offres payantes pour les fonctions serveur ne sont pas encore en vente</td></tr>
+            <tr><th scope="row">Prix</th><td data-h="Solibri">Starter 99 €, Essential 1428 €, Advanced 2109 €, Premium 2772 € : prix de départ par licence et par an. Security+ sur demande</td><td data-h="IFC Viewer Online">Gratuit. Pro et le rapport à l’unité sont payants</td></tr>
             <tr><th scope="row">Contrôle de modèles</th><td data-h="Solibri">À partir d’Essential. Starter sert à visualiser les modèles et à examiner les résultats : « Model checking is performed in Solibri Essential, Advanced, or Premium »</td><td data-h="IFC Viewer Online">Inclus : 45 règles fixes, 26 actives par défaut</td></tr>
             <tr><th scope="row">Détection de clashs</th><td data-h="Solibri">Essential : contrôle des clashs par règles, clashs durs et clashs souples. Advanced : une matrice de clashs entre disciplines avec tolérances</td><td data-h="IFC Viewer Online">Aperçu : clashs durs et distances minimales entre modèles, sur la géométrie réelle. Tous les comptages sont complets et les 20 premiers groupes d’anomalies sont listés ; la liste complète et les exports font partie de Pro</td></tr>
             <tr><th scope="row">Vos propres règles</th><td data-h="Solibri">Advanced et Premium : « Custom rule creation and modification »</td><td data-h="IFC Viewer Online">Pas d’éditeur de règles. Vous pouvez activer ou désactiver des règles, changer leur sévérité et définir des modèles de nommage et des jeux de propriétés requis ; tout le reste s’exprime en IDS</td></tr>
@@ -717,7 +718,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Prix</p>
         <h2>Ce que ça coûte</h2>
         <p class="prose">La visionneuse, les règles, l’IDS, les corrections et les exports sont gratuits, sans compte, y compris pour les projets commerciaux. Le code source est public sous licence MIT sur <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">GitHub</a>.</p>
-        <p class="prose">Les offres payantes ajouteront ce qui demande un serveur ; elles ne sont pas encore en vente. Voir la <a href="/fr/tarifs/">page des tarifs</a>.</p>
+        <p class="prose">Les offres payantes ajoutent la détection complète des conflits entre modèles, un rapport que votre client peut vérifier et l’ouverture des fichiers lourds sur nos serveurs. Elles s’achètent en ligne : voir la <a href="/fr/tarifs/">page des tarifs</a>.</p>
       </div>
     </section>
 

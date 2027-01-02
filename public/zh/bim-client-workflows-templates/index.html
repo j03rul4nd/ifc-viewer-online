@@ -149,7 +149,7 @@
           "name": "现在可以使用吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "目前为抢先体验，在工作区预览版中提供，所有内容保存在您的浏览器中。目前尚未开放。"
+            "text": "付费方案已经开放。Pro 和单次报告可在线购买。此工作区属于项目方案，由我们与每家工作室一起启用：在价格页面留下邮箱，我们会给您写信。目前您的模板和工作流保存在您的浏览器中。"
           }
         }
       ]
@@ -252,12 +252,13 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
-  </style>
+.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}  </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
 :root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
@@ -521,16 +522,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">IDS · EIR PDF · Excel · 质量关卡 · 检查清单 · 抢先体验</p>
+        <p class="badge">IDS · EIR PDF · Excel · 质量关卡 · 检查清单</p>
         <h1>BIM 业主工作流 <span>与可复用的模板</span></h1>
         <p class="lead">每个业主要的东西都差不多，只是说法各不相同。把他们的 IDS、EIR PDF 或 Excel 清单导入一次，就会得到一个建议模板供您审核，包含要求、质量关卡检查、检查清单和工作流。该业主的下一个项目从这个模板开始，引导式工作流把下一步显示为一个按钮。</p>
         <div class="go">
-          <a href="/zh/pricing/#notify" class="btn">加入抢先体验</a>
+          <a href="/zh/pricing/#notify" class="btn">我的工作室想用</a>
+          <a href="/zh/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">或打开示例模型</a>
         </div>
-        <p class="note">属于付费方案，即将推出。目前尚未开放：现在模板和工作流保存在您的浏览器中，不收取任何费用。</p>
+        <p class="note">包含在项目方案中：我们逐家与您一起启用。留下邮箱，我们会给您写信。</p>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flow-zh.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-zh.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/flow-zh.webp" type="image/webp" /><img src="/screens/clear/flow-zh.jpg" width="1600" height="802" alt="一项分为四步的工作：前两步已经完成并打勾，接下来的一步带有可以直接点击的按钮" fetchpriority="high" decoding="async" /></picture></a>
+          <a href="/screens/clear/flow-zh.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-zh.webp" width="860" height="1068" type="image/webp" /><source srcset="/screens/clear/flow-zh.webp" type="image/webp" /><img src="/screens/clear/flow-zh.jpg" width="1600" height="802" alt="一项分为四步的工作：前两步已经完成并打勾，接下来的一步带有可以直接点击的按钮" fetchpriority="high" decoding="async" /></picture></a>
           <figcaption>工作按步骤进行。完成的会自动勾选，接下来要做的就是一个按钮。</figcaption>
         </figure></div>
       </div>
@@ -549,6 +551,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </div>
     </section>
 
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">用一个例子来看</h2>
+      <p class="cst-note">工作区的真实界面，使用示例建筑。它包含在项目方案中，由我们与您一起启用。</p>
+      <div class="cst-step cst-moved">
+        <div><h3>知道改了什么</h3><p>收到模型的新版本后，您会知道什么移动了、移动了多少，以及那部分是否已经建好。</p></div>
+        <figure><picture><source media="(max-width: 640px)" srcset="/screens/clear/moved-m-zh.webp" width="860" height="1020" type="image/webp" /><source srcset="/screens/clear/moved-zh.webp" type="image/webp" /><img src="/screens/clear/moved-zh.jpg" width="1600" height="796" alt="建筑结构中一根梁和两根柱子以蓝色显示：现在的位置和之前的位置" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
+
     <section class="section">
       <div class="container">
         <p class="label">功能</p>
@@ -564,12 +575,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="col"><h3>不能做</h3><ul>
             <li>用 AI 读取业主的文件。建议来自句子规则和 IDS 本身，并由人来审核。</li>
             <li>上传文件。一切都在您的浏览器中读取。</li>
-            <li>目前还不能自动与团队共享模板。现在需要复制粘贴；共享模板随付费服务器推出。</li>
-            <li>在开放之前为此收费。</li>
+            <li>目前还不能自动与团队共享模板。现在需要复制和粘贴；在线共享正在推进。</li>
           </ul></div>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flows-zh.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flows-m-zh.webp" width="860" height="1270" type="image/webp" /><source srcset="/screens/clear/flows-zh.webp" type="image/webp" /><img src="/screens/clear/flows-zh.jpg" width="1600" height="864" alt="日常工作的五张卡片，每张都说明它的用途和步骤数，并带有一个开始按钮" loading="lazy" decoding="async" /></picture></a>
+          <a href="/screens/clear/flows-zh.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flows-m-zh.webp" width="860" height="1190" type="image/webp" /><source srcset="/screens/clear/flows-zh.webp" type="image/webp" /><img src="/screens/clear/flows-zh.jpg" width="1600" height="864" alt="日常工作的五张卡片，每张都说明它的用途和步骤数，并带有一个开始按钮" loading="lazy" decoding="async" /></picture></a>
           <figcaption>接收交付、整理合同要求、把模型发给客户，或每周检查。选择一项，它会一步步引导您。</figcaption>
         </figure>
       </div>
@@ -579,7 +589,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">价格</p>
         <h2>费用</h2>
-        <p class="prose">工作流、业主模板、检查清单和目标属于付费方案。这部分尚未开放，价格见<a href="/zh/pricing/">价格页面</a>。在那里加入抢先体验，开放时我们会写信通知您。</p>
+        <p class="prose">工作流、业主模板、检查清单和目标包含在项目方案中：一个价格覆盖整个公司和所有项目。从一封邮件开始，我们与您一起启用。价格见<a href="/zh/pricing/">价格页面</a>。</p>
         <p class="prose">这些工作流所驱动的招标台账、质量关卡和<a href="/delivery/">交付管控</a>保持免费。</p>
       </div>
     </section>
@@ -593,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>能根据业主的 EIR 生成模板吗？</h3><p>它会提出建议。EIR PDF 中表示义务的句子（shall、must、is required to…）成为带条款和页码的要求，Excel 或 CSV 清单逐行读取，IDS 作为规则导入。保存之前由您审核全部内容。不使用 AI。</p></div>
           <div><h3>可以把模板从一个业主复制到另一个业主吗？</h3><p>可以。复制它，将其复制为文本粘贴到别处，或逐部分比较两个模板（要求、关卡、检查清单、步骤），以补充缺失项或替换的方式粘贴。</p></div>
           <div><h3>工作流如何知道某一步已完成？</h3><p>部分步骤会根据交付工具在本浏览器中留下的记录自动勾选：台账已保存或审核、关卡策略已保存、交付决定已记录。其余步骤由您自己勾选。</p></div>
-          <div><h3>现在可以使用吗？</h3><p>目前为抢先体验，在工作区预览版中提供，所有内容保存在您的浏览器中。目前尚未开放。</p></div>
+          <div><h3>现在可以使用吗？</h3><p>付费方案已经开放。Pro 和单次报告可在线购买。此工作区属于项目方案，由我们与每家工作室一起启用：在<a href="/zh/pricing/">价格页面</a>留下邮箱，我们会给您写信。目前您的模板和工作流保存在您的浏览器中。</p></div>
         </div>
       </div>
     </section>
@@ -621,8 +631,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>让每个业主的下一个项目从模板开始</h2>
-        <p>付费方案，抢先体验中。目前尚未开放。</p>
-        <a href="/zh/pricing/#notify" class="btn">加入抢先体验</a>
+        <p>告诉我们您现在如何工作，我们与您一起启用。</p>
+        <a href="/zh/pricing/#notify" class="btn">我的工作室想用</a>
       </div>
     </section>
   </main>

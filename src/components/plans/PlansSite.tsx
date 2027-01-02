@@ -150,9 +150,9 @@ function Overview() {
         {founderOfferOpen() && <>{founderTerms('en').label}: {founderTerms('en').full}{' '}</>}Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
       </p>
 
-      <h2 className="text-[18px] font-semibold mt-14 mb-3">The workspace, in early access</h2>
+      <h2 className="text-[18px] font-semibold mt-14 mb-3">The workspace, part of the Project plan</h2>
       <p className="text-[13px] text-[var(--text-dim)] mb-4">
-        Files, workflows, client templates, team roles and search. Try them in the preview today; they keep everything on this device until the paid server opens with billing in January 2027.
+        Files, workflows, client templates, team roles and search. We set it up with you, one studio at a time. Today each person keeps their files on their own device; keeping them online for the team is on its way.
         {' '}<a href={`${BASE}lightweight-cde-bim-studio/`} className="underline">Lightweight CDE</a> · <a href={`${BASE}bim-client-workflows-templates/`} className="underline">Client workflows and templates</a>
       </p>
       <FeatureList features={PAID_FEATURE_DEFS.filter((f) => f.family === 'workspace')} />

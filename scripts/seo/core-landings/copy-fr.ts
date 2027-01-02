@@ -99,7 +99,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prix', h2: 'Ce que ça coûte',
           ps: [
             'Rien. La visionneuse, les 45 règles, l’IDS, les corrections et tous les exports de cette page sont gratuits, sans compte, y compris pour un usage commercial. Le code source est public sous licence MIT sur [GitHub](github).',
-            'Les offres payantes concernent ce qui demande un serveur, comme le stockage des modèles et les jeux de règles enregistrés. Elles ne sont pas encore en vente ; la [page des tarifs](pricing) indique ce que chacune comprendra.',
+            'Les offres payantes ajoutent la détection complète des conflits entre modèles, un rapport que votre client peut vérifier et l’ouverture des fichiers lourds sur nos serveurs. Elles s’achètent en ligne : voir la [page des tarifs](pricing).',
           ],
         },
       ],
@@ -188,7 +188,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prix', h2: 'Ce que ça coûte',
           ps: [
             'Rien : la visionneuse, les règles, l’IDS et les exports sont gratuits et ne demandent pas de compte. Le code est public sous licence MIT sur [GitHub](github).',
-            'Les offres payantes qui ajoutent un serveur (modèles stockés, jeux de règles enregistrés, travail en équipe) sont décrites sur la [page des tarifs](pricing) et ne sont pas encore en vente.',
+            'Les offres payantes ajoutent la détection complète des conflits entre modèles, un rapport que votre client peut vérifier et l’ouverture des fichiers lourds sur nos serveurs. Elles s’achètent en ligne : voir la [page des tarifs](pricing).',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const copy: LangCopy = {
           sub: 'La colonne Solibri ne dit que ce que Solibri publie. Quand ses pages ne précisent pas un point (systèmes d’exploitation, limites de taille de fichier), il n’y a pas de ligne.',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['Prix', 'Starter 99 €, Essential 1428 €, Advanced 2109 €, Premium 2772 € : prix de départ par licence et par an. Security+ sur demande', 'Gratuit. Les offres payantes pour les fonctions serveur ne sont pas encore en vente'],
+            ['Prix', 'Starter 99 €, Essential 1428 €, Advanced 2109 €, Premium 2772 € : prix de départ par licence et par an. Security+ sur demande', 'Gratuit. Pro et le rapport à l’unité sont payants'],
             ['Contrôle de modèles', 'À partir d’Essential. Starter sert à visualiser les modèles et à examiner les résultats : « Model checking is performed in Solibri Essential, Advanced, or Premium »', 'Inclus : 45 règles fixes, 26 actives par défaut'],
             ['Détection de clashs', 'Essential : contrôle des clashs par règles, clashs durs et clashs souples. Advanced : une matrice de clashs entre disciplines avec tolérances', 'Aperçu : clashs durs et distances minimales entre modèles, sur la géométrie réelle. Tous les comptages sont complets et les 20 premiers groupes d’anomalies sont listés ; la liste complète et les exports font partie de Pro'],
             ['Vos propres règles', 'Advanced et Premium : « Custom rule creation and modification »', 'Pas d’éditeur de règles. Vous pouvez activer ou désactiver des règles, changer leur sévérité et définir des modèles de nommage et des jeux de propriétés requis ; tout le reste s’exprime en IDS'],
@@ -409,7 +409,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prix', h2: 'Ce que ça coûte',
           ps: [
             'La visionneuse, les règles, l’IDS, les corrections et les exports sont gratuits, sans compte, y compris pour les projets commerciaux. Le code source est public sous licence MIT sur [GitHub](github).',
-            'Les offres payantes ajouteront ce qui demande un serveur ; elles ne sont pas encore en vente. Voir la [page des tarifs](pricing).',
+            'Les offres payantes ajoutent la détection complète des conflits entre modèles, un rapport que votre client peut vérifier et l’ouverture des fichiers lourds sur nos serveurs. Elles s’achètent en ligne : voir la [page des tarifs](pricing).',
           ],
         },
       ],
@@ -491,7 +491,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prix', h2: 'Ce que ça coûte',
           ps: [
             'Rien, et il n’y a pas de jetons. La visionneuse, les règles, l’IDS et les exports sont gratuits et sans compte. Le code est public sous licence MIT sur [GitHub](github).',
-            'Les offres payantes qui ajoutent un serveur sont décrites sur la [page des tarifs](pricing) et ne sont pas encore en vente. Les autres offres et leurs prix sont comparés sur [une page à part](solibri).',
+            'Les offres payantes ajoutent la détection complète des conflits entre modèles, un rapport que votre client peut vérifier et l’ouverture des fichiers lourds sur nos serveurs. Elles s’achètent en ligne : voir la [page des tarifs](pricing). Les autres offres et leurs prix sont comparés sur [une page à part](solibri).',
           ],
         },
       ],
@@ -580,7 +580,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Prix', h2: 'Ce que ça coûte',
           ps: [
-            'Rien. Il n’y a ni licence, ni période d’essai, ni compte. Le code est public sous licence MIT sur [GitHub](github). Les offres payantes qui ajoutent un serveur figurent sur la [page des tarifs](pricing) et ne sont pas encore en vente.',
+            'Rien. Il n’y a ni licence, ni période d’essai, ni compte. Le code est public sous licence MIT sur [GitHub](github). Les offres payantes ajoutent la détection complète des conflits entre modèles, un rapport que votre client peut vérifier et l’ouverture des fichiers lourds sur nos serveurs. Elles s’achètent en ligne : voir la [page des tarifs](pricing).',
           ],
         },
       ],

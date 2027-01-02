@@ -101,7 +101,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'Nothing. The viewer, the 45 rules, IDS, the fixes and every export on this page are free, without an account, also for commercial work. The source code is public under the MIT licence on [GitHub](github).',
-            'Paid plans are for things that need a server, such as storing models and saved rule sets. They are not on sale yet; the [pricing page](pricing) says what each one will include.',
+            'The paid plans add the full clash detection between models, a report your client can verify and large files opened on our servers. You can buy them online: see the [pricing page](pricing).',
           ],
         },
       ],
@@ -190,7 +190,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'Nothing: the viewer, the rules, IDS and the exports are free and need no account. The code is public under the MIT licence on [GitHub](github).',
-            'Paid plans that add a server (stored models, saved rule sets, team work) are described on the [pricing page](pricing) and are not on sale yet.',
+            'The paid plans add the full clash detection between models, a report your client can verify and large files opened on our servers. You can buy them online: see the [pricing page](pricing).',
           ],
         },
       ],
@@ -315,7 +315,7 @@ export const copy: LangCopy = {
           sub: 'The Solibri column says only what Solibri publishes. Where its pages do not state something (operating systems, file-size limits), there is no row.',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['Price', 'Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772: starting prices per licence per year. Security+ on request', 'Free. Paid plans for server features are not on sale yet'],
+            ['Price', 'Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772: starting prices per licence per year. Security+ on request', 'Free. Pro and the one-off report are paid'],
             ['Model checking', 'From Essential. Starter is for viewing models and reviewing results: "Model checking is performed in Solibri Essential, Advanced, or Premium"', 'Included: 45 fixed rules, 26 on by default'],
             ['Clash detection', 'Essential: rule-based clash checking, hard and soft clashes. Advanced: a clash matrix between disciplines with tolerances', 'Preview: hard and clearance clashes between models, on the real geometry. Every count is complete and the first 20 issue groups are listed; the full list and exports are Pro'],
             ['Your own rules', 'Advanced and Premium: "Custom rule creation and modification"', 'No rule editor. You can switch rules, change their severity, and set naming patterns and required property sets; anything else goes in as IDS'],
@@ -411,7 +411,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'The viewer, the rules, IDS, the fixes and the exports are free, without an account, also for commercial projects. The source is public under the MIT licence on [GitHub](github).',
-            'Paid plans will add things that need a server; they are not on sale yet. See the [pricing page](pricing).',
+            'The paid plans add the full clash detection between models, a report your client can verify and large files opened on our servers. You can buy them online: see the [pricing page](pricing).',
           ],
         },
       ],
@@ -493,7 +493,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'Nothing, and there are no tokens. The viewer, the rules, IDS and the exports are free without an account. The code is public under the MIT licence on [GitHub](github).',
-            'Paid plans that add a server are described on the [pricing page](pricing) and are not on sale yet. The other plans and prices are compared on [a separate page](solibri).',
+            'The paid plans add the full clash detection between models, a report your client can verify and large files opened on our servers. You can buy them online: see the [pricing page](pricing). The other plans and prices are compared on [a separate page](solibri).',
           ],
         },
       ],
@@ -582,7 +582,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
-            'Nothing. There is no licence, no trial period and no account. The code is public under the MIT licence on [GitHub](github). Paid plans that add a server are on the [pricing page](pricing) and are not on sale yet.',
+            'Nothing. There is no licence, no trial period and no account. The code is public under the MIT licence on [GitHub](github). The paid plans add the full clash detection between models, a report your client can verify and large files opened on our servers. You can buy them online: see the [pricing page](pricing).',
           ],
         },
       ],

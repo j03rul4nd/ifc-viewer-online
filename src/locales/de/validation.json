@@ -536,7 +536,7 @@
     "idsFailed_other": "{{count}} von {{total}} IDS-Anforderungen in diesem Modell nicht erfüllt",
     "scoreLow": "Health Score {{score}}: unter den {{min}}, die Sie akzeptieren würden",
     "offer": "Prüfen Sie jede Lieferung Ihrer Nachunternehmer gegen diese Anforderungen, bevor Sie sie annehmen.",
-    "product": "IFC-Lieferkontrolle (Early Access)",
+    "product": "IFC-Lieferkontrolle",
     "cta": "Lieferkontrolle einrichten",
     "emailLabel": "Project startet im Januar. Hinterlassen Sie Ihre E-Mail, und wir geben Bescheid:",
     "submit": "Bescheid geben",

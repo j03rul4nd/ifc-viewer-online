@@ -4,12 +4,12 @@ export const workflows: PageCopy = {
   title: "BIM-Workflows und Auftraggeber-Vorlagen — aus IDS oder AIA",
   desc: "Die Vorgaben jedes Auftraggebers als Vorlage: Anforderungen, IDS-Regeln, Quality Gate, Checkliste und Workflow, vorgeschlagen aus IDS, AIA-PDF oder Excel.",
   nav: "BIM-Workflows und Auftraggeber-Vorlagen",
-  kicker: "IDS · AIA-PDF · Excel · Quality Gate · Checklisten · Early Access",
+  kicker: "IDS · AIA-PDF · Excel · Quality Gate · Checklisten",
   h1: ["BIM-Workflows je Auftraggeber", "und Vorlagen zum Wiederverwenden"],
   lead: "Jeder Auftraggeber verlangt dasselbe auf seine Weise. Bringen Sie einmal seine IDS, sein AIA-PDF oder seine Excel-Liste mit und erhalten Sie eine Vorlage mit den Anforderungen, den Prüfungen des Quality Gates, einer Checkliste und dem Workflow, als Vorschlag zur Durchsicht. Das nächste Projekt dieses Auftraggebers startet daraus, und ein geführter Workflow zeigt den nächsten Schritt als einen Button.",
-  cta: "Am Early Access teilnehmen",
-  cta2: '',
-  note: "Teil der Bezahlpläne, demnächst verfügbar. Noch nicht geöffnet: Vorerst bleiben Vorlagen und Workflows in Ihrem Browser, und es wird nichts berechnet.",
+  cta: "Für mein Büro anfragen",
+  cta2: "oder das Beispielmodell öffnen",
+  note: "Teil des Projekt-Plans: Wir richten ihn mit Ihnen ein, Büro für Büro. Hinterlassen Sie Ihre E-Mail, und wir schreiben Ihnen.",
   sections: [
     {
       kind: 'steps', label: "So funktioniert es", h2: "Von den Unterlagen des Auftraggebers zum Projekt, das von selbst läuft, in vier Schritten",
@@ -33,15 +33,14 @@ export const workflows: PageCopy = {
         { h: "Es tut nicht", items: [
           "Die Unterlagen des Auftraggebers mit KI lesen. Vorschläge entstehen aus Satzregeln und der IDS selbst, und eine Person prüft sie.",
           "Die Unterlagen hochladen. Alles wird in Ihrem Browser gelesen.",
-          "Vorlagen schon automatisch mit dem Team teilen. Heute kopieren und fügen Sie sie ein; geteilte Vorlagen kommen mit dem kostenpflichtigen Server.",
-          "Etwas dafür berechnen, bevor es geöffnet ist.",
+          "Vorlagen schon automatisch mit dem Team teilen. Heute kopieren Sie sie und fügen sie ein; das Teilen online ist unterwegs.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preis", h2: "Was es kostet",
       ps: [
-        "Workflows, Auftraggeber-Vorlagen, Checklisten und Ziele sind Teil der Bezahlpläne. Dieser Teil ist noch nicht geöffnet, die Preise stehen auf der [Preisseite](pricing). Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.",
+        "Workflows, Auftraggeber-Vorlagen, Checklisten und Ziele gehören zum Projekt-Plan: ein Preis für Ihr Büro, mit allen Projekten. Er beginnt mit einer E-Mail, und wir richten ihn mit Ihnen ein. Die Preise stehen auf der [Preisseite](pricing).",
         "Das Ausschreibungsregister, das Quality Gate und die [Lieferkontrolle](delivery), die diese Workflows steuern, bleiben kostenlos.",
       ],
     },
@@ -51,7 +50,7 @@ export const workflows: PageCopy = {
     ["Kann es die Vorlage aus den AIA des Auftraggebers erstellen?", "Es schlägt eine vor. Sätze mit einer Pflicht (muss, ist zu, shall, must…) im AIA-PDF werden mit Klausel und Seite zu Anforderungen, eine Excel- oder CSV-Liste wird Zeile für Zeile gelesen und eine IDS kommt als Regeln herein. Sie prüfen alles vor dem Speichern. Es wird keine KI verwendet."],
     ["Kann ich eine Vorlage von einem Auftraggeber auf einen anderen übertragen?", "Ja. Duplizieren Sie sie, kopieren Sie sie als Text und fügen Sie sie anderswo ein, oder vergleichen Sie zwei Vorlagen Teil für Teil (Anforderungen, Gate, Checkliste, Schritte) und übernehmen Sie durch Ergänzen des Fehlenden oder Ersetzen."],
     ["Woher weiß ein Workflow, dass ein Schritt erledigt ist?", "Manche Schritte haken sich selbst ab anhand dessen, was die Liefer-Werkzeuge in diesem Browser hinterlassen: ein gespeichertes oder geprüftes Register, eine gespeicherte Gate-Richtlinie, eine festgehaltene Lieferentscheidung. Den Rest haken Sie selbst ab."],
-    ["Ist es schon verfügbar?", "Es ist im Early Access, in der Workspace-Vorschau, und alles bleibt in Ihrem Browser. Noch nicht geöffnet."],
+    ["Ist es schon verfügbar?", "Die Bezahlpläne sind geöffnet. Pro und den Einzelbericht kaufen Sie online. Dieser Arbeitsbereich gehört zu Projekt, das wir mit jedem Büro einrichten: Hinterlassen Sie Ihre E-Mail auf der [Preisseite](pricing), und wir schreiben Ihnen. Heute bleiben Ihre Vorlagen und Workflows in Ihrem Browser."],
   ],
-  bottom: ["Starten Sie das nächste Projekt jedes Auftraggebers aus einer Vorlage", "Bezahlplan im Early Access. Noch nicht geöffnet."],
+  bottom: ["Starten Sie das nächste Projekt jedes Auftraggebers aus einer Vorlage", "Erzählen Sie uns, wie Sie heute arbeiten, und wir richten es mit Ihnen ein."],
 }

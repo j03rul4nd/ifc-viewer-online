@@ -2,18 +2,18 @@ import type { PageCopy } from '../types'
 
 // Guided workflows, client templates, checklists and goals in the workspace
 // (src/components/workspace/sections/Workflows.tsx, ClientTemplates.tsx and
-// src/lib/workspace-workflows/). Paid, in early access, kept in this browser.
+// src/lib/workspace-workflows/). Part of the Project plan; kept in this browser.
 // Proposals come from the tender importers (sentence rules, no AI).
 export const workflows: PageCopy = {
   title: 'BIM Client Workflows and Templates — From IDS or EIR',
   desc: 'Keep what each client asks for as a template: requirements, IDS rules, quality gate, checklist and workflow, proposed from their IDS, EIR PDF or Excel list.',
   nav: 'BIM client workflows and templates',
-  kicker: 'IDS · EIR PDF · Excel · Quality gate · Checklists · Early access',
+  kicker: 'IDS · EIR PDF · Excel · Quality gate · Checklists',
   h1: ['BIM client workflows', 'and templates you reuse'],
   lead: 'Every client asks for the same things in their own way. Bring their IDS, EIR PDF or Excel list once and get a template with the requirements, the quality gate checks, a checklist and the workflow, proposed for you to review. The next project for that client starts from it, and a guided workflow shows the next step as one button.',
-  cta: 'Join the early access',
-  cta2: '',
-  note: 'Part of the paid plans, coming soon. It is not open yet: for now templates and workflows are kept in your browser and nothing is charged.',
+  cta: "Ask for it for my studio",
+  cta2: "or open the sample model",
+  note: "Part of the Project plan: we set it up with you, one studio at a time. Leave your email and we write to you.",
   sections: [
     {
       kind: 'steps', label: 'How it works', h2: 'From the client\'s documents to a project that runs itself, in four steps',
@@ -37,15 +37,14 @@ export const workflows: PageCopy = {
         { h: 'It does not', items: [
           'Read the client\'s documents with AI. Proposals come from sentence rules and the IDS itself, and a person reviews them.',
           'Upload the documents. Everything is read in your browser.',
-          'Share templates with the team automatically yet. Today you copy and paste them; shared templates come with the paid server.',
-          'Charge for this before it opens.',
+          "Share templates with the team on its own yet. Today you copy and paste them; sharing them online is on its way.",
         ] },
       ],
     },
     {
       kind: 'text', label: 'Price', h2: 'What it costs',
       ps: [
-        'Workflows, client templates, checklists and goals are part of the paid plans. This part is not open yet, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
+        "Workflows, client templates, checklists and goals are part of the Project plan: one price for your company, with all your projects. It starts with an email, and we set it up with you. Prices are on the [pricing page](pricing).",
         'The tender register, the quality gate and [delivery control](delivery) that these workflows drive stay free.',
       ],
     },
@@ -55,7 +54,7 @@ export const workflows: PageCopy = {
     ['Can it build the template from the client\'s EIR?', 'It proposes one. Sentences with an obligation (shall, must, is required to…) in the EIR PDF become requirements with their clause and page, an Excel or CSV list is read row by row and an IDS comes in as rules. You review everything before saving. No AI is used.'],
     ['Can I copy a template from one client to another?', 'Yes. Duplicate it, copy it as text and paste it elsewhere, or compare two templates part by part (requirements, gate, checklist, steps) and paste by adding what is missing or replacing.'],
     ['How does a workflow know a step is done?', 'Some steps tick on their own from what the delivery tools leave in this browser: a register saved or reviewed, a gate policy saved, a delivery decision recorded. The rest you tick yourself.'],
-    ['Is it available now?', 'It is in early access, in the workspace preview, with everything kept in your browser. It is not open yet.'],
+    ['Is it available now?', "The paid plans are open. Pro and the one-off report are bought online. This workspace is part of Project, which we set up with each studio: leave your email on the [pricing page](pricing) and we write to you. Today your templates and workflows are kept in your browser."],
   ],
-  bottom: ['Start every client\'s next project from a template', 'Paid plan in early access. It is not open yet.'],
+  bottom: ['Start every client\'s next project from a template', "Tell us how you work today and we set it up with you."],
 }

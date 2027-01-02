@@ -160,7 +160,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Receive only models that comply',
-        body: 'For contractors who receive IFC from subcontractors: publish the requirements once as a link, suppliers check before sending and you get a report with each delivery. In early access.',
+        body: 'For contractors who receive IFC from subcontractors: publish the requirements once as a link, suppliers check before sending and you get a report with each delivery.',
         alt: 'Review queue of received IFC deliveries with their check results, shown with sample data',
         cta: 'See IFC delivery control',
       },
@@ -220,7 +220,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Recibe solo modelos que cumplen',
-        body: 'Para constructoras que reciben IFC de subcontratas: publica los requisitos una vez como enlace, el proveedor comprueba antes de enviar y tú recibes un informe con cada entrega. En acceso anticipado.',
+        body: 'Para constructoras que reciben IFC de subcontratas: publica los requisitos una vez como enlace, el proveedor comprueba antes de enviar y tú recibes un informe con cada entrega.',
         alt: 'Cola de revisión de entregas IFC recibidas con su resultado, con datos de ejemplo',
         cta: 'Ver control de entregas IFC',
       },
@@ -280,7 +280,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Nur Modelle annehmen, die passen',
-        body: 'Für Bauunternehmen, die IFC von Nachunternehmern erhalten: Anforderungen einmal als Link veröffentlichen, Lieferanten prüfen vor dem Senden, Sie erhalten zu jeder Lieferung einen Bericht. Im Early Access.',
+        body: 'Für Bauunternehmen, die IFC von Nachunternehmern erhalten: Anforderungen einmal als Link veröffentlichen, Lieferanten prüfen vor dem Senden, Sie erhalten zu jeder Lieferung einen Bericht.',
         alt: 'Prüfliste eingegangener IFC-Lieferungen mit ihrem Ergebnis, mit Beispieldaten',
         cta: 'IFC-Lieferkontrolle ansehen',
       },
@@ -340,7 +340,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Ne recevoir que des modèles conformes',
-        body: 'Pour les entreprises générales qui reçoivent des IFC de sous-traitants : publiez les exigences une fois sous forme de lien, le fournisseur vérifie avant d\'envoyer et vous recevez un rapport à chaque livraison. En accès anticipé.',
+        body: 'Pour les entreprises générales qui reçoivent des IFC de sous-traitants : publiez les exigences une fois sous forme de lien, le fournisseur vérifie avant d\'envoyer et vous recevez un rapport à chaque livraison.',
         alt: 'File de revue des livraisons IFC reçues avec leur résultat, avec des données d\'exemple',
         cta: 'Voir le contrôle des livraisons IFC',
       },
@@ -400,7 +400,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Receba só modelos que cumprem',
-        body: 'Para construtoras que recebem IFC de subempreiteiros: publique os requisitos uma vez como link, o fornecedor verifica antes de enviar e recebe um relatório com cada entrega. Em acesso antecipado.',
+        body: 'Para construtoras que recebem IFC de subempreiteiros: publique os requisitos uma vez como link, o fornecedor verifica antes de enviar e recebe um relatório com cada entrega.',
         alt: 'Fila de revisão de entregas IFC recebidas com o resultado, com dados de exemplo',
         cta: 'Ver controlo de entregas IFC',
       },
@@ -460,7 +460,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Ricevi solo modelli conformi',
-        body: 'Per le imprese che ricevono IFC dai subappaltatori: pubblica i requisiti una volta come link, il fornitore verifica prima di inviare e tu ricevi un report a ogni consegna. In accesso anticipato.',
+        body: 'Per le imprese che ricevono IFC dai subappaltatori: pubblica i requisiti una volta come link, il fornitore verifica prima di inviare e tu ricevi un report a ogni consegna.',
         alt: 'Coda di revisione delle consegne IFC ricevute con il loro esito, con dati di esempio',
         cta: 'Scopri il controllo consegne IFC',
       },
@@ -520,7 +520,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'Rep només models que compleixen',
-        body: 'Per a constructores que reben IFC de subcontractistes: publica els requisits una vegada com a enllaç, el proveïdor comprova abans d\'enviar i reps un informe amb cada lliurament. En accés anticipat.',
+        body: 'Per a constructores que reben IFC de subcontractistes: publica els requisits una vegada com a enllaç, el proveïdor comprova abans d\'enviar i reps un informe amb cada lliurament.',
         alt: 'Cua de revisió de lliuraments IFC rebuts amb el resultat, amb dades d\'exemple',
         cta: 'Veure el control de lliuraments IFC',
       },
@@ -580,7 +580,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: '只接收合格的模型',
-        body: '适用于接收分包商 IFC 的总包单位：将要求一次性发布为链接，供应商发送前自行检查，您随每次交付收到一份报告。抢先体验中。',
+        body: '适用于接收分包商 IFC 的总包单位：将要求一次性发布为链接，供应商发送前自行检查，您随每次交付收到一份报告。',
         alt: '已接收 IFC 交付的审核队列及检查结果（示例数据）',
         cta: '了解 IFC 交付控制',
       },
@@ -640,7 +640,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: '要件を満たすモデルだけを受け取る',
-        body: '協力会社から IFC を受け取る元請向け：要件をリンクとして一度公開すれば、送付前に協力会社がチェックし、納品ごとにレポートが届きます。早期アクセス中。',
+        body: '協力会社から IFC を受け取る元請向け：要件をリンクとして一度公開すれば、送付前に協力会社がチェックし、納品ごとにレポートが届きます。',
         alt: '受領した IFC 納品のレビュー一覧とチェック結果（サンプルデータ）',
         cta: 'IFC 納品管理を見る',
       },
@@ -700,7 +700,7 @@ const OWN: Record<HomeLang, OwnCopy> = {
       },
       delivery: {
         title: 'รับเฉพาะโมเดลที่ผ่านข้อกำหนด',
-        body: 'สำหรับผู้รับเหมาหลักที่รับ IFC จากผู้รับเหมาช่วง: เผยแพร่ข้อกำหนดครั้งเดียวเป็นลิงก์ ผู้ส่งตรวจก่อนส่ง และคุณได้รับรายงานพร้อมทุกการส่งมอบ อยู่ในช่วงทดลองใช้ก่อน',
+        body: 'สำหรับผู้รับเหมาหลักที่รับ IFC จากผู้รับเหมาช่วง: เผยแพร่ข้อกำหนดครั้งเดียวเป็นลิงก์ ผู้ส่งตรวจก่อนส่ง และคุณได้รับรายงานพร้อมทุกการส่งมอบ',
         alt: 'คิวตรวจสอบการส่งมอบ IFC ที่ได้รับพร้อมผลการตรวจ (ข้อมูลตัวอย่าง)',
         cta: 'ดูการควบคุมการส่งมอบ IFC',
       },

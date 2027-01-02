@@ -41,15 +41,15 @@ const en: FeatureDemoCopy = {
   loading: 'Loading the demo…',
   openFull: 'Open full screen',
   mobileNote: 'On a phone the demo opens full screen.',
-  sample: 'Sample data. These tools are in preview and not open yet.',
+  sample: 'Sample data. These tools go with the Project plan.',
   ladder: {
     free: 'Try it free with your IFC',
     freeNote: 'Works today, in your browser',
     demo: 'Walk through the whole demo',
     demoNote: 'Eight steps, sample data',
-    waitlist: 'Join the waitlist',
+    waitlist: 'Ask for a pilot place',
     talk: 'Talk to us',
-    laterNote: 'We write when it opens',
+    laterNote: 'We set it up with you',
   },
 }
 
@@ -70,15 +70,15 @@ const es: FeatureDemoCopy = {
   loading: 'Cargando la demo…',
   openFull: 'Abrir a pantalla completa',
   mobileNote: 'En el móvil la demo se abre a pantalla completa.',
-  sample: 'Datos de ejemplo. Estas herramientas están en vista previa y aún no están abiertas.',
+  sample: 'Datos de ejemplo. Estas herramientas van con el plan Proyecto.',
   ladder: {
     free: 'Pruébalo gratis con tu IFC',
     freeNote: 'Funciona hoy, en tu navegador',
     demo: 'Recorre la demo completa',
     demoNote: 'Ocho pasos, datos de ejemplo',
-    waitlist: 'Apúntate a la lista de espera',
+    waitlist: 'Pide una plaza piloto',
     talk: 'Hablar con nosotros',
-    laterNote: 'Te escribimos cuando abra',
+    laterNote: 'Lo ponemos en marcha contigo',
   },
 }
 
@@ -99,15 +99,15 @@ const ca: FeatureDemoCopy = {
   loading: 'Carregant la demo…',
   openFull: 'Obrir a pantalla completa',
   mobileNote: 'Al mòbil la demo s’obre a pantalla completa.',
-  sample: 'Dades d’exemple. Aquestes eines són en vista prèvia i encara no estan obertes.',
+  sample: 'Dades d’exemple. Aquestes eines van amb el pla Projecte.',
   ladder: {
     free: 'Prova-ho gratis amb el teu IFC',
     freeNote: 'Funciona avui, al navegador',
     demo: 'Recorre la demo completa',
     demoNote: 'Vuit passos, dades d’exemple',
-    waitlist: 'Apunta’t a la llista d’espera',
+    waitlist: 'Demana una plaça pilot',
     talk: 'Parlar amb nosaltres',
-    laterNote: 'T’escrivim quan obri',
+    laterNote: 'El posem en marxa amb tu',
   },
 }
 
@@ -128,15 +128,15 @@ const de: FeatureDemoCopy = {
   loading: 'Demo wird geladen…',
   openFull: 'Im Vollbild öffnen',
   mobileNote: 'Auf dem Smartphone öffnet sich die Demo im Vollbild.',
-  sample: 'Beispieldaten. Diese Werkzeuge sind in der Vorschau und noch nicht verfügbar.',
+  sample: 'Beispieldaten. Diese Werkzeuge gehören zum Projekt-Plan.',
   ladder: {
     free: 'Kostenlos mit Ihrem IFC testen',
     freeNote: 'Funktioniert heute, im Browser',
     demo: 'Die ganze Demo durchgehen',
     demoNote: 'Acht Schritte, Beispieldaten',
-    waitlist: 'Auf die Warteliste',
+    waitlist: 'Pilotplatz anfragen',
     talk: 'Mit uns sprechen',
-    laterNote: 'Wir schreiben, wenn es startet',
+    laterNote: 'Wir richten es mit Ihnen ein',
   },
 }
 
@@ -157,15 +157,15 @@ const fr: FeatureDemoCopy = {
   loading: 'Chargement de la démo…',
   openFull: 'Ouvrir en plein écran',
   mobileNote: 'Sur mobile, la démo s’ouvre en plein écran.',
-  sample: 'Données d’exemple. Ces outils sont en avant-première et pas encore ouverts.',
+  sample: 'Données d’exemple. Ces outils font partie de l’offre Projet.',
   ladder: {
     free: 'Essayez gratuitement avec votre IFC',
     freeNote: 'Disponible aujourd’hui, dans le navigateur',
     demo: 'Parcourir toute la démo',
     demoNote: 'Huit étapes, données d’exemple',
-    waitlist: 'Rejoindre la liste d’attente',
+    waitlist: 'Demander une place pilote',
     talk: 'Nous parler',
-    laterNote: 'Nous vous écrivons à l’ouverture',
+    laterNote: 'Nous le mettons en place avec vous',
   },
 }
 
@@ -186,15 +186,15 @@ const it: FeatureDemoCopy = {
   loading: 'Caricamento della demo…',
   openFull: 'Apri a schermo intero',
   mobileNote: 'Sul telefono la demo si apre a schermo intero.',
-  sample: 'Dati di esempio. Questi strumenti sono in anteprima e non ancora aperti.',
+  sample: 'Dati di esempio. Questi strumenti vanno con il piano Progetto.',
   ladder: {
     free: 'Provalo gratis con il tuo IFC',
     freeNote: 'Funziona oggi, nel browser',
     demo: 'Percorri tutta la demo',
     demoNote: 'Otto passi, dati di esempio',
-    waitlist: 'Iscriviti alla lista d’attesa',
+    waitlist: 'Chiedi un posto pilota',
     talk: 'Parla con noi',
-    laterNote: 'Ti scriviamo all’apertura',
+    laterNote: 'Lo avviamo con te',
   },
 }
 
@@ -215,15 +215,15 @@ const pt: FeatureDemoCopy = {
   loading: 'A carregar a demo…',
   openFull: 'Abrir em ecrã inteiro',
   mobileNote: 'No telemóvel a demo abre em ecrã inteiro.',
-  sample: 'Dados de exemplo. Estas ferramentas estão em pré-visualização e ainda não abriram.',
+  sample: 'Dados de exemplo. Estas ferramentas vão com o plano Projeto.',
   ladder: {
     free: 'Experimente grátis com o seu IFC',
     freeNote: 'Funciona hoje, no navegador',
     demo: 'Percorrer a demo completa',
     demoNote: 'Oito passos, dados de exemplo',
-    waitlist: 'Entrar na lista de espera',
+    waitlist: 'Pedir uma vaga piloto',
     talk: 'Falar connosco',
-    laterNote: 'Escrevemos quando abrir',
+    laterNote: 'Montamos tudo com você',
   },
 }
 
@@ -244,15 +244,15 @@ const zh: FeatureDemoCopy = {
   loading: '正在加载演示…',
   openFull: '全屏打开',
   mobileNote: '在手机上，演示会全屏打开。',
-  sample: '示例数据。这些工具处于预览阶段，尚未开放。',
+  sample: '示例数据。这些工具包含在项目方案中。',
   ladder: {
     free: '用您的 IFC 免费试用',
     freeNote: '今天即可在浏览器中使用',
     demo: '浏览完整演示',
     demoNote: '八个步骤，示例数据',
-    waitlist: '加入候补名单',
+    waitlist: '申请试点名额',
     talk: '联系我们',
-    laterNote: '开放时我们会通知您',
+    laterNote: '我们与您一起启用',
   },
 }
 
@@ -273,15 +273,15 @@ const ja: FeatureDemoCopy = {
   loading: 'デモを読み込み中…',
   openFull: '全画面で開く',
   mobileNote: 'スマートフォンではデモが全画面で開きます。',
-  sample: 'サンプルデータです。これらのツールはプレビュー中で、まだ公開されていません。',
+  sample: 'サンプルデータです。これらのツールはプロジェクトプランに含まれます。',
   ladder: {
     free: 'お手持ちの IFC で無料で試す',
     freeNote: '今日からブラウザで使えます',
     demo: 'デモをすべて見る',
     demoNote: '8 ステップ、サンプルデータ',
-    waitlist: 'ウェイトリストに登録',
+    waitlist: 'パイロット枠を申し込む',
     talk: 'お問い合わせ',
-    laterNote: '公開時にお知らせします',
+    laterNote: '一緒に立ち上げます',
   },
 }
 
@@ -302,15 +302,15 @@ const th: FeatureDemoCopy = {
   loading: 'กำลังโหลดเดโม…',
   openFull: 'เปิดเต็มจอ',
   mobileNote: 'บนมือถือ เดโมจะเปิดแบบเต็มจอ',
-  sample: 'ข้อมูลตัวอย่าง เครื่องมือเหล่านี้อยู่ในช่วงพรีวิวและยังไม่เปิดให้ใช้',
+  sample: 'ข้อมูลตัวอย่าง เครื่องมือเหล่านี้รวมอยู่ในแผนโครงการ',
   ladder: {
     free: 'ลองฟรีกับไฟล์ IFC ของคุณ',
     freeNote: 'ใช้ได้วันนี้ในเบราว์เซอร์',
     demo: 'ดูเดโมทั้งหมด',
     demoNote: '8 ขั้นตอน ข้อมูลตัวอย่าง',
-    waitlist: 'ลงชื่อในรายชื่อรอ',
+    waitlist: 'ขอที่นำร่อง',
     talk: 'คุยกับเรา',
-    laterNote: 'เราจะแจ้งเมื่อเปิดให้ใช้',
+    laterNote: 'เราเริ่มใช้งานไปพร้อมกับคุณ',
   },
 }
 

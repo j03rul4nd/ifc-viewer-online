@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
-  captionsSrc, COPY, demoHref, page, pagePath, posterSrc, render, stepSrc, videoSrc, vtt, SITEMAP_START,
+  captionsSrc, COPY, demoHref, heroShot, page, pagePath, render, vtt, SITEMAP_START,
 } from './generate-offer-landings'
 import { LANGS, OFFERS, PRICE, SLUGS, video } from './offer-landings/pages'
 import type { Lang, Offer } from './offer-landings/types'
+import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { DETAILS } from './offer-landings/details'
 
@@ -64,15 +65,12 @@ describe('offer landings: pages on disk', () => {
       expect(lf(readFileSync(join(PUBLIC, captionsSrc(o, l)), 'utf8')), `${o}/${l} vtt`).toBe(lf(vtt(o, l)))
     })
   })
-  it('the video, poster and step pictures exist, and the video never autoplays', () => {
-    each((o, l) => {
-      for (const f of [videoSrc(o, 'webm', l), posterSrc(o, l), ...[0, 1, 2, 3].flatMap((i) => [stepSrc(o, i, l), stepSrc(o, i, l, true)])]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
-    })
+  it('tells each thing once: one drawing at most, no video and no tour of screens', () => {
     each((o, l) => {
       const html = readFileSync(file(o, l), 'utf8')
-      expect(html).toMatch(/<video controls playsinline preload="none"/)
-      expect(html).not.toMatch(/autoplay/)
-      expect(html).toContain(`<track kind="captions" src="${captionsSrc(o, l)}" srclang="${l}"`)
+      expect(html.match(/<figure class="isx-fig/g)?.length ?? 0).toBe(o === 'delivery' ? 1 : 0)
+      expect(html).not.toMatch(/<video|role="tablist"|\/videos\/offer\//)
+      expect(existsSync(join(PUBLIC, heroShot(o, l).path)), heroShot(o, l).path).toBe(true)
     })
   })
   it('captions have one cue per line of the script', () => {
@@ -95,9 +93,9 @@ describe('offer landings: pages on disk', () => {
       expect(demoHref(o, l).startsWith('/')).toBe(true)
     })
   })
-  it('sends the funnel events and captures email for early access', () => {
+  it('sends the funnel events and captures the email', () => {
     const html = readFileSync(file('delivery', 'en'), 'utf8')
-    for (const e of ['landing_viewed', 'demo_video_played', 'roi_calculated', 'cta_clicked', 'email_captured', 'lead_submitted', 'interactive_demo_step']) expect(html, e).toContain(`'${e}'`)
+    for (const e of ['landing_viewed', 'roi_calculated', 'cta_clicked', 'email_captured', 'lead_submitted']) expect(html, e).toContain(`'${e}'`)
     expect(html).toContain('id="early-access"')
     expect(html).toContain("source='offer:'+D.page+':early_access'")
     expect(html).not.toMatch(/checkout|stripe/i)
@@ -108,17 +106,19 @@ describe('offer landings: pages on disk', () => {
       expect(readFileSync(file('report', l), 'utf8')).not.toContain('id="roi"')
     }
   })
-  it('working-sheet layout: no pill, one FAQ, callouts, spec table, single CTA', () => {
+  it('working-sheet layout: no pill, one FAQ, spec table, single CTA', () => {
     each((o, l) => {
       const html = readFileSync(file(o, l), 'utf8')
       expect(html).not.toContain('class="badge"')
       expect(html).toContain('class="eyebrow"')
       expect(html.match(/class="qa"/g)?.length, `${o}/${l}`).toBe(1)
-      // One set per theme: the light stills are another take.
-      for (const t of ['dk', 'lt']) expect(html.match(new RegExp(`class="co ${t}"`, 'g'))?.length, `${o}/${l} ${t}`).toBe(8)
+      expect(html.includes('<ol class="steps">')).toBe(o === 'report')
       expect(html).toContain('class="spec"')
       expect(html).not.toContain('class="bottom"')
-      expect(html.match(/href="#early-access"/g)?.length).toBe(1)
+      // Delivery control starts with an email; the report is bought on its own page.
+      expect(html.match(/class="btn" data-cta="[a-z]+_hero"/g)?.length).toBe(1)
+      expect(html.includes('href="#early-access"')).toBe(o === 'delivery')
+      expect(html.includes(`href="${pricingPath(l)}report/" class="btn"`)).toBe(o === 'report')
       expect(html).toContain(`data-cta="${o}_bottom"`)
     })
   })

@@ -102,7 +102,7 @@
       "width": 1600,
       "height": 670,
       "name": "建筑立面上一扇窗显示为红色，它缺少客户要求的信息，旁边是指派按钮",
-      "caption": "客户要求注明窗户的热损失，而有一扇窗没有注明。它在建筑中显示为红色。此界面来自即将推出的新版本。",
+      "caption": "客户要求注明窗户的热损失，而有一扇窗没有注明。它在建筑中显示为红色。",
       "inLanguage": "zh",
       "creator": {
         "@type": "Organization",
@@ -257,6 +257,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -575,7 +576,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         </div>
         <figure class="shot">
           <a href="/screens/clear/asked-zh.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/asked-m-zh.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/asked-zh.webp" type="image/webp" /><img src="/screens/clear/asked-zh.jpg" width="1600" height="670" alt="建筑立面上一扇窗显示为红色，它缺少客户要求的信息，旁边是指派按钮" loading="lazy" decoding="async" /></picture></a>
-          <figcaption>客户要求注明窗户的热损失，而有一扇窗没有注明。它在建筑中显示为红色。此界面来自即将推出的新版本。</figcaption>
+          <figcaption>客户要求注明窗户的热损失，而有一扇窗没有注明。它在建筑中显示为红色。</figcaption>
         </figure>
       </div>
     </section>

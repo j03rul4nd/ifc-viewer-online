@@ -4,7 +4,8 @@ import path from 'path'
 import { HOME_LANGS } from './home-copy'
 import { STORY } from './home-story'
 import { SHORT, WORKSPACE_COPY, clipFor, seeAll } from './home-workspace'
-import { videosPath } from '../../lib/videos/videos-page'
+import { VIDEOS_COPY, videosPath } from '../../lib/videos/videos-page'
+import { NOT_YET } from '../../../scripts/seo/not-yet'
 import { storySectionsHtml, workspaceHtml } from '../../../scripts/seo/home-story-html'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
@@ -16,7 +17,7 @@ function strings(o: unknown): string[] {
 }
 
 describe('home workspace section', () => {
-  it('every language has every line, no em dash, and states early access with January 2027', () => {
+  it('every language has every line, no em dash, and does not say that the plans are still to open', () => {
     for (const l of HOME_LANGS) {
       const c = WORKSPACE_COPY[l]
       for (const s of strings(c)) {
@@ -24,7 +25,7 @@ describe('home workspace section', () => {
         expect(s, l).not.toContain('—')
       }
       expect(c.film, l).toContain('{s}')
-      expect(c.body, l).toContain('2027')
+      for (const said of [c.label, c.body, VIDEOS_COPY[l].bottomP, STORY[l].paid.label, STORY[l].paid.body, STORY[l].paid.cta]) expect(said, l).not.toMatch(NOT_YET[l])
     }
   })
 

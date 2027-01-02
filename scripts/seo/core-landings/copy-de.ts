@@ -99,7 +99,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Nichts. Der Viewer, die 45 Regeln, IDS, die Korrekturen und jeder Export auf dieser Seite sind kostenlos, ohne Konto, auch für kommerzielle Arbeit. Der Quellcode ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne sind für Dinge gedacht, die einen Server brauchen, etwa das Speichern von Modellen und gespeicherte Regelsätze. Sie sind noch nicht im Verkauf; auf der [Preisseite](pricing) steht, was jeder Plan enthalten wird.',
+            'Die bezahlten Pläne ergänzen die vollständige Kollisionsprüfung zwischen Modellen, einen Bericht, den Ihr Auftraggeber prüfen kann, und große Dateien, die auf unseren Servern geöffnet werden. Sie können sie online kaufen: siehe die [Preisseite](pricing).',
           ],
         },
       ],
@@ -188,7 +188,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Nichts: Der Viewer, die Regeln, IDS und die Exporte sind kostenlos und brauchen kein Konto. Der Code ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne, die einen Server ergänzen (gespeicherte Modelle, gespeicherte Regelsätze, Teamarbeit), sind auf der [Preisseite](pricing) beschrieben und noch nicht im Verkauf.',
+            'Die bezahlten Pläne ergänzen die vollständige Kollisionsprüfung zwischen Modellen, einen Bericht, den Ihr Auftraggeber prüfen kann, und große Dateien, die auf unseren Servern geöffnet werden. Sie können sie online kaufen: siehe die [Preisseite](pricing).',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const copy: LangCopy = {
           sub: 'Die Solibri-Spalte sagt nur, was Solibri veröffentlicht. Wo seine Seiten etwas nicht angeben (Betriebssysteme, Grenzen der Dateigröße), gibt es keine Zeile.',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['Preis', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: Einstiegspreise pro Lizenz und Jahr. Security+ auf Anfrage', 'Kostenlos. Bezahlte Pläne für Serverfunktionen sind noch nicht im Verkauf'],
+            ['Preis', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: Einstiegspreise pro Lizenz und Jahr. Security+ auf Anfrage', 'Kostenlos. Pro und der Einzelbericht sind kostenpflichtig'],
             ['Modellprüfung', 'Ab Essential. Starter dient dazu, Modelle anzusehen und Ergebnisse durchzugehen: „Model checking is performed in Solibri Essential, Advanced, or Premium“', 'Enthalten: 45 feste Regeln, 26 standardmäßig aktiv'],
             ['Kollisionsprüfung', 'Essential: regelbasierte Kollisionsprüfung, harte und weiche Kollisionen. Advanced: eine Kollisionsmatrix zwischen Fachdisziplinen mit Toleranzen', 'Vorschau: harte Kollisionen und Mindestabstände zwischen Modellen, an der tatsächlichen Geometrie. Alle Zählungen sind vollständig, die ersten 20 Issue-Gruppen werden aufgelistet; vollständige Liste und Exporte gehören zu Pro'],
             ['Eigene Regeln', 'Advanced und Premium: „Custom rule creation and modification“', 'Kein Regeleditor. Sie können Regeln ein- und ausschalten, ihren Schweregrad ändern sowie Namensschemata und geforderte Property Sets festlegen; alles andere kommt als IDS hinein'],
@@ -409,7 +409,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Der Viewer, die Regeln, IDS, die Korrekturen und die Exporte sind kostenlos, ohne Konto, auch für kommerzielle Projekte. Der Quellcode ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne werden Dinge ergänzen, die einen Server brauchen; sie sind noch nicht im Verkauf. Siehe die [Preisseite](pricing).',
+            'Die bezahlten Pläne ergänzen die vollständige Kollisionsprüfung zwischen Modellen, einen Bericht, den Ihr Auftraggeber prüfen kann, und große Dateien, die auf unseren Servern geöffnet werden. Sie können sie online kaufen: siehe die [Preisseite](pricing).',
           ],
         },
       ],
@@ -491,7 +491,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Nichts, und es gibt keine Token. Der Viewer, die Regeln, IDS und die Exporte sind kostenlos und ohne Konto nutzbar. Der Code ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne, die einen Server ergänzen, sind auf der [Preisseite](pricing) beschrieben und noch nicht im Verkauf. Die übrigen Pläne und Preise werden auf [einer eigenen Seite](solibri) verglichen.',
+            'Die bezahlten Pläne ergänzen die vollständige Kollisionsprüfung zwischen Modellen, einen Bericht, den Ihr Auftraggeber prüfen kann, und große Dateien, die auf unseren Servern geöffnet werden. Sie können sie online kaufen: siehe die [Preisseite](pricing). Die übrigen Pläne und Preise werden auf [einer eigenen Seite](solibri) verglichen.',
           ],
         },
       ],
@@ -580,7 +580,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
-            'Nichts. Es gibt keine Lizenz, keinen Testzeitraum und kein Konto. Der Code ist unter der MIT-Lizenz auf [GitHub](github) öffentlich. Bezahlte Pläne, die einen Server ergänzen, stehen auf der [Preisseite](pricing) und sind noch nicht im Verkauf.',
+            'Nichts. Es gibt keine Lizenz, keinen Testzeitraum und kein Konto. Der Code ist unter der MIT-Lizenz auf [GitHub](github) öffentlich. Die bezahlten Pläne ergänzen die vollständige Kollisionsprüfung zwischen Modellen, einen Bericht, den Ihr Auftraggeber prüfen kann, und große Dateien, die auf unseren Servern geöffnet werden. Sie können sie online kaufen: siehe die [Preisseite](pricing).',
           ],
         },
       ],

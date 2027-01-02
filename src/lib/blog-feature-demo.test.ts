@@ -20,12 +20,12 @@ describe('feature-demo block', () => {
     }
   })
 
-  it('never mentions AI and always says the paid tools are not open', () => {
+  it('never mentions AI and always says which plan the tools go with', () => {
     for (const l of FEATURE_DEMO_LANGS) {
       const text = JSON.stringify(featureDemoCopy(l))
       expect(text, l).not.toMatch(/\b(AI|IA|KI)\b|artificial|人工智能|人工知能|ปัญญาประดิษฐ์/i)
     }
-    expect(featureDemoCopy('en').sample).toMatch(/preview and not open/)
+    expect(featureDemoCopy('en').sample).toMatch(/go with the Project plan/)
   })
 
   it('is in every preview post, once, in every language', () => {

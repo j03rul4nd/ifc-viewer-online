@@ -2,31 +2,31 @@ import type { PageCopy } from '../types'
 
 export const cde: PageCopy = {
   title: "CDE léger pour petites agences BIM — fichiers et rôles",
-  desc: "Fichiers, dossiers, épingles et attributions pour une petite équipe BIM, rôles en langage clair et recherche Ctrl+K. Offre payante en accès anticipé.",
+  desc: "Maquettes, plans, photos de chantier et tâches d’un petit bureau BIM au même endroit. Chacun sait quel fichier est le bon, qui s’en charge et pour quand.",
   nav: "CDE léger pour petites agences",
-  kicker: "Fichiers · ZIP · Statut ISO 19650 · Rôles · Recherche Ctrl+K · Accès anticipé",
+  kicker: "Maquettes · Plans · Photos · Tâches · Une seule recherche",
   h1: ["CDE léger", "pour petites agences BIM"],
-  lead: "Un seul endroit pour les fichiers de projet d’une petite agence : déposez un ZIP et il se décompresse en dossiers, épinglez ce qui compte, signalez ce qui est urgent et confiez un fichier à un collègue avec un commentaire et une échéance. Les rôles disent en mots simples qui peut voir, modifier ou approuver, et Ctrl+K retrouve n’importe quel fichier, personne ou écran.",
-  cta: "Rejoindre l’accès anticipé",
-  cta2: '',
-  note: "Inclus dans les offres payantes, bientôt disponible. Ce n’est pas encore ouvert : pour l’instant, l’aperçu garde vos fichiers sur cet appareil et rien n’est facturé.",
+  lead: "Les maquettes, les plans, les photos du chantier et les tâches au même endroit. Fini de chercher la dernière version dans les e-mails ou de demander qui a le bon plan : vous tapez un mot et il apparaît.",
+  cta: "Je le veux pour mon bureau",
+  cta2: "ou ouvrir le modèle d’exemple",
+  note: "Inclus dans l’offre Projet : nous la mettons en place avec vous, bureau par bureau. Laissez votre e-mail et nous vous écrivons.",
   sections: [
     {
-      kind: 'steps', label: "Comment ça marche", h2: "D’un ZIP à un projet rangé, en quatre étapes",
+      kind: 'steps', label: "Comment ça marche", h2: "Des dossiers épars et des e-mails à un projet en ordre",
       steps: [
-        ["Déposez les fichiers", "Des fichiers, des dossiers entiers ou des archives ZIP. Un ZIP devient un dossier avec son arborescence, décompressé dans le navigateur ; les fichiers système parasites et les chemins qui tentent de sortir du dossier sont ignorés."],
-        ["Rangez-les", "Des dossiers avec une couleur et une icône, des fichiers avec un statut ISO 19650 (en cours, partagé, publié, archivé), des épingles pour ce que vous ouvrez chaque jour et un marqueur important. Glissez pour déplacer, sélectionnez-en plusieurs pour agir sur tous."],
-        ["Confiez-les", "Attribuez un fichier à un collègue avec un commentaire et une échéance. Chaque personne a une vue « Attribués à moi » avec ce qui l’attend."],
-        ["Trouvez et ouvrez", "Chaque fichier a une vignette tirée de son propre contenu et un aperçu rapide : pages d’un PDF, lignes d’un tableur, contenu d’un ZIP ou informations clés d’un IFC. Ouvrir envoie l’IFC vers la [visionneuse](viewer). Ctrl+K (Cmd+K sur Mac) cherche fichiers, projets, personnes et écrans, avec favoris et éléments récents."],
+        ["Déposez ce que vous avez", "Des fichiers, des dossiers entiers ou un ZIP. Ils arrivent dans leurs dossiers, tels qu’ils étaient."],
+        ["Dites lequel est le bon", "Chaque fichier indique s’il est un brouillon, partagé ou définitif, avec les statuts de l’ISO 19650. Épinglez ceux que vous ouvrez chaque jour."],
+        ["Transmettez-le", "Vous confiez un fichier à un collègue avec un commentaire et une date. Il le voit dans sa propre liste, sans un e-mail de plus."],
+        ["Retrouvez-le en quelques secondes", "Une seule recherche regarde dans le bâtiment, dans les problèmes et dans les documents. Un clic ouvre la maquette dans la [visionneuse](viewer)."],
       ],
     },
     {
       kind: 'text', label: "Inclus", h2: "Ce que comprend l’espace de travail",
       ps: [
-        "Fichiers : archives ZIP décompressées dans le navigateur, dossiers avec une couleur et une icône, épingles, marque « important », fichier attribué avec un commentaire et une échéance, et un aperçu rapide qui marche aussi sur téléphone. Voir le [guide des fichiers](helpFiles).",
-        "Équipe : des rôles en mots simples, un éditeur de rôles avec des interrupteurs voir, modifier et approuver par domaine, et un rôle différent pour une personne sur un seul projet. Voir le [guide de l’équipe](helpTeam).",
-        "Recherche et marque : Ctrl+K (Cmd+K sur Mac) trouve fichiers, projets, personnes, écrans et guides, avec favoris et éléments récents. Avec le plan Projet, votre logo, votre nom et votre couleur figurent sur les rapports, le certificat, le rapport de jalon, la matrice de conformité, les tickets BCF et les liens partagés du visualiseur. Voir le [guide de la recherche](helpSearch) et le [guide de la marque](helpBrand).",
-        "Chaque section a une courte visite guidée, et le centre d’aide propose des guides sur les [workflows](helpWorkflows), les [checklists](helpChecklists), les [livraisons](helpDelivery) et les [intégrations](helpIntegrations), avec le journal d’audit, son export CSV et des webhooks signés en HMAC-SHA256. En accès anticipé, tout reste dans ce navigateur.",
+        "Des fichiers que l’on comprend sans les ouvrir. La couverture de chacun vient de son contenu : les premières lignes du compte rendu, le plan, le total du bon de livraison. Voir le [guide des fichiers](helpFiles).",
+        "Chacun voit ce dont il a besoin. Vous choisissez qui peut voir, modifier ou approuver, et l’écran le dit avec des mots simples. Les clients et les sous-traitants n’occupent pas de place payante. Voir le [guide de l’équipe](helpTeam).",
+        "Il porte votre nom. Votre logo et votre couleur figurent sur les rapports et sur ce que votre client ouvre. Voir le [guide de la marque](helpBrand) et le [guide de la recherche](helpSearch).",
+        "Personne n’a besoin de formation. Chaque partie a une courte visite, et il existe des guides pour les [workflows](helpWorkflows), les [checklists](helpChecklists), les [livraisons](helpDelivery) et les [intégrations](helpIntegrations).",
       ],
     },
     {
@@ -40,16 +40,15 @@ export const cde: PageCopy = {
         ] },
         { h: "Il ne fait pas", items: [
           "Remplacer un grand CDE d’entreprise avec transmittals et circuits d’approbation entre sociétés. Il est fait pour les fichiers d’une agence.",
-          "Partager les fichiers avec l’équipe pour l’instant. En accès anticipé, tout reste sur cet appareil ; le stockage partagé arrive avec le serveur payant.",
+          "Conserver déjà les fichiers en ligne pour toute l’équipe : cette partie arrive. Aujourd’hui, chacun garde les siens dans son navigateur.",
           "Envoyer quoi que ce soit pour lire vos fichiers : vignettes, aperçu rapide et décompression des ZIP se font dans votre navigateur.",
-          "Facturer cette partie avant son ouverture.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Prix", h2: "Ce que ça coûte",
       ps: [
-        "Fichiers et recherche font partie des offres payantes ; les rôles d’équipe font partie de l’offre Projet. Cette partie n’est pas encore ouverte et les prix sont sur la [page des tarifs](pricing). Rejoignez-y l’accès anticipé et nous vous écrirons à l’ouverture.",
+        "L’espace de travail de cette page fait partie de l’offre Projet : un prix pour votre entreprise, avec tous vos projets. Tout commence par un e-mail, et nous le mettons en place avec vous. Si vous travaillez seul, Pro s’achète en ligne dès aujourd’hui. Les deux sont sur la [page des tarifs](pricing).",
         "La visionneuse, le validateur et le [contrôle des livraisons](delivery) restent gratuits et tournent toujours dans votre navigateur.",
       ],
     },
@@ -58,8 +57,8 @@ export const cde: PageCopy = {
     ["Qu’est-ce qu’un CDE léger ?", "Un environnement commun de données gardé simple : un seul endroit pour les fichiers d’un projet, avec dossiers, statuts, responsables et droits de chacun, sans le paramétrage ni la formation d’une plateforme d’entreprise. Il s’adresse aux agences et petites structures qui utilisent aujourd’hui un disque partagé."],
     ["Puis-je déposer un ZIP avec tout le projet ?", "Oui. Déposez le ZIP et il est décompressé dans le navigateur, dans un dossier du même nom avec ses sous-dossiers. Les ZIP imbriqués restent des fichiers et peuvent être décompressés depuis l’aperçu rapide."],
     ["Comment fonctionnent les rôles ?", "Chaque personne reçoit un rôle. Un rôle est un ensemble d’interrupteurs par domaine (projets, fichiers, qualité, livraison, équipe, facturation) à trois niveaux : voir, modifier et approuver. L’écran dit en mots simples ce que la personne pourra et ne pourra pas faire, et si le rôle occupe un siège payant."],
-    ["Est-ce disponible maintenant ?", "C’est en accès anticipé : vous pouvez l’essayer dans l’aperçu de l’espace de travail, où les fichiers restent sur cet appareil. Le partage avec votre équipe arrive avec le serveur payant."],
-    ["Mes fichiers sont-ils envoyés quelque part ?", "Pas en accès anticipé. Les fichiers sont conservés dans le stockage de ce navigateur et les vignettes sont générées localement. Quand le stockage partagé ouvrira, les offres payantes garderont les projets sur des serveurs dans l’UE."],
+    ["Est-ce disponible maintenant ?", "Les offres payantes sont ouvertes. Pro et le rapport ponctuel s’achètent en ligne. Cet espace de travail fait partie de Projet, que nous mettons en place avec chaque bureau : laissez votre e-mail sur la [page des tarifs](pricing) et nous vous écrivons. La conservation des fichiers en ligne pour toute l’équipe arrive."],
+    ["Mes fichiers sont-ils envoyés quelque part ?", "Non. Les fichiers restent dans ce navigateur et les couvertures sont dessinées sur votre ordinateur. Quand ils pourront être conservés en ligne pour l’équipe, ils seront sur des serveurs dans l’UE."],
   ],
-  bottom: ["Rangez les fichiers de votre agence", "Offre payante en accès anticipé. Ce n’est pas encore ouvert."],
+  bottom: ["Rangez les fichiers de votre agence", "Dites-nous comment vous travaillez aujourd’hui et nous le mettons en place avec vous."],
 }

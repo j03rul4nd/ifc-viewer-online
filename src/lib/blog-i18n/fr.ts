@@ -71,7 +71,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Offres payantes prévues, pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -241,7 +241,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Offres payantes prévues, pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -259,7 +259,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Qu'est-ce qui est payant ?",
-        a: "Recevoir les fichiers de chaque fournisseur au regard des exigences, avec un accusé de réception et une décision pour chaque fichier, fait partie de l'offre Projet. C'est construit ; les offres payantes ne sont pas encore ouvertes au paiement.",
+        a: "Recevoir les fichiers de chaque fournisseur au regard des exigences, avec un accusé de réception et une décision pour chaque fichier, fait partie de l'offre Projet. C'est construit. L’offre commence par un pilote gratuit.",
       },
     ],
     content: [
@@ -340,7 +340,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Le lien d'exigences vérifie une maquette. Il ne la reçoit pas. Recevoir les fichiers de chaque fournisseur au regard de ces exigences, avec un accusé de réception pour chaque livraison, une décision renvoyée et un journal que vous pouvez présenter des mois plus tard, cela fait partie de l'offre Projet. La boîte de réception des livraisons et l'acceptation ou le refus motivé sont construits ; les offres payantes ne sont pas encore ouvertes au paiement. ",
+          "Le lien d'exigences vérifie une maquette. Il ne la reçoit pas. Recevoir les fichiers de chaque fournisseur au regard de ces exigences, avec un accusé de réception pour chaque livraison, une décision renvoyée et un journal que vous pouvez présenter des mois plus tard, cela fait partie de l'offre Projet. La boîte de réception des livraisons et l'acceptation ou le refus motivé sont construits. L’offre commence par un pilote gratuit. ",
           { text: "Comment se déroule un pilote de réception", to: "ifc-reception-pilot-step-by-step" },
           " la montre pas à pas ; pour l'essayer sur un projet, ",
           { text: "parlez-nous-en", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -393,7 +393,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Offres payantes prévues, pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -541,7 +541,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Offres payantes prévues, pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -1140,7 +1140,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
       {
         id: "e57",
@@ -1644,7 +1644,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des plans payants, qui ne sont pas encore ouverts.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -1939,7 +1939,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des plans payants, qui ne sont pas encore ouverts.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -2149,7 +2149,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des plans payants, qui ne sont pas encore ouverts.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -2348,7 +2348,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -2362,7 +2362,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Que puis-je utiliser aujourd’hui, gratuitement ?",
-        a: "Le lien d’exigences : vos règles, une note minimale et votre convention de nommage ISO 19650, vérifiées dans le navigateur du fournisseur. L’envoi du fichier vers votre boîte de réception, l’accusé de réception et la décision font partie de l’offre Réception, en aperçu.",
+        a: "Le lien d’exigences : vos règles, une note minimale et votre convention de nommage ISO 19650, vérifiées dans le navigateur du fournisseur. L’envoi du fichier vers votre boîte de réception, l’accusé de réception et la décision font partie de l’offre Projet, en aperçu.",
       },
       {
         q: "Dans quelle offre sera-t-elle ?",
@@ -2375,7 +2375,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         variant: "info",
         title: "Aperçu",
         text: [
-          "Le lien d’exigences est gratuit aujourd’hui. La livraison du fichier dans votre boîte de réception, l’accusé de réception et la décision sont construits et testés avec de vrais fichiers IFC sur notre propre serveur, mais pas encore ouverts. Nous cherchons quelques entreprises générales pour un pilote : ",
+          "Le lien d’exigences est gratuit aujourd’hui. La livraison du fichier dans votre boîte de réception, l’accusé de réception et la décision sont construits et testés avec de vrais fichiers IFC sur notre propre serveur. Ils font partie de l’offre Projet, qui commence par un pilote gratuit : ",
           { text: "parlons-en", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2582,7 +2582,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -2609,7 +2609,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         variant: "info",
         title: "Aperçu",
         text: [
-          "Réception est construite et testée avec de vrais fichiers IFC sur notre propre serveur, et pas encore ouverte. Tout ce qui suit a été vérifié par des tests automatisés exécutés sur ce serveur. Si vous voulez la tester sur l’un de vos projets, ",
+          "La réception est construite et testée avec de vrais fichiers IFC sur notre propre serveur. Elle fait partie de l’offre Projet, qui commence par un pilote gratuit. Tout ce qui suit a été vérifié par des tests automatisés exécutés sur ce serveur. Si vous voulez la tester sur l’un de vos projets, ",
           { text: "parlons-en", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2791,7 +2791,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -2818,7 +2818,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         variant: "info",
         title: "Aperçu",
         text: [
-          "Réception est construite et testée avec de vrais fichiers IFC sur notre propre serveur, et pas encore ouverte. Nous cherchons quelques entreprises générales pour mener ce pilote avec nous : ",
+          "La réception est construite et testée avec de vrais fichiers IFC sur notre propre serveur. Elle fait partie de l’offre Projet, qui commence par un pilote gratuit. Nous cherchons quelques entreprises générales pour mener ce pilote avec nous : ",
           { text: "parlons-en", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". Vous pouvez aussi parcourir la ",
           { text: "démo guidée", href: "https://www.ifcvieweronline.eu/workspace?demo=reception-flow" },
@@ -3027,7 +3027,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -3332,7 +3332,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -3578,7 +3578,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -3856,7 +3856,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -4156,7 +4156,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -4441,7 +4441,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -4470,10 +4470,10 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        title: "Aperçu",
+        title: "Gratuit et Pro",
         text: [
-          "Vous pouvez déjà lancer la détection de conflits sur vos propres fichiers. Les comptages sont complets et les 20 premiers groupes d'anomalies sont listés ; la liste complète et les exports font partie de Pro. Les captures utilisent des maquettes d'exemple. Pour savoir quand Pro ouvrira, ",
-          { text: "rejoignez la liste d'attente", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
+          "Vous pouvez déjà lancer la détection de conflits sur vos propres fichiers. Les comptages sont complets et les 20 premiers groupes d'anomalies sont listés ; la liste complète et les exports font partie de Pro. Les captures utilisent des maquettes d'exemple. Pour la liste complète, ",
+          { text: "achetez Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=fr&from=clash" },
           ".",
         ],
       },
@@ -4643,7 +4643,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Un mur-rideau qui traverse une dalle de 339 mm, centré en 3D, avec le GlobalId des deux éléments et le bouton pour créer un problème",
-        caption: "Test local de l’espace de travail sur notre propre serveur avec les maquettes de test Hotel Vela (vrais fichiers IFC). Pas encore ouvert. L’assignation, le partage des états et la création de problèmes font partie de l’offre Project.",
+        caption: "Test local de l’espace de travail sur notre propre serveur avec les maquettes de test Hotel Vela (vrais fichiers IFC). L’assignation, le partage des états et la création de problèmes font partie de l’offre Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -4818,13 +4818,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Vous pouvez déjà lancer les tests de clash sur vos propres fichiers. Tous les comptages sont complets — clashs, groupes, éléments et reprise estimée — et les 20 premiers groupes d'anomalies sont listés avec leurs éléments. La liste complète, le suivi des statuts et les exports BCF, CSV et rapport sont ce qu'ajoute Pro." },
-      { type: "h2", text: "Envie de la version complète à l'ouverture de Pro ?" },
+      { type: "h2", text: "Envie de la version complète ?" },
       {
         type: "p",
         text: [
-          "La détection de conflits est en aperçu. Si vous coordonnez des maquettes et voulez la liste complète, les statuts et les exports, ",
-          { text: "rejoignez la liste d'attente", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          " et nous vous écrirons à l'ouverture de Pro. Si votre équipe coordonne plusieurs projets et que vous préférez la voir lors d'un appel, ",
+          "Si vous coordonnez des maquettes et voulez la liste complète, les états et les exports, ",
+          { text: "achetez Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&lang=fr&from=clash" },
+          ". Si votre équipe coordonne plusieurs projets, ",
           { text: "parlez-nous", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -4880,7 +4880,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [
@@ -4973,7 +4973,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/subcontractor-requirements-link-what-to-fix.jpg",
         alt: "La page que voit le fournisseur : sa maquette ne respecte pas les exigences, ce qu'il faut corriger et comment",
-        caption: "Aperçu de conception avec des données d'exemple. La vérification par le lien est gratuite dès aujourd'hui ; l'image de marque de l'entreprise et l'accusé de réception relèvent de l'offre Réception.",
+        caption: "Aperçu de conception avec des données d'exemple. La vérification par le lien est gratuite dès aujourd'hui ; l'image de marque de l'entreprise et l'accusé de réception relèvent de l'offre Projet.",
         width: 1600,
         height: 1406,
         srcSet: [
@@ -4991,7 +4991,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Avec l’offre Réception (en aperçu), la même page livre aussi le fichier : le fournisseur le vérifie, clique sur envoyer et reçoit un accusé de réception avec l’empreinte SHA-256 du fichier, puis voit votre décision sur ses propres livraisons. Plus de détails sur cette page dans ",
+          "Avec l’offre Projet (en aperçu), la même page livre aussi le fichier : le fournisseur le vérifie, clique sur envoyer et reçoit un accusé de réception avec l’empreinte SHA-256 du fichier, puis voit votre décision sur ses propres livraisons. Plus de détails sur cette page dans ",
           {
             text: "une page de dépôt pour fournisseurs sans compte",
             to: "supplier-ifc-upload-page-no-account",
@@ -5003,7 +5003,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/live-supplier-upload-check.jpg",
         alt: "La page fournisseur après la vérification et l’envoi d’un vrai IFC : note 100, nom ISO 19650 accepté et accusé de réception avec le SHA-256 du fichier",
-        caption: "Test local de l’espace de travail sur notre propre serveur avec les maquettes de test Hotel Vela (vrais fichiers IFC). Pas encore ouvert. Les livraisons sur serveur font partie de l’offre Réception.",
+        caption: "Test local de l’espace de travail sur notre propre serveur avec les maquettes de test Hotel Vela (vrais fichiers IFC). Les livraisons sur serveur font partie de l’offre Projet.",
         width: 1320,
         height: 1616,
         srcSet: [
@@ -5147,7 +5147,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Et le client reçoit une mise à jour sans rien ouvrir (aperçu)" },
       {
         type: "p",
-        text: "Quand une remise est acceptée ou qu'un jalon est atteint, le client peut recevoir un e-mail de phrases fixes complétées avec les chiffres du projet (qualité, remises acceptées, prochain jalon) et un lien vers une page de projet, sans compte. Il n'est envoyé qu'aux personnes qui ont donné leur consentement, avec désinscription en un clic et sans pixel de suivi. Dans l'offre Réception, l'e-mail peut partir du domaine propre de l'entreprise.",
+        text: "Quand une remise est acceptée ou qu'un jalon est atteint, le client peut recevoir un e-mail de phrases fixes complétées avec les chiffres du projet (qualité, remises acceptées, prochain jalon) et un lien vers une page de projet, sans compte. Il n'est envoyé qu'aux personnes qui ont donné leur consentement, avec désinscription en un clic et sans pixel de suivi. Dans l'offre Projet, l'e-mail peut partir du domaine propre de l'entreprise.",
       },
       {
         type: "image",
@@ -5180,20 +5180,20 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           [
             "Boîte de réception par projet, décision sur un seul écran, file avec raccourcis",
             "Non",
-            "Aperçu (offre Réception)",
+            "Aperçu (offre Projet)",
           ],
           [
             "Journal à empreintes et CSV, fiche de conformité par fournisseur",
             "Non",
-            "Aperçu (offre Réception)",
+            "Aperçu (offre Projet)",
           ],
           [
             "Rapport pour la direction de chantier",
             "Dans le pilote, préparé à la main chaque semaine",
-            "Aperçu (offre Réception)",
+            "Aperçu (offre Projet)",
           ],
           ["Règles par étape avec approbation et effet de chaque changement", "Non", "Aperçu (offre Project)"],
-          ["Mise à jour automatique du client depuis votre domaine", "Non", "Aperçu (offre Réception)"],
+          ["Mise à jour automatique du client depuis votre domaine", "Non", "Aperçu (offre Projet)"],
         ],
       },
       {
@@ -5281,7 +5281,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Prix prévus des offres payantes, qui ne sont pas encore ouvertes.",
+        note: "Prix des offres.",
       },
     ],
     faqs: [

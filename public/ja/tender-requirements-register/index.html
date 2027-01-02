@@ -102,7 +102,7 @@
       "width": 1600,
       "height": 670,
       "name": "建物の正面で、お客様が求める情報のない窓1つが赤く示され、担当を決めるボタンがある",
-      "caption": "お客様が求めた熱の逃げやすさが、1つの窓に書かれていません。建物の中で赤く表示されます。この画面は近日公開の新バージョンのものです。",
+      "caption": "お客様が求めた熱の逃げやすさが、1つの窓に書かれていません。建物の中で赤く表示されます。",
       "inLanguage": "ja",
       "creator": {
         "@type": "Organization",
@@ -257,6 +257,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -575,7 +576,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         </div>
         <figure class="shot">
           <a href="/screens/clear/asked-ja.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/asked-m-ja.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/asked-ja.webp" type="image/webp" /><img src="/screens/clear/asked-ja.jpg" width="1600" height="670" alt="建物の正面で、お客様が求める情報のない窓1つが赤く示され、担当を決めるボタンがある" loading="lazy" decoding="async" /></picture></a>
-          <figcaption>お客様が求めた熱の逃げやすさが、1つの窓に書かれていません。建物の中で赤く表示されます。この画面は近日公開の新バージョンのものです。</figcaption>
+          <figcaption>お客様が求めた熱の逃げやすさが、1つの窓に書かれていません。建物の中で赤く表示されます。</figcaption>
         </figure>
       </div>
     </section>

@@ -329,6 +329,15 @@ describe('core landings: paths', () => {
   })
 })
 
+describe('the paid plans are open', () => {
+  // Every page outside the pricing family (buy-online.test.ts reads that one, in both states).
+  const CLOSED = /not (yet )?on sale|on sale yet|a la venta\b|noch nicht (im Verkauf|erhältlich|käuflich)|pas encore en vente|ainda não (estão )?à venda|ancora in vendita|no està a la venda|no estan a la venda\b|尚未开售|まだ販売して|ยังไม่เปิดขาย/i
+  it('no landing and no tracking page says they are not on sale', () => {
+    each((f, l) => expect(text(render(f, l)).match(CLOSED)?.[0], `${f} ${l}`).toBeUndefined())
+    for (const l of LANGS) expect(text(readFileSync(join(PUBLIC, l === 'en' ? '' : l, 'tracking-globe/index.html'), 'utf8')).match(CLOSED)?.[0], l).toBeUndefined()
+  })
+})
+
 describe('site-wide SEO consistency', () => {
   const SITE = 'https://www.ifcvieweronline.eu'
   it('embed builder and SDK docs name their canonical and every language sibling', () => {
