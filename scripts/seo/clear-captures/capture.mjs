@@ -14,7 +14,7 @@ import ffmpeg from 'ffmpeg-static'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
-import JSZip from 'jszip'
+import { unzipSync } from 'fflate'
 import { cleanCut } from './clean-cut.mjs'
 import { wordIn } from '../../../src/lib/workspace/example/corner/words.ts'
 
@@ -44,7 +44,7 @@ const ASKED = {
   ja: ['ノース設計', '角地の建物', '意匠モデルをお願いします。金曜日までに。', '意匠.ifc', '要件.ids', '防火戸 2 か所に耐火性能の記入がありません。追記して、もう一度送ってください。'], th: ['สตูดิโอนอร์ท', 'อาคารหัวมุม', 'ขอโมเดลสถาปัตยกรรม ภายในวันศุกร์', 'architecture.ifc', 'requirements.ids', 'ประตูหนีไฟสองบานไม่ได้ระบุอัตราทนไฟ เพิ่มแล้วส่งมาใหม่'],
 }
 const LINK = 'prj_0123456789abcdef0123456789abcdef'
-let zip; const inPack = async (path, as) => (zip ??= await JSZip.loadAsync(readFileSync('src/lib/workspace/example/corner/corner.zip'))).file(path).async(as)
+let zip; const inPack = (path, as) => { const b = Buffer.from((zip ??= unzipSync(readFileSync('src/lib/workspace/example/corner/corner.zip')))[path]); return as === 'string' ? b.toString('utf8') : b }
 /** The sample's architecture with the number of the rooms that had none: what somebody sends once they have read what was missing. */
 async function complete() {
   let n = 90000; const more = [], text = await inPack('files/f_mwrm2pbf00y8o/IVO-CB-ZZ-XX-M3-A-0001_v1.ifc', 'string')
