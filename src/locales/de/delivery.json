@@ -158,13 +158,13 @@
     "noneFound": "erforderlich, keines im Modell gefunden"
   },
   "early": {
-    "badge": "Früher Zugang",
+    "badge": "Mit dem Projekt-Plan",
     "title": "Lieferungen ohne E-Mail-Ketten empfangen",
     "intro": "Kommt für Teams, die jede Woche Modelle erhalten:",
     "portal": "Ein Empfangsportal: Nachunternehmer laden in Ihr Projekt hoch, die Prüfung läuft beim Eingang",
     "history": "Verlauf jeder Einreichung, Version und Entscheidung, gespeichert für das Projekt",
     "notify": "Benachrichtigungen, wenn eine Lieferung eintrifft, erfüllt oder abgelehnt wird",
-    "label": "Melden Sie sich für den frühen Zugang an. Wir schreiben einmal, wenn es startet.",
+    "label": "Hinterlassen Sie Ihre E-Mail, und wir richten Ihr Projekt mit Ihnen ein.",
     "submit": "Anmelden",
     "thanks": "Danke. Wir schreiben einmal, wenn es startet.",
     "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
@@ -374,8 +374,8 @@
     "seats_other": "{{count}} Plätze für Ihr Team",
     "allProjects": "pro Monat, alle Projekte inklusive",
     "annual": "{{price}} pro Monat bei jährlicher Zahlung",
-    "label": "Früher Zugang: Wir richten die ersten Projekte einzeln ein. Hinterlassen Sie Ihre geschäftliche E-Mail.",
-    "submit": "Frühen Zugang anfragen",
+    "label": "Es beginnt mit einem kostenlosen Pilot, den wir mit Ihnen einrichten. Hinterlassen Sie Ihre geschäftliche E-Mail.",
+    "submit": "Pilotplatz anfragen",
     "thanks": "Danke. Wir schreiben Ihnen persönlich, um Ihr Projekt einzurichten."
   },
   "gate": {

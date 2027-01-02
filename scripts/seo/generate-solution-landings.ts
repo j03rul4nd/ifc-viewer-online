@@ -2,11 +2,11 @@
 // Two pages per buyer × ten languages, written as static pages into public/
 // (doc 24 §4, points 2 and 4):
 //
-//   contractors   /for-contractors/   contractors and developers who RECEIVE models (Reception plan)
+//   contractors   /for-contractors/   contractors and developers who RECEIVE models (Project plan)
 //   engineering   /for-engineering/   engineering firms and studios that DELIVER them (Project plan)
 //
-// Both plans are previews: the pages say so in the first screen, tag every
-// step of the flow and send to /pricing/?role=… (talk to us / waitlist).
+// The one-off report is bought online; Project starts by e-mail, with a guided
+// free pilot. Each page leads to its own.
 // Copy in solution-landings/copy-<lang>.ts, facts and sources in pages.ts, the
 // look is the core landings' CSS, and the shared header and colour tokens come
 // from landing-chrome.ts, applied here so the files on disk are final.
@@ -21,7 +21,6 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
-import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { withRights } from './image-metadata'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
@@ -56,11 +55,9 @@ export const planHref = (s: Solution, l: Lang): string => `${pricingPath(l)}?rol
 /** The paid offer each buyer page leads to (D-370): delivery control for those who receive, the one-off report for those who deliver. */
 export const OFFER: Record<Solution, Offer> = { contractors: 'delivery', engineering: 'report' }
 export const offerPath = (s: Solution, l: Lang): string => `/${OFFER_SLUGS[OFFER[s]][l]}/`
-/** The page's call to action: the offer page's early-access form. */
-export const ctaHref = (s: Solution, l: Lang): string => `${offerPath(s, l)}#early-access`
-/** The button says what the offer page's form does. */
-export const ctaText = (s: Solution, l: Lang): string => OFFER_COPY[l].pages[OFFER[s]].cta
-/** A box under the hero buttons naming the offer, in the offer page's own words. */
+/** The page's call to action. Both pages are about Project, which starts with the pilot: its form is on the delivery page. */
+export const ctaHref = (_: Solution, l: Lang): string => `/${OFFER_SLUGS.delivery[l]}/#early-access`
+export const ctaText = (_: Solution, l: Lang): string => OFFER_COPY[l].pages.delivery.cta
 function offerBox(s: Solution, l: Lang): string {
   const o = OFFER_COPY[l].pages[OFFER[s]]
   return `<p class="offer-box"><a href="${offerPath(s, l)}" data-cta="solution_${s}_offer"><strong>${esc(o.nav)}</strong></a> · ${esc(o.h1[1])}</p>`
@@ -107,6 +104,15 @@ const heroFigure = (x: StoryStep, l: Lang): string => `<figure class="shot">
           <figcaption>${esc(CLEAR_STORY[l].steps[x].p)}</figcaption>
         </figure>`
 
+/**
+ * The sections of the copy, without what the pictures above have already told:
+ * the opening text about the problem, and the steps that a screen of STORY or another step shows.
+ */
+const KEPT: Record<Solution, readonly number[]> = { contractors: [2, 3, 5], engineering: [0, 1, 4, 5] }
+function told(s: Solution, l: Lang): Section[] {
+  return page(s, l).sections.filter((x) => x.kind !== 'text').map((x) => (x.kind === 'flow' ? { ...x, steps: KEPT[s].map((i) => x.steps[i]) } : x))
+}
+
 function section(sec: Section, s: Solution, l: Lang): string {
   const ui = COPY[l].ui
   let body = ''
@@ -132,7 +138,7 @@ ${sec.rows.map((r) => `            <tr><th scope="row">${esc(r[0])}</th>${r.slic
     case 'flow':
       body = `<ol class="flow">
 ${sec.steps.map((st) => `          <li>
-            <div class="flow-text"><p class="tag">${esc(ui.preview)}</p><h3>${esc(st.h)}</h3><p>${rich(st.p, l, s)}</p></div>
+            <div class="flow-text"><h3>${esc(st.h)}</h3><p>${rich(st.p, l, s)}</p></div>
           </li>`).join('\n')}
         </ol>`
       break
@@ -248,13 +254,13 @@ ${json(ld)}
         </div>
         ${offerBox(s, l)}
         ${heroFigure(hero, l)}
-        <p class="note preview-note">${esc(p.note)}</p>${s === 'contractors' || s === 'engineering' ? launchClipFigure(LANDING_CLIP[s], l) : ''}
+        <p class="note preview-note">${esc(p.note)}</p>
       </div>
     </section>
 
     <div class="container">${storySection(l, STORY[s])}</div>
 
-${p.sections.map((x) => section(x, s, l)).join('\n\n')}
+${told(s, l).map((x) => section(x, s, l)).join('\n\n')}
 
     <section class="section">
       <div class="container">
@@ -333,7 +339,7 @@ export function updateSitemap(xml: string): string {
 
 const LLMS_START = '<!-- solution-landings:start -->', LLMS_END = '<!-- solution-landings:end -->'
 export function updateLlms(text: string): string {
-  const lines = SOLUTIONS.map((s) => `- ${page(s, 'en').nav} (EN, + 9 languages; plan in preview): ${pageUrl(s, 'en')}`).join('\n')
+  const lines = SOLUTIONS.map((s) => `- ${page(s, 'en').nav} (EN, + 9 languages): ${pageUrl(s, 'en')}`).join('\n')
   const block = `${LLMS_START}\n${lines}\n${LLMS_END}`
   const a = text.indexOf(LLMS_START), b = text.indexOf(LLMS_END)
   if (a >= 0 && b > a) return text.slice(0, a) + block + text.slice(b + LLMS_END.length)

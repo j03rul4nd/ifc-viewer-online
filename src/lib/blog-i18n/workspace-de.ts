@@ -4,13 +4,13 @@
 import type { BlogPost } from '../blog-posts'
 import { buildWorkspacePosts, type WorkspaceText } from '../blog-workspace-en'
 
-const EARLY_FILES = 'Dateien, Szenen und der übrige Arbeitsbereich sind kostenpflichtige Funktionen im Early Access. Die Abrechnung beginnt im Januar 2027, vorher wird nichts berechnet. Solange der kostenpflichtige Server nicht läuft, bleibt alles, was Sie anlegen, in diesem Browser: Es wird nichts an unsere Server gesendet, und ein anderes Gerät sieht es nicht.'
+const EARLY_FILES = 'Dateien, Szenen und der übrige Arbeitsbereich gehören zum Tarif Projekt, der mit einem begleiteten Pilot beginnt. Bis der gemeinsame Server für Ihr Team aktiv ist, bleibt alles, was Sie anlegen, in diesem Browser: Es wird nichts an unsere Server gesendet, und ein anderes Gerät sieht es nicht.'
 
 export const WORKSPACE_TEXT: WorkspaceText = {
   lang: 'de',
   catTools: 'Werkzeuge',
   catDelivery: 'Übergabe & ISO 19650',
-  earlyTitle: 'Early Access',
+  earlyTitle: 'Mit dem Tarif Projekt',
   scenes: {
     title: 'BIM und GIS in einer Szene: IFC, Punktwolken, GeoJSON und WFS auf der echten Karte',
     seoTitle: 'BIM und GIS in einer Szene: IFC, GeoJSON, WFS, Gelände',
@@ -22,7 +22,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: 'Brauche ich GIS-Software oder einen GIS-Spezialisten?', a: 'Nein. Jede Datei erhält eine sinnvolle Voreinstellung: Modelle werden nach ihrer Georeferenz platziert, Karte und Relief schalten sich ein, sobald es ein Modell zum Platzieren gibt, und Layer werden darum herum geladen. Sie wählen Dateien, keine Projektionen.' },
       { q: 'Welche Dateien können in eine Szene?', a: 'IFC-Modelle, Punktwolken als E57, LAS, LAZ, PLY, XYZ, PTS oder PCD, Vektordateien als GeoJSON, KML oder GPX, WFS-Links und GeoJSON-URLs. GeoTIFF- oder DEM-Raster, 3D Tiles und WMS-, WMTS- oder XYZ-Overlays bleiben als Verweise in der Szene und sind als noch nicht dargestellt aufgeführt.' },
       { q: 'Was, wenn mein IFC keine Georeferenz hat?', a: 'Die Karte braucht ein Modell, das sie platzieren kann. Ohne Georeferenz öffnet die Szene das Modell und die übrigen Dateien weiterhin, aber die Karte weiß nicht, wo das Gebäude steht. Korrigieren Sie die Georeferenz zuerst in der Autorensoftware.' },
-      { q: 'Ist das kostenlos?', a: 'Ein IFC auf der 3D-Karte im Viewer anzuzeigen ist wie bisher kostenlos. Szenen aus Dateien gehören zum kostenpflichtigen Arbeitsbereich, im Early Access, bis die Abrechnung im Januar 2027 beginnt.' },
+      { q: 'Ist das kostenlos?', a: 'Ein IFC auf der 3D-Karte im Viewer anzuzeigen ist wie bisher kostenlos. Szenen aus Dateien gehören zum Arbeitsbereich, der Teil des Tarifs Projekt ist.' },
     ],
     early: EARLY_FILES,
     intro1: 'Ein Gebäude steht nie allein auf seinem Grundstück. Da sind ein Hang, eine Straße, ein Überschwemmungsgebiet, ein geschützter Baum, eine Leitung, die die Gemeinde als WFS-Layer veröffentlicht. BIM-Koordinatoren wissen das, und trotzdem werden die meisten Modelle auf einer grauen Grundfläche geprüft, weil die Verbindung von BIM und GIS nach einem eigenen Projekt klingt.',
@@ -78,9 +78,9 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       description: 'Ein in Ordner entpacktes ZIP, Dateien mit Status, eine an einen Kollegen übergebene Datei.',
       caption: 'Launch-Clip, im Arbeitsbereich mit Beispieldaten aufgenommen. Szenen entstehen aus den hier abgelegten Dateien.',
     },
-    freeH: 'Was kostenlos ist und was im Early Access',
+    freeH: 'Was kostenlos ist und was zum Tarif Projekt gehört',
     free1: ['Ein IFC auf der 3D-Karte mit Relief im ', 'kostenlosen Viewer', ' zu öffnen bleibt wie bisher kostenlos. Szenen aus den Dateien eines Projekts gehören zum kostenpflichtigen Arbeitsbereich.'],
-    cta: ['Der Arbeitsbereich ist im Early Access, die Abrechnung beginnt im Januar 2027. Preise und das Formular für den Early Access finden Sie auf der ', 'Preisseite', '.'],
+    cta: ['Der Arbeitsbereich gehört zum Tarif Projekt, der mit einem begleiteten Pilot beginnt. Preise und unseren Kontakt finden Sie auf der ', 'Preisseite', '.'],
   },
   opencde: {
     title: 'OpenCDE im Browser: BCF API 3.0 und Documents API 1.0, ganz ohne Server dazwischen',
@@ -96,7 +96,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: 'Werden BCF-Viewpoints synchronisiert?', a: 'Noch nicht. Themen und Kommentare schon. Für Kameras exportieren Sie eine BCF-3.0-Datei, die die Viewpoints enthält.' },
       { q: 'Speichern Sie mein CDE-Passwort?', a: 'Auf unserer Seite wird nie ein Passwort eingegeben. Die Anmeldung läuft auf der eigenen Seite der CDE in einem Popup, und das Token wird nur in diesem Browser-Tab gehalten.' },
     ],
-    early: 'Die OpenCDE-Verbindung gehört zum kostenpflichtigen Arbeitsbereich, im Early Access, bis die Abrechnung im Januar 2027 beginnt. Sie ist gegen die Beispiele der buildingSMART-Spezifikationen getestet, noch nicht gegen einen Live-OpenCDE-Server.',
+    early: 'Die OpenCDE-Verbindung gehört zum Arbeitsbereich, der Teil des Tarifs Projekt ist. Sie ist gegen die Beispiele der buildingSMART-Spezifikationen getestet, noch nicht gegen einen Live-OpenCDE-Server.',
     intro1: 'Jede CDE hat eine API, und jede API ist anders. Ein kleines Büro, das für drei Auftraggeber auf drei Plattformen arbeitet, lädt am Ende von Hand herunter und hoch, weil niemand für ein Team von sechs Personen drei Integrationen baut.',
     intro2: 'OpenCDE ist die Antwort von buildingSMART: ein kleiner Satz offener APIs, die jede CDE umsetzen und jedes Werkzeug aufrufen kann. Dieser Beitrag erklärt, was die drei APIs tun, wie unser Arbeitsbereich sie direkt aus dem Browser nutzt und wo heute die ehrlichen Grenzen liegen.',
     takeaways: [
@@ -148,7 +148,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       'Es ist nicht von buildingSMART zertifiziert, und wir behaupten das auch nicht.',
       'Es funktioniert nur mit CDEs, die Browser-Anfragen von unserer Seite zulassen.',
     ],
-    cta: ['Die OpenCDE-Verbindung ist mit dem übrigen Arbeitsbereich im Early Access. Wenn Ihre CDE OpenCDE unterstützt und Sie es mit uns ausprobieren möchten, hinterlassen Sie Ihre Angaben auf der ', 'Preisseite', '.'],
+    cta: ['Die OpenCDE-Verbindung gehört mit dem übrigen Arbeitsbereich zum Tarif Projekt. Wenn Ihre CDE OpenCDE unterstützt und Sie es mit uns ausprobieren möchten, hinterlassen Sie Ihre Angaben auf der ', 'Preisseite', '.'],
   },
   client: {
     title: 'Eine Kundenseite im eigenen Design für die BIM-Übergabe: Status, Qualität und Zertifikate unter Ihrem Logo',
@@ -158,12 +158,12 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     heroAlt: 'Ein Berichtskopf, der Logo und Farbe eines Büros in den Marken-Einstellungen des Arbeitsbereichs annimmt',
     keywords: ['BIM Kundenportal', 'Kundenseite im eigenen Design', 'BIM Lieferstatus Auftraggeber', 'Kundenportal Bauprojekt', 'White-Label BIM Bericht', 'Modellqualität mit Auftraggeber teilen'],
     faqs: [
-      { q: 'Können meine Kunden die Seite heute schon sehen?', a: 'Noch nicht. Sie können sie bauen und in der Vorschau ansehen, sie bleibt in diesem Browser. Die Veröffentlichung unter einer öffentlichen Adresse kommt mit dem kostenpflichtigen Server, nachdem die Abrechnung im Januar 2027 beginnt.' },
+      { q: 'Können meine Kunden die Seite heute schon sehen?', a: 'Noch nicht. Sie können sie bauen und in der Vorschau ansehen, sie bleibt in diesem Browser. Die Veröffentlichung unter einer öffentlichen Adresse kommt mit dem gemeinsamen Server des Tarifs Projekt.' },
       { q: 'Was kann ich darauf zeigen?', a: 'Bis zu fünf Blöcke: Modelle, Zertifikate, Lieferstatus, Dokumente und einen Kontakt. Sie wählen, welche und in welcher Reihenfolge, und ob die Seite ein Projekt oder alle zeigt.' },
       { q: 'Kann ich meine eigenen Farben verwenden?', a: 'Ja: eine Primär- und eine Akzentfarbe, eine helle oder dunkle Fläche und eines von sieben Hintergrundmustern. Der Editor prüft den Kontrast und warnt, wenn Text schwer lesbar wäre.' },
       { q: 'Bedeutet ein Zertifikat auf der Seite, dass das Modell den Vertrag erfüllt?', a: 'Es bedeutet, was das Zertifikat sagt: welche Prüfungen an welcher Datei durchgeführt wurden und mit welchem Ergebnis. Es ist ein Beleg für das Gespräch mit dem Auftraggeber, keine rechtliche Aussage zur Konformität.' },
     ],
-    early: 'Kundenseiten gehören zum kostenpflichtigen Arbeitsbereich, im Early Access. Sie können eine Seite heute bauen und in der Vorschau ansehen; sie bleibt in diesem Browser, bis der kostenpflichtige Server läuft. Die Abrechnung beginnt im Januar 2027.',
+    early: 'Kundenseiten gehören zum Arbeitsbereich, der Teil des Tarifs Projekt ist. Sie können eine Seite anlegen und in der Vorschau ansehen; sie bleibt in diesem Browser, bis der gemeinsame Server für Ihr Team aktiv ist.',
     intro1: 'Ein Auftraggeber eines BIM-Büros öffnet selten ein Modell. Er will drei Dinge wissen: Liegt die Lieferung im Plan, ist die Arbeit gut, und wen rufe ich an. Heute steckt diese Antwort in E-Mails, einem PDF-Bericht und einem Link auf einen freigegebenen Ordner, in dem er sich nicht zurechtfindet.',
     intro2: 'Kundenseiten bringen diese Antworten auf eine Seite unter Ihrer Marke: Ihr Logo, Ihre Farben, ein Begrüßungstext und die Blöcke, die Sie wählen. Dieser Beitrag erklärt, was auf die Seite kommt, wie die Marke angewendet wird und was noch nicht live ist.',
     takeaways: [
@@ -213,7 +213,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     ],
     weeklyH: 'Seite und wöchentliche E-Mail ergänzen sich',
     weekly1: 'Die Seite antwortet, wenn der Kunde nachschaut. Ein kurzes wöchentliches Update sagt ihm, dass sich das Nachschauen lohnt. Unser Beitrag zum wöchentlichen Kunden-Update zeigt, was in diese E-Mail gehört.',
-    cta: ['Kundenseiten sind mit dem übrigen Arbeitsbereich im Early Access. Preise und das Formular für den Early Access finden Sie auf der ', 'Preisseite', '.'],
+    cta: ['Kundenseiten gehören mit dem übrigen Arbeitsbereich zum Tarif Projekt. Preise und unseren Kontakt finden Sie auf der ', 'Preisseite', '.'],
   },
   cde: {
     title: 'Eine CDE nach ISO 19650 für ein kleines Büro: vom Netzlaufwerk zu klarem Status und klaren Rollen',
@@ -226,7 +226,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: 'Brauche ich eine Enterprise-CDE, um nach ISO 19650 zu arbeiten?', a: 'Nicht für die Dateien eines Büros. Die Norm beschreibt Zustände, Verantwortlichkeiten und Freigaben, kein Produkt. Ein kleines Team muss den Status jeder Datei kennen, wissen, wer den nächsten Schritt übernimmt, und wer was tun darf.' },
       { q: 'Welche sind die vier Zustände nach ISO 19650?', a: 'In Bearbeitung (nur Ihr Team), geteilt (zur Koordination mit anderen), veröffentlicht (freigegeben zur Verwendung, etwa für Bau oder Übergabe) und archiviert (die Aufzeichnung).' },
       { q: 'Kann ich ein ganzes Projekt auf einmal hereinholen?', a: 'Ja. Legen Sie ein ZIP ab, und es wird im Browser in einen gleichnamigen Ordner mit seiner Baumstruktur entpackt. Systemmüll und Pfade, die den Ordner verlassen wollen, werden übersprungen.' },
-      { q: 'Kann mein Team die Dateien heute schon teilen?', a: 'Noch nicht. Im Early Access bleibt alles auf dem Gerät, auf dem Sie es nutzen. Gemeinsamer Speicher kommt mit dem kostenpflichtigen Server, nachdem die Abrechnung im Januar 2027 beginnt.' },
+      { q: 'Kann mein Team die Dateien heute schon teilen?', a: 'Noch nicht. Vorerst bleibt alles auf dem Gerät, auf dem Sie es nutzen. Gemeinsamer Speicher kommt mit dem gemeinsamen Server des Tarifs Projekt.' },
     ],
     early: EARLY_FILES,
     intro1: 'Die meisten kleinen Büros arbeiten auf einem Netzlaufwerk. Das geht gut, bis zwei Personen dasselbe Modell bearbeiten, ein Kunde eine Version erhält, die noch nicht fertig war, oder niemand sagen kann, welche Datei mit der Lieferung des letzten Monats hinausging.',
@@ -288,13 +288,13 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     notH: 'Was es nicht ist',
     notList: [
       'Keine Enterprise-CDE mit Transmittals und Freigabeworkflows über Unternehmensgrenzen hinweg: Sie ist für die Dateien eines Büros gebaut.',
-      'Noch nicht mit Ihrem Team geteilt: Im Early Access bleibt alles auf diesem Gerät.',
+      'Noch nicht mit Ihrem Team geteilt: Vorerst bleibt alles auf diesem Gerät.',
       'Kein Upload, um Ihre Dateien zu lesen: Vorschaubilder, Schnellansicht und das Entpacken von ZIPs laufen in Ihrem Browser.',
     ],
     guides: 'Schritt-für-Schritt-Anleitungen:',
     guideFiles: 'Dateien',
     guideTeam: 'Teamrollen und Berechtigungen',
-    cta: ['Dateien und Team gehören zu den kostenpflichtigen Tarifen, im Early Access, bis die Abrechnung im Januar 2027 beginnt. Was enthalten ist, sehen Sie auf der ', 'Seite zur schlanken CDE', '.'],
+    cta: ['Dateien und Team gehören zum Tarif Projekt, der mit einem begleiteten Pilot beginnt. Was enthalten ist, sehen Sie auf der ', 'Seite zur schlanken CDE', '.'],
   },
   tender: {
     title: 'AIA-Compliance-Matrix: jede Ausschreibungsanforderung bis zum Nachweis aus dem Modell verfolgen',
@@ -353,7 +353,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     clipWorkflow: {
       title: 'Seine IDS oder Excel-Datei wird Ihr Workflow',
       description: 'Eine neue Kundenvorlage, aus einer IDS und einer Excel-Liste vorgeschlagen und für das nächste Projekt gespeichert.',
-      caption: 'Launch-Clip, im Arbeitsbereich mit Beispieldaten aufgenommen. Kundenvorlagen sind eine kostenpflichtige Funktion im Early Access; die Abrechnung beginnt im Januar 2027.',
+      caption: 'Launch-Clip, im Arbeitsbereich mit Beispieldaten aufgenommen. Kundenvorlagen gehören zum Tarif Projekt.',
     },
     notH: 'Was das Register nicht tut',
     notList: [

@@ -3,7 +3,7 @@
 // post, opened at the step the post is about, plus a three-step ladder:
 //   1. try the free tool with your own IFC (works today),
 //   2. walk through the whole guided demo (sample data),
-//   3. join the waitlist or talk to us (the paid tools are not open).
+//   3. ask for a pilot place or talk to us (they go with the Project plan).
 //
 // LCP: nothing heavy loads with the article. The frame is an empty, fixed-ratio
 // box with one button; the workspace boots in an iframe only when the reader

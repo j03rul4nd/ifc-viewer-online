@@ -52,16 +52,6 @@
       "dateModified": "2026-12-04"
     },
     {
-      "@type": "VideoObject",
-      "name": "IFC適合報告書のデモ",
-      "description": "発注者がモデルは不適合だと言っています。適合を証明できますか？ ブラウザでIFCを開きます。ファイルはお使いのPCから出ません。 基本ルールと発注者のIDS要件を確認します。 各問題が要素を示すので、重要なものから修正できます。 納品に添付する証明書をエクスポートします。 ホスト型報告書は1モデル€19、サブスク不要。ご自身のファイルでお試しください。",
-      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/report-poster-ja.jpg",
-      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/report-demo-ja.webm",
-      "uploadDate": "2026-12-04",
-      "duration": "PT87S",
-      "inLanguage": "ja"
-    },
-    {
       "@type": "FAQPage",
       "mainEntity": [
         {
@@ -93,7 +83,7 @@
           "name": "€19の報告書は今すぐ使えますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "アーリーアクセス中で、お支払いは不要です。確認と印刷可能な証明書はバリデーターですでに無料で使えます。"
+            "text": "はい。オンラインで購入でき、お支払いは1回だけです。モデルの確認だけであれば、印刷可能な証明書も含めてバリデーターで無料です。"
           }
         },
         {
@@ -212,6 +202,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -221,8 +212,8 @@
     :root { --hair: 1px solid var(--lc-line); }
     .num { font-variant-numeric: tabular-nums; }
     .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
-    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
-    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .btn, .ghost, .form input, .roi input, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img { border-radius: var(--r-media); }
     .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
     table.facts tbody th, table.facts td { padding-left: 0; }
     table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -231,12 +222,11 @@
     .price-line div { display: flex; gap: 10px; align-items: baseline; }
     .price-line dt { font-size: 14px; color: var(--lc-text-3); }
     .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
-    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
-    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
-    .figs div + div { padding-left: 16px; border-left: var(--hair); }
-    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
-    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
-    .figs .res dd { color: var(--lc-accent-text); }
+    .steps { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+    .steps li { counter-increment: st; border-top: var(--hair); padding-top: 14px; }
+    .steps li::before { content: counter(st); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 17px; margin: 6px 0; } .steps p { font-size: 15px; color: var(--lc-text-2); }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .steps { grid-template-columns: 1fr; gap: 18px; } }
     .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
     .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
     .claims dt { font-size: 15px; color: var(--lc-text-2); }
@@ -247,26 +237,6 @@
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
-    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
-    .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .cap { position: relative; }
-    .cap img.lt { display: none; }
-    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap:has(img.lt) img:not(.lt) { display: none; } :root:not([data-theme="dark"]) .cap img.lt { display: block; } }
-    :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
-    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
-    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent,var(--accent)); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
-    .cap .co.lt { display: none; }
-    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
-    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
-    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
-    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
-    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
-    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
     .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
     .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
     .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
@@ -291,14 +261,9 @@
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
-    .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
+    .ghost:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
     @media (max-width: 860px) {
-      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
-      .figs div:nth-child(-n+2) { border-top: 0; }
-      .figs .res { grid-column: 1 / -1; }
     }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
     @media (max-width: 560px) {
       .sheet, .sheet tbody, .sheet tr { display: block; }
       .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
@@ -307,7 +272,6 @@
       .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
       .sheet td.why { grid-column: 1 / -1; padding: 0; }
       .sheet td.why:empty { display: none; }
-      .co { min-width: 18px; height: 18px; font-size: 13px; }
       .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
       .claims dd { font-size: 18px; }
       .spec th { width: 7.5rem; }
@@ -594,10 +558,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h1>発注者に不適合と言われる前に、IFCモデルの適合を証明。 <span>1モデル分の共有可能な報告書。サブスクリプション不要。</span></h1>
         <p class="lead">ブラウザで無料、アップロードなしで、基本ルールと発注者のIDSに照らしてモデルを確認します。結果を示す必要があるときは、検証リンク付きの報告書を取得し納品に添付できます。</p>
         <div class="go">
-          <a href="#early-access" class="btn" data-cta="report_hero">アーリーアクセスを申し込む</a>
+          <a href="/ja/pricing/report/" class="btn" data-cta="report_hero">報告書を購入</a>
           <a href="/ja/ifc-validator-online/" class="alt" data-cta="report_demo">無料でモデルを確認</a>
         </div>
-        <p class="note">確認と印刷可能な証明書は、現在ビューアで無料です。検証リンク付きのホスト型報告書（1モデル€19、5件で€69）はアーリーアクセスで、まだお支払いは発生しません。</p>
+        <p class="note">確認と印刷可能な証明書はビューアで無料です。検証リンク付きのホスト型報告書はオンラインで購入できます。1モデル€19、5件で€69。お支払いは1回だけで、定期契約はありません。</p>
         <div class="proof">
         <figure class="shot">
           <picture>
@@ -628,73 +592,14 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="section">
       <div class="container">
-        <p class="label">何もしない場合のコスト</p>
-        <h2>差し戻された納品は修正より高くつく</h2>
-        <p class="prose">発注者に不適合と言われると、再エクスポート、再確認、メールでの説明、待機と、1回分を失います。納品が支払いのマイルストーンに紐づいていれば、請求も待たされます。</p>
-        <p class="prose">送付前に結果を把握していれば、不適合を先に直して証拠を添付でき、事実に基づいて話を始められます。</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <p class="label">デモ、60秒</p>
-        <h2>ファイルから報告書まで</h2>
-        <p class="sub">サンプルモデルを使った製品の画面録画です。音声なし、字幕付き。</p>
-        <figure class="video">
-          <video controls playsinline preload="none" muted poster="/videos/offer/report-poster-ja.jpg" width="1280" height="720" data-video="report" aria-label="IFC適合報告書のデモ">
-            <source src="/videos/offer/report-demo-ja.webm" type="video/webm" />
-            <track kind="captions" src="/videos/offer/captions/report.ja.vtt" srclang="ja" label="日本語" default />
-          </video>
-        </figure>
-        <details class="transcript">
-          <summary>動画の内容</summary>
-          <ol>
-            <li>発注者がモデルは不適合だと言っています。適合を証明できますか？</li>
-            <li>ブラウザでIFCを開きます。ファイルはお使いのPCから出ません。</li>
-            <li>基本ルールと発注者のIDS要件を確認します。</li>
-            <li>各問題が要素を示すので、重要なものから修正できます。</li>
-            <li>納品に添付する証明書をエクスポートします。</li>
-            <li>ホスト型報告書は1モデル€19、サブスク不要。ご自身のファイルでお試しください。</li>
-          </ol>
-        </details>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
         <p class="label">流れを試す</p>
         <h2>ファイルから報告書まで4ステップ</h2>
-        <p class="sub">ステップをクリックしてご覧ください。各画像は製品の実際の画面です。</p>
-        <p class="sample">サンプルモデル: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
-        <div class="stepper" data-steps="4">
-          <div role="tablist" class="st-tabs">
-            <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>ステップ 1</span>モデルを開く</button>
-            <button type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="false" tabindex="-1"><span>ステップ 2</span>確認を実行</button>
-            <button type="button" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1"><span>ステップ 3</span>不適合を見る</button>
-            <button type="button" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1"><span>ステップ 4</span>報告書を取得</button>
-          </div>
-          <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
-            <p>IFCをブラウザにドロップ。何もアップロードされません。</p>
-            <div class="cap"><img src="/videos/offer/report-step-1-ja.jpg" width="1280" height="720" alt="ビューアに読み込まれたIFCモデル" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-1-light-ja.jpg" width="1280" height="720" alt="ビューアに読み込まれたIFCモデル" loading="lazy" decoding="async" /><span class="co dk" style="left:40.8%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:63.2%;top:53.2%" aria-hidden="true">2</span><span class="co lt" style="left:40.8%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:63.2%;top:53.2%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>検証</li><li>ローカルで開いたファイル：2.3 MB</li></ol>
-          </div>
-          <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
-            <p>0〜100のスコアと、ルール別にまとめた問題。</p>
-            <div class="cap"><img src="/videos/offer/report-step-2-ja.jpg" width="1280" height="720" alt="検証後のHealth Score" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-2-light-ja.jpg" width="1280" height="720" alt="検証後のHealth Score" loading="lazy" decoding="async" /><span class="co dk" style="left:46.5%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:33.5%;top:77.7%" aria-hidden="true">2</span><span class="co lt" style="left:46.5%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:33.5%;top:77.7%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>スコア 79 · 問題 168 件</li><li>最多ルール：タイプ未設定、119 要素</li></ol>
-          </div>
-          <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
-            <p>各問題に要素と修正方法が表示されます。</p>
-            <div class="cap"><img src="/videos/offer/report-step-3-ja.jpg" width="1280" height="720" alt="要素を選択した問題の詳細" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-3-light-ja.jpg" width="1280" height="720" alt="要素を選択した問題の詳細" loading="lazy" decoding="async" /><span class="co dk" style="left:30.1%;top:85.1%" aria-hidden="true">1</span><span class="co dk" style="left:90.6%;top:89.6%" aria-hidden="true">2</span><span class="co lt" style="left:30.1%;top:85.1%" aria-hidden="true">1</span><span class="co lt" style="left:90.6%;top:89.6%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>ルール：名前の重複、4 要素</li><li>ブラウザで修正可能</li></ol>
-          </div>
-          <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
-            <p>証明書を無料で印刷するか、検証リンク付きのホスト型報告書を取得します。</p>
-            <div class="cap"><img src="/videos/offer/report-step-4-ja.jpg" width="1280" height="720" alt="証明書オプションのあるエクスポート画面" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-4-light-ja.jpg" width="1280" height="720" alt="証明書オプションのあるエクスポート画面" loading="lazy" decoding="async" /><span class="co dk" style="left:38.8%;top:42.7%" aria-hidden="true">1</span><span class="co dk" style="left:41.6%;top:54.7%" aria-hidden="true">2</span><span class="co lt" style="left:38.8%;top:42.7%" aria-hidden="true">1</span><span class="co lt" style="left:41.6%;top:54.7%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>証明書</li><li>納品レポート（HTML）</li></ol>
-          </div>
-          <div class="st-nav"><button type="button" class="ghost" data-step="-1">前へ</button><button type="button" class="ghost" data-step="1">次へ</button></div>
-        </div>
+        <ol class="steps">
+          <li><h3>モデルを開く</h3><p>IFCをブラウザにドロップ。何もアップロードされません。</p></li>
+          <li><h3>確認を実行</h3><p>0〜100のスコアと、ルール別にまとめた問題。</p></li>
+          <li><h3>不適合を見る</h3><p>各問題に要素と修正方法が表示されます。</p></li>
+          <li><h3>報告書を取得</h3><p>証明書を無料で印刷するか、検証リンク付きのホスト型報告書を取得します。</p></li>
+        </ol>
       </div>
     </section>
 
@@ -710,7 +615,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Pro</th><td><strong>月額 €29（年払いで €24）</strong></td><td>毎週納品する方向け：プロジェクト保存、ブランド入り報告書、大容量ファイル</td></tr>
           </tbody>
         </table></div>
-        <p class="after">現在お支払いは発生しません。ホスト型報告書はアーリーアクセス中です。価格は税込です。全プランは<a href="/ja/pricing/?role=solo">料金</a>をご覧ください。</p>
+        <p class="after">お支払いはStripeの安全なページで1回だけ。請求書はメールで届きます。価格は税込です。全プランは<a href="/ja/pricing/?role=solo">料金</a>をご覧ください。</p>
       </div>
     </section>
 
@@ -722,7 +627,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><dt>発注者は受け入れますか？</dt><dd>報告書には確認に使ったルールとIDSが記載され、ファイルのフィンガープリントが含まれます。リンクを持つ人なら誰でも検証できます。</dd></div>
           <div><dt>確認が無料なのに、なぜ支払うのですか？</dt><dd>支払う必要はありません。多くの納品には無料の証明書で十分です。有料報告書はホスト型リンクと12か月の記録を追加します。</dd></div>
           <div><dt>モデルは保存されますか？</dt><dd>ホスト型報告書の場合、ファイルは一度だけ処理され24時間後に削除されます。保存されるのは報告書のみです。</dd></div>
-          <div><dt>€19の報告書は今すぐ使えますか？</dt><dd>アーリーアクセス中で、お支払いは不要です。確認と印刷可能な証明書は<a href="/ja/ifc-validator-online/">バリデーター</a>ですでに無料で使えます。</dd></div>
+          <div><dt>€19の報告書は今すぐ使えますか？</dt><dd>はい。オンラインで購入でき、お支払いは1回だけです。モデルの確認だけであれば、印刷可能な証明書も含めて<a href="/ja/ifc-validator-online/">バリデーター</a>で無料です。</dd></div>
           <div><dt>どのルールを確認しますか？</dt><dd>バリデーターの45の基本品質ルールと、読み込んだ任意のIDSファイル（発注者のものなど）です。</dd></div>
           <div><dt>毎月複数の発注者に納品しています。</dt><dd>その場合はProが、他社からモデルを受け取る場合は<a href="/ja/ifc-delivery-control/">IFC納品管理</a>が適しています。</dd></div>
         </dl>
@@ -746,15 +651,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="section capture" id="early-access">
       <div class="container">
-        <p class="label">アーリーアクセス</p>
-        <h2>報告書の提供開始時に受け取る</h2>
-        <p class="sub">メールアドレスをご記入ください。ホスト型報告書の提供開始時にお知らせします。アーリーアクセスの方は初回無料です。</p>
+        <p class="label">お問い合わせ</p>
+        <h2>購入前に確認したいことはありますか？</h2>
+        <p class="sub">発注者が何を求めているかをお知らせください。担当者が直接お返事します。</p>
         <form class="form lead" data-offer="report" novalidate>
           <div class="form-row">
             <label>勤務先メールアドレス<input type="email" name="email" required autocomplete="email" placeholder="you@company.com" /></label>
             <label>会社名（任意）<input type="text" name="company" autocomplete="organization" /></label>
           </div>
-          <button type="submit" class="btn" data-cta="report_form">アーリーアクセスを申し込む</button>
+          <button type="submit" class="btn" data-cta="report_form">送信</button>
           <p class="msg" role="status"></p>
           <p class="form-note">メールアドレスはこの件のご連絡にのみ使用します。ご希望がない限りニュースレターは送りません。<a href="/privacy/">プライバシー</a>。</p>
         </form>
@@ -767,9 +672,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">関連</p>
         <ul class="related">
           <li><a href="/ja/ifc-delivery-control/">IFC納品管理</a></li>
-          <li><a href="/ja/for-contractors/">ゼネコン向けページ</a></li>
-          <li><a href="/ja/for-engineering/">engineering</a></li>
-          <li><a href="/ja/ifc-validator-online/">無料バリデーター</a></li>
+          <li><a href="/ja/for-contractors/">ゼネコン向け</a></li>
+          <li><a href="/ja/for-engineering/">エンジニアリング会社向け</a></li>
+          <li><a href="/ja/ifc-validator-online/">IFC バリデーター</a></li>
           <li><a href="/ja/pricing/?role=solo" data-cta="report_pricing">料金</a></li>
         </ul>
       </div>
@@ -857,17 +762,6 @@ function track(n,p){var q={$current_url:location.origin+location.pathname,$host:
 track('$pageview');track('landing_viewed',{});
 
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.dataset.cta})})});
-
-// Demo video: play once per page view, then 25/50/90 % marks.
-document.querySelectorAll('video[data-video]').forEach(function(v){var id=v.dataset.video,played=false,marks={};
-  v.addEventListener('play',function(){if(played)return;played=true;track('demo_video_played',{video_id:id})});
-  v.addEventListener('timeupdate',function(){if(!v.duration)return;var p=v.currentTime/v.duration*100;[25,50,90].forEach(function(m){if(p>=m&&!marks[m]){marks[m]=1;track('demo_video_progress',{video_id:id,pct:m})}})})});
-
-// Step demo: tabs with arrow keys, previous / next.
-document.querySelectorAll('.stepper').forEach(function(s){var tabs=[].slice.call(s.querySelectorAll('[role=tab]')),cur=0;
-  function go(i,user){i=(i+tabs.length)%tabs.length;tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});cur=i;if(user)track('interactive_demo_step',{step:i+1})}
-  tabs.forEach(function(t,i){t.addEventListener('click',function(){go(i,true)});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1),true);tabs[cur].focus()}})});
-  s.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){go(cur+Number(b.dataset.step),true)})})});
 
 // ROI: hours = models × hours × (1 + returned) × share saved; money = hours × rate.
 var roi=document.getElementById('roi');

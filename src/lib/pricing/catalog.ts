@@ -85,7 +85,7 @@ export const PLANS: Plan[] = [
   },
   {
     id: 'team', name: PLAN_NAMES.project, audience: `One company, all its projects — ${PRICES.project.seats} seats included`, monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly,
-    features: ['IDS requirements per project (early access)', 'Delivery link that checks before accepting (coming)', 'Auditable delivery history (coming)', 'Subcontractors deliver free, not counted as seats'],
+    features: ['IDS requirements per project', 'Delivery link that checks before accepting (coming)', 'Auditable delivery history (coming)', 'Subcontractors deliver free, not counted as seats'],
   },
   {
     id: 'business', name: PLAN_NAMES.organization, audience: `From ${formatEur(PRICES.organization.fromMonthly)} a month — 25 seats`, monthlyEur: null, yearlyEur: null,

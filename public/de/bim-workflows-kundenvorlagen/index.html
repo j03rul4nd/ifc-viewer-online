@@ -149,7 +149,7 @@
           "name": "Ist es schon verfügbar?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Es ist im Early Access, in der Workspace-Vorschau, und alles bleibt in Ihrem Browser. Noch nicht geöffnet."
+            "text": "Die Bezahlpläne sind geöffnet. Pro und den Einzelbericht kaufen Sie online. Dieser Arbeitsbereich gehört zu Projekt, das wir mit jedem Büro einrichten: Hinterlassen Sie Ihre E-Mail auf der Preisseite, und wir schreiben Ihnen. Heute bleiben Ihre Vorlagen und Workflows in Ihrem Browser."
           }
         }
       ]
@@ -252,12 +252,13 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
-  </style>
+.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}  </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
 :root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
@@ -521,16 +522,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">IDS · AIA-PDF · Excel · Quality Gate · Checklisten · Early Access</p>
+        <p class="badge">IDS · AIA-PDF · Excel · Quality Gate · Checklisten</p>
         <h1>BIM-Workflows je Auftraggeber <span>und Vorlagen zum Wiederverwenden</span></h1>
         <p class="lead">Jeder Auftraggeber verlangt dasselbe auf seine Weise. Bringen Sie einmal seine IDS, sein AIA-PDF oder seine Excel-Liste mit und erhalten Sie eine Vorlage mit den Anforderungen, den Prüfungen des Quality Gates, einer Checkliste und dem Workflow, als Vorschlag zur Durchsicht. Das nächste Projekt dieses Auftraggebers startet daraus, und ein geführter Workflow zeigt den nächsten Schritt als einen Button.</p>
         <div class="go">
-          <a href="/de/preise/#notify" class="btn">Am Early Access teilnehmen</a>
+          <a href="/de/preise/#notify" class="btn">Für mein Büro anfragen</a>
+          <a href="/de/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">oder das Beispielmodell öffnen</a>
         </div>
-        <p class="note">Teil der Bezahlpläne, demnächst verfügbar. Noch nicht geöffnet: Vorerst bleiben Vorlagen und Workflows in Ihrem Browser, und es wird nichts berechnet.</p>
+        <p class="note">Teil des Projekt-Plans: Wir richten ihn mit Ihnen ein, Büro für Büro. Hinterlassen Sie Ihre E-Mail, und wir schreiben Ihnen.</p>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flow-de.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-de.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/flow-de.webp" type="image/webp" /><img src="/screens/clear/flow-de.jpg" width="1600" height="802" alt="Eine Arbeit in vier Schritten, die ersten zwei erledigt, der nächste mit seiner Schaltfläche" fetchpriority="high" decoding="async" /></picture></a>
+          <a href="/screens/clear/flow-de.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-de.webp" width="860" height="1082" type="image/webp" /><source srcset="/screens/clear/flow-de.webp" type="image/webp" /><img src="/screens/clear/flow-de.jpg" width="1600" height="802" alt="Eine Arbeit in vier Schritten, die ersten zwei erledigt, der nächste mit seiner Schaltfläche" fetchpriority="high" decoding="async" /></picture></a>
           <figcaption>Die Arbeit geht Schritt für Schritt. Erledigtes wird von selbst abgehakt, und was jetzt kommt, ist eine Schaltfläche.</figcaption>
         </figure></div>
       </div>
@@ -549,6 +551,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </div>
     </section>
 
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">Sehen Sie es an einem Beispiel</h2>
+      <p class="cst-note">Echte Bildschirme des Arbeitsbereichs mit einem Beispielgebäude. Er gehört zum Projekt-Plan, den wir mit Ihnen einrichten.</p>
+      <div class="cst-step cst-moved">
+        <div><h3>Sie wissen, was sich geändert hat</h3><p>Eine neue Version des Modells kommt. Sie erfahren, was sich verschoben hat, wie weit, und ob dieser Teil schon gebaut war.</p></div>
+        <figure><picture><source media="(max-width: 640px)" srcset="/screens/clear/moved-m-de.webp" width="860" height="1022" type="image/webp" /><source srcset="/screens/clear/moved-de.webp" type="image/webp" /><img src="/screens/clear/moved-de.jpg" width="1600" height="884" alt="Das Tragwerk des Gebäudes mit einem Träger und zwei Stützen in Blau: wo sie jetzt sind und wo sie vorher waren" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
+
     <section class="section">
       <div class="container">
         <p class="label">Was es tut</p>
@@ -564,12 +575,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="col"><h3>Es tut nicht</h3><ul>
             <li>Die Unterlagen des Auftraggebers mit KI lesen. Vorschläge entstehen aus Satzregeln und der IDS selbst, und eine Person prüft sie.</li>
             <li>Die Unterlagen hochladen. Alles wird in Ihrem Browser gelesen.</li>
-            <li>Vorlagen schon automatisch mit dem Team teilen. Heute kopieren und fügen Sie sie ein; geteilte Vorlagen kommen mit dem kostenpflichtigen Server.</li>
-            <li>Etwas dafür berechnen, bevor es geöffnet ist.</li>
+            <li>Vorlagen schon automatisch mit dem Team teilen. Heute kopieren Sie sie und fügen sie ein; das Teilen online ist unterwegs.</li>
           </ul></div>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flows-de.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flows-m-de.webp" width="860" height="1270" type="image/webp" /><source srcset="/screens/clear/flows-de.webp" type="image/webp" /><img src="/screens/clear/flows-de.jpg" width="1600" height="964" alt="Karten der üblichen Arbeiten, jede mit Zweck, Zahl der Schritte und der Schaltfläche zum Starten" loading="lazy" decoding="async" /></picture></a>
+          <a href="/screens/clear/flows-de.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flows-m-de.webp" width="860" height="1186" type="image/webp" /><source srcset="/screens/clear/flows-de.webp" type="image/webp" /><img src="/screens/clear/flows-de.jpg" width="1600" height="964" alt="Karten der üblichen Arbeiten, jede mit Zweck, Zahl der Schritte und der Schaltfläche zum Starten" loading="lazy" decoding="async" /></picture></a>
           <figcaption>Eine Lieferung annehmen, die Anforderungen eines Vertrags vorbereiten, dem Kunden ein Modell schicken oder die Wochenrunde. Sie wählen eine und werden geführt.</figcaption>
         </figure>
       </div>
@@ -579,7 +589,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Preis</p>
         <h2>Was es kostet</h2>
-        <p class="prose">Workflows, Auftraggeber-Vorlagen, Checklisten und Ziele sind Teil der Bezahlpläne. Dieser Teil ist noch nicht geöffnet, die Preise stehen auf der <a href="/de/preise/">Preisseite</a>. Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.</p>
+        <p class="prose">Workflows, Auftraggeber-Vorlagen, Checklisten und Ziele gehören zum Projekt-Plan: ein Preis für Ihr Büro, mit allen Projekten. Er beginnt mit einer E-Mail, und wir richten ihn mit Ihnen ein. Die Preise stehen auf der <a href="/de/preise/">Preisseite</a>.</p>
         <p class="prose">Das Ausschreibungsregister, das Quality Gate und die <a href="/delivery/">Lieferkontrolle</a>, die diese Workflows steuern, bleiben kostenlos.</p>
       </div>
     </section>
@@ -593,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>Kann es die Vorlage aus den AIA des Auftraggebers erstellen?</h3><p>Es schlägt eine vor. Sätze mit einer Pflicht (muss, ist zu, shall, must…) im AIA-PDF werden mit Klausel und Seite zu Anforderungen, eine Excel- oder CSV-Liste wird Zeile für Zeile gelesen und eine IDS kommt als Regeln herein. Sie prüfen alles vor dem Speichern. Es wird keine KI verwendet.</p></div>
           <div><h3>Kann ich eine Vorlage von einem Auftraggeber auf einen anderen übertragen?</h3><p>Ja. Duplizieren Sie sie, kopieren Sie sie als Text und fügen Sie sie anderswo ein, oder vergleichen Sie zwei Vorlagen Teil für Teil (Anforderungen, Gate, Checkliste, Schritte) und übernehmen Sie durch Ergänzen des Fehlenden oder Ersetzen.</p></div>
           <div><h3>Woher weiß ein Workflow, dass ein Schritt erledigt ist?</h3><p>Manche Schritte haken sich selbst ab anhand dessen, was die Liefer-Werkzeuge in diesem Browser hinterlassen: ein gespeichertes oder geprüftes Register, eine gespeicherte Gate-Richtlinie, eine festgehaltene Lieferentscheidung. Den Rest haken Sie selbst ab.</p></div>
-          <div><h3>Ist es schon verfügbar?</h3><p>Es ist im Early Access, in der Workspace-Vorschau, und alles bleibt in Ihrem Browser. Noch nicht geöffnet.</p></div>
+          <div><h3>Ist es schon verfügbar?</h3><p>Die Bezahlpläne sind geöffnet. Pro und den Einzelbericht kaufen Sie online. Dieser Arbeitsbereich gehört zu Projekt, das wir mit jedem Büro einrichten: Hinterlassen Sie Ihre E-Mail auf der <a href="/de/preise/">Preisseite</a>, und wir schreiben Ihnen. Heute bleiben Ihre Vorlagen und Workflows in Ihrem Browser.</p></div>
         </div>
       </div>
     </section>
@@ -621,8 +631,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Starten Sie das nächste Projekt jedes Auftraggebers aus einer Vorlage</h2>
-        <p>Bezahlplan im Early Access. Noch nicht geöffnet.</p>
-        <a href="/de/preise/#notify" class="btn">Am Early Access teilnehmen</a>
+        <p>Erzählen Sie uns, wie Sie heute arbeiten, und wir richten es mit Ihnen ein.</p>
+        <a href="/de/preise/#notify" class="btn">Für mein Büro anfragen</a>
       </div>
     </section>
   </main>

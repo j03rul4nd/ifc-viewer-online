@@ -18,7 +18,7 @@ import type { BlogPost, ContentBlock, RichText } from './blog-posts'
 // files never leave the browser; the report carries the SHA-256 of the IFC and
 // a fingerprint of the report; it proves "not edited" and "this exact file",
 // not who ran it. The hosted, signed certificate and the receiving portal are
-// early access only. No prices.
+// Project plan only. No prices.
 //
 // Structure here, words in a table; the nine translations are in
 // blog-i18n/delivery-control-<lang>.ts. Topic CTAs and the end lead form come
@@ -422,7 +422,7 @@ const EN: DeliveryControlText = {
     faqs: [
       { q: 'Do subcontractors need an account to check their IFC?', a: 'No. They open the link you send them, drop their IFC files and get a report. The check runs in their browser and nothing is uploaded.' },
       { q: 'What can a requirements package contain?', a: 'A minimum Health Score with the rule profile behind it, an IDS file the model must pass, and an ISO 19650 file-name convention. You can use one, two or all three.' },
-      { q: 'Is the accept or reject decision stored online?', a: 'Not today. It is kept in your browser, keyed to the package and the exact file. Export the summary as CSV or PDF to keep a record. A hosted history is in early access.' },
+      { q: 'Is the accept or reject decision stored online?', a: 'Not today. It is kept in your browser, keyed to the package and the exact file. Export the summary as CSV or PDF to keep a record. A hosted history goes with the Project plan.' },
       { q: 'Can I send the failures back to the authoring tool?', a: 'Yes. Export BCF for one file or for all failing files: element issues and IDS failures open as topics in Revit, Archicad, Tekla or any BCF-aware tool.' },
     ],
     intro1: 'On most projects an IFC delivery is accepted the moment it lands in the shared folder. Somebody opens it two weeks later, finds the walls have no properties and the file name breaks the convention, and the argument starts: what exactly did we ask for, and when?',
@@ -489,7 +489,7 @@ const EN: DeliveryControlText = {
     demoTitle: 'Try it with sample data',
     demoText: ['The ', 'delivery control demo', ' opens with a filled-in package and four sample models already checked. Change a requirement and drop the files again to see the verdicts move.'],
     earlyH: 'If you receive models every week',
-    early1: 'A receiving portal, a hosted history of every submission and decision, and notifications when a delivery arrives are in early access. The early access form is at the bottom of the delivery control page. What is free today stays free.',
+    early1: 'A receiving portal, a hosted history of every submission and decision, and notifications when a delivery arrives go with the Project plan, which starts with a free pilot. Ask for a place at the bottom of the delivery control page. What is free today stays free.',
     relReview: 'The receiving workspace in preview: an inbox, decisions and a log for the whole team.',
     relCriteria: 'How to write acceptance criteria both sides agree to before the first delivery.',
     relIds: 'A short IDS you can send subcontractors today, with a sample file.',
@@ -673,7 +673,7 @@ const EN: DeliveryControlText = {
     faqs: [
       { q: 'What is the report fingerprint?', a: 'The SHA-256 of the report\'s content. If anyone changes a result, a score or a date in the report, the fingerprint no longer matches and the page says the report was edited after the check.' },
       { q: 'How does the client know the report is about their file?', a: 'The report carries the SHA-256 of the IFC. When the client drops the report and the IFC together, the page confirms whether they are the same file.' },
-      { q: 'Does the report prove who ran the check?', a: 'No. It shows whether the report was changed by hand and which file it describes. A hosted certificate signed by our server, which would also prove when and where it was run, is in early access.' },
+      { q: 'Does the report prove who ran the check?', a: 'No. It shows whether the report was changed by hand and which file it describes. A hosted certificate signed by our server, which also proves when and where it was run, can be bought for one model.' },
       { q: 'Is the report an official certification?', a: 'No. It is an automatic check against the requirements you set. It says so on the report itself.' },
     ],
     intro1: 'Every BIM consultant has sent a client a screenshot of a green dashboard. Every client has learned that a screenshot proves very little: it might be another file, an older revision, or a nicer number typed in.',
@@ -730,7 +730,7 @@ const EN: DeliveryControlText = {
       'It does not prove who ran the check or on which computer. A determined sender could run it, dislike the result, change the model and run it again; the final report would still be honest about the final file.',
       'It is not an official certification, and the report says so.',
     ],
-    limits2: 'For most client relationships that is enough: the client is not trying to catch fraud, they want to stop re-checking your work. Where independence matters, the client can simply run the same package on the same file themselves. A server-signed certificate, which adds who and when, is in early access.',
+    limits2: 'For most client relationships that is enough: the client is not trying to catch fraud, they want to stop re-checking your work. Where independence matters, the client can simply run the same package on the same file themselves. A server-signed certificate, which adds when and where it was checked, can be bought for one model.',
     clientH: 'A routine your client will appreciate',
     client1: 'Turn it into a habit at every milestone:',
     clientList: [

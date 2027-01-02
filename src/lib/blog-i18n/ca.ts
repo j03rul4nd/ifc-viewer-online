@@ -69,7 +69,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Plans de pagament previstos, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -244,7 +244,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Plans de pagament previstos, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -262,7 +262,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Què és de pagament?",
-        a: "Rebre els fitxers de cada proveïdor davant dels requisits, amb un rebut i una decisió per a cada fitxer, forma part del pla Projecte. Està construït; els plans de pagament encara no admeten pagaments.",
+        a: "Rebre els fitxers de cada proveïdor davant dels requisits, amb un rebut i una decisió per a cada fitxer, forma part del pla Projecte. Està construït. El pla comença amb un pilot gratuït.",
       },
     ],
     content: [
@@ -343,7 +343,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "L'enllaç de requisits comprova un model, però no el rep. Rebre els fitxers de cada proveïdor davant d'aquests requisits, amb un rebut per cada lliurament, una decisió de tornada i un registre que puguis ensenyar mesos després, forma part del pla Projecte. La safata de lliuraments i acceptar o rebutjar amb un motiu estan construïts; els plans de pagament encara no admeten pagaments. ",
+          "L'enllaç de requisits comprova un model, però no el rep. Rebre els fitxers de cada proveïdor davant d'aquests requisits, amb un rebut per cada lliurament, una decisió de tornada i un registre que puguis ensenyar mesos després, forma part del pla Projecte. La safata de lliuraments i acceptar o rebutjar amb un motiu estan construïts. El pla comença amb un pilot gratuït. ",
           { text: "Com funciona un pilot de recepció", to: "ifc-reception-pilot-step-by-step" },
           " ho mostra pas a pas; per provar-ho en un projecte, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -396,7 +396,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Plans de pagament previstos, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -548,7 +548,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Plans de pagament previstos, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -1140,7 +1140,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
       {
         id: "e57",
@@ -1645,7 +1645,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -1934,7 +1934,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -2138,7 +2138,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -2331,7 +2331,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -2345,7 +2345,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Què puc fer servir avui, gratis?",
-        a: "L'enllaç de requisits: les teves regles, una puntuació mínima i la teva convenció de noms ISO 19650, comprovats al navegador del proveïdor. L'enviament del fitxer a la teva safata, el justificant i la decisió formen part del pla Recepció, en previsualització.",
+        a: "L'enllaç de requisits: les teves regles, una puntuació mínima i la teva convenció de noms ISO 19650, comprovats al navegador del proveïdor. L'enviament del fitxer a la teva safata, el justificant i la decisió formen part del pla Projecte, en previsualització.",
       },
       {
         q: "En quin pla serà?",
@@ -2358,7 +2358,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         variant: "info",
         title: "Previsualització",
         text: [
-          "L'enllaç de requisits és gratuït avui. El lliurament del fitxer a la teva safata, el justificant i la decisió estan construïts i provats amb fitxers IFC reals al nostre propi servidor, però encara no estan oberts. Busquem unes quantes constructores per fer-ne un pilot: ",
+          "L'enllaç de requisits és gratuït avui. El lliurament del fitxer a la teva safata, el justificant i la decisió estan construïts i provats amb fitxers IFC reals al nostre propi servidor. Van amb el pla Projecte, que comença amb un pilot gratuït: ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2570,7 +2570,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -2597,7 +2597,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         variant: "info",
         title: "Previsualització",
         text: [
-          "Recepció està construït i provat amb fitxers IFC reals al nostre propi servidor, i encara no està obert. Tot el que segueix es va comprovar amb proves automàtiques que s'executen contra aquest servidor. Si vols provar-ho en un dels teus projectes, ",
+          "Recepció està construït i provat amb fitxers IFC reals al nostre propi servidor. Va amb el pla Projecte, que comença amb un pilot gratuït. Tot el que segueix es va comprovar amb proves automàtiques que s'executen contra aquest servidor. Si vols provar-ho en un dels teus projectes, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2779,7 +2779,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -2806,7 +2806,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         variant: "info",
         title: "Previsualització",
         text: [
-          "Recepció està construït i provat amb fitxers IFC reals al nostre propi servidor, i encara no està obert. Busquem unes quantes constructores per fer aquest pilot amb nosaltres: ",
+          "Recepció està construït i provat amb fitxers IFC reals al nostre propi servidor. Va amb el pla Projecte, que comença amb un pilot gratuït. Busquem unes quantes constructores per fer aquest pilot amb nosaltres: ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". També pots recórrer la ",
           { text: "demo guiada", href: "https://www.ifcvieweronline.eu/workspace?demo=reception-flow" },
@@ -3015,7 +3015,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -3323,7 +3323,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -3561,7 +3561,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -3839,7 +3839,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -4132,7 +4132,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -4419,7 +4419,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -4448,10 +4448,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        title: "Vista prèvia",
+        title: "Gratuït i Pro",
         text: [
-          "Ja pots executar la detecció de col·lisions amb els teus fitxers. Els recomptes són complets i es llisten els 20 primers grups d'incidències; la llista completa i les exportacions són de Pro. Les captures fan servir models d'exemple. Si vols saber quan s'obre Pro, ",
-          { text: "apunta't a la llista d'espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
+          "Ja pots executar la detecció de col·lisions amb els teus fitxers. Els recomptes són complets i es llisten els 20 primers grups d'incidències; la llista completa i les exportacions són de Pro. Les captures fan servir models d'exemple. Per tenir la llista completa, ",
+          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
           ".",
         ],
       },
@@ -4621,7 +4621,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Un mur cortina que travessa un forjat 339 mm, enfocat en 3D, amb el GlobalId dels dos elements i el botó per crear una incidència",
-        caption: "Prova local de l'espai de treball al nostre propi servidor amb els models de prova de Hotel Vela (fitxers IFC reals). Encara no està obert. Assignar, compartir estats i crear incidències pertany al pla Project.",
+        caption: "Prova local de l'espai de treball al nostre propi servidor amb els models de prova de Hotel Vela (fitxers IFC reals). Assignar, compartir estats i crear incidències pertany al pla Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -4794,9 +4794,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "La detecció de col·lisions és en vista prèvia. Si coordines models i vols la llista completa, els estats i les exportacions, ",
-          { text: "apunta't a la llista d'espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          " i t'escriurem quan s'obri Pro. Si el teu equip coordina diversos projectes i prefereixes veure-la en una trucada, ",
+          "Si coordines models i vols la llista completa, els estats i les exportacions, ",
+          { text: "compra Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          ". Si el teu equip coordina diversos projectes, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -4852,7 +4852,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [
@@ -4942,7 +4942,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "image",
         src: "blog/images/subcontractor-requirements-link-what-to-fix.jpg",
         alt: "La pàgina que veu el proveïdor: el seu model no compleix els requisits, què corregir i com",
-        caption: "Vista prèvia del disseny amb dades d'exemple. Revisar amb l'enllaç és gratuït avui; la imatge de marca de la constructora i el justificant pertanyen al pla Recepció.",
+        caption: "Vista prèvia del disseny amb dades d'exemple. Revisar amb l'enllaç és gratuït avui; la imatge de marca de la constructora i el justificant pertanyen al pla Projecte.",
         width: 1600,
         height: 1406,
         srcSet: [
@@ -4960,7 +4960,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Amb el pla Recepció (en previsualització) la mateixa pàgina també lliura el fitxer: el proveïdor el comprova, prem enviar i rep un justificant amb l'empremta SHA-256 del fitxer, i després veu la teva decisió sobre els seus propis lliuraments. Més sobre aquesta pàgina a ",
+          "Amb el pla Projecte (en previsualització) la mateixa pàgina també lliura el fitxer: el proveïdor el comprova, prem enviar i rep un justificant amb l'empremta SHA-256 del fitxer, i després veu la teva decisió sobre els seus propis lliuraments. Més sobre aquesta pàgina a ",
           {
             text: "una pàgina de pujada per a proveïdors sense compte",
             to: "supplier-ifc-upload-page-no-account",
@@ -4972,7 +4972,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "image",
         src: "blog/images/live-supplier-upload-check.jpg",
         alt: "La pàgina del proveïdor després de comprovar i enviar un IFC real: puntuació 100, el nom ISO 19650 acceptat i un justificant amb el SHA-256 del fitxer",
-        caption: "Prova local de l'espai de treball al nostre propi servidor amb els models de prova de Hotel Vela (fitxers IFC reals). Encara no està obert. Els lliuraments al servidor pertanyen al pla Recepció.",
+        caption: "Prova local de l'espai de treball al nostre propi servidor amb els models de prova de Hotel Vela (fitxers IFC reals). Els lliuraments al servidor pertanyen al pla Projecte.",
         width: 1320,
         height: 1616,
         srcSet: [
@@ -5113,7 +5113,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "I el client rep una actualització sense obrir res (vista prèvia)" },
       {
         type: "p",
-        text: "Quan s'accepta un lliurament o es compleix una fita, el client pot rebre un correu de frases fixes omplertes amb les xifres del projecte (qualitat, lliuraments acceptats, propera fita) i un enllaç a una pàgina del projecte, sense compte. Només s'envia a persones que hi han donat el consentiment, amb baixa d'un sol clic i sense píxel de seguiment. Al pla Recepció el correu pot sortir del domini propi de la constructora.",
+        text: "Quan s'accepta un lliurament o es compleix una fita, el client pot rebre un correu de frases fixes omplertes amb les xifres del projecte (qualitat, lliuraments acceptats, propera fita) i un enllaç a una pàgina del projecte, sense compte. Només s'envia a persones que hi han donat el consentiment, amb baixa d'un sol clic i sense píxel de seguiment. Al pla Projecte el correu pot sortir del domini propi de la constructora.",
       },
       {
         type: "image",
@@ -5146,20 +5146,20 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Safata per projecte, decisió en una sola pantalla, cua amb dreceres",
             "No",
-            "Vista prèvia (pla Recepció)",
+            "Vista prèvia (pla Projecte)",
           ],
           [
             "Registre amb empremtes i CSV, fitxa de compliment per proveïdor",
             "No",
-            "Vista prèvia (pla Recepció)",
+            "Vista prèvia (pla Projecte)",
           ],
           [
             "Informe per a la direcció d'obra",
             "Al pilot, preparat a mà cada setmana",
-            "Vista prèvia (pla Recepció)",
+            "Vista prèvia (pla Projecte)",
           ],
           ["Regles per fase amb aprovació i l'efecte de cada canvi", "No", "Vista prèvia (pla Project)"],
-          ["Actualització automàtica al client des del teu domini", "No", "Vista prèvia (pla Recepció)"],
+          ["Actualització automàtica al client des del teu domini", "No", "Vista prèvia (pla Projecte)"],
         ],
       },
       {
@@ -5244,7 +5244,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preus previstos dels plans de pagament, que encara no estan oberts.",
+        note: "Preus dels plans.",
       },
     ],
     faqs: [

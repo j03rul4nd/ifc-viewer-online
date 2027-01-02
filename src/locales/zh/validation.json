@@ -535,7 +535,7 @@
     "idsFailed_other": "此模型有 {{count}} / {{total}} 项 IDS 要求未通过",
     "scoreLow": "Health Score {{score}}：低于你可接受的 {{min}}",
     "offer": "在接收之前，用这些要求检查每一份分包商交付。",
-    "product": "IFC 交付检查（抢先体验）",
+    "product": "IFC 交付检查",
     "cta": "设置交付检查",
     "emailLabel": "Project 将于一月开放。留下您的邮箱，开放时我们会通知您：",
     "submit": "通知我",

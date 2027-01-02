@@ -4,12 +4,12 @@ export const workflows: PageCopy = {
   title: "Fluxos i plantilles BIM per client — des d'IDS o EIR",
   desc: "Desa el que demana cada client com a plantilla: requisits, regles IDS, porta de qualitat, checklist i flux, proposats des del seu IDS, EIR en PDF o Excel.",
   nav: "Fluxos i plantilles BIM per client",
-  kicker: "IDS · EIR en PDF · Excel · Porta de qualitat · Checklists · Accés anticipat",
+  kicker: "IDS · EIR en PDF · Excel · Porta de qualitat · Checklists",
   h1: ["Fluxos BIM per client", "i plantilles que reutilitzes"],
   lead: "Cada client demana el mateix a la seva manera. Porta un cop el seu IDS, el seu EIR en PDF o la seva llista en Excel i obtén una plantilla amb els requisits, les comprovacions de la porta de qualitat, un checklist i el flux, proposats perquè els revisis. El següent projecte d'aquest client en parteix, i un flux guiat mostra el pas següent com un botó.",
-  cta: "Uneix-te a l'accés anticipat",
-  cta2: '',
-  note: "Forma part dels plans de pagament, ben aviat. Encara no és obert: de moment les plantilles i els fluxos es desen al teu navegador i no es cobra res.",
+  cta: "El vull per al meu estudi",
+  cta2: "o obre el model d’exemple",
+  note: "Va amb el pla Projecte: el posem en marxa amb tu, estudi a estudi. Deixa el teu correu i t’escrivim.",
   sections: [
     {
       kind: 'steps', label: "Com funciona", h2: "Dels documents del client a un projecte que avança sol, en quatre passos",
@@ -33,15 +33,14 @@ export const workflows: PageCopy = {
         { h: "No fa", items: [
           "Llegir els documents del client amb IA. Les propostes surten de regles sobre les frases i del mateix IDS, i una persona les revisa.",
           "Pujar els documents. Tot es llegeix al teu navegador.",
-          "Compartir plantilles amb l'equip automàticament encara. Avui es copien i s'enganxen; les plantilles compartides arriben amb el servidor de pagament.",
-          "Cobrar per això abans que obri.",
+          "Compartir plantilles amb l’equip automàticament, encara. Avui es copien i s’enganxen; compartir-les en línia està en camí.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Preu", h2: "Quant costa",
       ps: [
-        "Fluxos, plantilles de client, checklists i objectius formen part dels plans de pagament. Aquesta part encara no és oberta i els preus són a la [pàgina de preus](pricing). Uneix-t'hi a l'accés anticipat i t'escriurem quan obri.",
+        "Els fluxos, les plantilles de client, les llistes de control i els objectius van amb el pla Projecte: un preu per a la teva empresa, amb tots els teus projectes. Comença amb un correu i el posem en marxa amb tu. Els preus són a la [pàgina de preus](pricing).",
         "El registre de licitació, la porta de qualitat i el [control de lliuraments](delivery) que mouen aquests fluxos continuen sent gratuïts.",
       ],
     },
@@ -51,7 +50,7 @@ export const workflows: PageCopy = {
     ["Pot crear la plantilla a partir de l'EIR del client?", "En proposa una. Les frases amb una obligació (haurà de, shall, must, is required to…) de l'EIR en PDF es converteixen en requisits amb la seva clàusula i pàgina, una llista en Excel o CSV es llegeix fila a fila i un IDS entra com a regles. Ho revises tot abans de desar. No es fa servir IA."],
     ["Puc copiar una plantilla d'un client a un altre?", "Sí. Duplica-la, copia-la com a text i enganxa-la en un altre lloc, o compara dues plantilles part per part (requisits, porta, checklist, passos) i enganxa afegint el que falta o reemplaçant."],
     ["Com sap un flux que un pas està fet?", "Alguns passos es marquen sols a partir del que les eines de lliurament deixen en aquest navegador: un registre desat o revisat, una política de porta desada, una decisió de lliurament registrada. La resta els marques tu."],
-    ["Ja està disponible?", "És en accés anticipat, a la previsualització de l'espai de treball, amb tot desat al teu navegador. Encara no és obert."],
+    ["Ja està disponible?", "Els plans de pagament ja són oberts. Pro i l’informe puntual es compren en línia. Aquest espai de treball va amb Projecte, que posem en marxa amb cada estudi: deixa el teu correu a la [pàgina de preus](pricing) i t’escrivim. Avui les teves plantilles i els teus fluxos es desen al teu navegador."],
   ],
-  bottom: ["Comença el proper projecte de cada client des d'una plantilla", "Pla de pagament en accés anticipat. Encara no és obert."],
+  bottom: ["Comença el proper projecte de cada client des d'una plantilla", "Explica’ns com treballes avui i el posem en marxa amb tu."],
 }

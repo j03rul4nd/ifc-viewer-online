@@ -158,13 +158,13 @@
     "noneFound": "obligatori, no n'hi ha cap al model"
   },
   "early": {
-    "badge": "Accés anticipat",
+    "badge": "Amb el pla Projecte",
     "title": "Rep lliuraments sense cadenes de correus",
     "intro": "Arriba per a equips que reben models cada setmana:",
     "portal": "Un portal de recepció: els subcontractistes pugen al teu projecte i la comprovació es fa en arribar",
     "history": "Historial de cada enviament, versió i decisió, desat amb el projecte",
     "notify": "Avisos quan arriba un lliurament, quan compleix o quan es rebutja",
-    "label": "Uneix-te a l'accés anticipat. T'escriurem un cop, quan obri.",
+    "label": "Deixa el teu correu i posem en marxa el teu projecte amb tu.",
     "submit": "Unir-me",
     "thanks": "Gràcies. T'escriurem un cop, quan obri.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
@@ -374,8 +374,8 @@
     "seats_other": "{{count}} llocs per al teu equip",
     "allProjects": "al mes, amb tots els projectes",
     "annual": "{{price}} al mes amb facturació anual",
-    "label": "Accés anticipat: donem d’alta els primers projectes un per un. Deixa’ns el teu correu de feina.",
-    "submit": "Demanar accés anticipat",
+    "label": "Comença amb un pilot gratuït i el muntem amb tu. Deixa’ns el teu correu de feina.",
+    "submit": "Demanar una plaça pilot",
     "thanks": "Gràcies. T’escriurem personalment per preparar el teu projecte."
   },
   "gate": {

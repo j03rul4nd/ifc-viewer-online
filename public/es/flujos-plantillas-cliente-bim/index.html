@@ -149,7 +149,7 @@
           "name": "¿Ya está disponible?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Está en acceso anticipado, en la vista previa del espacio de trabajo, con todo guardado en tu navegador. Todavía no está abierto."
+            "text": "Los planes de pago ya están abiertos. Pro y el informe puntual se compran en línea. Este espacio de trabajo va con Proyecto, que ponemos en marcha con cada estudio: deja tu correo en la página de precios y te escribimos. Hoy tus plantillas y tus flujos se guardan en tu navegador."
           }
         }
       ]
@@ -252,12 +252,13 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
-  </style>
+.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}  </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
 :root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
@@ -521,16 +522,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">IDS · EIR en PDF · Excel · Puerta de calidad · Checklists · Acceso anticipado</p>
+        <p class="badge">IDS · EIR en PDF · Excel · Puerta de calidad · Checklists</p>
         <h1>Flujos BIM por cliente <span>y plantillas que reutilizas</span></h1>
         <p class="lead">Cada cliente pide lo mismo a su manera. Trae una vez su IDS, su EIR en PDF o su lista en Excel y obtén una plantilla con los requisitos, las comprobaciones de la puerta de calidad, un checklist y el flujo, propuestos para que los revises. El siguiente proyecto de ese cliente parte de ella, y un flujo guiado muestra el siguiente paso como un botón.</p>
         <div class="go">
-          <a href="/es/precios/#notify" class="btn">Unirse al acceso anticipado</a>
+          <a href="/es/precios/#notify" class="btn">Lo quiero para mi estudio</a>
+          <a href="/es/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">o abre el modelo de ejemplo</a>
         </div>
-        <p class="note">Forma parte de los planes de pago, muy pronto. Todavía no está abierto: por ahora las plantillas y los flujos se guardan en tu navegador y no se cobra nada.</p>
+        <p class="note">Va con el plan Proyecto: lo ponemos en marcha contigo, estudio a estudio. Deja tu correo y te escribimos.</p>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flow-es.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-es.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/flow-es.webp" type="image/webp" /><img src="/screens/clear/flow-es.jpg" width="1600" height="802" alt="Un trabajo en cuatro pasos con los dos primeros hechos y el siguiente con su botón" fetchpriority="high" decoding="async" /></picture></a>
+          <a href="/screens/clear/flow-es.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-es.webp" width="860" height="1040" type="image/webp" /><source srcset="/screens/clear/flow-es.webp" type="image/webp" /><img src="/screens/clear/flow-es.jpg" width="1600" height="802" alt="Un trabajo en cuatro pasos con los dos primeros hechos y el siguiente con su botón" fetchpriority="high" decoding="async" /></picture></a>
           <figcaption>El trabajo va por pasos. Lo hecho se marca solo y lo que toca ahora es un botón.</figcaption>
         </figure></div>
       </div>
@@ -549,6 +551,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </div>
     </section>
 
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">Míralo con un ejemplo</h2>
+      <p class="cst-note">Pantallas reales del espacio de trabajo, con un edificio de ejemplo. Va con el plan Proyecto, que ponemos en marcha contigo.</p>
+      <div class="cst-step cst-moved">
+        <div><h3>Sabes qué ha cambiado</h3><p>Llega una versión nueva del modelo. Te dice qué se ha movido, cuánto y si esa parte ya estaba construida.</p></div>
+        <figure><picture><source media="(max-width: 640px)" srcset="/screens/clear/moved-m-es.webp" width="860" height="1060" type="image/webp" /><source srcset="/screens/clear/moved-es.webp" type="image/webp" /><img src="/screens/clear/moved-es.jpg" width="1600" height="966" alt="La estructura del edificio con una viga y dos pilares en azul: dónde están ahora y dónde estaban antes" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
+
     <section class="section">
       <div class="container">
         <p class="label">Qué hace</p>
@@ -564,8 +575,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="col"><h3>No hace</h3><ul>
             <li>Leer los documentos del cliente con IA. Las propuestas salen de reglas sobre las frases y del propio IDS, y una persona las revisa.</li>
             <li>Subir los documentos. Todo se lee en tu navegador.</li>
-            <li>Compartir plantillas con el equipo automáticamente todavía. Hoy se copian y se pegan; las plantillas compartidas llegan con el servidor de pago.</li>
-            <li>Cobrar por esto antes de que abra.</li>
+            <li>Compartir plantillas con el equipo por sí solo, todavía. Hoy se copian y se pegan; compartirlas en línea está en camino.</li>
           </ul></div>
         </div>
         <figure class="shot">
@@ -579,7 +589,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Precio</p>
         <h2>Cuánto cuesta</h2>
-        <p class="prose">Flujos, plantillas de cliente, checklists y objetivos forman parte de los planes de pago. Esta parte todavía no está abierta y los precios están en la <a href="/es/precios/">página de precios</a>. Únete allí al acceso anticipado y te escribiremos cuando abra.</p>
+        <p class="prose">Los flujos, las plantillas de cliente, las listas de control y los objetivos van con el plan Proyecto: un precio para tu empresa, con todos tus proyectos. Empieza con un correo y lo ponemos en marcha contigo. Los precios están en la <a href="/es/precios/">página de precios</a>.</p>
         <p class="prose">El registro de licitación, la puerta de calidad y el <a href="/delivery/">control de entregas</a> que mueven estos flujos siguen siendo gratis.</p>
       </div>
     </section>
@@ -593,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>¿Puede crear la plantilla a partir del EIR del cliente?</h3><p>Propone una. Las frases con una obligación (deberá, shall, must, is required to…) del EIR en PDF se convierten en requisitos con su cláusula y página, una lista en Excel o CSV se lee fila a fila y un IDS entra como reglas. Lo revisas todo antes de guardar. No se usa IA.</p></div>
           <div><h3>¿Puedo copiar una plantilla de un cliente a otro?</h3><p>Sí. Duplícala, cópiala como texto y pégala en otro sitio, o compara dos plantillas parte por parte (requisitos, puerta, checklist, pasos) y pega añadiendo lo que falta o reemplazando.</p></div>
           <div><h3>¿Cómo sabe un flujo que un paso está hecho?</h3><p>Algunos pasos se marcan solos a partir de lo que las herramientas de entrega dejan en este navegador: un registro guardado o revisado, una política de puerta guardada, una decisión de entrega registrada. El resto los marcas tú.</p></div>
-          <div><h3>¿Ya está disponible?</h3><p>Está en acceso anticipado, en la vista previa del espacio de trabajo, con todo guardado en tu navegador. Todavía no está abierto.</p></div>
+          <div><h3>¿Ya está disponible?</h3><p>Los planes de pago ya están abiertos. Pro y el informe puntual se compran en línea. Este espacio de trabajo va con Proyecto, que ponemos en marcha con cada estudio: deja tu correo en la <a href="/es/precios/">página de precios</a> y te escribimos. Hoy tus plantillas y tus flujos se guardan en tu navegador.</p></div>
         </div>
       </div>
     </section>
@@ -621,8 +631,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Empieza el próximo proyecto de cada cliente desde una plantilla</h2>
-        <p>Plan de pago en acceso anticipado. Todavía no está abierto.</p>
-        <a href="/es/precios/#notify" class="btn">Unirse al acceso anticipado</a>
+        <p>Cuéntanos cómo trabajas hoy y lo ponemos en marcha contigo.</p>
+        <a href="/es/precios/#notify" class="btn">Lo quiero para mi estudio</a>
       </div>
     </section>
   </main>

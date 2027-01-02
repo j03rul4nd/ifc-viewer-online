@@ -69,7 +69,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Planos pagos previstos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -244,7 +244,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Planos pagos previstos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -262,7 +262,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "O que é pago?",
-        a: "Receber os arquivos de cada fornecedor contra os requisitos, com um recibo e uma decisão para cada arquivo, faz parte do plano Projeto. Já está construído; os planos pagos ainda não aceitam pagamento.",
+        a: "Receber os arquivos de cada fornecedor contra os requisitos, com um recibo e uma decisão para cada arquivo, faz parte do plano Projeto. Já está construído. O plano começa com um piloto gratuito.",
       },
     ],
     content: [
@@ -343,7 +343,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "O link de requisitos verifica um modelo, mas não o recebe. Receber os arquivos de cada fornecedor contra esses requisitos, com um recibo para cada entrega, uma decisão devolvida e um registro que você possa mostrar meses depois, faz parte do plano Projeto. A caixa de entrada de entregas e aceitar ou rejeitar com um motivo já estão construídos; os planos pagos ainda não aceitam pagamento. ",
+          "O link de requisitos verifica um modelo, mas não o recebe. Receber os arquivos de cada fornecedor contra esses requisitos, com um recibo para cada entrega, uma decisão devolvida e um registro que você possa mostrar meses depois, faz parte do plano Projeto. A caixa de entrada de entregas e aceitar ou rejeitar com um motivo já estão construídos. O plano começa com um piloto gratuito. ",
           { text: "Como funciona um piloto de recebimento", to: "ifc-reception-pilot-step-by-step" },
           " mostra o passo a passo; para testá-lo em um projeto, ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -396,7 +396,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Planos pagos previstos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -548,7 +548,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Planos pagos previstos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -1146,7 +1146,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
       {
         id: "e57",
@@ -1647,7 +1647,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -1936,7 +1936,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -2140,7 +2140,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -2333,7 +2333,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão disponíveis.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -2347,7 +2347,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "O que posso usar hoje, de graça?",
-        a: "O link de requisitos: suas regras, uma pontuação mínima e sua convenção de nomenclatura ISO 19650, verificados no navegador do fornecedor. O envio do arquivo para a sua caixa de entrada, o comprovante e a decisão fazem parte do plano Recepção, em prévia.",
+        a: "O link de requisitos: suas regras, uma pontuação mínima e sua convenção de nomenclatura ISO 19650, verificados no navegador do fornecedor. O envio do arquivo para a sua caixa de entrada, o comprovante e a decisão fazem parte do plano Projeto, em prévia.",
       },
       {
         q: "Em qual plano vai estar?",
@@ -2360,7 +2360,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         variant: "info",
         title: "Prévia",
         text: [
-          "O link de requisitos é gratuito hoje. A entrega do arquivo na sua caixa de entrada, o comprovante e a decisão estão construídos e testados com arquivos IFC reais no nosso próprio servidor, mas ainda não estão disponíveis. Procuramos algumas construtoras para fazer um piloto: ",
+          "O link de requisitos é gratuito hoje. A entrega do arquivo na sua caixa, o recibo e a decisão estão construídos e testados com arquivos IFC reais no nosso próprio servidor. Fazem parte do plano Projeto, que começa com um piloto gratuito: ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2572,7 +2572,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão disponíveis.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -2599,7 +2599,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         variant: "info",
         title: "Prévia",
         text: [
-          "O Recepção está construído e testado com arquivos IFC reais no nosso próprio servidor, e ainda não está disponível. Tudo o que segue foi verificado por testes automatizados que rodam contra esse servidor. Se quiser testá-lo num dos seus projetos, ",
+          "A recepção está construída e testada com arquivos IFC reais no nosso próprio servidor. Ela faz parte do plano Projeto, que começa com um piloto gratuito. Tudo o que segue foi verificado por testes automatizados que rodam contra esse servidor. Se quiser testá-lo num dos seus projetos, ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ".",
         ],
@@ -2781,7 +2781,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços previstos dos planos pagos, que ainda não estão disponíveis.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -2808,7 +2808,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         variant: "info",
         title: "Prévia",
         text: [
-          "O Recepção está construído e testado com arquivos IFC reais no nosso próprio servidor, e ainda não está disponível. Procuramos algumas construtoras para fazer este piloto com a gente: ",
+          "A recepção está construída e testada com arquivos IFC reais no nosso próprio servidor. Ela faz parte do plano Projeto, que começa com um piloto gratuito. Procuramos algumas construtoras para fazer este piloto com a gente: ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". Você também pode percorrer a ",
           { text: "demo guiada", href: "https://www.ifcvieweronline.eu/workspace?demo=reception-flow" },
@@ -3017,7 +3017,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não foram abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -3322,7 +3322,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não foram abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -3564,7 +3564,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não foram abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -3841,7 +3841,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não foram abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -4137,7 +4137,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não foram abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -4424,7 +4424,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -4453,10 +4453,10 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        title: "Prévia",
+        title: "Grátis e Pro",
         text: [
-          "Você já pode rodar a detecção de conflitos nos seus próprios arquivos. As contagens são completas e os primeiros 20 grupos de problemas são listados; a lista completa e as exportações fazem parte do Pro. As capturas de tela usam modelos de exemplo. Se quiser saber quando o Pro abrir, ",
-          { text: "entre na lista de espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
+          "Você já pode rodar a detecção de conflitos nos seus próprios arquivos. As contagens são completas e os primeiros 20 grupos de problemas são listados; a lista completa e as exportações fazem parte do Pro. As capturas de tela usam modelos de exemplo. Para ter a lista completa, ",
+          { text: "compre o Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
           ".",
         ],
       },
@@ -4626,7 +4626,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Uma fachada-cortina que atravessa uma laje em 339 mm, focada em 3D, com o GlobalId dos dois elementos e o botão para criar uma pendência",
-        caption: "Teste local do workspace no nosso próprio servidor com os modelos de teste do Hotel Vela (arquivos IFC reais). Ainda não disponível. Atribuir, compartilhar estados e criar pendências fazem parte do plano Project.",
+        caption: "Teste local do workspace no nosso próprio servidor com os modelos de teste do Hotel Vela (arquivos IFC reais). Atribuir, compartilhar estados e criar pendências fazem parte do plano Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -4805,9 +4805,9 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "A detecção de conflitos está em prévia. Se você coordena modelos e quer a lista completa, os status e as exportações, ",
-          { text: "entre na lista de espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          " e escreveremos quando o Pro abrir. Se a sua equipe coordena vários projetos e você prefere ver isso em uma chamada, ",
+          "Se você coordena modelos e quer a lista completa, os estados e as exportações, ",
+          { text: "compre o Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          ". Se a sua equipe coordena vários projetos, ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -4863,7 +4863,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [
@@ -4956,7 +4956,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "image",
         src: "blog/images/subcontractor-requirements-link-what-to-fix.jpg",
         alt: "A página que o fornecedor vê: o modelo dele não cumpre os requisitos, o que corrigir e como",
-        caption: "Prévia de design com dados de exemplo. Verificar com o link é grátis hoje; a identidade visual da construtora e o comprovante fazem parte do plano Recepção.",
+        caption: "Prévia de design com dados de exemplo. Verificar com o link é grátis hoje; a identidade visual da construtora e o comprovante fazem parte do plano Projeto.",
         width: 1600,
         height: 1406,
         srcSet: [
@@ -4974,7 +4974,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Com o plano Recepção (prévia), a mesma página também entrega o arquivo: o fornecedor o verifica, clica em enviar e recebe um comprovante com a impressão digital SHA-256 do arquivo, e depois vê a sua decisão sobre as próprias entregas. Mais sobre essa página em ",
+          "Com o plano Projeto (prévia), a mesma página também entrega o arquivo: o fornecedor o verifica, clica em enviar e recebe um comprovante com a impressão digital SHA-256 do arquivo, e depois vê a sua decisão sobre as próprias entregas. Mais sobre essa página em ",
           {
             text: "uma página de envio para fornecedores sem conta",
             to: "supplier-ifc-upload-page-no-account",
@@ -4986,7 +4986,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "image",
         src: "blog/images/live-supplier-upload-check.jpg",
         alt: "A página do fornecedor depois de verificar e enviar um IFC real: pontuação 100, nome ISO 19650 aceito e um comprovante com o SHA-256 do arquivo",
-        caption: "Teste local do workspace no nosso próprio servidor com os modelos de teste do Hotel Vela (arquivos IFC reais). Ainda não disponível. As entregas no servidor fazem parte do plano Recepção.",
+        caption: "Teste local do workspace no nosso próprio servidor com os modelos de teste do Hotel Vela (arquivos IFC reais). As entregas no servidor fazem parte do plano Projeto.",
         width: 1320,
         height: 1616,
         srcSet: [
@@ -5130,7 +5130,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { type: "h2", text: "E o cliente recebe uma atualização sem abrir nada (prévia)" },
       {
         type: "p",
-        text: "Quando uma entrega é aceita ou um marco é cumprido, o cliente pode receber um e-mail com frases fixas preenchidas com os números do projeto (qualidade, entregas aceitas, próximo marco) e um link para uma página do projeto, sem conta. Ele só é enviado a quem deu consentimento, com cancelamento de inscrição em um clique e sem pixel de rastreamento. No plano Recepção o e-mail pode sair do domínio da própria construtora.",
+        text: "Quando uma entrega é aceita ou um marco é cumprido, o cliente pode receber um e-mail com frases fixas preenchidas com os números do projeto (qualidade, entregas aceitas, próximo marco) e um link para uma página do projeto, sem conta. Ele só é enviado a quem deu consentimento, com cancelamento de inscrição em um clique e sem pixel de rastreamento. No plano Projeto o e-mail pode sair do domínio da própria construtora.",
       },
       {
         type: "image",
@@ -5163,20 +5163,20 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           [
             "Caixa de entrada por projeto, decisão em uma só tela, fila com atalhos",
             "Não",
-            "Prévia (plano Recepção)",
+            "Prévia (plano Projeto)",
           ],
           [
             "Registro com impressão digital e CSV, ficha de conformidade por fornecedor",
             "Não",
-            "Prévia (plano Recepção)",
+            "Prévia (plano Projeto)",
           ],
           [
             "Relatório para a fiscalização da obra",
             "No piloto, preparado à mão toda semana",
-            "Prévia (plano Recepção)",
+            "Prévia (plano Projeto)",
           ],
           ["Regras por etapa com aprovação e o efeito de cada mudança", "Não", "Prévia (plano Project)"],
-          ["Atualização automática ao cliente a partir do seu domínio", "Não", "Prévia (plano Recepção)"],
+          ["Atualização automática ao cliente a partir do seu domínio", "Não", "Prévia (plano Projeto)"],
         ],
       },
       {
@@ -5264,7 +5264,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "Preços planejados dos planos pagos, que ainda não estão abertos.",
+        note: "Preços dos planos.",
       },
     ],
     faqs: [

@@ -18,7 +18,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Els subcontractistes necessiten un compte per comprovar el seu IFC?', a: 'No. Obren l’enllaç que els envies, deixen anar els fitxers IFC i obtenen un informe. La comprovació s’executa al seu navegador i no es puja res.' },
       { q: 'Què pot contenir un paquet de requisits?', a: 'Un Health Score mínim amb el perfil de regles que el sustenta, un fitxer IDS que el model ha de superar i una convenció de noms de fitxer segons ISO 19650. Pots fer servir un, dos o els tres.' },
-      { q: 'La decisió d’acceptar o rebutjar es desa en línia?', a: 'Avui no. Es guarda al teu navegador, associada al paquet i al fitxer exacte. Exporta el resum en CSV o PDF per conservar-ne el registre. Un historial allotjat és en accés anticipat.' },
+      { q: 'La decisió d’acceptar o rebutjar es desa en línia?', a: 'Avui no. Es guarda al teu navegador, associada al paquet i al fitxer exacte. Exporta el resum en CSV o PDF per conservar-ne el registre. L\'historial allotjat va amb el pla Projecte.' },
       { q: 'Puc tornar els errors al programari d’autoria?', a: 'Sí. Exporta BCF d’un fitxer o de tots els que fallen: les incidències d’elements i els errors d’IDS s’obren com a temes a Revit, Archicad, Tekla o qualsevol eina compatible amb BCF.' },
     ],
     intro1: 'En la majoria de projectes, un lliurament IFC s’accepta en el moment que arriba a la carpeta compartida. Algú l’obre dues setmanes després, descobreix que els murs no tenen propietats i que el nom del fitxer incompleix la convenció, i comença la discussió: què vam demanar exactament, i quan?',
@@ -85,7 +85,7 @@ const T: DeliveryControlText = {
     demoTitle: 'Prova-ho amb dades d’exemple',
     demoText: ['La ', 'demostració de control de lliuraments', ' s’obre amb un paquet omplert i quatre models d’exemple ja comprovats. Canvia un requisit i torna a deixar anar els fitxers per veure com canvien els veredictes.'],
     earlyH: 'Si reps models cada setmana',
-    early1: 'Un portal de recepció, un historial allotjat de cada enviament i decisió, i avisos quan arriba un lliurament són en accés anticipat. El formulari d’accés anticipat és al final de la pàgina de control de lliuraments. El que avui és gratuït continua sent-ho.',
+    early1: 'Un portal de recepció, un historial allotjat de cada enviament i decisió, i avisos quan arriba un lliurament van amb el pla Projecte, que comença amb un pilot gratuït. Demana la teva plaça al final de la pàgina de control de lliuraments. El que avui és gratuït ho continuarà sent.',
     relReview: 'L’espai de recepció en versió preliminar: safata d’entrada, decisions i un registre per a tot l’equip.',
     relCriteria: 'Com redactar criteris d’acceptació que les dues parts acordin abans del primer lliurament.',
     relIds: 'Un IDS curt que pots enviar avui als subcontractistes, amb un fitxer d’exemple.',
@@ -269,7 +269,7 @@ const T: DeliveryControlText = {
     faqs: [
       { q: 'Què és l’empremta de l’informe?', a: 'El SHA-256 del contingut de l’informe. Si algú canvia un resultat, una puntuació o una data a l’informe, l’empremta ja no coincideix i la pàgina indica que l’informe s’ha editat després de la comprovació.' },
       { q: 'Com sap el client que l’informe és del seu fitxer?', a: 'L’informe porta el SHA-256 de l’IFC. Quan el client deixa anar l’informe i l’IFC junts, la pàgina confirma si són el mateix fitxer.' },
-      { q: 'L’informe demostra qui va executar la comprovació?', a: 'No. Mostra si l’informe s’ha canviat a mà i quin fitxer descriu. Un certificat allotjat i signat pel nostre servidor, que també demostraria quan i on es va executar, és en accés anticipat.' },
+      { q: 'L’informe demostra qui va executar la comprovació?', a: 'No. Mostra si l’informe s’ha canviat a mà i quin fitxer descriu. Un certificat allotjat i signat pel nostre servidor, que a més demostra quan i on es va fer la comprovació, es compra per a un sol model.' },
       { q: 'L’informe és una certificació oficial?', a: 'No. És una comprovació automàtica amb els requisits que has definit. Ho diu a l’informe mateix.' },
     ],
     intro1: 'Tots els consultors BIM han enviat alguna vegada a un client una captura d’un tauler en verd. Tots els clients han après que una captura demostra molt poc: pot ser un altre fitxer, una revisió anterior o un número més bonic escrit a mà.',
@@ -326,7 +326,7 @@ const T: DeliveryControlText = {
       'No demostra qui va executar la comprovació ni en quin ordinador. Un remitent decidit podria executar-la, no agradar-li el resultat, canviar el model i tornar-la a executar; l’informe final seguiria sent honest sobre el fitxer final.',
       'No és una certificació oficial, i l’informe ho diu.',
     ],
-    limits2: 'En la majoria de relacions amb clients això n’hi ha prou: el client no intenta enxampar cap frau, vol deixar de revisar la teva feina. Quan la independència importa, el client simplement pot executar el mateix paquet sobre el mateix fitxer. Un certificat signat pel servidor, que afegeix qui i quan, és en accés anticipat.',
+    limits2: 'En la majoria de relacions amb clients això n’hi ha prou: el client no intenta enxampar cap frau, vol deixar de revisar la teva feina. Quan la independència importa, el client simplement pot executar el mateix paquet sobre el mateix fitxer. Un certificat allotjat i signat pel nostre servidor, que a més demostra quan i on es va fer la comprovació, es compra per a un sol model.',
     clientH: 'Una rutina que el teu client agrairà',
     client1: 'Converteix-ho en un hàbit a cada fita:',
     clientList: [

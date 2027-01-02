@@ -24,7 +24,7 @@
 // .jpg files get their IPTC rights metadata. Without it the committed images
 // are kept.
 
-import { CLEAR_STORY, storyCss, storyPicture, storyPreload, storySection, storySrc } from './clear-story'
+import { CLEAR_STORY, storyCss, storyPicture, storyPreload, storySection, storySrc, type StoryStep } from './clear-story'
 import { jpgSize } from './jpg-size'
 import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -56,7 +56,10 @@ import { explainerCss, explainerFigure } from '../iso/figure'
 
 /** Isometric explainers (scripts/iso). */
 const explainers = (f: Family, l: Lang): string =>
-  f === 'validator' ? `<section class="isx-sec"><div class="wrap">${explainerFigure('ids', l)}${explainerFigure('clash-layers', l)}</div></section>` : ''
+  f === 'validator' ? `<section class="isx-sec"><div class="wrap">${explainerFigure('ids', l)}</div></section>` : ''
+
+/** The captures of the workspace that each page tells after its first section. None is on another page. */
+export const STORY_OF: Partial<Record<Family, readonly StoryStep[]>> = { cde: ['plan', 'papers'], workflows: ['moved'] }
 
 // Prices are written as {{price.…}} placeholders and filled from src/lib/pricing/plans.ts.
 export const COPY: Record<Lang, LangCopy> = Object.fromEntries(
@@ -362,6 +365,7 @@ export const CSS = `
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -418,7 +422,7 @@ export function renderRaw(f: Family, l: Lang): string {
     const html = section(s, f, l)
     if (hasShot || i !== 1) return html
     return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false, l)}\n      </div>\n    </section>`)
-  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l), f === 'cde' ? `    <div class="container">${storySection(l, ['moved'])}</div>` : ''].filter(Boolean).join('\n\n') : i === 1 && explainers(f, l) ? `${html}\n\n${explainers(f, l)}` : html)).join('\n\n')
+  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l), STORY_OF[f] ? `    <div class="container">${storySection(l, STORY_OF[f]!)}</div>` : ''].filter(Boolean).join('\n\n') : i === 1 && explainers(f, l) ? `${html}\n\n${explainers(f, l)}` : html)).join('\n\n')
   const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>
@@ -453,7 +457,7 @@ ${hreflang(f)}
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}${f === 'cde' ? storyCss('--lc-line', '--lc-text-2') : ''}${explainers(f, l) ? explainerCss() : ''}${SCAN_FAMILIES.includes(f) ? SCAN_HERO_CSS : ''}  </style>
+  <style>${CSS}${STORY_OF[f] ? storyCss('--lc-line', '--lc-text-2') : ''}${explainers(f, l) ? explainerCss() : ''}${SCAN_FAMILIES.includes(f) ? SCAN_HERO_CSS : ''}  </style>
 </head>
 <body>
   <header>

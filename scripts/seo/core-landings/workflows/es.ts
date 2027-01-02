@@ -4,12 +4,12 @@ export const workflows: PageCopy = {
   title: "Flujos y plantillas BIM por cliente — desde IDS o EIR",
   desc: "Guarda lo que pide cada cliente como plantilla: requisitos, reglas IDS, puerta de calidad, checklist y flujo, propuestos desde su IDS, EIR en PDF o Excel.",
   nav: "Flujos y plantillas BIM por cliente",
-  kicker: "IDS · EIR en PDF · Excel · Puerta de calidad · Checklists · Acceso anticipado",
+  kicker: "IDS · EIR en PDF · Excel · Puerta de calidad · Checklists",
   h1: ["Flujos BIM por cliente", "y plantillas que reutilizas"],
   lead: "Cada cliente pide lo mismo a su manera. Trae una vez su IDS, su EIR en PDF o su lista en Excel y obtén una plantilla con los requisitos, las comprobaciones de la puerta de calidad, un checklist y el flujo, propuestos para que los revises. El siguiente proyecto de ese cliente parte de ella, y un flujo guiado muestra el siguiente paso como un botón.",
-  cta: "Unirse al acceso anticipado",
-  cta2: '',
-  note: "Forma parte de los planes de pago, muy pronto. Todavía no está abierto: por ahora las plantillas y los flujos se guardan en tu navegador y no se cobra nada.",
+  cta: "Lo quiero para mi estudio",
+  cta2: "o abre el modelo de ejemplo",
+  note: "Va con el plan Proyecto: lo ponemos en marcha contigo, estudio a estudio. Deja tu correo y te escribimos.",
   sections: [
     {
       kind: 'steps', label: "Cómo funciona", h2: "De los documentos del cliente a un proyecto que avanza solo, en cuatro pasos",
@@ -33,15 +33,14 @@ export const workflows: PageCopy = {
         { h: "No hace", items: [
           "Leer los documentos del cliente con IA. Las propuestas salen de reglas sobre las frases y del propio IDS, y una persona las revisa.",
           "Subir los documentos. Todo se lee en tu navegador.",
-          "Compartir plantillas con el equipo automáticamente todavía. Hoy se copian y se pegan; las plantillas compartidas llegan con el servidor de pago.",
-          "Cobrar por esto antes de que abra.",
+          "Compartir plantillas con el equipo por sí solo, todavía. Hoy se copian y se pegan; compartirlas en línea está en camino.",
         ] },
       ],
     },
     {
       kind: 'text', label: "Precio", h2: "Cuánto cuesta",
       ps: [
-        "Flujos, plantillas de cliente, checklists y objetivos forman parte de los planes de pago. Esta parte todavía no está abierta y los precios están en la [página de precios](pricing). Únete allí al acceso anticipado y te escribiremos cuando abra.",
+        "Los flujos, las plantillas de cliente, las listas de control y los objetivos van con el plan Proyecto: un precio para tu empresa, con todos tus proyectos. Empieza con un correo y lo ponemos en marcha contigo. Los precios están en la [página de precios](pricing).",
         "El registro de licitación, la puerta de calidad y el [control de entregas](delivery) que mueven estos flujos siguen siendo gratis.",
       ],
     },
@@ -51,7 +50,7 @@ export const workflows: PageCopy = {
     ["¿Puede crear la plantilla a partir del EIR del cliente?", "Propone una. Las frases con una obligación (deberá, shall, must, is required to…) del EIR en PDF se convierten en requisitos con su cláusula y página, una lista en Excel o CSV se lee fila a fila y un IDS entra como reglas. Lo revisas todo antes de guardar. No se usa IA."],
     ["¿Puedo copiar una plantilla de un cliente a otro?", "Sí. Duplícala, cópiala como texto y pégala en otro sitio, o compara dos plantillas parte por parte (requisitos, puerta, checklist, pasos) y pega añadiendo lo que falta o reemplazando."],
     ["¿Cómo sabe un flujo que un paso está hecho?", "Algunos pasos se marcan solos a partir de lo que las herramientas de entrega dejan en este navegador: un registro guardado o revisado, una política de puerta guardada, una decisión de entrega registrada. El resto los marcas tú."],
-    ["¿Ya está disponible?", "Está en acceso anticipado, en la vista previa del espacio de trabajo, con todo guardado en tu navegador. Todavía no está abierto."],
+    ["¿Ya está disponible?", "Los planes de pago ya están abiertos. Pro y el informe puntual se compran en línea. Este espacio de trabajo va con Proyecto, que ponemos en marcha con cada estudio: deja tu correo en la [página de precios](pricing) y te escribimos. Hoy tus plantillas y tus flujos se guardan en tu navegador."],
   ],
-  bottom: ["Empieza el próximo proyecto de cada cliente desde una plantilla", "Plan de pago en acceso anticipado. Todavía no está abierto."],
+  bottom: ["Empieza el próximo proyecto de cada cliente desde una plantilla", "Cuéntanos cómo trabajas hoy y lo ponemos en marcha contigo."],
 }

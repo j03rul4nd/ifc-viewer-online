@@ -69,7 +69,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "规划中的付费套餐，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -210,7 +210,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "规划中的付费套餐，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -220,7 +220,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         a: "它覆盖常见情况：构件必须存在、必须带有某个属性集或属性、必须有值、数值在某个范围内、取值属于某个列表、符合某个模式或分类。更特殊的需求，可以在交付管控页面的 IDS 编辑器中编写，那里也可以下载 .ids 文件。",
       },
       { q: "能把 IDS 再导回 Excel 吗？", a: "可以。把 .ids 文件作为配置文件导入，再用 XLSX 按钮把配置文件导出为 Excel，这样电子表格依然是大家编辑要求的地方。" },
-      { q: "哪些功能收费？", a: "按要求接收每个供应商的文件，并为每个文件提供回执和审核结论，属于 Project 套餐。功能已经完成；付费套餐目前尚未开放付款。" },
+      { q: "哪些功能收费？", a: "按要求接收每个供应商的文件，并为每个文件提供回执和审核结论，属于 Project 套餐。功能已经完成。该方案从免费试点开始。" },
     ],
     content: [
       {
@@ -288,7 +288,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "要求链接只检查模型，不接收模型。按这些要求接收每个供应商的文件，每次交付都有回执、反馈审核结论，并留下几个月后仍可出示的记录，这属于 Project 套餐。交付收件箱以及附理由的接受或退回已经完成；付费套餐目前尚未开放付款。",
+          "要求链接只检查模型，不接收模型。按这些要求接收每个供应商的文件，每次交付都有回执、反馈审核结论，并留下几个月后仍可出示的记录，这属于 Project 套餐。交付收件箱以及附理由的接受或退回已经完成。该方案从免费试点开始。",
           { text: "接收试点如何运行", to: "ifc-reception-pilot-step-by-step" },
           "一文逐步展示了整个过程；如果想在项目上试用，请",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -341,7 +341,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "规划中的付费套餐，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -450,7 +450,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "规划中的付费套餐，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -937,7 +937,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，目前尚未开放。",
+        note: "各方案的价格。",
       },
       {
         id: "e57",
@@ -1343,7 +1343,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，目前尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -1583,7 +1583,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，目前尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -1760,7 +1760,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，目前尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -1941,7 +1941,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -1949,7 +1949,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { q: "文件会在检查之前就上传吗？", a: "不会。文件先在供应商的浏览器中用与免费查看器相同的验证器检查，只有在他们点击发送后才会发出。" },
       {
         q: "现在有什么可以免费用？",
-        a: "要求链接：你的规则、最低分数和你的 ISO 19650 命名约定，在供应商的浏览器中检查。把文件发送到你的收件箱、回执和审核结论属于 Reception 套餐，目前为预览版。",
+        a: "要求链接：你的规则、最低分数和你的 ISO 19650 命名约定，在供应商的浏览器中检查。把文件发送到你的收件箱、回执和审核结论属于 项目方案，目前为预览版。",
       },
       { q: "它会属于哪个套餐？", a: "Project 方案：一家公司一个价格，含所有项目。计划价格见价格页面。" },
     ],
@@ -1959,7 +1959,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         variant: "info",
         title: "预览版",
         text: [
-          "要求链接现在免费。把文件交付到你的收件箱、回执和审核结论已经在我们自己的服务器上用真实 IFC 文件开发并测试完成，但尚未开放。我们正在寻找几家承包商试点：",
+          "要求链接现已免费。把文件交付到您的收件箱、回执和决定均已完成，并在我们自己的服务器上用真实 IFC 文件测试过。它们包含在项目方案中，该方案从免费试点开始：",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "。",
         ],
@@ -2139,7 +2139,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -2154,7 +2154,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         variant: "info",
         title: "预览版",
         text: [
-          "Reception 已经在我们自己的服务器上用真实 IFC 文件开发并测试完成，但尚未开放。下文的一切都由针对该服务器运行的自动化测试检查过。如果你想在自己的某个项目上试用，",
+          "接收功能已经完成，并在我们自己的服务器上用真实 IFC 文件测试过。它包含在项目方案中，该方案从免费试点开始。下文的一切都由针对该服务器运行的自动化测试检查过。如果你想在自己的某个项目上试用，",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "。",
         ],
@@ -2307,7 +2307,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -2322,7 +2322,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         variant: "info",
         title: "预览版",
         text: [
-          "Reception 已经在我们自己的服务器上用真实 IFC 文件开发并测试完成，但尚未开放。我们正在寻找几家承包商和我们一起做这个试点：",
+          "接收功能已经完成，并在我们自己的服务器上用真实 IFC 文件测试过。它包含在项目方案中，该方案从免费试点开始。我们正在寻找几家承包商和我们一起做这个试点：",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "。你也可以在浏览器中体验",
           { text: "引导式演示", href: "https://www.ifcvieweronline.eu/workspace?demo=reception-flow" },
@@ -2507,7 +2507,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费方案的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -2764,7 +2764,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费方案的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -2969,7 +2969,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费方案的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -3228,7 +3228,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费方案的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -3501,7 +3501,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费方案的计划价格，尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -3639,7 +3639,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "如果没有自己的域名，更新会用我们的地址发出，带上你所在部门的名称，回复则发给你。在 Reception 方案中，更新可以用你自己的域名发送，并有向导帮你配置 SPF、DKIM 和 DMARC 记录。",
+        text: "如果没有自己的域名，更新会用我们的地址发出，带上你所在部门的名称，回复则发给你。在 项目方案中，更新可以用你自己的域名发送，并有向导帮你配置 SPF、DKIM 和 DMARC 记录。",
       },
       {
         type: "image",
@@ -3752,7 +3752,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，付费套餐尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -3769,10 +3769,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        title: "预览版",
+        title: "免费与 Pro",
         text: [
-          "现在就可以用你自己的文件运行碰撞检查。计数是完整的，并列出前 20 个问题分组；完整列表和导出属于 Pro 功能。截图使用的是示例模型。如果你想知道 Pro 何时开放，请",
-          { text: "加入候补名单", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
+          "现在就可以用你自己的文件运行碰撞检查。计数是完整的，并列出前 20 个问题分组；完整列表和导出属于 Pro 功能。截图使用的是示例模型。如需完整列表，请",
+          { text: "购买 Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
           "。",
         ],
       },
@@ -3933,7 +3933,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "一面幕墙穿过楼板 339 mm，在 3D 中聚焦显示，附两个构件的 GlobalId 和创建问题的按钮",
-        caption: "在我们自己的服务器上用 Hotel Vela 测试模型（真实 IFC 文件）对工作区进行的本地测试。尚未开放。分配、共享状态和创建问题属于 Project 方案。",
+        caption: "在我们自己的服务器上用 Hotel Vela 测试模型（真实 IFC 文件）对工作区进行的本地测试。分配、共享状态和创建问题属于 Project 方案。",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -4068,9 +4068,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "碰撞检查目前是预览版。如果你负责协调模型，需要完整列表、状态和导出，请",
-          { text: "加入候补名单", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          "，Pro 开放时我们会通知你。如果你的团队要协调多个项目，更希望在通话中看演示，欢迎",
+          "如果您负责协调模型，需要完整列表、状态和导出，请",
+          { text: "购买 Pro", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          "。如果您的团队协调多个项目，请",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           "。",
         ],
@@ -4126,7 +4126,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，付费套餐尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [
@@ -4197,7 +4197,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "image",
         src: "blog/images/subcontractor-requirements-link-what-to-fix.jpg",
         alt: "供应商看到的页面：模型不满足要求，需要修复什么以及如何修复",
-        caption: "设计预览，使用示例数据。用链接检查现在免费；承包商的品牌标识和回执属于 Reception 套餐。",
+        caption: "设计预览，使用示例数据。用链接检查现在免费；承包商的品牌标识和回执属于 项目方案。",
         width: 1600,
         height: 1406,
         srcSet: [
@@ -4215,7 +4215,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "使用 Reception 套餐（预览版），同一个页面还能交付文件：供应商检查文件、点击发送，获得一份含文件 SHA-256 指纹的回执，然后在自己的交付中看到你的决定。关于这个页面的更多内容见",
+          "使用 项目方案（预览版），同一个页面还能交付文件：供应商检查文件、点击发送，获得一份含文件 SHA-256 指纹的回执，然后在自己的交付中看到你的决定。关于这个页面的更多内容见",
           { text: "给无账户供应商的上传页面", to: "supplier-ifc-upload-page-no-account" },
           "。",
         ],
@@ -4224,7 +4224,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "image",
         src: "blog/images/live-supplier-upload-check.jpg",
         alt: "供应商页面检查并发送一个真实 IFC 之后：得分 100，ISO 19650 文件名通过，并附带含文件 SHA-256 的回执",
-        caption: "在我们自己的服务器上用 Hotel Vela 测试模型（真实 IFC 文件）对工作区进行的本地测试。尚未开放。服务器交付属于 Reception 套餐。",
+        caption: "在我们自己的服务器上用 Hotel Vela 测试模型（真实 IFC 文件）对工作区进行的本地测试。服务器交付属于 项目方案。",
         width: 1320,
         height: 1616,
         srcSet: [
@@ -4353,7 +4353,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "业主无需打开任何东西就能收到进展通报（预览版）" },
       {
         type: "p",
-        text: "当一次交付被接受或一个里程碑达成时，业主可以收到一封邮件，内容是固定句式填入项目数据（质量、已接受的交付、下一个里程碑），并附项目页面的链接，无需账户。邮件只发给已同意接收的人，可一键退订，不含跟踪像素。在 Reception 套餐中，邮件可以从承包商自己的域名发出。",
+        text: "当一次交付被接受或一个里程碑达成时，业主可以收到一封邮件，内容是固定句式填入项目数据（质量、已接受的交付、下一个里程碑），并附项目页面的链接，无需账户。邮件只发给已同意接收的人，可一键退订，不含跟踪像素。在 项目方案中，邮件可以从承包商自己的域名发出。",
       },
       {
         type: "image",
@@ -4383,11 +4383,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["包含你的规则和最低分数的要求链接", "有", "免费"],
           ["ISO 19650 名称、状态和修订版检查", "有", "免费"],
           ["用 Health Score 检查任意 IFC", "有", "免费"],
-          ["按项目的收件箱、一屏决策、带快捷键的队列", "无", "预览版（Reception 套餐）"],
-          ["带指纹的记录和 CSV、各供应商合规表", "无", "预览版（Reception 套餐）"],
-          ["给现场管理层的报告", "试点中每周手工编制", "预览版（Reception 套餐）"],
+          ["按项目的收件箱、一屏决策、带快捷键的队列", "无", "预览版（项目方案）"],
+          ["带指纹的记录和 CSV、各供应商合规表", "无", "预览版（项目方案）"],
+          ["给现场管理层的报告", "试点中每周手工编制", "预览版（项目方案）"],
           ["按阶段的规则，含审批和每次变更的影响", "无", "预览版（Project 套餐）"],
-          ["从你的域名自动向业主发送进展通报", "无", "预览版（Reception 套餐）"],
+          ["从你的域名自动向业主发送进展通报", "无", "预览版（项目方案）"],
         ],
       },
       {
@@ -4468,7 +4468,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "付费套餐的计划价格，付费套餐尚未开放。",
+        note: "各方案的价格。",
       },
     ],
     faqs: [

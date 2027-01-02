@@ -536,7 +536,7 @@
     "idsFailed_other": "{{count}} of {{total}} IDS requirements failed on this model",
     "scoreLow": "Health Score {{score}}: below the {{min}} you would accept",
     "offer": "Check every subcontractor delivery against these requirements before you accept it.",
-    "product": "IFC delivery control (early access)",
+    "product": "IFC delivery control",
     "cta": "Set up delivery control",
     "emailLabel": "Project opens in January. Leave your email and we tell you when it does:",
     "submit": "Tell me",

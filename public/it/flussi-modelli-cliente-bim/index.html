@@ -149,7 +149,7 @@
           "name": "È già disponibile?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "È in accesso anticipato, nell’anteprima del workspace, con tutto conservato nel tuo browser. Non è ancora aperto."
+            "text": "I piani a pagamento sono aperti. Pro e il report singolo si acquistano online. Questo spazio di lavoro fa parte di Progetto, che avviamo con ogni studio: lascia la tua email nella pagina dei prezzi e ti scriviamo. Oggi i tuoi modelli e workflow restano nel tuo browser."
           }
         }
       ]
@@ -252,12 +252,13 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
-  </style>
+.cst{padding:80px 0 72px}.cst-note{margin-top:8px;color:var(--lc-text-2);font-size:14px}.cst-step{display:grid;gap:16px;margin-top:40px;grid-template-columns:minmax(0,1fr)}.cst-step h3{font-size:22px;line-height:1.25;margin:0;text-wrap:balance}.cst-step p{margin:10px 0 0;color:var(--lc-text-2);max-width:44ch}.cst-step figure{margin:0;border:1px solid var(--lc-line);border-radius:12px;overflow:hidden}.cst-step img{display:block;width:100%;height:auto}@media (min-width:900px){.cst-step{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;align-items:center;margin-top:56px}}  </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
 :root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
@@ -521,16 +522,17 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">IDS · EIR PDF · Excel · Quality gate · Checklist · Accesso anticipato</p>
+        <p class="badge">IDS · EIR PDF · Excel · Quality gate · Checklist</p>
         <h1>Workflow BIM per cliente <span>e modelli da riutilizzare</span></h1>
         <p class="lead">Ogni cliente chiede le stesse cose a modo suo. Porta una volta il suo IDS, l’EIR in PDF o l’elenco Excel e ottieni un modello con i requisiti, i controlli del quality gate, una checklist e il workflow, proposti perché tu li riveda. Il progetto successivo per quel cliente parte da lì, e un workflow guidato mostra il passo successivo come un solo pulsante.</p>
         <div class="go">
-          <a href="/it/prezzi/#notify" class="btn">Partecipa all’accesso anticipato</a>
+          <a href="/it/prezzi/#notify" class="btn">Lo voglio per il mio studio</a>
+          <a href="/it/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">oppure apri il modello di esempio</a>
         </div>
-        <p class="note">Parte dei piani a pagamento, in arrivo. Non è ancora aperto: per ora modelli e workflow restano nel tuo browser e non viene addebitato nulla.</p>
+        <p class="note">Fa parte del piano Progetto: lo avviamo con te, uno studio alla volta. Lascia la tua email e ti scriviamo.</p>
         </div>
         <figure class="shot">
-          <a href="/screens/clear/flow-it.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-it.webp" width="860" height="1094" type="image/webp" /><source srcset="/screens/clear/flow-it.webp" type="image/webp" /><img src="/screens/clear/flow-it.jpg" width="1600" height="802" alt="Un lavoro in quattro passi con i primi due fatti e il successivo con il suo pulsante" fetchpriority="high" decoding="async" /></picture></a>
+          <a href="/screens/clear/flow-it.jpg"><picture><source media="(max-width: 640px)" srcset="/screens/clear/flow-m-it.webp" width="860" height="906" type="image/webp" /><source srcset="/screens/clear/flow-it.webp" type="image/webp" /><img src="/screens/clear/flow-it.jpg" width="1600" height="802" alt="Un lavoro in quattro passi con i primi due fatti e il successivo con il suo pulsante" fetchpriority="high" decoding="async" /></picture></a>
           <figcaption>Il lavoro va per passi. Ciò che è fatto si spunta da solo e ciò che viene dopo è un pulsante.</figcaption>
         </figure></div>
       </div>
@@ -549,6 +551,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </div>
     </section>
 
+    <div class="container"><section class="cst" aria-labelledby="cst-h">
+      <h2 id="cst-h">Guardalo con un esempio</h2>
+      <p class="cst-note">Schermate reali dello spazio di lavoro, con un edificio di esempio. Fa parte del piano Progetto, che avviamo con te.</p>
+      <div class="cst-step cst-moved">
+        <div><h3>Sai che cosa è cambiato</h3><p>Arriva una nuova versione del modello. Sai che cosa si è spostato, di quanto, e se quella parte era già costruita.</p></div>
+        <figure><picture><source media="(max-width: 640px)" srcset="/screens/clear/moved-m-it.webp" width="860" height="1060" type="image/webp" /><source srcset="/screens/clear/moved-it.webp" type="image/webp" /><img src="/screens/clear/moved-it.jpg" width="1600" height="830" alt="La struttura dell’edificio con una trave e due pilastri in blu: dove sono ora e dove erano prima" loading="lazy" decoding="async" /></picture></figure>
+      </div>
+    </section></div>
+
     <section class="section">
       <div class="container">
         <p class="label">Cosa fa</p>
@@ -564,8 +575,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="col"><h3>Non fa</h3><ul>
             <li>Leggere i documenti del cliente con l’IA. Le proposte nascono da regole sulle frasi e dall’IDS stesso, e una persona le rivede.</li>
             <li>Caricare i documenti. Tutto viene letto nel tuo browser.</li>
-            <li>Condividere ancora i modelli con il team in automatico. Oggi li copi e incolli; i modelli condivisi arrivano con il server a pagamento.</li>
-            <li>Addebitare questa parte prima dell’apertura.</li>
+            <li>Condividere già da solo i modelli con il team. Oggi si copiano e si incollano; la condivisione online è in arrivo.</li>
           </ul></div>
         </div>
         <figure class="shot">
@@ -579,7 +589,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Prezzo</p>
         <h2>Quanto costa</h2>
-        <p class="prose">Workflow, modelli cliente, checklist e obiettivi fanno parte dei piani a pagamento. Questa parte non è ancora aperta e i prezzi sono nella <a href="/it/prezzi/">pagina dei prezzi</a>. Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.</p>
+        <p class="prose">Workflow, modelli cliente, checklist e obiettivi fanno parte del piano Progetto: un prezzo per la tua azienda, con tutti i tuoi progetti. Si comincia con un’email e lo avviamo con te. I prezzi sono nella <a href="/it/prezzi/">pagina dei prezzi</a>.</p>
         <p class="prose">Il registro di gara, il quality gate e il <a href="/delivery/">controllo consegne</a> che questi workflow guidano restano gratuiti.</p>
       </div>
     </section>
@@ -593,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>Può costruire il modello dall’EIR del cliente?</h3><p>Ne propone uno. Le frasi con un obbligo (deve, è tenuto a, shall, must…) nell’EIR in PDF diventano requisiti con clausola e pagina, un elenco Excel o CSV viene letto riga per riga e un IDS entra come regole. Rivedi tutto prima di salvare. Non viene usata l’IA.</p></div>
           <div><h3>Posso copiare un modello da un cliente a un altro?</h3><p>Sì. Duplicalo, copialo come testo e incollalo altrove, oppure confronta due modelli parte per parte (requisiti, gate, checklist, passi) e incolla aggiungendo ciò che manca o sostituendo.</p></div>
           <div><h3>Come fa un workflow a sapere che un passo è fatto?</h3><p>Alcuni passi si spuntano da soli in base a ciò che gli strumenti di consegna lasciano in questo browser: un registro salvato o rivisto, una policy del gate salvata, una decisione di consegna registrata. Gli altri li spunti tu.</p></div>
-          <div><h3>È già disponibile?</h3><p>È in accesso anticipato, nell’anteprima del workspace, con tutto conservato nel tuo browser. Non è ancora aperto.</p></div>
+          <div><h3>È già disponibile?</h3><p>I piani a pagamento sono aperti. Pro e il report singolo si acquistano online. Questo spazio di lavoro fa parte di Progetto, che avviamo con ogni studio: lascia la tua email nella <a href="/it/prezzi/">pagina dei prezzi</a> e ti scriviamo. Oggi i tuoi modelli e workflow restano nel tuo browser.</p></div>
         </div>
       </div>
     </section>
@@ -621,8 +631,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Avvia il prossimo progetto di ogni cliente da un modello</h2>
-        <p>Piano a pagamento in accesso anticipato. Non è ancora aperto.</p>
-        <a href="/it/prezzi/#notify" class="btn">Partecipa all’accesso anticipato</a>
+        <p>Raccontaci come lavori oggi e lo avviamo con te.</p>
+        <a href="/it/prezzi/#notify" class="btn">Lo voglio per il mio studio</a>
       </div>
     </section>
   </main>

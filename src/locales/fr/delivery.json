@@ -158,13 +158,13 @@
     "noneFound": "obligatoire, aucun trouvé dans le modèle"
   },
   "early": {
-    "badge": "Accès anticipé",
+    "badge": "Avec l’offre Projet",
     "title": "Recevez les livraisons sans chaînes d'e-mails",
     "intro": "Bientôt pour les équipes qui reçoivent des modèles chaque semaine :",
     "portal": "Un portail de réception : les sous-traitants déposent dans votre projet, la vérification se fait à l'arrivée",
     "history": "L'historique de chaque envoi, version et décision, conservé pour le projet",
     "notify": "Des notifications quand une livraison arrive, est conforme ou est refusée",
-    "label": "Rejoignez l'accès anticipé. Nous écrirons une fois, à l'ouverture.",
+    "label": "Laissez votre e-mail et nous mettons en place votre projet avec vous.",
     "submit": "Rejoindre",
     "thanks": "Merci. Nous écrirons une fois, à l'ouverture.",
     "error": "Impossible d'enregistrer. Réessayez.",
@@ -374,8 +374,8 @@
     "seats_other": "{{count}} postes pour votre équipe",
     "allProjects": "par mois, tous vos projets inclus",
     "annual": "{{price}} par mois en facturation annuelle",
-    "label": "Accès anticipé : nous ouvrons les premiers projets un par un. Laissez votre e-mail professionnel.",
-    "submit": "Demander l’accès anticipé",
+    "label": "Cela commence par un pilote gratuit, mis en place avec vous. Laissez votre e-mail professionnel.",
+    "submit": "Demander une place pilote",
     "thanks": "Merci. Nous vous écrirons personnellement pour préparer votre projet."
   },
   "gate": {

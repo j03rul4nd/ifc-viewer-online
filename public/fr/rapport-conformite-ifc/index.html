@@ -52,16 +52,6 @@
       "dateModified": "2026-12-04"
     },
     {
-      "@type": "VideoObject",
-      "name": "Démo du rapport de conformité IFC",
-      "description": "Votre client dit que la maquette n'est pas conforme. Pouvez-vous prouver le contraire ? Ouvrez votre IFC dans le navigateur. Le fichier ne quitte pas votre ordinateur. Vérifiez les règles de base et les exigences IDS de votre client. Chaque problème renvoie à l'élément : vous corrigez d'abord l'essentiel. Exportez un certificat à joindre à la livraison. 19 € par maquette pour le rapport hébergé, sans abonnement. Essayez avec votre fichier.",
-      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/report-poster-fr.jpg",
-      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/report-demo-fr.webm",
-      "uploadDate": "2026-12-04",
-      "duration": "PT73S",
-      "inLanguage": "fr"
-    },
-    {
       "@type": "FAQPage",
       "mainEntity": [
         {
@@ -93,7 +83,7 @@
           "name": "Le rapport à 19 € est-il disponible aujourd'hui ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Il est en accès anticipé, sans paiement. La vérification et le certificat imprimable fonctionnent déjà gratuitement dans le validateur."
+            "text": "Oui. Vous l’achetez en ligne et payez une fois. Si vous voulez seulement vérifier votre maquette, cela et le certificat imprimable sont gratuits dans le validateur."
           }
         },
         {
@@ -212,6 +202,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -221,8 +212,8 @@
     :root { --hair: 1px solid var(--lc-line); }
     .num { font-variant-numeric: tabular-nums; }
     .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
-    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
-    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .btn, .ghost, .form input, .roi input, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img { border-radius: var(--r-media); }
     .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
     table.facts tbody th, table.facts td { padding-left: 0; }
     table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -231,12 +222,11 @@
     .price-line div { display: flex; gap: 10px; align-items: baseline; }
     .price-line dt { font-size: 14px; color: var(--lc-text-3); }
     .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
-    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
-    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
-    .figs div + div { padding-left: 16px; border-left: var(--hair); }
-    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
-    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
-    .figs .res dd { color: var(--lc-accent-text); }
+    .steps { list-style: none; counter-reset: st; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+    .steps li { counter-increment: st; border-top: var(--hair); padding-top: 14px; }
+    .steps li::before { content: counter(st); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 17px; margin: 6px 0; } .steps p { font-size: 15px; color: var(--lc-text-2); }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } } @media (max-width: 520px) { .steps { grid-template-columns: 1fr; gap: 18px; } }
     .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
     .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
     .claims dt { font-size: 15px; color: var(--lc-text-2); }
@@ -247,26 +237,6 @@
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
-    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
-    .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .cap { position: relative; }
-    .cap img.lt { display: none; }
-    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap:has(img.lt) img:not(.lt) { display: none; } :root:not([data-theme="dark"]) .cap img.lt { display: block; } }
-    :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
-    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
-    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent,var(--accent)); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
-    .cap .co.lt { display: none; }
-    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
-    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
-    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
-    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
-    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
-    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
     .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
     .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
     .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
@@ -291,14 +261,9 @@
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
-    .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
+    .ghost:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
     @media (max-width: 860px) {
-      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
-      .figs div:nth-child(-n+2) { border-top: 0; }
-      .figs .res { grid-column: 1 / -1; }
     }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
     @media (max-width: 560px) {
       .sheet, .sheet tbody, .sheet tr { display: block; }
       .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
@@ -307,7 +272,6 @@
       .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
       .sheet td.why { grid-column: 1 / -1; padding: 0; }
       .sheet td.why:empty { display: none; }
-      .co { min-width: 18px; height: 18px; font-size: 13px; }
       .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
       .claims dd { font-size: 18px; }
       .spec th { width: 7.5rem; }
@@ -594,10 +558,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h1>Prouvez que votre maquette IFC est conforme, avant que le client ne dise le contraire. <span>Un rapport partageable pour une maquette. Sans abonnement.</span></h1>
         <p class="lead">Vérifiez votre maquette selon les règles de base et l'IDS de votre client dans le navigateur, gratuitement et sans la téléverser. Quand vous devez montrer le résultat, obtenez un rapport avec lien de vérification à joindre à la livraison.</p>
         <div class="go">
-          <a href="#early-access" class="btn" data-cta="report_hero">Demander l'accès anticipé</a>
+          <a href="/fr/tarifs/report/" class="btn" data-cta="report_hero">Acheter un rapport</a>
           <a href="/fr/validateur-ifc-en-ligne/" class="alt" data-cta="report_demo">Vérifier ma maquette gratuitement</a>
         </div>
-        <p class="note">La vérification et un certificat imprimable sont gratuits aujourd'hui dans la visionneuse. Le rapport hébergé avec lien de vérification (19 € par maquette, 69 € les cinq) est en accès anticipé : aucun paiement n'est encore demandé.</p>
+        <p class="note">La vérification et un certificat imprimable sont gratuits dans la visionneuse. Le rapport hébergé avec lien de vérification s’achète en ligne : 19 € par maquette ou 69 € les cinq. Vous payez une fois, sans abonnement.</p>
         <div class="proof">
         <figure class="shot">
           <picture>
@@ -628,73 +592,14 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="section">
       <div class="container">
-        <p class="label">Le coût de l'inaction</p>
-        <h2>Une livraison refusée coûte plus que la correction</h2>
-        <p class="prose">Quand le client dit que la maquette n'est pas conforme, vous perdez un tour : réexporter, revérifier, expliquer par e-mail et attendre. Si la livraison conditionne une échéance de paiement, la facture attend aussi.</p>
-        <p class="prose">Avec le résultat en main avant l'envoi, vous corrigez d'abord ce qui échoue et joignez des preuves : la discussion part des faits.</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <p class="label">Démo, 60 secondes</p>
-        <h2>De votre fichier au rapport</h2>
-        <p class="sub">Enregistrement d'écran du produit avec une maquette d'exemple. Sans son ; sous-titres dans votre langue.</p>
-        <figure class="video">
-          <video controls playsinline preload="none" muted poster="/videos/offer/report-poster-fr.jpg" width="1280" height="720" data-video="report" aria-label="Démo du rapport de conformité IFC">
-            <source src="/videos/offer/report-demo-fr.webm" type="video/webm" />
-            <track kind="captions" src="/videos/offer/captions/report.fr.vtt" srclang="fr" label="Français" default />
-          </video>
-        </figure>
-        <details class="transcript">
-          <summary>Ce que montre la vidéo</summary>
-          <ol>
-            <li>Votre client dit que la maquette n'est pas conforme. Pouvez-vous prouver le contraire ?</li>
-            <li>Ouvrez votre IFC dans le navigateur. Le fichier ne quitte pas votre ordinateur.</li>
-            <li>Vérifiez les règles de base et les exigences IDS de votre client.</li>
-            <li>Chaque problème renvoie à l'élément : vous corrigez d'abord l'essentiel.</li>
-            <li>Exportez un certificat à joindre à la livraison.</li>
-            <li>19 € par maquette pour le rapport hébergé, sans abonnement. Essayez avec votre fichier.</li>
-          </ol>
-        </details>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
         <p class="label">Essayer le parcours</p>
         <h2>Quatre étapes, de votre fichier au rapport</h2>
-        <p class="sub">Parcourez les étapes. Chaque image est une capture réelle du produit.</p>
-        <p class="sample">Modèle d'exemple: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
-        <div class="stepper" data-steps="4">
-          <div role="tablist" class="st-tabs">
-            <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>Étape 1</span>Ouvrir la maquette</button>
-            <button type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="false" tabindex="-1"><span>Étape 2</span>Lancer la vérification</button>
-            <button type="button" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1"><span>Étape 3</span>Voir ce qui échoue</button>
-            <button type="button" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1"><span>Étape 4</span>Obtenir le rapport</button>
-          </div>
-          <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
-            <p>Déposez l'IFC dans le navigateur. Rien n'est téléversé.</p>
-            <div class="cap"><img src="/videos/offer/report-step-1-fr.jpg" width="1280" height="720" alt="Maquette IFC chargée dans la visionneuse" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-1-light-fr.jpg" width="1280" height="720" alt="Maquette IFC chargée dans la visionneuse" loading="lazy" decoding="async" /><span class="co dk" style="left:37.1%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:63.3%;top:53.4%" aria-hidden="true">2</span><span class="co lt" style="left:37.1%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:63.3%;top:53.4%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>Valider</li><li>Ouvert en local : 2,3 Mo</li></ol>
-          </div>
-          <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
-            <p>Un score de 0 à 100 et les problèmes regroupés par règle.</p>
-            <div class="cap"><img src="/videos/offer/report-step-2-fr.jpg" width="1280" height="720" alt="Health Score après validation" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-2-light-fr.jpg" width="1280" height="720" alt="Health Score après validation" loading="lazy" decoding="async" /><span class="co dk" style="left:43.4%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:33.8%;top:77.7%" aria-hidden="true">2</span><span class="co lt" style="left:43.4%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:33.8%;top:77.7%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>Score 79 · 168 problèmes</li><li>Règle principale : type manquant, 119 éléments</li></ol>
-          </div>
-          <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
-            <p>Chaque problème montre l'élément et comment le corriger.</p>
-            <div class="cap"><img src="/videos/offer/report-step-3-fr.jpg" width="1280" height="720" alt="Détail d'un problème avec l'élément sélectionné" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-3-light-fr.jpg" width="1280" height="720" alt="Détail d'un problème avec l'élément sélectionné" loading="lazy" decoding="async" /><span class="co dk" style="left:31.6%;top:85.1%" aria-hidden="true">1</span><span class="co dk" style="left:90.7%;top:89.6%" aria-hidden="true">2</span><span class="co lt" style="left:31.6%;top:85.1%" aria-hidden="true">1</span><span class="co lt" style="left:90.7%;top:89.6%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>Règle : nom en double, 4 éléments</li><li>Corrigeable dans le navigateur</li></ol>
-          </div>
-          <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
-            <p>Imprimez le certificat gratuitement ou obtenez le rapport hébergé avec lien de vérification.</p>
-            <div class="cap"><img src="/videos/offer/report-step-4-fr.jpg" width="1280" height="720" alt="Fenêtre d'export avec option certificat" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-4-light-fr.jpg" width="1280" height="720" alt="Fenêtre d'export avec option certificat" loading="lazy" decoding="async" /><span class="co dk" style="left:40.2%;top:41%" aria-hidden="true">1</span><span class="co dk" style="left:44.9%;top:53%" aria-hidden="true">2</span><span class="co lt" style="left:40.2%;top:41%" aria-hidden="true">1</span><span class="co lt" style="left:44.9%;top:53%" aria-hidden="true">2</span></div>
-            <ol class="co-list"><li>Certificat</li><li>Rapport de livraison (HTML)</li></ol>
-          </div>
-          <div class="st-nav"><button type="button" class="ghost" data-step="-1">Précédent</button><button type="button" class="ghost" data-step="1">Suivant</button></div>
-        </div>
+        <ol class="steps">
+          <li><h3>Ouvrir la maquette</h3><p>Déposez l'IFC dans le navigateur. Rien n'est téléversé.</p></li>
+          <li><h3>Lancer la vérification</h3><p>Un score de 0 à 100 et les problèmes regroupés par règle.</p></li>
+          <li><h3>Voir ce qui échoue</h3><p>Chaque problème montre l'élément et comment le corriger.</p></li>
+          <li><h3>Obtenir le rapport</h3><p>Imprimez le certificat gratuitement ou obtenez le rapport hébergé avec lien de vérification.</p></li>
+        </ol>
       </div>
     </section>
 
@@ -710,7 +615,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Pro</th><td><strong>29 € / mois (24 € en facturation annuelle)</strong></td><td>Si vous livrez chaque semaine : projets enregistrés, rapports à votre marque et gros fichiers</td></tr>
           </tbody>
         </table></div>
-        <p class="after">Aucun paiement aujourd'hui : le rapport hébergé est en accès anticipé. Les prix incluent la TVA. Voir tous les plans sur <a href="/fr/tarifs/?role=solo">tarifs</a>.</p>
+        <p class="after">Vous payez une fois, sur la page sécurisée de Stripe, et la facture arrive par e-mail. Les prix incluent la TVA. Voir tous les plans sur <a href="/fr/tarifs/?role=solo">tarifs</a>.</p>
       </div>
     </section>
 
@@ -722,7 +627,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><dt>Mon client l'acceptera-t-il ?</dt><dd>Le rapport liste les règles et l'IDS utilisés et porte l'empreinte du fichier. Toute personne disposant du lien peut le vérifier.</dd></div>
           <div><dt>Pourquoi payer si la vérification est gratuite ?</dt><dd>Rien ne vous y oblige. Le certificat gratuit suffit pour beaucoup de livraisons ; le rapport payant ajoute le lien hébergé et la trace sur 12 mois.</dd></div>
           <div><dt>Ma maquette est-elle conservée ?</dt><dd>Pour le rapport hébergé, le fichier est traité une fois et supprimé après 24 heures. Seul le rapport est conservé.</dd></div>
-          <div><dt>Le rapport à 19 € est-il disponible aujourd'hui ?</dt><dd>Il est en accès anticipé, sans paiement. La vérification et le certificat imprimable fonctionnent déjà gratuitement dans le <a href="/fr/validateur-ifc-en-ligne/">validateur</a>.</dd></div>
+          <div><dt>Le rapport à 19 € est-il disponible aujourd'hui ?</dt><dd>Oui. Vous l’achetez en ligne et payez une fois. Si vous voulez seulement vérifier votre maquette, cela et le certificat imprimable sont gratuits dans le <a href="/fr/validateur-ifc-en-ligne/">validateur</a>.</dd></div>
           <div><dt>Quelles règles sont vérifiées ?</dt><dd>Les 45 règles de qualité de base du validateur, plus tout fichier IDS que vous chargez, comme celui de votre client.</dd></div>
           <div><dt>Je livre à plusieurs clients chaque mois.</dt><dd>Alors Pro convient mieux ou, si vous recevez aussi des maquettes d'autres intervenants, le <a href="/fr/controle-livraisons-ifc/">contrôle des livraisons IFC</a>.</dd></div>
         </dl>
@@ -746,15 +651,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="section capture" id="early-access">
       <div class="container">
-        <p class="label">Accès anticipé</p>
-        <h2>Recevoir le rapport dès son ouverture</h2>
-        <p class="sub">Laissez votre e-mail : nous vous préviendrons quand le rapport hébergé sera disponible, avec le premier offert pour l'accès anticipé.</p>
+        <p class="label">Écrivez-nous</p>
+        <h2>Un doute avant d’acheter ?</h2>
+        <p class="sub">Dites-nous ce que demande votre client et nous vous répondons personnellement.</p>
         <form class="form lead" data-offer="report" novalidate>
           <div class="form-row">
             <label>E-mail professionnel<input type="email" name="email" required autocomplete="email" placeholder="vous@entreprise.fr" /></label>
             <label>Entreprise (facultatif)<input type="text" name="company" autocomplete="organization" /></label>
           </div>
-          <button type="submit" class="btn" data-cta="report_form">Demander l'accès anticipé</button>
+          <button type="submit" class="btn" data-cta="report_form">Envoyer</button>
           <p class="msg" role="status"></p>
           <p class="form-note">Nous utilisons votre e-mail uniquement pour vous répondre à ce sujet. Pas de newsletter sauf demande. <a href="/privacy/">Confidentialité</a>.</p>
         </form>
@@ -767,9 +672,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Voir aussi</p>
         <ul class="related">
           <li><a href="/fr/controle-livraisons-ifc/">Contrôle des livraisons IFC</a></li>
-          <li><a href="/fr/pour-entreprises-generales/">Page entreprises générales</a></li>
-          <li><a href="/fr/pour-bureaux-etudes/">engineering</a></li>
-          <li><a href="/fr/validateur-ifc-en-ligne/">Validateur gratuit</a></li>
+          <li><a href="/fr/pour-entreprises-generales/">Pour les entreprises</a></li>
+          <li><a href="/fr/pour-bureaux-etudes/">Pour les bureaux d’études</a></li>
+          <li><a href="/fr/validateur-ifc-en-ligne/">Validateur IFC</a></li>
           <li><a href="/fr/tarifs/?role=solo" data-cta="report_pricing">Tarifs</a></li>
         </ul>
       </div>
@@ -857,17 +762,6 @@ function track(n,p){var q={$current_url:location.origin+location.pathname,$host:
 track('$pageview');track('landing_viewed',{});
 
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.dataset.cta})})});
-
-// Demo video: play once per page view, then 25/50/90 % marks.
-document.querySelectorAll('video[data-video]').forEach(function(v){var id=v.dataset.video,played=false,marks={};
-  v.addEventListener('play',function(){if(played)return;played=true;track('demo_video_played',{video_id:id})});
-  v.addEventListener('timeupdate',function(){if(!v.duration)return;var p=v.currentTime/v.duration*100;[25,50,90].forEach(function(m){if(p>=m&&!marks[m]){marks[m]=1;track('demo_video_progress',{video_id:id,pct:m})}})})});
-
-// Step demo: tabs with arrow keys, previous / next.
-document.querySelectorAll('.stepper').forEach(function(s){var tabs=[].slice.call(s.querySelectorAll('[role=tab]')),cur=0;
-  function go(i,user){i=(i+tabs.length)%tabs.length;tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});cur=i;if(user)track('interactive_demo_step',{step:i+1})}
-  tabs.forEach(function(t,i){t.addEventListener('click',function(){go(i,true)});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1),true);tabs[cur].focus()}})});
-  s.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){go(cur+Number(b.dataset.step),true)})})});
 
 // ROI: hours = models × hours × (1 + returned) × share saved; money = hours × rate.
 var roi=document.getElementById('roi');

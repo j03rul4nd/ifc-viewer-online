@@ -25,10 +25,10 @@ export function videosPath(lang: string): string {
 
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED: string = ['ws-week', 'film-door', 'launch'].find((id) => (manifest as unknown as { videos: { id: string }[] }).videos.some((v) => v.id === id)) ?? 'launch'
-/** Beside films whose screens are not public yet. */
+/** Beside films and captures of the workspace: what plan those screens belong to. */
 export const SOON: Record<VideoLang, string> = {
-  en: 'The screens are from the new version, coming soon.', es: 'Las pantallas son de la versión nueva, que llega pronto.', ca: 'Les pantalles són de la versió nova, que arriba aviat.', de: 'Die Bildschirme zeigen die neue Version, die bald kommt.', fr: 'Les écrans sont ceux de la nouvelle version, qui arrive bientôt.',
-  it: 'Le schermate sono della nuova versione, in arrivo a breve.', pt: 'Os ecrãs são da nova versão, que chega em breve.', ja: '画面は近日公開の新しいバージョンのものです。', zh: '画面来自即将推出的新版本。', th: 'หน้าจอในวิดีโอเป็นเวอร์ชันใหม่ที่จะเปิดเร็ว ๆ นี้',
+  en: 'The screens are from the workspace, part of the Project plan.', es: 'Las pantallas son del espacio de trabajo, que va con el plan Proyecto.', ca: 'Les pantalles són de l’espai de treball, que va amb el pla Projecte.', de: 'Die Bildschirme zeigen den Arbeitsbereich, der zum Projekt-Plan gehört.', fr: 'Les écrans sont ceux de l’espace de travail, inclus dans l’offre Projet.',
+  it: 'Le schermate sono dello spazio di lavoro, che fa parte del piano Progetto.', pt: 'Os ecrãs são do espaço de trabalho, que faz parte do plano Projeto.', ja: '画面はプロジェクトプランに含まれるワークスペースのものです。', zh: '画面来自项目方案中的工作区。', th: 'หน้าจอในวิดีโอเป็นพื้นที่ทำงานซึ่งรวมอยู่ในแผนโครงการ',
 }
 /** Films of the workspace as it was: each one leaves the page when one that takes its place is in. Their files stay, for the articles that use them. */
 export const REPLACED: Record<string, readonly string[]> = {
@@ -180,7 +180,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Vertical cut, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'The viewer stays free',
-    bottomP: 'Open an IFC file in the browser, with no account. The workspace is in early access, and billing opens in January 2027.',
+    bottomP: 'Open an IFC file in the browser, with no account. The workspace is part of the Project plan, which we set up with you.',
     cta: 'Open the viewer',
     home: 'Home',
     seeAll: 'See all the videos',
@@ -236,7 +236,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Versión vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'El visor sigue gratis',
-    bottomP: 'Abre un IFC en el navegador, sin cuenta. El espacio de trabajo está en acceso anticipado y el cobro empieza en enero de 2027.',
+    bottomP: 'Abre un IFC en el navegador, sin cuenta. El espacio de trabajo va con el plan Proyecto, que ponemos en marcha contigo.',
     cta: 'Abrir el visor',
     home: 'Inicio',
     seeAll: 'Ver todos los vídeos',
@@ -292,7 +292,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Hochformat, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'Der Viewer bleibt kostenlos',
-    bottomP: 'IFC-Dateien im Browser öffnen, ohne Konto. Der Arbeitsbereich ist im Early Access, abgerechnet wird ab Januar 2027.',
+    bottomP: 'IFC-Dateien im Browser öffnen, ohne Konto. Der Arbeitsbereich gehört zum Projekt-Plan, den wir mit Ihnen einrichten.',
     cta: 'Viewer öffnen',
     home: 'Start',
     seeAll: 'Alle Videos ansehen',
@@ -348,7 +348,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Version verticale, {shape} ({mb} Mo)',
     secs: '{s} s',
     bottomH: 'La visionneuse reste gratuite',
-    bottomP: 'Ouvrez un IFC dans le navigateur, sans compte. L’espace de travail est en accès anticipé, la facturation ouvre en janvier 2027.',
+    bottomP: 'Ouvrez un IFC dans le navigateur, sans compte. L’espace de travail fait partie de l’offre Projet, que nous mettons en place avec vous.',
     cta: 'Ouvrir la visionneuse',
     home: 'Accueil',
     seeAll: 'Voir toutes les vidéos',
@@ -404,7 +404,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Versão vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'O visualizador continua grátis',
-    bottomP: 'Abra um IFC no navegador, sem conta. O espaço de trabalho está em acesso antecipado e a faturação abre em janeiro de 2027.',
+    bottomP: 'Abra um IFC no navegador, sem conta. O espaço de trabalho faz parte do plano Projeto, que pomos a funcionar consigo.',
     cta: 'Abrir o visualizador',
     home: 'Início',
     seeAll: 'Ver todos os vídeos',
@@ -460,7 +460,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Versione verticale, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'Il visualizzatore resta gratuito',
-    bottomP: 'Apri un IFC nel browser, senza account. Lo spazio di lavoro è in accesso anticipato e la fatturazione parte a gennaio 2027.',
+    bottomP: 'Apri un IFC nel browser, senza account. Lo spazio di lavoro fa parte del piano Progetto, che avviamo con te.',
     cta: 'Apri il visualizzatore',
     home: 'Home',
     seeAll: 'Guarda tutti i video',
@@ -516,7 +516,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'Versió vertical, {shape} ({mb} MB)',
     secs: '{s} s',
     bottomH: 'El visor continua gratuït',
-    bottomP: 'Obre un IFC al navegador, sense compte. L’espai de treball és en accés anticipat i el cobrament comença el gener del 2027.',
+    bottomP: 'Obre un IFC al navegador, sense compte. L’espai de treball va amb el pla Projecte, que posem en marxa amb tu.',
     cta: 'Obrir el visor',
     home: 'Inici',
     seeAll: 'Veure tots els vídeos',
@@ -572,7 +572,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: '竖版 {shape}({mb} MB)',
     secs: '{s} 秒',
     bottomH: '查看器依旧免费',
-    bottomP: '在浏览器中打开 IFC 文件,无需账户。工作区处于抢先体验阶段,2027 年 1 月开始收费。',
+    bottomP: '在浏览器中打开 IFC 文件,无需账户。工作区包含在项目方案中，由我们与您一起启用。',
     cta: '打开查看器',
     home: '首页',
     seeAll: '查看全部视频',
@@ -628,7 +628,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: '縦型 {shape}({mb} MB)',
     secs: '{s} 秒',
     bottomH: 'ビューアーは無料のまま',
-    bottomP: 'アカウントなしでブラウザーで IFC を開けます。ワークスペースはアーリーアクセス中で、課金は2027年1月に始まります。',
+    bottomP: 'アカウントなしでブラウザーで IFC を開けます。ワークスペースはプロジェクトプランに含まれ、一緒に立ち上げます。',
     cta: 'ビューアーを開く',
     home: 'ホーム',
     seeAll: 'すべての動画を見る',
@@ -684,7 +684,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     vertical: 'แนวตั้ง {shape} ({mb} MB)',
     secs: '{s} วินาที',
     bottomH: 'ตัวดูยังฟรี',
-    bottomP: 'เปิดไฟล์ IFC ในเบราว์เซอร์ ไม่ต้องมีบัญชี พื้นที่ทำงานอยู่ในช่วงทดลองใช้ก่อน และจะเริ่มเรียกเก็บเงินในเดือนมกราคม 2027',
+    bottomP: 'เปิดไฟล์ IFC ในเบราว์เซอร์ ไม่ต้องมีบัญชี พื้นที่ทำงานรวมอยู่ในแผนโครงการ ซึ่งเราเริ่มใช้งานไปพร้อมกับคุณ',
     cta: 'เปิดตัวดู',
     home: 'หน้าแรก',
     seeAll: 'ดูวิดีโอทั้งหมด',

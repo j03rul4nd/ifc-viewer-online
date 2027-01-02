@@ -85,13 +85,13 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 <!-- terrain-landing:end -->
 
 <!-- offer-landings:start -->
-- IFC delivery control (EN, + 9 languages; early access): https://www.ifcvieweronline.eu/ifc-delivery-control/
-- IFC compliance report (EN, + 9 languages; early access): https://www.ifcvieweronline.eu/ifc-compliance-report/
+- IFC delivery control (EN, + 9 languages; Project plan, set up by email): https://www.ifcvieweronline.eu/ifc-delivery-control/
+- IFC compliance report (EN, + 9 languages; bought online, once): https://www.ifcvieweronline.eu/ifc-compliance-report/
 <!-- offer-landings:end -->
 
 <!-- solution-landings:start -->
-- For contractors (EN, + 9 languages; plan in preview): https://www.ifcvieweronline.eu/for-contractors/
-- For engineering firms (EN, + 9 languages; plan in preview): https://www.ifcvieweronline.eu/for-engineering/
+- For contractors (EN, + 9 languages): https://www.ifcvieweronline.eu/for-contractors/
+- For engineering firms (EN, + 9 languages): https://www.ifcvieweronline.eu/for-engineering/
 <!-- solution-landings:end -->
 
 <!-- core-landings:start -->

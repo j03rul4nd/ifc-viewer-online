@@ -38,9 +38,8 @@ export interface Shot { path: string; width: number; height: number; webp: [numb
 
 export const HERO: Record<Offer, Shot> = {
   delivery: {
-    // Proof captures: scripts/seo/proof-captures/capture.cjs (real run of the /delivery/ demo).
-    path: '/screens/proof/delivery-result-light.jpg', width: 2080, height: 961,
-    webp: [[2080, '/screens/proof/delivery-result-light.webp']], phone: '/screens/proof/delivery-result-phone.webp',
+    // What the sender reads before sending (scripts/seo/clear-captures/capture.mjs). Its words are CLEAR_STORY's `reply`.
+    path: '/screens/clear/reply.jpg', width: 1600, height: 668, webp: [[1600, '/screens/clear/reply.webp']], phone: '/screens/clear/reply-m.webp',
   },
   report: {
     path: '/screens/proof/delivery-report.jpg', width: 1616, height: 1072,

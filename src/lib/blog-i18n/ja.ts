@@ -69,7 +69,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "予定している有料プランで、まだ提供していません。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -217,7 +217,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "予定している有料プランで、まだ提供していません。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -230,7 +230,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         q: "IDSをExcelに戻せますか？",
         a: "はい。.idsファイルをプロファイルとして読み込み、XLSXボタンでプロファイルをExcelにエクスポートできます。スプレッドシートを編集の場として使い続けられます。",
       },
-      { q: "有料なのは何ですか？", a: "すべてのサプライヤーのファイルを要件に照らして受け取り、ファイルごとに受領証と判定を返す仕組みは、Projectプランの一部です。機能は完成していますが、有料プランの支払いはまだ受け付けていません。" },
+      { q: "有料なのは何ですか？", a: "すべてのサプライヤーのファイルを要件に照らして受け取り、ファイルごとに受領証と判定を返す仕組みは、Projectプランの一部です。機能は完成しています。プランは無料のパイロットから始まります。" },
     ],
     content: [
       {
@@ -306,7 +306,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "要件リンクはモデルをチェックしますが、受け取りはしません。すべてのサプライヤーのファイルをその要件に照らして受け取り、納品ごとに受領証を発行し、判定を返し、数か月後でも示せる記録を残す。これはProjectプランの一部です。納品の受信箱と、理由を添えた承認・差し戻しは完成していますが、有料プランの支払いはまだ受け付けていません。",
+          "要件リンクはモデルをチェックしますが、受け取りはしません。すべてのサプライヤーのファイルをその要件に照らして受け取り、納品ごとに受領証を発行し、判定を返し、数か月後でも示せる記録を残す。これはProjectプランの一部です。納品の受信箱と、理由を添えた承認・差し戻しは完成しています。プランは無料のパイロットから始まります。",
           { text: "受領パイロットの進め方", to: "ifc-reception-pilot-step-by-step" },
           "で手順を紹介しています。プロジェクトで試したい場合は",
           { text: "お問い合わせください", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -359,7 +359,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "予定している有料プランで、まだ提供していません。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -482,7 +482,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "予定している有料プランで、まだ提供していません。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -1015,7 +1015,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
       {
         id: "e57",
@@ -1444,7 +1444,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ提供を開始していない有料プランの予定価格です。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -1684,7 +1684,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ提供を開始していない有料プランの予定価格です。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -1879,7 +1879,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ提供を開始していない有料プランの予定価格です。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -2066,7 +2066,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -2074,7 +2074,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { q: "ファイルはチェック前にアップロードされますか？", a: "いいえ。まず協力会社のブラウザーで無料ビューアーと同じバリデーターによりチェックされ、送信ボタンを押したときにだけ送られます。" },
       {
         q: "今、無料で使えるものは何ですか？",
-        a: "要件リンクです。ルール、最低スコア、ISO 19650の命名規則を協力会社のブラウザーでチェックします。受信箱へのファイル送付、受領証、判定はプレビュー中のReceptionプランに含まれます。",
+        a: "要件リンクです。ルール、最低スコア、ISO 19650の命名規則を協力会社のブラウザーでチェックします。受信箱へのファイル送付、受領証、判定はプレビュー中のプロジェクトプランに含まれます。",
       },
       { q: "どのプランに含まれますか？", a: "Projectプランです。1社ひとつの料金で、すべてのプロジェクトが含まれます。予定価格は料金ページに掲載しています。" },
     ],
@@ -2084,7 +2084,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         variant: "info",
         title: "プレビュー",
         text: [
-          "要件リンクは現在無料です。受信箱へのファイル送付、受領証、判定は、自社サーバー上で実際のIFCファイルを使って構築・テスト済みですが、まだ公開していません。試験導入にご協力いただける施工会社を数社募集しています：",
+          "要件リンクは現在無料です。受信箱へのファイル納品、受領証、判定は完成しており、自社サーバー上で実際の IFC ファイルを使ってテスト済みです。これらはプロジェクトプランに含まれ、プランは無料のパイロットから始まります。",
           { text: "お問い合わせ", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "。",
         ],
@@ -2270,7 +2270,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -2294,7 +2294,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         variant: "info",
         title: "プレビュー",
         text: [
-          "Receptionは自社サーバー上で実際のIFCファイルを使って構築・テスト済みですが、まだ公開していません。以下の内容はすべて、そのサーバーに対して実行する自動テストで確認したものです。ご自身のプロジェクトで試したい場合は",
+          "受領機能は完成しており、自社サーバー上で実際の IFC ファイルを使ってテスト済みです。プロジェクトプランに含まれ、プランは無料のパイロットから始まります。以下の内容はすべて、そのサーバーに対して実行する自動テストで確認したものです。ご自身のプロジェクトで試したい場合は",
           { text: "お問い合わせ", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "ください。",
         ],
@@ -2467,7 +2467,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -2482,7 +2482,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         variant: "info",
         title: "プレビュー",
         text: [
-          "Receptionは自社サーバー上で実際のIFCファイルを使って構築・テスト済みですが、まだ公開していません。この試験導入を一緒に行っていただける施工会社を数社募集しています：",
+          "受領機能は完成しており、自社サーバー上で実際の IFC ファイルを使ってテスト済みです。プロジェクトプランに含まれ、プランは無料のパイロットから始まります。この試験導入を一緒に行っていただける施工会社を数社募集しています：",
           { text: "お問い合わせ", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "。ブラウザーで",
           { text: "ガイド付きデモ", href: "https://www.ifcvieweronline.eu/workspace?demo=reception-flow" },
@@ -2670,7 +2670,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -2942,7 +2942,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -3150,7 +3150,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -3418,7 +3418,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -3697,7 +3697,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "まだ公開していない有料プランの予定価格。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -3850,7 +3850,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "独自ドメインがない場合、報告は貴部署の名前で当社のアドレスから送信され、返信はあなたに届きます。Receptionプランでは、独自ドメインから送信でき、SPF、DKIM、DMARCレコードの設定ウィザードも使えます。",
+        text: "独自ドメインがない場合、報告は貴部署の名前で当社のアドレスから送信され、返信はあなたに届きます。プロジェクトプランでは、独自ドメインから送信でき、SPF、DKIM、DMARCレコードの設定ウィザードも使えます。",
       },
       {
         type: "image",
@@ -3963,7 +3963,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "有料プランの予定価格。有料プランはまだ提供開始前です。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -3986,10 +3986,10 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        title: "プレビュー",
+        title: "無料と Pro",
         text: [
-          "干渉チェックは、今日から自分のファイルで実行できます。件数はすべて完全に表示され、最初の20グループが一覧表示されます。全件リストと書き出しはProの機能です。スクリーンショットはサンプルモデルを使っています。Proの提供開始を知りたい方は",
-          { text: "ウェイティングリストに登録", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
+          "干渉チェックは、今日から自分のファイルで実行できます。件数はすべて完全に表示され、最初の20グループが一覧表示されます。全件リストと書き出しはProの機能です。スクリーンショットはサンプルモデルを使っています。全件リストが必要な場合は、",
+          { text: "Pro を購入", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
           "してください。",
         ],
       },
@@ -4153,7 +4153,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "床スラブを339mm貫通するカーテンウォールを3Dでフォーカス表示。両要素のGlobalIdとイシュー作成ボタン",
-        caption: "自社サーバー上でのワークスペースのローカルテスト。Hotel Velaのテストモデル（実際のIFCファイル）を使用。まだ公開していません。担当者の割り当て、ステータスの共有、イシューの作成はProjectプランに含まれます。",
+        caption: "自社サーバー上でのワークスペースのローカルテスト。Hotel Velaのテストモデル（実際のIFCファイル）を使用。担当者の割り当て、ステータスの共有、イシューの作成はProjectプランに含まれます。",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -4301,11 +4301,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "干渉チェックは現在プレビュー版です。モデルの調整を担当していて、全件リスト、ステータス管理、書き出しを使いたい方は",
-          { text: "ウェイティングリストに登録", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          "してください。Proの提供開始時にご連絡します。チームで複数のプロジェクトを調整していて、オンライン通話で見てみたい方は",
+          "モデルを調整していて、全件リスト、ステータス、エクスポートが必要な場合は、",
+          { text: "Pro を購入", href: "https://www.ifcvieweronline.eu/billing/buy?plan=pro&interval=month&from=clash" },
+          "してください。チームで複数のプロジェクトを調整している場合は、",
           { text: "お問い合わせ", href: "https://www.ifcvieweronline.eu/for-engineering/" },
-          "ください。",
+          "。",
         ],
       },
       { type: "related", to: "write-test-custom-bim-rules" },
@@ -4359,7 +4359,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "有料プランの予定価格。有料プランはまだ提供開始前です。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -4440,7 +4440,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "image",
         src: "blog/images/subcontractor-requirements-link-what-to-fix.jpg",
         alt: "協力会社に表示されるページ：モデルが要件を満たしていないこと、修正すべき点とその方法",
-        caption: "サンプルデータによるデザインプレビュー。リンクによるチェックは現在無料です。施工会社のブランド表示と受領証はReceptionプランの機能です。",
+        caption: "サンプルデータによるデザインプレビュー。リンクによるチェックは現在無料です。施工会社のブランド表示と受領証はプロジェクトプランの機能です。",
         width: 1600,
         height: 1406,
         srcSet: [
@@ -4458,7 +4458,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Receptionプラン（プレビュー）では、同じページでファイルの納品もできます。協力会社はファイルをチェックして送信を押し、ファイルのSHA-256フィンガープリントが記載された受領証を受け取り、その後自分の納品に対する判定を確認できます。このページについて詳しくは",
+          "プロジェクトプラン（プレビュー）では、同じページでファイルの納品もできます。協力会社はファイルをチェックして送信を押し、ファイルのSHA-256フィンガープリントが記載された受領証を受け取り、その後自分の納品に対する判定を確認できます。このページについて詳しくは",
           { text: "アカウント不要の協力会社向けアップロードページ", to: "supplier-ifc-upload-page-no-account" },
           "をご覧ください。",
         ],
@@ -4467,7 +4467,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "image",
         src: "blog/images/live-supplier-upload-check.jpg",
         alt: "実際のIFCをチェックして送信した後の協力会社向けページ：スコア100、ISO 19650の名前が合格、ファイルのSHA-256が記載された受領証",
-        caption: "自社サーバー上でのワークスペースのローカルテスト。Hotel Velaのテストモデル（実際のIFCファイル）を使用。まだ公開していません。サーバーへの納品はReceptionプランに含まれます。",
+        caption: "自社サーバー上でのワークスペースのローカルテスト。Hotel Velaのテストモデル（実際のIFCファイル）を使用。サーバーへの納品はプロジェクトプランに含まれます。",
         width: 1320,
         height: 1616,
         srcSet: [
@@ -4602,7 +4602,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "顧客は何も開かずに近況を受け取れる（プレビュー）" },
       {
         type: "p",
-        text: "納品が受け入れられたりマイルストーンを達成したりすると、顧客は定型文にプロジェクトの数値（品質、受入済みの納品、次のマイルストーン）を埋め込んだメールと、アカウント不要のプロジェクトページへのリンクを受け取れます。送信は同意した人にのみ行われ、ワンクリックで配信停止でき、トラッキングピクセルもありません。Receptionプランでは、施工会社自身のドメインからメールを送れます。",
+        text: "納品が受け入れられたりマイルストーンを達成したりすると、顧客は定型文にプロジェクトの数値（品質、受入済みの納品、次のマイルストーン）を埋め込んだメールと、アカウント不要のプロジェクトページへのリンクを受け取れます。送信は同意した人にのみ行われ、ワンクリックで配信停止でき、トラッキングピクセルもありません。プロジェクトプランでは、施工会社自身のドメインからメールを送れます。",
       },
       {
         type: "image",
@@ -4632,11 +4632,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           ["自社のルールと最低スコアによる要件リンク", "あり", "無料"],
           ["ISO 19650の名前・ステータス・リビジョンのチェック", "あり", "無料"],
           ["どのIFCでもHealth Scoreでチェック", "あり", "無料"],
-          ["プロジェクトごとの受信箱、1画面での判断、ショートカット付きキュー", "なし", "プレビュー（Receptionプラン）"],
-          ["フィンガープリント付きの記録とCSV、協力会社ごとの適合シート", "なし", "プレビュー（Receptionプラン）"],
-          ["現場管理向けレポート", "パイロットでは毎週手作業で作成", "プレビュー（Receptionプラン）"],
+          ["プロジェクトごとの受信箱、1画面での判断、ショートカット付きキュー", "なし", "プレビュー（プロジェクトプラン）"],
+          ["フィンガープリント付きの記録とCSV、協力会社ごとの適合シート", "なし", "プレビュー（プロジェクトプラン）"],
+          ["現場管理向けレポート", "パイロットでは毎週手作業で作成", "プレビュー（プロジェクトプラン）"],
           ["段階別ルール、承認、変更ごとの影響確認", "なし", "プレビュー（Projectプラン）"],
-          ["自社ドメインからの顧客への自動近況報告", "なし", "プレビュー（Receptionプラン）"],
+          ["自社ドメインからの顧客への自動近況報告", "なし", "プレビュー（プロジェクトプラン）"],
         ],
       },
       {
@@ -4717,7 +4717,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/pricing/",
-        note: "有料プランの予定価格。有料プランはまだ提供開始前です。",
+        note: "各プランの価格。",
       },
     ],
     faqs: [
@@ -11312,7 +11312,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "IFC からのプレゼン画像", to: "ifc-presentation-images-boards" },
           "を参照。受け入れ側は",
           { text: "IFC の受け入れ基準", to: "ifc-acceptance-criteria" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "本当に時間を失う 5 つの命名ミス" },
@@ -11331,7 +11331,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "命名はより大きな納品チェックリストの 1 行にすぎません。残りは",
           { text: "ISO 19650 に沿った IFC チェックリスト", to: "iso19650-ifc-checklist" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
     ],
@@ -11592,7 +11592,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "クラスの全表と、ファイルが分類済みかの見分け方は",
           { text: "LAS 分類コードの解説", to: "las-point-cloud-classification-codes" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "スキャンと BIM の比較、クリアランス" },
@@ -11760,7 +11760,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "基本の考え方——空間ツリーは集約、要素は包含——は建物と同じです。図解は",
           { text: "IFC 空間構造の解説", to: "ifc-spatial-structure-explained" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "線形と線形配置" },
@@ -11810,7 +11810,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "IFC を 3D 地図で見る", to: "view-ifc-on-3d-map-online" },
           "、バージョンをまたいで機能するチェックの書き方は",
           { text: "IDS の解説", to: "ids-information-delivery-specification-guide" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
     ],
@@ -12287,7 +12287,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "GlobalId 自体がエクスポートのたびに変わると、下流の処理がすべて同時に壊れます。原因と各オーサリングツールでの対処は",
           { text: "IFC の GUID がエクスポートのたびに変わる理由", to: "ifc-guids-changing-every-export" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "エンティティは互いに継承する" },
@@ -12530,7 +12530,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "年を省略した形式は常に今年を指すので、計画書に載せたリンクも有効なままです。すべてのパラメータや、検討を Web ページや CDE パネルに組み込む方法は",
           { text: "IFC ビューアを埋め込む方法", to: "embed-ifc-viewer-website" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "周辺建物を加える" },
@@ -12690,7 +12690,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "課題で言えば、狭すぎる有効寸法がすでに写っているスナップショット付きの BCF トピックです。そのビューポイントを他のツールで正しい位置に開かせる方法は",
           { text: "BCF 2.1 と 3.0 の違い", to: "bcf-2-1-vs-3-0-viewpoints" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "一日中計測する人のためのキーボード操作" },
@@ -13344,7 +13344,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "これは弱点ではなく、範囲の問題です。情報要件には IDS、構造と形状にはモデルチェッカーを使い、両方のレポートを並べて納品しましょう。全体の流れは",
           { text: "IFC ファイルを検証する方法", to: "how-to-validate-ifc-file" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "related", to: "write-test-custom-bim-rules" },
@@ -13709,7 +13709,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "IFC モデルと一緒に納品すべきもの", to: "ifc-model-handover-documentation" },
           "で解説しています。リビジョン比較からトピックを自動起票する方法は",
           { text: "2 つの IFC バージョンを比較する方法", to: "compare-ifc-versions-what-changed" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "related", to: "ifc-clash-detection-browser" },
@@ -15951,7 +15951,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "測定方法とほかの結果は",
           { text: "ブラウザの IFC ビューアはどこまで速くできるか", to: "fast-ifc-viewer-browser-performance" },
-          "にあります。",
+          "をご覧ください。",
         ],
       },
       { type: "h2", text: "実際に効果のある対策" },
@@ -22734,7 +22734,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "：Level 02の壁4枚、ドア、階段がLevel 01に入っていますが、スコアは100のままです。",
         ],
       },
-      { type: "p", text: ["階の決め方はソフトごとに異なります。Revit、Archicad、Teklaの手順は", { text: "IFC要素が違う階に入る", to: "ifc-elements-wrong-storey" }, "にあります。"] },
+      { type: "p", text: ["階の決め方はソフトごとに異なります。Revit、Archicad、Teklaの手順は", { text: "IFC要素が違う階に入る", to: "ifc-elements-wrong-storey" }, "をご覧ください。"] },
       { type: "h2", text: "6. 原点から遠い座標" },
       { type: "p", text: "2つの分野を一緒に読み込みます。一方が何キロも離れていれば、違う原点で書き出されています。座標が大きすぎると、3Dが震えたり精度が落ちたりすることもあります。" },
       {

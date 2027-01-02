@@ -4,13 +4,13 @@
 import type { BlogPost } from '../blog-posts'
 import { buildWorkspacePosts, type WorkspaceText } from '../blog-workspace-en'
 
-const EARLY_FILES = 'Fitxers, escenes i la resta de l’espai de treball són funcions de pagament en accés anticipat. El cobrament s’obre el gener del 2027 i abans no es cobra res. Fins que el servidor de pagament estigui en marxa, el que creïs es queda en aquest navegador: no s’envia res als nostres servidors i un altre dispositiu no ho veurà.'
+const EARLY_FILES = 'Fitxers, escenes i la resta de l\'espai de treball van amb el pla Projecte, que comença amb un pilot guiat. Mentre el servidor compartit no estigui actiu per al teu equip, el que creïs es queda en aquest navegador: no s\'envia res als nostres servidors i un altre dispositiu no ho veurà.'
 
 export const WORKSPACE_TEXT: WorkspaceText = {
   lang: 'ca',
   catTools: 'Eines',
   catDelivery: 'Lliurament i ISO 19650',
-  earlyTitle: 'Accés anticipat',
+  earlyTitle: 'Amb el pla Projecte',
   scenes: {
     title: 'BIM i GIS en una sola escena: IFC, núvols de punts, GeoJSON i WFS sobre el mapa real',
     seoTitle: 'BIM i GIS en una escena: IFC, GeoJSON, WFS i terreny',
@@ -22,7 +22,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: 'Necessito programari GIS o un especialista GIS?', a: 'No. Cada fitxer rep un valor per defecte raonable: els models es col·loquen segons la seva georeferència, el mapa i el relleu s’activen quan hi ha un model per col·locar i les capes es descarreguen al seu voltant. Tries fitxers, no projeccions.' },
       { q: 'Quins fitxers poden entrar en una escena?', a: 'Models IFC, núvols de punts en E57, LAS, LAZ, PLY, XYZ, PTS o PCD, fitxers vectorials en GeoJSON, KML o GPX, enllaços WFS i URL de GeoJSON. Els rasters GeoTIFF o DEM, els 3D Tiles i les capes WMS, WMTS o XYZ es queden a l’escena com a referències i apareixen a la llista com a encara no dibuixats.' },
       { q: 'Què passa si el meu IFC no té georeferència?', a: 'El mapa necessita un model que pugui col·locar. Sense georeferència l’escena obre igualment el model i la resta de fitxers, però el mapa no pot saber on és l’edifici. Corregeix primer la georeferència al programari d’autoria.' },
-      { q: 'És gratuït?', a: 'Veure un IFC al mapa 3D del visor és gratuït, com fins ara. Les escenes creades a partir de Fitxers formen part de l’espai de treball de pagament, en accés anticipat fins que s’obri el cobrament el gener del 2027.' },
+      { q: 'És gratuït?', a: 'Veure un IFC al mapa 3D del visor és gratuït, com fins ara. Les escenes creades a partir de Fitxers formen part de l\'espai de treball, que va amb el pla Projecte.' },
     ],
     early: EARLY_FILES,
     intro1: 'Un edifici mai és sol al seu solar. Hi ha un pendent, un carrer, una zona inundable, un arbre protegit, una línia de serveis que l’ajuntament publica com a capa WFS. Els coordinadors BIM ho saben i, tot i així, la majoria de models es revisen sobre un terra gris perquè unir BIM i GIS sembla un projecte a part.',
@@ -78,9 +78,9 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       description: 'Un ZIP desempaquetat en carpetes, fitxers amb un estat, un fitxer lliurat a un company.',
       caption: 'Clip de presentació gravat a l’espai de treball amb dades de demostració. Les escenes es construeixen a partir dels fitxers que es guarden aquí.',
     },
-    freeH: 'Què és gratuït i què és en accés anticipat',
+    freeH: 'Què és gratuït i què va amb el pla Projecte',
     free1: ['Obrir un IFC al mapa 3D amb relleu al ', 'visor gratuït', ' continua sent gratuït, com fins ara. Les escenes creades a partir dels fitxers d’un projecte formen part de l’espai de treball de pagament.'],
-    cta: ['L’espai de treball és en accés anticipat i el cobrament s’obre el gener del 2027. Els preus i el formulari d’accés anticipat són a la ', 'pàgina de preus', '.'],
+    cta: ['L\'espai de treball va amb el pla Projecte, que comença amb un pilot guiat. Els preus i com escriure\'ns són a la ', 'pàgina de preus', '.'],
   },
   opencde: {
     title: 'OpenCDE al navegador: BCF API 3.0 i Documents API 1.0, sense cap servidor pel mig',
@@ -96,7 +96,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: 'Se sincronitzen els punts de vista BCF?', a: 'Encara no. Els temes i els comentaris sí. Per a les càmeres, exporta un fitxer BCF 3.0, que duu els punts de vista.' },
       { q: 'Deseu la contrasenya del meu CDE?', a: 'Mai no es teclegen contrasenyes a la nostra pàgina. L’inici de sessió es fa a la pàgina del mateix CDE en una finestra emergent, i el testimoni només es conserva en aquesta pestanya del navegador.' },
     ],
-    early: 'La connexió OpenCDE forma part de l’espai de treball de pagament, en accés anticipat fins que s’obri el cobrament el gener del 2027. Es prova amb els exemples de les especificacions de buildingSMART, encara no amb un servidor OpenCDE en viu.',
+    early: 'La connexió OpenCDE forma part de l\'espai de treball, que va amb el pla Projecte. Es prova amb els exemples de les especificacions de buildingSMART, encara no amb un servidor OpenCDE en viu.',
     intro1: 'Tots els CDE tenen una API i totes les API són diferents. Un estudi petit que treballa per a tres clients en tres plataformes acaba baixant i pujant fitxers a mà, perquè ningú construeix tres integracions per a un equip de sis persones.',
     intro2: 'OpenCDE és la resposta de buildingSMART: un conjunt reduït d’API obertes que qualsevol CDE pot implementar i qualsevol eina pot cridar. Aquest article explica què fan les tres API, com les fa servir el nostre espai de treball directament des del navegador i quins són avui els límits, dits amb franquesa.',
     takeaways: [
@@ -148,7 +148,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       'No està certificat per buildingSMART, i no diem que ho estigui.',
       'Només funciona amb CDE que permeten peticions del navegador des del nostre lloc.',
     ],
-    cta: ['La connexió OpenCDE és en accés anticipat amb la resta de l’espai de treball. Si el teu CDE admet OpenCDE i vols provar-ho amb nosaltres, deixa’ns les teves dades a la ', 'pàgina de preus', '.'],
+    cta: ['La connexió OpenCDE va amb la resta de l\'espai de treball, al pla Projecte. Si el teu CDE admet OpenCDE i vols provar-ho amb nosaltres, deixa’ns les teves dades a la ', 'pàgina de preus', '.'],
   },
   client: {
     title: 'Una pàgina de client amb la teva marca per al lliurament BIM: estat, qualitat i certificats sota el teu logotip',
@@ -158,12 +158,12 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     heroAlt: 'Una capçalera d’informe que adopta el logotip i el color d’un estudi a la configuració de marca de l’espai de treball',
     keywords: ['portal de client BIM', 'pàgina de client amb marca', 'estat de lliurament BIM per al client', 'portal de client construcció', 'informe BIM de marca blanca', 'compartir la qualitat del model amb el client'],
     faqs: [
-      { q: 'Poden veure la pàgina els meus clients avui?', a: 'Encara no. La pots crear i previsualitzar, i es conserva en aquest navegador. Publicar-la en una adreça pública arriba amb el servidor de pagament, quan s’obri el cobrament el gener del 2027.' },
+      { q: 'Poden veure la pàgina els meus clients avui?', a: 'Encara no. La pots crear i previsualitzar, i es conserva en aquest navegador. Publicar-la en una adreça pública arriba amb el servidor compartit del pla Projecte.' },
       { q: 'Què hi puc mostrar?', a: 'Fins a cinc blocs: models, certificats, estat del lliurament, documents i un contacte. Tries quins i en quin ordre, i si la pàgina mostra un projecte o tots.' },
       { q: 'Puc fer servir els meus colors?', a: 'Sí: un color principal i un d’accent, una superfície clara o fosca i un de set patrons de fons. El creador comprova el contrast i t’avisa quan el text seria difícil de llegir.' },
       { q: 'Un certificat a la pàgina vol dir que el model compleix el contracte?', a: 'Vol dir el que diu el certificat: quines comprovacions es van fer a quin fitxer i el seu resultat. És una evidència per a la conversa amb el client, no una declaració legal de conformitat.' },
     ],
-    early: 'Les pàgines de client formen part de l’espai de treball de pagament, en accés anticipat. Avui pots crear i previsualitzar una pàgina; es conserva en aquest navegador fins que el servidor de pagament estigui en marxa. El cobrament s’obre el gener del 2027.',
+    early: 'Les pàgines de client formen part de l\'espai de treball, que va amb el pla Projecte. Pots crear i previsualitzar una pàgina; es desa en aquest navegador fins que el servidor compartit estigui actiu per al teu equip.',
     intro1: 'Un client d’un estudi BIM rarament obre un model. Vol saber tres coses: el lliurament va segons el previst, la feina és bona i a qui truco. Avui aquesta resposta és als correus, en un informe PDF i en un enllaç a una carpeta compartida per la qual no sap moure’s.',
     intro2: 'Les pàgines de client posen aquestes respostes en una sola pàgina amb la teva marca: el teu logotip, els teus colors, un text de benvinguda i els blocs que triïs. Aquest article explica què hi va, com s’aplica la marca i què encara no és en marxa.',
     takeaways: [
@@ -213,7 +213,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     ],
     weeklyH: 'Una pàgina i un correu setmanal funcionen junts',
     weekly1: 'La pàgina respon quan el client la mira. Una actualització setmanal breu li diu que val la pena mirar. El nostre article sobre l’actualització setmanal al client mostra què posar en aquest correu.',
-    cta: ['Les pàgines de client són en accés anticipat amb la resta de l’espai de treball. Els preus i el formulari d’accés anticipat són a la ', 'pàgina de preus', '.'],
+    cta: ['Les pàgines de client van amb la resta de l\'espai de treball, al pla Projecte. Els preus i com escriure\'ns són a la ', 'pàgina de preus', '.'],
   },
   cde: {
     title: 'Un CDE ISO 19650 per a un estudi petit: d’una unitat compartida a estats i rols clars',
@@ -226,7 +226,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
       { q: 'Necessito un CDE d’empresa per treballar segons ISO 19650?', a: 'No per als fitxers d’un sol estudi. La norma descriu estats, responsabilitats i aprovacions, no un producte. El que necessita un equip petit és saber l’estat de cada fitxer, qui és responsable del pas següent i qui pot fer què.' },
       { q: 'Quins són els quatre estats d’ISO 19650?', a: 'En curs (només el teu equip), compartit (per coordinar amb altres), publicat (aprovat per a ús, com ara l’obra o el lliurament final) i arxivat (el registre).' },
       { q: 'Puc portar un projecte sencer d’un cop?', a: 'Sí. Deixa anar un ZIP i es desempaqueta al navegador en una carpeta amb el mateix nom, amb el seu arbre a dins. Els fitxers de sistema sobrants i les rutes que intenten sortir de la carpeta s’ignoren.' },
-      { q: 'Pot el meu equip compartir els fitxers avui?', a: 'Encara no. En accés anticipat tot es queda al dispositiu on el fas servir. L’emmagatzematge compartit arriba amb el servidor de pagament, quan s’obri el cobrament el gener del 2027.' },
+      { q: 'Pot el meu equip compartir els fitxers avui?', a: 'Encara no. De moment tot es queda al dispositiu on ho fas servir. L\'emmagatzematge compartit arriba amb el servidor compartit del pla Projecte.' },
     ],
     early: EARLY_FILES,
     intro1: 'La majoria d’estudis petits funcionen amb una unitat compartida. Va bé fins al dia que dues persones editen el mateix model, un client rep una versió que no estava llesta o ningú no sap dir quin fitxer va sortir amb el lliurament del mes passat.',
@@ -288,13 +288,13 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     notH: 'Què no és',
     notList: [
       'No és un CDE d’empresa amb trameses i fluxos d’aprovació entre empreses: està pensat per als fitxers d’un sol estudi.',
-      'Encara no es comparteix amb el teu equip: en accés anticipat, tot es queda en aquest dispositiu.',
+      'Encara no es comparteix amb el teu equip: de moment, tot es queda en aquest dispositiu.',
       'No és una pujada per llegir els teus fitxers: les portades, la vista ràpida i el desempaquetat de ZIP s’executen al teu navegador.',
     ],
     guides: 'Guies pas a pas:',
     guideFiles: 'Fitxers',
     guideTeam: 'Rols i permisos de l’equip',
-    cta: ['Fitxers i Equip formen part dels plans de pagament, en accés anticipat fins que s’obri el cobrament el gener del 2027. Mira què inclouen a la ', 'pàgina del CDE lleuger', '.'],
+    cta: ['Fitxers i Equip van amb el pla Projecte, que comença amb un pilot guiat. Mira què inclouen a la ', 'pàgina del CDE lleuger', '.'],
   },
   tender: {
     title: 'Matriu de conformitat dels EIR: segueix cada requisit de la licitació fins a l’evidència del model',
@@ -353,7 +353,7 @@ export const WORKSPACE_TEXT: WorkspaceText = {
     clipWorkflow: {
       title: 'El seu IDS o Excel es converteix en el teu flux de treball',
       description: 'Una plantilla de client nova proposada a partir d’un IDS i una llista en Excel, desada per al projecte següent.',
-      caption: 'Clip de presentació gravat a l’espai de treball amb dades de demostració. Les plantilles de client són una funció de pagament en accés anticipat; el cobrament s’obre el gener del 2027.',
+      caption: 'Clip de presentació gravat a l’espai de treball amb dades de demostració. Les plantilles de client van amb el pla Projecte.',
     },
     notH: 'Què no fa el registre',
     notList: [

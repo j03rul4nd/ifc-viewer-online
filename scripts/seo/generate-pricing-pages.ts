@@ -26,7 +26,7 @@ import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { billingBuyUrl, parseBuyParams } from '../../src/lib/billing/buy'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
-import { CLEAR_STORY } from './clear-story'
+import { CLEAR_STORY, storyPicture } from './clear-story'
 import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { CALL_PATH, PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -88,8 +88,9 @@ type NotifyPlan = (typeof NOTIFY_PLANS)[number]
 /** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
 export const CAPTURES: Record<CardPlan, { src: string }> = {
   free: { src: '/screens/plans/wukang-3d-light.jpg' },
-  report: { src: '/screens/plans/wukang-health.jpg' },
-  pro: { src: '/screens/plans/wukang-clash.jpg' },
+  report: { src: '/screens/proof/delivery-report.jpg' },
+  // The building of wukang-clash.jpg, close up and without the panels.
+  pro: { src: '/screens/plans/close-clash.jpg' },
   project: { src: '/screens/clear/building.jpg' },
 }
 
@@ -103,7 +104,8 @@ export function inLang(img: { src: string }, lang: PricingLang): { src: string; 
 export function captureAlt(lang: PricingLang, plan: CardPlan): string {
   const d = DETAIL_COPY[lang]
   if (plan === 'free') return d.realCapture
-  if (plan === 'report' || plan === 'pro') return d.plans[plan].features[0].alt
+  if (plan === 'report') return d.plans.report.features[0].h
+  if (plan === 'pro') return d.plans.pro.features[0].alt
   return CLEAR_STORY[lang].steps.problems.h
 }
 
@@ -181,7 +183,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
-    : notifyLink(lang, plan, p.notifyCta, 'btn btn-quiet')
+    : notifyLink(lang, plan, BUY_ONLINE ? ON_SALE_COPY[lang].pilotCta : p.notifyCta, 'btn btn-quiet')
   return `
         <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
           ${badge}
@@ -400,29 +402,25 @@ function scenes(lang: PricingLang): string {
     </section>`
 }
 
-/** What we are building in the paid workspace (a preview today), each feature tagged with the plan that opens it. */
+/** What we are building in the paid workspace (it goes with Project), each feature tagged with the plan that opens it. */
 function workspace(lang: PricingLang): string {
   const w = WORKSPACE_COPY[lang], c = COPY[lang]
-  const dir = existsSync(path.join(process.cwd(), 'public', 'media', 'launch', lang, 'files.mp4')) ? lang : 'en'
+  const now = BUY_ONLINE && !WORKSPACE_READY ? ON_SALE_COPY[lang] : null
   const li = FEATURE_ORDER.map((id) => {
     const [t, b] = w.items[id]
     return `<li><span class="ws-plan">${esc(c.names[FEATURE_PLAN[id]])}</span><h3>${esc(t)}</h3><p>${esc(b)}</p></li>`
   }).join('')
   return `
     <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
-      <h2 id="ws-h">${esc(w.h2)}</h2>
-      <p class="sub">${esc(BUY_ONLINE && !WORKSPACE_READY ? ON_SALE_COPY[lang].workspaceSub : w.sub)}</p>
-      <figure class="shot clip">
-        <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/files.jpg" aria-label="${esc(w.clip)}">
-          <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
-        </video>
-      </figure>
+      <h2 id="ws-h">${esc(now?.workspaceH2 ?? w.h2)}</h2>
+      <p class="sub">${esc(now?.workspaceSub ?? w.sub)}</p>
+      <figure class="shot clip">${storyPicture('beam', lang)}<figcaption>${esc(CLEAR_STORY[lang].steps.beam.p)}</figcaption></figure>
       <details class="fold"><summary><span class="fold-h">${esc(fill(FUNNEL_COPY[lang].wsMore, { n: FEATURE_ORDER.length }))}</span></summary>
       <ul class="ws-feats">${li}</ul></details>
     </section>`
 }
 
-const WS_CSS = '#workspace .clip{margin:24px 0 0}#workspace video{width:100%;height:auto;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}.ws-feats{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}'
+const WS_CSS = '#workspace .clip{margin:24px 0 0}#workspace .clip img{display:block;width:100%;height:auto}.ws-feats{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}'
 
 function compare(lang: PricingLang): string {
   const s = STORY[lang], v = storyVars(lang)
@@ -856,7 +854,7 @@ h3{font-size:var(--t-l)}
 .more-link{font-size:14px;font-weight:600;text-decoration:none;text-align:center}
 .more-link:hover{text-decoration:underline}
 .shot{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--canvas)}
-.shot img{width:100%;aspect-ratio:16/10;object-fit:contain;object-position:center;background:var(--panel)}
+.shot:not(.clip) img{width:100%;aspect-ratio:16/10;object-fit:contain;object-position:center;background:var(--panel)}
 .shot figcaption{padding:8px 10px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}
 .founder{margin-top:16px;font-size:var(--t-s);color:var(--text-2);max-width:80ch}
 

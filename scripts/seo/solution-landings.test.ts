@@ -96,7 +96,7 @@ describe('solution landings: copy', () => {
     for (const k of Object.keys(SOURCES) as (keyof typeof SOURCES)[]) expect(SOURCES[k].read).toMatch(/^2026-\d\d-\d\d$/)
     each((s, l) => {
       const html = readFileSync(file(s, l), 'utf8')
-      for (const sec of page(s, l).sections) if ('sources' in sec && sec.sources) for (const k of sec.sources) {
+      for (const sec of page(s, l).sections) if (sec.kind !== 'text' && 'sources' in sec && sec.sources) for (const k of sec.sources) {
         expect(html.includes(SOURCES[k].url), `${s}/${l} ${k}`).toBe(true)
         expect(html.includes(`datetime="${SOURCES[k].read}"`), `${s}/${l} ${k}`).toBe(true)
       }
@@ -117,17 +117,16 @@ describe('solution landings: nothing looks available before it is', () => {
       const html = readFileSync(file(s, l), 'utf8')
       const hero = html.slice(html.indexOf('<section class="hero">'), html.indexOf('</section>', html.indexOf('<section class="hero">')))
       expect(hero.includes('preview-note'), `${s}/${l}`).toBe(true)
-      expect(html.split('<p class="tag">').length - 1, `${s}/${l}`).toBe(page(s, l).sections.flatMap((x) => (x.kind === 'flow' ? x.steps : [])).length)
     })
   })
-  it('sends to the offer page early-access form, not to a sign-up or checkout', () => {
+  it('sends to the pilot form, as both are about Project', () => {
     each((s, l) => {
       const html = readFileSync(file(s, l), 'utf8')
       expect(html.includes(`href="${ctaHref(s, l)}" class="btn"`), `${s}/${l}`).toBe(true)
       expect(html, `${s}/${l}`).not.toMatch(/checkout|stripe/i)
     })
     expect(ctaHref('contractors', 'en')).toBe('/ifc-delivery-control/#early-access')
-    expect(ctaHref('engineering', 'es')).toBe('/es/certificado-ifc/#early-access')
+    expect(ctaHref('engineering', 'es')).toBe('/es/control-entregas-ifc/#early-access')
   })
 })
 

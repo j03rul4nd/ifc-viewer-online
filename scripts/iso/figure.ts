@@ -20,11 +20,11 @@ import { storyCss, unrole } from './stories'
 const E = 'cubic-bezier(.2,.7,.2,1)'
 const MOTION_CSS = [
   '.isx-fig{position:relative}',
-  '.isx-ctl{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:1}',
+  '.isx-ctl{position:absolute;bottom:10px;right:10px;display:flex;gap:6px;z-index:1}.isx-flowhead .isx-ctl{position:static;flex:none}',
   '.isx-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid var(--lc-line);background:var(--lc-panel);color:var(--lc-text);font:600 13px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}',
   '.isx-ctl button:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}',
   '.isx-ctl [aria-pressed="true"] .ip,.isx-ctl [aria-pressed="false"] .ir{display:none}',
-  '@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}',
+  '@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}.isx-fig:not(.isx-on) [data-isx-act="replay"]{display:none}',
   // marks that only exist while a story plays, and the "being told" highlight
   '.isx .r-ghost>*{opacity:0}.isx .r-fl{fill:none;stroke:var(--x-danger);stroke-width:2}.isx .r-snap{fill:var(--x-accent);fill-opacity:.14;stroke:var(--x-accent);stroke-width:2}',
   '.isx-notes li,.isx-flow li,.isx-card code{position:relative;isolation:isolate}',
@@ -37,7 +37,7 @@ const MOTION_CSS = [
   '@keyframes isx-in{from{opacity:0}}',
   '@keyframes isx-rise{from{opacity:0;translate:0 14px}}',
   '@keyframes isx-pop{from{opacity:0;scale:.6}}',
-  '@keyframes isx-note{from{opacity:.3}}',
+  '@keyframes isx-note{from{opacity:.65}}',
   '@keyframes isx-side{from{opacity:0;translate:24px 0}}',
   '@keyframes isx-lit{0%,100%{opacity:0}25%,70%{opacity:.13}}',
   '@keyframes isx-pulse{0%,100%{opacity:1}35%{opacity:.3}}',
@@ -97,8 +97,8 @@ const MARKS_CSS = [
 const FIGURE_CSS = [
   '.isx-fig{margin:28px 0;padding:0;border:1px solid var(--lc-line);border-radius:12px;background:var(--lc-panel);overflow:hidden;color:var(--lc-text);text-align:left}',
   '.isx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px)}',
-  '.isx-stage{padding:12px;background:var(--lc-canvas);display:flex;align-items:center}',
-  '.isx-svg{display:block;width:100%;height:auto}',
+  '.isx-stage{position:relative;padding:20px 20px 48px;background:var(--lc-canvas);display:flex;align-items:center;justify-content:center}',
+  '.isx-svg{display:block;width:100%;height:auto;max-height:min(60vh,440px);overflow:visible}',
   '.isx-side{padding:20px 20px 18px;border-left:1px solid var(--lc-line);display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.5}',
   '.isx-k{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lc-accent-text)}',
   '.isx-t{margin:2px 0 0;font-size:17px;line-height:1.3;font-weight:600;color:var(--lc-text)}',
@@ -122,14 +122,15 @@ const FIGURE_CSS = [
   '.isx-flow h4{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--lc-text)}.isx-flow h4::before{content:counter(isx) ". ";color:var(--lc-accent-text)}',
   '.isx-flow p{margin:0;font-size:13.5px;line-height:1.5;color:var(--lc-text-2)}',
   '.isx-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--lc-line)}.isx-bar i{display:block}',
-  '.isx-flowhead{padding:18px 20px 0}',
+  '.isx-flowhead{padding:18px 20px 0;display:flex;gap:16px;justify-content:space-between;align-items:flex-start}',
   '.isx-flow2{grid-template-columns:repeat(2,minmax(0,1fr))}.isx-flowfoot{padding:0 20px 16px}.isx-flowfoot .isx-legend{border-top:0;padding-top:0}',
-  '@media (max-width:520px){.isx-flow.isx-flow4{grid-template-columns:1fr 1fr;gap:14px 10px}.isx-flow4 h4{font-size:13.5px}.isx-flow4 p{font-size:12.5px}}',
-  '.isx-chk{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}',
+    '.isx-chk{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}',
   // stack the drawing above the notes when the figure itself is narrow (blog column, sidebars), whatever the viewport
   '.isx-fig{container-type:inline-size}@container (max-width:900px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}}',
   '@media (max-width:860px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}.isx-flow,.isx-flow2{grid-template-columns:1fr 1fr}.isx-flow li+li::before{display:none}}',
-  '@media (max-width:520px){.isx-flow,.isx-flow2{grid-template-columns:1fr;gap:18px}.isx-stage{padding:6px}.isx-side{padding:16px}}',
+  '@media (max-width:520px){.isx-flow{gap:16px 10px;padding:14px}.isx-flow2{grid-template-columns:1fr}.isx-flow h4{font-size:13.5px}.isx-flow p{font-size:12.5px}.isx-stage{padding:14px 14px 46px}.isx-side{padding:16px}}',
+  // on a phone the drawing shrinks: its numbers and labels grow back to a readable size (--isx-k, per drawing)
+  '@container (max-width:520px){.isx .pin .bub,.isx .pin text{transform-box:fill-box;transform-origin:center;scale:var(--isx-k,1)}}',
 ].join('')
 
 export function explainerCss(): string {
@@ -144,7 +145,8 @@ function cube(mat: string): string {
 
 function svgEl(d: Drawing, id: string, title: string, desc: string, cls = 'isx-svg'): string {
   const [x, y, w, h] = d.viewBox
-  return `<svg class="${cls}" viewBox="${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}" role="img" aria-labelledby="${id}-t ${id}-d"><title id="${id}-t">${esc(title)}</title><desc id="${id}-d">${esc(desc)}</desc><defs>${d.defs}</defs><g class="isx">${d.body}</g></svg>`
+  const k = Math.round(Math.min(2.2, Math.max(1, w / 420)) * 100) / 100
+  return `<svg class="${cls}"${k > 1 ? ` style="--isx-k:${k}"` : ''} viewBox="${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}" role="img" aria-labelledby="${id}-t ${id}-d"><title id="${id}-t">${esc(title)}</title><desc id="${id}-d">${esc(desc)}</desc><defs>${d.defs}</defs><g class="isx">${d.body}</g></svg>`
 }
 
 /** A leading ✓ / ✗ of a property row in its own span, so the story can reveal it. */
@@ -182,9 +184,9 @@ function figureOf(id: SceneId, lang: string): string {
       const bar = c ? `<div class="isx-bar" aria-hidden="true"><i style="width:${f1((c.pass / tot) * 100)}%;background:var(--lc-ok)"></i><i style="width:${f1((c.fail / tot) * 100)}%;background:var(--lc-danger)"></i></div>` : ''
       return `<li><div class="isx-mini">${svgEl(st.drawing, `${fid}-${i}`, st.title, st.body)}</div>${bar}<h4>${esc(st.title)}</h4><p>${esc(st.body)}</p></li>`
     }).join('')
-    return `<figure class="isx-fig isx-fig-flow isx-s-${id}" data-isx aria-label="${esc(s.title)}">${story(s)}${controls(lang)}<div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
+    return `<figure class="isx-fig isx-fig-flow isx-s-${id}" data-isx aria-label="${esc(s.title)}">${story(s)}<div class="isx-flowhead"><div><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div>${controls(lang)}</div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
   }
-  return `<figure class="isx-fig isx-fig-${id} isx-s-${id}" data-isx>${story(s)}${controls(lang)}<div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
+  return `<figure class="isx-fig isx-fig-${id} isx-s-${id}" data-isx>${story(s)}<div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}${controls(lang)}</div>${sideHtml(s)}</div></figure>`
 }
 
 // ── Blog fragment ────────────────────────────────────────────────────────────

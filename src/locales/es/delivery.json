@@ -158,13 +158,13 @@
     "noneFound": "obligatorio, no hay ninguno en el modelo"
   },
   "early": {
-    "badge": "Acceso anticipado",
+    "badge": "Con el plan Proyecto",
     "title": "Recibe entregas sin cadenas de correos",
     "intro": "Llega para equipos que reciben modelos cada semana:",
     "portal": "Un portal de recepción: los subcontratistas suben a tu proyecto y la comprobación se hace al llegar",
     "history": "Historial de cada envío, versión y decisión, guardado con el proyecto",
     "notify": "Avisos cuando llega una entrega, cuando cumple o cuando se rechaza",
-    "label": "Únete al acceso anticipado. Te escribiremos una vez, cuando abra.",
+    "label": "Deja tu correo y ponemos en marcha tu proyecto contigo.",
     "submit": "Unirme",
     "thanks": "Gracias. Te escribiremos una vez, cuando abra.",
     "error": "No se pudo guardar. Inténtalo de nuevo.",
@@ -374,8 +374,8 @@
     "seats_other": "{{count}} puestos para tu equipo",
     "allProjects": "al mes, con todos tus proyectos",
     "annual": "{{price}} al mes con facturación anual",
-    "label": "Acceso anticipado: damos de alta los primeros proyectos uno a uno. Déjanos tu email de trabajo.",
-    "submit": "Pedir acceso anticipado",
+    "label": "Empieza con un piloto gratuito y lo montamos contigo. Déjanos tu correo de trabajo.",
+    "submit": "Pedir una plaza piloto",
     "thanks": "Gracias. Te escribiremos personalmente para preparar tu proyecto."
   },
   "gate": {

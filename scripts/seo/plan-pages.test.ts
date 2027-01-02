@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { DETAIL_COPY, DETAIL_EN, DETAIL_PLANS } from './pricing/plan-detail-copy'
 import { FEATURE_MEDIA, HERO, PLAN_CLIPS, planMeta, planPath, planSitemapBlock, renderPlanPage, type Media } from './generate-plan-pages'
+import { PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { renderPricingPage } from './generate-pricing-pages'
 
 // The founder offer is on these pages until its closing day: a fixed day before it.
@@ -28,10 +29,11 @@ describe('plan detail pages', () => {
     }
   })
 
-  it('every picture and clip exists, one per feature', () => {
+  it('every picture and clip exists, one per feature: its own, or the drawing under it', () => {
     for (const p of DETAIL_PLANS) {
       expect(FEATURE_MEDIA[p].length).toBe(DETAIL_EN.plans[p].features.length)
-      for (const m of [HERO[p], ...FEATURE_MEDIA[p]]) for (const f of files(m)) for (const l of PRICING_LANGS) {
+      FEATURE_MEDIA[p].forEach((m, i) => expect(m ?? PLAN_EXPLAINERS[p][i], `${p} ${i}`).toBeTruthy())
+      for (const m of [HERO[p], ...FEATURE_MEDIA[p]]) if (m) for (const f of files(m)) for (const l of PRICING_LANGS) {
         const own = localizedSrc(f, true, l)
         expect(existsSync(path.join(PUBLIC, own)), own).toBe(true)
       }
@@ -65,7 +67,8 @@ describe('plan detail pages', () => {
       expect(box.querySelector('p')!.textContent, p).toBe(example.steps[p])
       expect(doc.querySelectorAll('.d-example, #clips'), p).toHaveLength(PLAN_CLIPS[p].length ? 2 : 1)
       const order = [...doc.querySelectorAll('main > section')].map((s) => (s.id === 'clips' ? 'clips' : s.classList.contains('proof') ? 'proof' : '')).filter(Boolean)
-      expect(order, p).toEqual(PLAN_CLIPS[p].length ? ['clips', 'proof'] : ['proof'])
+      // Project tells one problem from start to finish instead of figures.
+      expect(order, p).toEqual([...(PLAN_CLIPS[p].length ? ['clips'] : []), ...(p === 'project' ? [] : ['proof'])])
       expect(doc.querySelector('#clips .lclip-grid')?.children.length ?? 0, p).toBe(PLAN_CLIPS[p].length)
     }
   })

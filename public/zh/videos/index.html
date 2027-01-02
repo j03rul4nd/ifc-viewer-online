@@ -859,6 +859,7 @@
       table.cmp tbody th { padding-bottom: 4px; }
       table.cmp td { padding-top: 4px; padding-bottom: 10px; }
       table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td:empty { display: none; }
       table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
       table.facts tbody th { width: 34%; min-width: 0; }
       table.facts thead { display: none; }
@@ -1148,7 +1149,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </video>
           <figcaption>
             <h2>门和柱子<span class="len">39 秒</span></h2>
-            <p>三个团队各自画同一栋楼。一根柱子落在了门的正前方，而在它还只是图纸的时候，就有人看到了。 画面来自即将推出的新版本。</p>
+            <p>三个团队各自画同一栋楼。一根柱子落在了门的正前方，而在它还只是图纸的时候，就有人看到了。 画面来自项目方案中的工作区。</p>
             <p class="more">
             <a href="/zh/pricing/">了解更多</a>
             <a href="/media/launch/zh/film-door-vertical.mp4" download data-cut="vertical">竖版 4:5(9.8 MB)</a>
@@ -1169,7 +1170,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </video>
           <figcaption>
             <h3>这面墙后面原来有什么？<span class="len">15 秒</span></h3>
-            <p>墙还没封时拍的照片，一直留在这面墙上。钻孔之前先看一眼。 画面来自即将推出的新版本。</p>
+            <p>墙还没封时拍的照片，一直留在这面墙上。钻孔之前先看一眼。 画面来自项目方案中的工作区。</p>
             <p class="more">
             <a href="/zh/pricing/">了解更多</a>
             <a href="/media/launch/zh/ws-behind-vertical.mp4" download data-cut="vertical">竖版 4:5(2.7 MB)</a>
@@ -1182,7 +1183,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </video>
           <figcaption>
             <h3>他们改了什么？<span class="len">14 秒</span></h3>
-            <p>同一栋楼的两个版本，只看不同之处，每一处都有图。 画面来自即将推出的新版本。</p>
+            <p>同一栋楼的两个版本，只看不同之处，每一处都有图。 画面来自项目方案中的工作区。</p>
             <p class="more">
             <a href="/zh/pricing/">了解更多</a>
             <a href="/media/launch/zh/ws-changed-vertical.mp4" download data-cut="vertical">竖版 4:5(3.0 MB)</a>
@@ -1195,7 +1196,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </video>
           <figcaption>
             <h3>说好由谁来改的？<span class="len">21 秒</span></h3>
-            <p>像平时说话那样写一句。它就变成一项任务，有负责人，有日期，并出现在对方的手机上。 画面来自即将推出的新版本。</p>
+            <p>像平时说话那样写一句。它就变成一项任务，有负责人，有日期，并出现在对方的手机上。 画面来自项目方案中的工作区。</p>
             <p class="more">
             <a href="/zh/pricing/">了解更多</a>
             <a href="/media/launch/zh/ws-who-vertical.mp4" download data-cut="vertical">竖版 4:5(3.2 MB)</a>
@@ -1246,7 +1247,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </video>
           <figcaption>
             <h3>Pro：不对劲的地方，动工前就看到<span class="len">31 秒</span></h3>
-            <p>横在窗前的梁、挡在楼梯中间的管道、让门打不开的柱子。这些图纸上早就有了，也就在图纸上改好。需要有建筑的 3D 模型。 画面来自即将推出的新版本。</p>
+            <p>横在窗前的梁、挡在楼梯中间的管道、让门打不开的柱子。这些图纸上早就有了，也就在图纸上改好。需要有建筑的 3D 模型。 画面来自项目方案中的工作区。</p>
             <p class="more">
             <a href="/zh/pricing/pro/">了解更多</a>
             <a href="/media/launch/zh/film-pro-vertical.mp4" download data-cut="vertical">竖版 4:5(6.2 MB)</a>
@@ -1259,7 +1260,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           </video>
           <figcaption>
             <h3>项目方案：从清单直接到现场位置<span class="len">32 秒</span></h3>
-            <p>每一条都写明出了什么问题、由谁解决、何时完成，并带您到它在建筑中的位置。需要有建筑的 3D 模型。 画面来自即将推出的新版本。</p>
+            <p>每一条都写明出了什么问题、由谁解决、何时完成，并带您到它在建筑中的位置。需要有建筑的 3D 模型。 画面来自项目方案中的工作区。</p>
             <p class="more">
             <a href="/zh/pricing/project/">了解更多</a>
             <a href="/media/launch/zh/film-project-vertical.mp4" download data-cut="vertical">竖版 4:5(5.7 MB)</a>
@@ -1715,7 +1716,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>查看器依旧免费</h2>
-        <p>在浏览器中打开 IFC 文件,无需账户。工作区处于抢先体验阶段,2027 年 1 月开始收费。</p>
+        <p>在浏览器中打开 IFC 文件,无需账户。工作区包含在项目方案中，由我们与您一起启用。</p>
         <a href="/zh/" class="btn">打开查看器</a>
       </div>
     </section>

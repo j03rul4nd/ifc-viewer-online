@@ -207,7 +207,7 @@
     "large": {
       "rowNote": "Grande — pode levar vários minutos",
       "banner": "IFC grande detectado. Este modelo pode levar vários minutos para ser processado. O visualizador continuará utilizável durante o carregamento.",
-      "memoryWarning": "Pode abri-lo grátis na mesma, mas o resultado depende da memória e da placa gráfica deste dispositivo: a maioria dos carregamentos falhados são ficheiros com mais de 300 MB. Se ficar lento, oculte categorias, divida o modelo por disciplina ou piso, ou valide-o sem 3D. O carregamento por streaming para modelos pesados está a caminho (acesso antecipado)."
+      "memoryWarning": "Pode abri-lo grátis na mesma, mas o resultado depende da memória e da placa gráfica deste dispositivo: a maioria dos carregamentos falhados são ficheiros com mais de 300 MB. Se ficar lento, oculte categorias, divida o modelo por disciplina ou piso, ou valide-o sem 3D."
     },
     "errors": {
       "titleMany": "Nenhum destes arquivos pode ser carregado",

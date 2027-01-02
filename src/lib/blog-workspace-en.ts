@@ -18,7 +18,7 @@ import { pricingPath } from './pricing/pricing-paths.ts'
 //
 // Honesty rules, from the code and the landings:
 //   - Files, scenes, roles, OpenCDE and client pages are paid features in early
-//     access. Billing opens in January 2027. Until the paid server is live,
+//     access: it goes with the Project plan. Until the paid server is live,
 //     what you make stays in this browser.
 //   - OpenCDE is tested against the specification examples only, not yet against
 //     a live OpenCDE server (src/lib/opencde/status.ts).
@@ -60,7 +60,7 @@ export type WorkspaceText = {
   lang?: string
   catTools: string
   catDelivery: string
-  /** Title of the "early access" callout used in the paid posts. */
+  /** Title of the "how it is sold" callout used in the paid posts. */
   earlyTitle: string
   scenes: PostHead & {
     early: string
@@ -441,12 +441,12 @@ export function buildWorkspacePosts(t: WorkspaceText): BlogPost[] {
 
 // ── English ───────────────────────────────────────────────────────────────────
 
-const EARLY_FILES = 'Files, scenes and the rest of the workspace are paid features in early access. Billing opens in January 2027 and nothing is charged before then. Until the paid server is live, what you create stays in this browser: nothing is sent to our servers, and another device will not see it.'
+const EARLY_FILES = 'Files, scenes and the rest of the workspace go with the Project plan, which starts with a guided pilot. Until the shared server is on for your team, what you create stays in this browser: nothing is sent to our servers, and another device will not see it.'
 
 export const WORKSPACE_TEXT_EN: WorkspaceText = {
   catTools: 'Tools',
   catDelivery: 'Delivery & ISO 19650',
-  earlyTitle: 'Early access',
+  earlyTitle: 'With the Project plan',
   scenes: {
     title: 'BIM and GIS in One Scene: IFC, Point Clouds, GeoJSON and WFS on the Real Map',
     seoTitle: 'BIM and GIS in One Scene: IFC, GeoJSON, WFS, Terrain',
@@ -458,7 +458,7 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
       { q: 'Do I need GIS software or a GIS specialist?', a: 'No. Each file gets a sensible default: models are placed by their georeference, the map and relief are switched on when there is a model to place, and layers are fetched around it. You choose files, not projections.' },
       { q: 'Which files can go into a scene?', a: 'IFC models, point clouds in E57, LAS, LAZ, PLY, XYZ, PTS or PCD, vector files in GeoJSON, KML or GPX, WFS links and GeoJSON URLs. GeoTIFF or DEM rasters, 3D Tiles and WMS, WMTS or XYZ overlays stay in the scene as references and are listed as not drawn yet.' },
       { q: 'What if my IFC has no georeference?', a: 'The map needs a model it can place. Without a georeference the scene still opens the model and the other files, but the map cannot know where the building is. Fix the georeference in the authoring tool first.' },
-      { q: 'Is it free?', a: 'Viewing an IFC on the 3D map in the viewer is free, as today. Scenes built from Files are part of the paid workspace, in early access until billing opens in January 2027.' },
+      { q: 'Is it free?', a: 'Viewing an IFC on the 3D map in the viewer is free, as today. Scenes built from Files are part of the workspace, which goes with the Project plan.' },
     ],
     early: EARLY_FILES,
     intro1: 'A building is never alone on its site. There is a slope, a road, a flood zone, a protected tree, a utility line the council publishes as a WFS layer. BIM coordinators know this, and still most models are reviewed on a grey ground plane because joining BIM and GIS sounds like a project of its own.',
@@ -514,9 +514,9 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
       description: 'A ZIP unpacked into folders, files with a status, a file handed to a colleague.',
       caption: 'Launch clip recorded in the workspace with sample data. Scenes are built from the files kept here.',
     },
-    freeH: 'What is free and what is in early access',
+    freeH: 'What is free and what goes with the Project plan',
     free1: ['Opening an IFC on the 3D map with relief in the ', 'free viewer', ' stays free, as today. Scenes built from the files of a project are part of the paid workspace.'],
-    cta: ['The workspace is in early access and billing opens in January 2027. Prices and the early access form are on the ', 'pricing page', '.'],
+    cta: ['The workspace goes with the Project plan, which starts with a guided pilot. Prices, and how to write to us, are on the ', 'pricing page', '.'],
   },
   opencde: {
     title: 'OpenCDE in the Browser: BCF API 3.0 and Documents API 1.0, With No Server in Between',
@@ -532,7 +532,7 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
       { q: 'Are BCF viewpoints synced?', a: 'Not yet. Topics and comments are. For cameras, export a BCF 3.0 file, which carries the viewpoints.' },
       { q: 'Do you store my CDE password?', a: 'No password is ever typed into our page. Sign-in happens on the CDE\'s own page in a popup, and the token is kept only in this browser tab.' },
     ],
-    early: 'The OpenCDE connection is part of the paid workspace, in early access until billing opens in January 2027. It is tested against the buildingSMART specification examples, not yet against a live OpenCDE server.',
+    early: 'The OpenCDE connection is part of the workspace, which goes with the Project plan. It is tested against the buildingSMART specification examples, not yet against a live OpenCDE server.',
     intro1: 'Every CDE has an API, and every API is different. A small studio that works for three clients on three platforms ends up downloading and uploading by hand, because nobody builds three integrations for a team of six.',
     intro2: 'OpenCDE is buildingSMART\'s answer: a small set of open APIs that any CDE can implement and any tool can call. This article explains what the three APIs do, how our workspace uses them directly from the browser, and where the honest limits are today.',
     takeaways: [
@@ -584,7 +584,7 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
       'It is not certified by buildingSMART, and we do not claim it is.',
       'It works only with CDEs that allow browser requests from our site.',
     ],
-    cta: ['The OpenCDE connection is in early access with the rest of the workspace. If your CDE supports OpenCDE and you would like to try it with us, leave your details on the ', 'pricing page', '.'],
+    cta: ['The OpenCDE connection goes with the rest of the workspace, in the Project plan. If your CDE supports OpenCDE and you would like to try it with us, leave your details on the ', 'pricing page', '.'],
   },
   client: {
     title: 'A Branded Client Page for BIM Delivery: Status, Quality and Certificates Under Your Logo',
@@ -594,12 +594,12 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
     heroAlt: 'A report header taking on a studio\'s logo and colour in the brand settings of the workspace',
     keywords: ['BIM client portal', 'branded client page', 'BIM delivery status client', 'client portal construction', 'white label BIM report', 'share model quality with client'],
     faqs: [
-      { q: 'Can my clients see the page today?', a: 'Not yet. You can build and preview it, and it is kept in this browser. Publishing it at a public address comes with the paid server, after billing opens in January 2027.' },
+      { q: 'Can my clients see the page today?', a: 'Not yet. You can build and preview it, and it is kept in this browser. Publishing it at a public address comes with the shared server of the Project plan.' },
       { q: 'What can I show on it?', a: 'Up to five blocks: models, certificates, delivery status, documents and a contact. You choose which ones and in what order, and whether the page shows one project or all of them.' },
       { q: 'Can I use my own colours?', a: 'Yes: a primary and an accent colour, a light or dark surface and one of seven background patterns. The builder checks contrast and warns you when text would be hard to read.' },
       { q: 'Does a certificate on the page mean the model complies with the contract?', a: 'It means what the certificate says: which checks were run on which file, and their result. It is evidence for the conversation with the client, not a legal statement of compliance.' },
     ],
-    early: 'Client pages are part of the paid workspace, in early access. You can build and preview a page today; it is kept in this browser until the paid server is live. Billing opens in January 2027.',
+    early: 'Client pages are part of the workspace, which goes with the Project plan. You can build and preview a page; it is kept in this browser until the shared server is on for your team.',
     intro1: 'A client of a BIM studio rarely opens a model. They want to know three things: is the delivery on track, is the work good, and who do I call. Today that answer lives in emails, a PDF report and a link to a shared folder they cannot navigate.',
     intro2: 'Client pages put those answers on one page under your brand: your logo, your colours, a welcome text, and the blocks you choose. This article explains what goes on the page, how the brand is applied, and what is not live yet.',
     takeaways: [
@@ -649,7 +649,7 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
     ],
     weeklyH: 'A page and a weekly email work together',
     weekly1: 'The page answers when the client looks. A short weekly update tells them it is worth looking. Our article on the weekly client update shows what to put in that email.',
-    cta: ['Client pages are in early access with the rest of the workspace. Prices and the early access form are on the ', 'pricing page', '.'],
+    cta: ['Client pages go with the rest of the workspace, in the Project plan. Prices, and how to write to us, are on the ', 'pricing page', '.'],
   },
   cde: {
     title: 'An ISO 19650 CDE for a Small Studio: From a Shared Drive to Clear Status and Roles',
@@ -662,7 +662,7 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
       { q: 'Do I need an enterprise CDE to work to ISO 19650?', a: 'Not for the files of one studio. The standard describes states, responsibilities and approvals, not a product. What a small team needs is to know the status of each file, who owns the next step, and who can do what.' },
       { q: 'What are the four ISO 19650 states?', a: 'Work in progress (your team only), shared (for coordination with others), published (approved for use, such as construction or handover) and archived (the record).' },
       { q: 'Can I bring a whole project in at once?', a: 'Yes. Drop a ZIP and it is unpacked in the browser into a folder of the same name, with its tree inside. System junk and paths that try to leave the folder are skipped.' },
-      { q: 'Can my team share the files today?', a: 'Not yet. In early access everything stays on the device where you use it. Shared storage comes with the paid server, after billing opens in January 2027.' },
+      { q: 'Can my team share the files today?', a: 'Not yet. For now everything stays on the device where you use it. Shared storage comes with the shared server of the Project plan.' },
     ],
     early: EARLY_FILES,
     intro1: 'Most small studios run on a shared drive. It works until the day two people edit the same model, a client receives a version that was not ready, or nobody can say which file went out with last month\'s submission.',
@@ -724,13 +724,13 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
     notH: 'What it is not',
     notList: [
       'Not an enterprise CDE with transmittals and approval workflows across companies: it is built for the files of one studio.',
-      'Not shared with your team yet: in early access, everything stays on this device.',
+      'Not shared with your team yet: for now, everything stays on this device.',
       'Not an upload to read your files: covers, quick look and ZIP unpacking run in your browser.',
     ],
     guides: 'Step-by-step guides:',
     guideFiles: 'Files',
     guideTeam: 'Team roles and permissions',
-    cta: ['Files and Team are part of the paid plans, in early access until billing opens in January 2027. See what is included on the ', 'lightweight CDE page', '.'],
+    cta: ['Files and Team go with the Project plan, which starts with a guided pilot. See what is included on the ', 'lightweight CDE page', '.'],
   },
   tender: {
     title: 'EIR Compliance Matrix: Track Every Tender Requirement to Evidence From the Model',
@@ -789,7 +789,7 @@ export const WORKSPACE_TEXT_EN: WorkspaceText = {
     clipWorkflow: {
       title: 'Their IDS or Excel becomes your workflow',
       description: 'A new client template proposed from an IDS and an Excel list, saved for the next project.',
-      caption: 'Launch clip recorded in the workspace with sample data. Client templates are a paid feature in early access; billing opens in January 2027.',
+      caption: 'Launch clip recorded in the workspace with sample data. Client templates go with the Project plan.',
     },
     notH: 'What the register does not do',
     notList: [

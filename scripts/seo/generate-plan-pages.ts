@@ -25,6 +25,7 @@ import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { BUY_COPY, PAGE_CSS, buyHref, writeLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
+import { ON_SALE_COPY } from './pricing/on-sale-copy'
 import { BUY_ONLINE, SALE_STAMP, conversionLimits, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
 import { WORKSPACE_READY, WORKSPACE_STAMP } from './workspace-ready'
 import { trackerJs } from './static-analytics'
@@ -75,11 +76,15 @@ export const HERO: Record<DetailPlan, Media> = {
   pro: { still: `${R}federation-light.jpg` },
   project: clear('problems'),
 }
-export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
-  report: [{ still: `${P}wukang-health.jpg` }, { clip: `${P}clip-health` }, { still: `${R}delivery-report.jpg` }],
-  pro: [{ still: `${P}wukang-clash.jpg` }, { clip: `${P}clip-clash` }, { still: `${R}delivery-report.jpg` }, { still: `${P}wukang-3d-light.jpg` }],
-  project: [clear('reply'), clear('register'), clear('link'), clear('answer')],
+/** One picture for each idea. `null`: the drawing under the words (PLAN_EXPLAINERS) already shows it. */
+export const FEATURE_MEDIA: Record<DetailPlan, (Media | null)[]> = {
+  report: [null, { clip: `${P}clip-health` }, { still: `${R}certificate-proof.jpg` }],
+  pro: [null, { clip: `${P}clip-clash` }, { still: `${R}delivery-report.jpg` }, { still: `${P}wukang-3d-light.jpg` }],
+  project: [null, clear('rules'), clear('passes'), clear('lately')],
 }
+
+/** One problem, from start to finish, on Project's page. */
+export const PROJECT_STORY: readonly StoryStep[] = ['clash', 'work', 'dates', 'client']
 
 /** Pro's section about opening heavy files on our servers. */
 const HEAVY_FILES = 3
@@ -141,7 +146,7 @@ const CALL_SUB: Record<PricingLang, string> = {
 function cta(lang: PricingLang, plan: DetailPlan): { buttons: string; h: string; sub: string; onSale: boolean } {
   const d = DETAIL_COPY[lang], v = vars(lang, plan), shared = sharedCopy(lang)
   if (plan === 'project') {
-    const notify = PAGE_COPY[lang].notifyCta
+    const notify = BUY_ONLINE ? ON_SALE_COPY[lang].pilotCta : PAGE_COPY[lang].notifyCta
     return {
       buttons: `<a class="btn btn-main" href="${pricingPath(lang)}?plan=project#notify" data-cta="notify_project" hreflang="${lang}">${esc(notify)}</a>${writeLink(lang)}`,
       h: notify, sub: CALL_SUB[lang], onSale: false,
@@ -221,11 +226,12 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   // Pro's report section shows the delivery report picture: use the report page's caption for it.
   const altOf = (i: number) => { const step = clearStep(FEATURE_MEDIA[plan][i]); return step ? CLEAR_STORY[lang].steps[step].alt : plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt }
   // The register is in the free page already; the rest is of the version to come.
-  const soonOf = (i: number) => { const step = clearStep(FEATURE_MEDIA[plan][i]); return step && step !== 'register' ? ` ${esc(SOON[lang])}` : '' }
+  const soonOf = (i: number) => { const step = clearStep(FEATURE_MEDIA[plan][i]); return step && step !== 'register' ? `${lang === 'zh' || lang === 'ja' ? '。' : lang === 'th' ? ' ' : '. '}${esc(SOON[lang])}` : '' }
   // Pro explains the conversion in its heavy files section; Project has none, so it goes under its table.
   const limits = plan === 'report' ? '' : `<p class="proof-note" data-convert-limits>${esc(conversionLimits(lang, plan))}</p>`
+  const shown = (i: number) => { const m = FEATURE_MEDIA[plan][i]; return m ? `<figure class="frame">${media(m, lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}${soonOf(i)}</figcaption></figure>` : '' }
   const features = t.features.map((x, i) => `
-      <section class="feat${i % 2 ? ' flip' : ''}" aria-labelledby="f-${i}">
+      <section class="feat${!FEATURE_MEDIA[plan][i] ? ' solo' : i % 2 ? ' flip' : ''}" aria-labelledby="f-${i}">
         <div class="feat-text">
           <p class="num">${String(i + 1).padStart(2, '0')}</p>
           <h2 id="f-${i}">${f(x.h)}</h2>
@@ -236,7 +242,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
           </dl>${plan === 'pro' && i === HEAVY_FILES ? `
           ${limits}` : ''}
         </div>
-        <figure class="frame">${media(FEATURE_MEDIA[plan][i], lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}${soonOf(i)}</figcaption></figure>
+        ${shown(i)}
       </section>${PLAN_EXPLAINERS[plan][i] ? `
       ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
@@ -283,15 +289,15 @@ ${alternates}
       <figure class="frame hero-frame">${media(hero, lang, heroAlt, d.clipNote, true)}<figcaption>${esc(heroSays)}</figcaption></figure>
     </section>
 ${plan === 'project' ? `
-    <div class="wrap">${storySection(lang, ['clash', 'work', 'dates', 'client'])}</div>
+    <div class="wrap">${storySection(lang, PROJECT_STORY)}</div>
 ` : ''}
 ${launchClips(lang, plan)}
-    <section class="wrap proof" aria-labelledby="proof-h">
+${plan === 'project' ? '' : `    <section class="wrap proof" aria-labelledby="proof-h">
       <h2 id="proof-h">${esc(d.proofH)}</h2>
       <ul>${t.proof.map((p) => `<li><strong>${esc(p.n)}</strong><span>${esc(p.label)}</span></li>`).join('')}</ul>
       <p class="proof-note">${esc(d.proofNote)}</p>
     </section>
-${filmFigure(ROOT, lang, plan) ? `
+`}${filmFigure(ROOT, lang, plan) ? `
     <section class="wrap sec-film">${filmFigure(ROOT, lang, plan)}</section>
 ` : ''}
     <div class="wrap feats">${features}
@@ -358,7 +364,7 @@ export const DETAIL_CSS = `
 .proof-note{margin-top:10px;font-size:var(--t-s);color:var(--text-3)}
 .feats{display:grid;gap:72px;padding-top:80px}\n.lclip-grid{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr)}\n@media (min-width:760px){.lclip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.lclip video{aspect-ratio:16/9;object-fit:contain}
 .feat{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .feat-text{order:2}}
+@media (min-width:900px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.feat.solo{grid-template-columns:minmax(0,1fr)}.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .feat-text{order:2}}
 .num{font-size:var(--t-s);font-weight:600;color:var(--accent-text);font-variant-numeric:tabular-nums}
 .feat h2{margin-top:6px}
 .feat .body{margin-top:12px;color:var(--text-2)}

@@ -12,8 +12,6 @@ const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 export const LANDING_CLIP = {
   validator: 'film-repair',
   cde: firstClip('ws-week', 'film-door', 'persona-studio-owner'),
-  contractors: 'film-compare',
-  engineering: 'film-trades',
   twin: 'film-scan',
 } as const
 

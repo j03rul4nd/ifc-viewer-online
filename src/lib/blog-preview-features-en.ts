@@ -42,7 +42,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
   credit: 'IFC Viewer Online',
 })
 
-const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
+const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Prices of the plans.' }
 const SOLIBRI = { id: 'solibri-pricing', title: 'Solibri pricing', source: 'Solibri', year: '2026', url: 'https://www.solibri.com/pricing', note: `Plans and starting prices per licence per year, as published on ${READ}.` }
 
 export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
@@ -72,7 +72,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { q: 'How much will it cost?', a: 'Clash detection is planned for the Pro plan, and coordination (assigning, shared states, the report) for Project. The planned prices are on the pricing page.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Preview', text: ['You can run clash detection on your own files today. The counts are complete and the first 20 issue groups are listed; the full list and the exports are part of Pro. The screenshots use sample models. If you want to know when Pro opens, ', { text: 'join the waitlist', href: `${SITE}/pricing/?role=team` }, '.'] },
+      { type: 'callout', variant: 'info', title: 'Free and Pro', text: ['You can run clash detection on your own files today. The counts are complete and the first 20 issue groups are listed; the full list and the exports are part of Pro. The screenshots use sample models. For the full list, ', { text: 'buy Pro', href: `${SITE}/billing/buy?plan=pro&interval=month&from=clash` }, '.'] },
       { type: 'p', text: 'If you coordinate architecture, structure and MEP models, you know how it goes: you run the clash test, four thousand results come out, and at Thursday\'s meeting nobody knows where to start. The problem is rarely finding clashes. It is finding the ones that matter, and keeping them from coming back as "new" every time someone exports the IFC again.' },
       { type: 'p', text: 'This post explains how the clash detection we are preparing for IFC Viewer Online works: it runs entirely in the browser, the check does not upload the model, and it works on the IFC files directly, with no conversion to another format. It also says where it falls short of desktop tools.' },
       {
@@ -139,7 +139,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
           'Project: assign it to a person with a due date (it travels in the BCF as AssignedTo and DueDate), and the whole team sees the same states.',
         ],
       },
-      shot('live-clash-focus-create-issue', 1600, 1000, 'A curtain wall crossing a floor slab by 339 mm, focused in 3D, with the GlobalId of both elements and the button to create an issue', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet. Assigning, sharing states and creating issues belong to the Project plan.'),
+      shot('live-clash-focus-create-issue', 1600, 1000, 'A curtain wall crossing a floor slab by 339 mm, focused in 3D, with the GlobalId of both elements and the button to create an issue', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Assigning, sharing states and creating issues belong to the Project plan.'),
       { type: 'p', text: ['Not sure whether to use BCF 2.1 or 3.0? We have a ', { text: 'comparison of how each stores the camera', to: 'bcf-2-1-vs-3-0-viewpoints' }, '.'] },
       { type: 'h2', text: 'A report you can show' },
       { type: 'p', text: 'The coordination report carries the 10 most expensive clashes with their pictures, the trend, the estimated total and the breakdown by test, storey and person. It is printable HTML: save it as PDF and attach it to the minutes.' },
@@ -182,7 +182,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: ['None of this takes away what is already free: ', { text: 'opening and federating several IFC files', href: `${SITE}/` }, ', colouring by discipline, importing and exporting BCF, comparing versions and ', { text: 'checking each model with its Health Score', to: 'ifc-model-checker' }, '. Clash detection is a new tool: the preview is free and the full version will be paid. For a broader comparison with Solibri, see the ', { text: 'Solibri alternative', href: `${SITE}/solibri-alternative/` }, ' page.'] },
       { type: 'p', text: "You can also run the clash tests on your own files today. Every count is complete — clashes, groups, elements and the estimated rework — and the first 20 issue groups are listed with their elements. The full list, the status workflow and the BCF, CSV and report exports are what Pro adds." },
       { type: 'h2', text: 'Want the full version when Pro opens?' },
-      { type: 'p', text: ['Clash detection is in preview. If you coordinate models and want the full list, the statuses and the exports, ', { text: 'join the waitlist', href: `${SITE}/pricing/?role=team` }, ' and we will write when Pro opens. If your team coordinates several projects and you would rather see it on a call, ', { text: 'talk to us', href: `${SITE}/for-engineering/` }, '.'] },
+      { type: 'p', text: ['If you coordinate models and want the full list, the statuses and the exports, ', { text: 'buy Pro', href: `${SITE}/billing/buy?plan=pro&interval=month&from=clash` }, '. If your team coordinates several projects, ', { text: 'write to us', href: `${SITE}/for-engineering/` }, '.'] },
       { type: 'related', to: 'write-test-custom-bim-rules' },
     ],
   },
@@ -242,10 +242,10 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'Step 1 (free today): the supplier checks before sending' },
       { type: 'p', text: 'You create a requirements link with your profile (EIR or IDS rules), the minimum score and your ISO 19650 naming convention. You paste it into the BEP, the tender documents or the email to subcontractors. The supplier opens it, drops their IFC and sees whether you will accept it: the file is checked in their browser and is not uploaded for the check. No account needed.' },
       { type: 'p', text: 'If the name or the score fails, they are told before sending, field by field, with a link to how to fix it.' },
-      shot('subcontractor-requirements-link-what-to-fix', 1600, 1406, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Reception plan.'),
+      shot('subcontractor-requirements-link-what-to-fix', 1600, 1406, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Project plan.'),
       { type: 'p', text: 'The rules are not the same at every stage: S2 does not ask for what S4 asks for. In the company rule library (preview, Project plan) each rule carries its ISO 19650 stage, someone other than the author approves each version, and before a rule changes you see which elements the change affects. The link your subcontractors receive always points to the version approved for the current stage; old links do not break.' },
-      { type: 'p', text: ['With the Reception plan (preview) the same page also delivers the file: the supplier checks it, presses send and gets a receipt with the SHA-256 fingerprint of the file, then sees your decision on their own deliveries. More on that page in ', { text: 'an upload page for suppliers without an account', to: 'supplier-ifc-upload-page-no-account' }, '.'] },
-      shot('live-supplier-upload-check', 1320, 1616, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted, and a receipt with the SHA-256 of the file', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet. Server deliveries belong to the Reception plan.'),
+      { type: 'p', text: ['With the Project plan (preview) the same page also delivers the file: the supplier checks it, presses send and gets a receipt with the SHA-256 fingerprint of the file, then sees your decision on their own deliveries. More on that page in ', { text: 'an upload page for suppliers without an account', to: 'supplier-ifc-upload-page-no-account' }, '.'] },
+      shot('live-supplier-upload-check', 1320, 1616, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted, and a receipt with the SHA-256 of the file', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Server deliveries belong to the Project plan.'),
       shot('rule-version-effect-subcontractor-link', 1600, 1406, 'Effect of a new rule version on the model, and the link for subcontractors with the approved version', 'Design preview with sample data.'),
       { type: 'p', text: 'That alone means less rubbish reaches you. The rest of this post is what we are preparing for the receiving side.' },
       { type: 'h2', text: 'The project at a glance (preview)' },
@@ -265,7 +265,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'On Friday, a summary you can read in three minutes: models received and expected, who complies, what fails, who is improving and what to ask of each one. Ready to copy or print.' },
       shot('reception-weekly-site-report', 1600, 1406, 'Weekly report for site management, by supplier', 'Design preview with sample data.'),
       { type: 'h2', text: 'And the client gets an update without opening anything (preview)' },
-      { type: 'p', text: 'When a delivery is accepted or a milestone is met, the client can receive an email of fixed sentences filled with the project\'s numbers (quality, accepted deliveries, next milestone) and a link to a project page, with no account. It is only sent to people who gave their consent, with one-click unsubscribe and no tracking pixel. On the Reception plan the email can come from the contractor\'s own domain.' },
+      { type: 'p', text: 'When a delivery is accepted or a milestone is met, the client can receive an email of fixed sentences filled with the project\'s numbers (quality, accepted deliveries, next milestone) and a link to a project page, with no account. It is only sent to people who gave their consent, with one-click unsubscribe and no tracking pixel. On the Project plan the email can come from the contractor\'s own domain.' },
       shot('client-project-page', 1600, 1266, 'Project page the client sees: summary, timeline and Health Score', 'Design preview with sample data. Sending is switched off.'),
       { type: 'h2', text: 'If you already have a CDE' },
       { type: 'p', text: 'It does not replace it. CDEs (ACC, Dalux, Catenda…) manage states and documents; what they do not do is let the supplier check their model against your rules, free and without an account, before uploading it. This comes before the CDE: wherever the file comes from, it arrives checked.' },
@@ -277,11 +277,11 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
           ['Requirements link with your rules and minimum score', 'Yes', 'Free'],
           ['ISO 19650 name, status and revision check', 'Yes', 'Free'],
           ['Check any IFC with its Health Score', 'Yes', 'Free'],
-          ['Inbox per project, one-screen decision, queue with shortcuts', 'No', 'Preview (Reception plan)'],
-          ['Fingerprinted log and CSV, compliance sheet per supplier', 'No', 'Preview (Reception plan)'],
-          ['Report for site management', 'In the pilot, prepared by hand each week', 'Preview (Reception plan)'],
+          ['Inbox per project, one-screen decision, queue with shortcuts', 'No', 'Preview (Project plan)'],
+          ['Fingerprinted log and CSV, compliance sheet per supplier', 'No', 'Preview (Project plan)'],
+          ['Report for site management', 'In the pilot, prepared by hand each week', 'Preview (Project plan)'],
           ['Rules per stage with approval and the effect of each change', 'No', 'Preview (Project plan)'],
-          ['Automatic update to the client from your domain', 'No', 'Preview (Reception plan)'],
+          ['Automatic update to the client from your domain', 'No', 'Preview (Project plan)'],
         ],
       },
       { type: 'p', text: ['The Project plan will be one price per company, with all its projects, and your suppliers pay nothing. The planned price is on the ', { text: 'pricing page', href: `${SITE}/pricing/?role=receive` }, '. ', { cite: 'ivo-pricing' }] },
