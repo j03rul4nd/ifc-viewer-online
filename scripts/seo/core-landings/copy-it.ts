@@ -99,7 +99,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
             'Niente. Il visualizzatore, le 45 regole, l’IDS, le correzioni e tutte le esportazioni di questa pagina sono gratuiti, senza account, anche per lavori commerciali. Il codice sorgente è pubblico con licenza MIT su [GitHub](github).',
-            'I piani a pagamento riguardano ciò che richiede un server, come l’archiviazione dei modelli e i set di regole salvati. Non sono ancora in vendita; la [pagina dei prezzi](pricing) dice che cosa includerà ciascuno.',
+            'I piani a pagamento aggiungono il rilevamento completo delle interferenze tra modelli, un report che il tuo cliente può verificare e i file pesanti aperti sui nostri server. Si acquistano online: vedi la [pagina dei prezzi](pricing).',
           ],
         },
       ],
@@ -188,7 +188,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
             'Niente: il visualizzatore, le regole, l’IDS e le esportazioni sono gratuiti e non richiedono un account. Il codice è pubblico con licenza MIT su [GitHub](github).',
-            'I piani a pagamento che aggiungono un server (modelli archiviati, set di regole salvati, lavoro in team) sono descritti nella [pagina dei prezzi](pricing) e non sono ancora in vendita.',
+            'I piani a pagamento aggiungono il rilevamento completo delle interferenze tra modelli, un report che il tuo cliente può verificare e i file pesanti aperti sui nostri server. Si acquistano online: vedi la [pagina dei prezzi](pricing).',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const copy: LangCopy = {
           sub: 'La colonna di Solibri dice soltanto ciò che Solibri pubblica. Dove le sue pagine non dichiarano qualcosa (sistemi operativi, limiti di dimensione dei file), la riga non c’è.',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['Prezzo', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: prezzi di partenza per licenza all’anno. Security+ su richiesta', 'Gratis. I piani a pagamento per le funzioni su server non sono ancora in vendita'],
+            ['Prezzo', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: prezzi di partenza per licenza all’anno. Security+ su richiesta', 'Gratis. Pro e il report singolo sono a pagamento'],
             ['Verifica del modello', 'Da Essential. Starter serve a visualizzare i modelli e a rivedere i risultati: “Model checking is performed in Solibri Essential, Advanced, or Premium”', 'Inclusa: 45 regole fisse, 26 attive per impostazione predefinita'],
             ['Clash detection', 'Essential: verifica delle interferenze basata su regole, hard clash e soft clash. Advanced: una matrice di clash tra discipline con tolleranze', 'Anteprima: hard clash e distanze minime tra modelli, sulla geometria reale. Tutti i conteggi sono completi e vengono elencati i primi 20 gruppi di problemi; l’elenco completo e le esportazioni sono in Pro'],
             ['Le tue regole', 'Advanced e Premium: “Custom rule creation and modification”', 'Nessun editor di regole. Puoi attivare e disattivare le regole, cambiarne la gravità e impostare schemi di denominazione e property set obbligatori; tutto il resto entra come IDS'],
@@ -409,7 +409,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
             'Il visualizzatore, le regole, l’IDS, le correzioni e le esportazioni sono gratuiti, senza account, anche per progetti commerciali. Il codice sorgente è pubblico con licenza MIT su [GitHub](github).',
-            'I piani a pagamento aggiungeranno ciò che richiede un server; non sono ancora in vendita. Vedi la [pagina dei prezzi](pricing).',
+            'I piani a pagamento aggiungono il rilevamento completo delle interferenze tra modelli, un report che il tuo cliente può verificare e i file pesanti aperti sui nostri server. Si acquistano online: vedi la [pagina dei prezzi](pricing).',
           ],
         },
       ],
@@ -491,7 +491,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
             'Niente, e non ci sono token. Il visualizzatore, le regole, l’IDS e le esportazioni sono gratuiti e senza account. Il codice è pubblico con licenza MIT su [GitHub](github).',
-            'I piani a pagamento che aggiungono un server sono descritti nella [pagina dei prezzi](pricing) e non sono ancora in vendita. Gli altri piani e prezzi sono messi a confronto in [una pagina a parte](solibri).',
+            'I piani a pagamento aggiungono il rilevamento completo delle interferenze tra modelli, un report che il tuo cliente può verificare e i file pesanti aperti sui nostri server. Si acquistano online: vedi la [pagina dei prezzi](pricing). Gli altri piani e prezzi sono messi a confronto in [una pagina a parte](solibri).',
           ],
         },
       ],
@@ -580,7 +580,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
-            'Niente. Non c’è una licenza, non c’è un periodo di prova e non c’è un account. Il codice è pubblico con licenza MIT su [GitHub](github). I piani a pagamento che aggiungono un server sono nella [pagina dei prezzi](pricing) e non sono ancora in vendita.',
+            'Niente. Non c’è una licenza, non c’è un periodo di prova e non c’è un account. Il codice è pubblico con licenza MIT su [GitHub](github). I piani a pagamento aggiungono il rilevamento completo delle interferenze tra modelli, un report che il tuo cliente può verificare e i file pesanti aperti sui nostri server. Si acquistano online: vedi la [pagina dei prezzi](pricing).',
           ],
         },
       ],

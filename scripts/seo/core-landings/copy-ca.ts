@@ -99,7 +99,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
             'Res. El visor, les 45 regles, l’IDS, les correccions i totes les exportacions d’aquesta pàgina són gratuïts, sense compte, també per a feina comercial. El codi font és públic sota llicència MIT a [GitHub](github).',
-            'Els plans de pagament són per a coses que necessiten un servidor, com ara emmagatzemar models i desar conjunts de regles. Encara no estan a la venda; la [pàgina de preus](pricing) diu què inclourà cadascun.',
+            'Els plans de pagament hi afegeixen la detecció completa de col·lisions entre models, un informe que el teu client pot comprovar i fitxers pesats oberts als nostres servidors. Es compren en línia: mira la [pàgina de preus](pricing).',
           ],
         },
       ],
@@ -188,7 +188,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
             'Res: el visor, les regles, l’IDS i les exportacions són gratuïts i no demanen compte. El codi és públic sota llicència MIT a [GitHub](github).',
-            'Els plans de pagament que hi afegeixen un servidor (models emmagatzemats, conjunts de regles desats, treball en equip) es descriuen a la [pàgina de preus](pricing) i encara no estan a la venda.',
+            'Els plans de pagament hi afegeixen la detecció completa de col·lisions entre models, un informe que el teu client pot comprovar i fitxers pesats oberts als nostres servidors. Es compren en línia: mira la [pàgina de preus](pricing).',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const copy: LangCopy = {
           sub: 'La columna de Solibri només diu el que Solibri publica. On les seves pàgines no diuen res (sistemes operatius, límits de mida de fitxer), no hi ha fila.',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['Preu', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: preus de partida per llicència i any. Security+ sota petició', 'Gratis. Els plans de pagament per a funcions de servidor encara no estan a la venda'],
+            ['Preu', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: preus de partida per llicència i any. Security+ sota petició', 'Gratis. Pro i l’informe puntual són de pagament'],
             ['Comprovació de models', 'A partir d’Essential. Starter és per veure models i revisar resultats: «Model checking is performed in Solibri Essential, Advanced, or Premium»', 'Inclosa: 45 regles fixes, 26 activades per defecte'],
             ['Detecció de col·lisions', 'Essential: comprovació de col·lisions basada en regles, col·lisions dures i toves. Advanced: una matriu de col·lisions entre disciplines amb toleràncies', 'Vista prèvia: col·lisions dures i de separació entre models, sobre la geometria real. Tots els recomptes són complets i es llisten els 20 primers grups d’incidències; la llista completa i les exportacions són de Pro'],
             ['Regles pròpies', 'Advanced i Premium: «Custom rule creation and modification»', 'Sense editor de regles. Pots activar i desactivar regles, canviar-ne la severitat i definir patrons de nomenclatura i conjunts de propietats obligatoris; la resta entra com a IDS'],
@@ -409,7 +409,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
             'El visor, les regles, l’IDS, les correccions i les exportacions són gratuïts, sense compte, també per a projectes comercials. El codi font és públic sota llicència MIT a [GitHub](github).',
-            'Els plans de pagament hi afegiran coses que necessiten un servidor; encara no estan a la venda. Mira la [pàgina de preus](pricing).',
+            'Els plans de pagament hi afegeixen la detecció completa de col·lisions entre models, un informe que el teu client pot comprovar i fitxers pesats oberts als nostres servidors. Es compren en línia: mira la [pàgina de preus](pricing).',
           ],
         },
       ],
@@ -491,7 +491,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
             'Res, i no hi ha tokens. El visor, les regles, l’IDS i les exportacions són gratuïts i sense compte. El codi és públic sota llicència MIT a [GitHub](github).',
-            'Els plans de pagament que hi afegeixen un servidor es descriuen a la [pàgina de preus](pricing) i encara no estan a la venda. Els altres plans i preus es comparen en [una pàgina a part](solibri).',
+            'Els plans de pagament hi afegeixen la detecció completa de col·lisions entre models, un informe que el teu client pot comprovar i fitxers pesats oberts als nostres servidors. Es compren en línia: mira la [pàgina de preus](pricing). Els altres plans i preus es comparen en [una pàgina a part](solibri).',
           ],
         },
       ],
@@ -580,7 +580,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
-            'Res. No hi ha llicència, ni període de prova, ni compte. El codi és públic sota llicència MIT a [GitHub](github). Els plans de pagament que hi afegeixen un servidor són a la [pàgina de preus](pricing) i encara no estan a la venda.',
+            'Res. No hi ha llicència, ni període de prova, ni compte. El codi és públic sota llicència MIT a [GitHub](github). Els plans de pagament hi afegeixen la detecció completa de col·lisions entre models, un informe que el teu client pot comprovar i fitxers pesats oberts als nostres servidors. Es compren en línia: mira la [pàgina de preus](pricing).',
           ],
         },
       ],

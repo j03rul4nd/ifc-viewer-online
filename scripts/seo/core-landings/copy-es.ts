@@ -99,7 +99,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
             'Nada. El visor, las 45 reglas, IDS, las correcciones y todas las exportaciones de esta página son gratis, sin cuenta, también para trabajo comercial. El código fuente es público bajo licencia MIT en [GitHub](github).',
-            'Los planes de pago son para lo que necesita un servidor, como almacenar modelos y guardar conjuntos de reglas. Todavía no están a la venta; la [página de precios](pricing) explica qué incluirá cada uno.',
+            'Los planes de pago añaden la detección de choques completa entre modelos, un informe que tu cliente puede comprobar y archivos pesados abiertos en nuestros servidores. Se compran en línea: mira la [página de precios](pricing).',
           ],
         },
       ],
@@ -188,7 +188,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
             'Nada: el visor, las reglas, IDS y las exportaciones son gratis y no necesitan cuenta. El código es público bajo licencia MIT en [GitHub](github).',
-            'Los planes de pago que añaden un servidor (modelos almacenados, conjuntos de reglas guardados, trabajo en equipo) se describen en la [página de precios](pricing) y todavía no están a la venta.',
+            'Los planes de pago añaden la detección de choques completa entre modelos, un informe que tu cliente puede comprobar y archivos pesados abiertos en nuestros servidores. Se compran en línea: mira la [página de precios](pricing).',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const copy: LangCopy = {
           sub: 'La columna de Solibri dice solo lo que Solibri publica. Donde sus páginas no indican algo (sistemas operativos, límites de tamaño de archivo), no hay fila.',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['Precio', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: precios de partida por licencia y año. Security+ bajo petición', 'Gratis. Los planes de pago para funciones de servidor todavía no están a la venta'],
+            ['Precio', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: precios de partida por licencia y año. Security+ bajo petición', 'Gratis. Pro y el informe puntual son de pago'],
             ['Comprobación de modelos', 'Desde Essential. Starter es para ver modelos y revisar resultados: «Model checking is performed in Solibri Essential, Advanced, or Premium»', 'Incluida: 45 reglas fijas, 26 activas por defecto'],
             ['Detección de colisiones', 'Essential: comprobación de colisiones basada en reglas, colisiones duras y blandas. Advanced: una matriz de colisiones entre disciplinas con tolerancias', 'Vista previa: colisiones duras y de holgura entre modelos, sobre la geometría real. Todos los recuentos son completos y se listan los 20 primeros grupos de incidencias; la lista completa y las exportaciones son de Pro'],
             ['Tus propias reglas', 'Advanced y Premium: «Custom rule creation and modification»', 'No hay editor de reglas. Puedes activar y desactivar reglas, cambiar su severidad y definir patrones de nomenclatura y conjuntos de propiedades obligatorios; todo lo demás entra como IDS'],
@@ -409,7 +409,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
             'El visor, las reglas, IDS, las correcciones y las exportaciones son gratis, sin cuenta, también para proyectos comerciales. El código fuente es público bajo licencia MIT en [GitHub](github).',
-            'Los planes de pago añadirán lo que necesita un servidor; todavía no están a la venta. Consulta la [página de precios](pricing).',
+            'Los planes de pago añaden la detección de choques completa entre modelos, un informe que tu cliente puede comprobar y archivos pesados abiertos en nuestros servidores. Se compran en línea: mira la [página de precios](pricing).',
           ],
         },
       ],
@@ -491,7 +491,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
             'Nada, y no hay tokens. El visor, las reglas, IDS y las exportaciones son gratis y sin cuenta. El código es público bajo licencia MIT en [GitHub](github).',
-            'Los planes de pago que añaden un servidor se describen en la [página de precios](pricing) y todavía no están a la venta. Los demás planes y precios se comparan en [una página aparte](solibri).',
+            'Los planes de pago añaden la detección de choques completa entre modelos, un informe que tu cliente puede comprobar y archivos pesados abiertos en nuestros servidores. Se compran en línea: mira la [página de precios](pricing). Los demás planes y precios se comparan en [una página aparte](solibri).',
           ],
         },
       ],
@@ -580,7 +580,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
-            'Nada. No hay licencia, ni periodo de prueba, ni cuenta. El código es público bajo licencia MIT en [GitHub](github). Los planes de pago que añaden un servidor están en la [página de precios](pricing) y todavía no están a la venta.',
+            'Nada. No hay licencia, ni periodo de prueba, ni cuenta. El código es público bajo licencia MIT en [GitHub](github). Los planes de pago añaden la detección de choques completa entre modelos, un informe que tu cliente puede comprobar y archivos pesados abiertos en nuestros servidores. Se compran en línea: mira la [página de precios](pricing).',
           ],
         },
       ],

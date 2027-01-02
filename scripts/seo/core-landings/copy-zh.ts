@@ -99,7 +99,7 @@ export const copy: LangCopy = {
           kind: 'text', label: '价格', h2: '费用是多少',
           ps: [
             '不收费。查看器、45 条规则、IDS、修复功能以及本页提到的所有导出都是免费的，无需账号，商业项目也可以使用。源代码以 MIT 许可证公开在 [GitHub](github) 上。',
-            '付费方案针对的是需要服务器的功能，例如存储模型和保存规则集。这些方案尚未开售；[价格页面](pricing)说明了每个方案将包含什么。',
+            '付费方案增加模型之间的完整碰撞检测、客户可以核验的报告，以及在我们的服务器上打开大文件。可以在线购买：参见[价格页面](pricing)。',
           ],
         },
       ],
@@ -188,7 +188,7 @@ export const copy: LangCopy = {
           kind: 'text', label: '价格', h2: '费用是多少',
           ps: [
             '不收费：查看器、规则、IDS 和导出都是免费的，无需账号。代码以 MIT 许可证公开在 [GitHub](github) 上。',
-            '增加服务器功能的付费方案（存储模型、保存规则集、团队协作）在[价格页面](pricing)上有说明，目前尚未开售。',
+            '付费方案增加模型之间的完整碰撞检测、客户可以核验的报告，以及在我们的服务器上打开大文件。可以在线购买：参见[价格页面](pricing)。',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const copy: LangCopy = {
           sub: 'Solibri 一列只写 Solibri 公开的内容。凡是它的页面没有说明的事项（操作系统、文件大小限制），表中就没有对应的行。',
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
-            ['价格', 'Starter 99 欧元、Essential 1,428 欧元、Advanced 2,109 欧元、Premium 2,772 欧元：每个许可证每年的起步价。Security+ 需询价', '免费。针对服务器功能的付费方案尚未开售'],
+            ['价格', 'Starter 99 欧元、Essential 1,428 欧元、Advanced 2,109 欧元、Premium 2,772 欧元：每个许可证每年的起步价。Security+ 需询价', '免费。Pro 和单次报告需付费'],
             ['模型检查', '从 Essential 起。Starter 用于查看模型和审阅结果：“Model checking is performed in Solibri Essential, Advanced, or Premium”', '已包含：45 条固定规则，26 条默认开启'],
             ['碰撞检测', 'Essential：基于规则的碰撞检查，硬碰撞和软碰撞。Advanced：带容差的专业间碰撞矩阵', '预览版：基于真实几何检查模型之间的硬碰撞和净距不足。所有计数都是完整的，并列出前 20 个问题分组；完整列表和导出属于 Pro'],
             ['自定义规则', 'Advanced 和 Premium：“Custom rule creation and modification”', '没有规则编辑器。您可以开关规则、修改其严重程度，并设置命名规则和必需属性集；其他要求以 IDS 的形式输入'],
@@ -409,7 +409,7 @@ export const copy: LangCopy = {
           kind: 'text', label: '价格', h2: '费用是多少',
           ps: [
             '查看器、规则、IDS、修复功能和导出都是免费的，无需账号，商业项目也可以使用。源代码以 MIT 许可证公开在 [GitHub](github) 上。',
-            '付费方案将增加需要服务器的功能；目前尚未开售。参见[价格页面](pricing)。',
+            '付费方案增加模型之间的完整碰撞检测、客户可以核验的报告，以及在我们的服务器上打开大文件。可以在线购买：参见[价格页面](pricing)。',
           ],
         },
       ],
@@ -491,7 +491,7 @@ export const copy: LangCopy = {
           kind: 'text', label: '价格', h2: '费用是多少',
           ps: [
             '不收费，也没有 token。查看器、规则、IDS 和导出都是免费的，无需账号。代码以 MIT 许可证公开在 [GitHub](github) 上。',
-            '增加服务器功能的付费方案在[价格页面](pricing)上有说明，目前尚未开售。其他方案和价格的对比见[另一个页面](solibri)。',
+            '付费方案增加模型之间的完整碰撞检测、客户可以核验的报告，以及在我们的服务器上打开大文件。可以在线购买：参见[价格页面](pricing)。其他方案和价格的对比见[另一个页面](solibri)。',
           ],
         },
       ],
@@ -580,7 +580,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: '价格', h2: '费用是多少',
           ps: [
-            '不收费。没有许可证，没有试用期，也不需要账号。代码以 MIT 许可证公开在 [GitHub](github) 上。增加服务器功能的付费方案见[价格页面](pricing)，目前尚未开售。',
+            '不收费。没有许可证，没有试用期，也不需要账号。代码以 MIT 许可证公开在 [GitHub](github) 上。付费方案增加模型之间的完整碰撞检测、客户可以核验的报告，以及在我们的服务器上打开大文件。可以在线购买：参见[价格页面](pricing)。',
           ],
         },
       ],
