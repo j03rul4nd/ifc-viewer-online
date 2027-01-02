@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { execFileSync } from 'node:child_process'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { evaluate, isIdsXml, settings } from './runner'
+import { evaluate, hasRoom, hostFreeMb, isIdsXml, runOnce, settings } from './runner'
 import { summarizeRules } from './engine'
 
 const model = (name: string) => new Uint8Array(readFileSync(resolve(__dirname, '../../public', name)))
@@ -58,6 +60,46 @@ describe('settings and requirements', () => {
     expect(isIdsXml('<?xml version="1.0"?><ids:ids xmlns:ids="http://standards.buildingsmart.org/IDS">')).toBe(true)
     expect(isIdsXml('<ids xmlns="http://standards.buildingsmart.org/IDS">')).toBe(true)
     expect(isIdsXml('{"min_score":80}')).toBe(false)
+  })
+})
+
+describe('a file over the limit of this server', () => {
+  it('is never called a bad file: that would reject a good delivery', async () => {
+    let said: unknown = null
+    const api = createServer((q, r) => {
+      let body = ''
+      q.on('data', (c) => { body += c }).on('end', () => {
+        if (q.url!.endsWith('/result')) said = JSON.parse(body)
+        r.setHeader('content-type', 'application/json')
+        r.end(JSON.stringify({ job: { id: 'j', attempt: 1, file_hash: '', size_bytes: 400 * 1024 ** 2, min_score: 70 }, file_url: 'http://127.0.0.1:9/', requirements: '' }))
+      })
+    })
+    await new Promise<void>((done) => api.listen(0, '127.0.0.1', done))
+    try {
+      await runOnce(settings({ API_URL: `http://127.0.0.1:${(api.address() as AddressInfo).port}`, RUNNER_TOKEN: 'x', MAX_FILE_MB: '300' }), () => {})
+      expect(said).toEqual({ outcome: 'retry', reason: 'larger than the 300 MB this server takes' })
+    } finally { api.close() }
+  })
+})
+
+describe('a computer shared with others', () => {
+  const host = (text: string) => { const f = join(mkdtempSync(join(tmpdir(), 'ifcvo-host-')), 'meminfo'); writeFileSync(f, text); return f }
+  const busy = host('MemTotal: 3460000 kB\nMemAvailable:  1024000 kB\n'), quiet = host('MemTotal: 3460000 kB\nMemAvailable:  2560000 kB\n')
+  it('reads what the host has available', async () => {
+    expect(await hostFreeMb(busy)).toBe(1000)
+    expect(await hostFreeMb('/nowhere/meminfo')).toBeNull()
+  })
+  it('has room with no limit, and none when the host is full or cannot be read', async () => {
+    expect(await hasRoom({ minFreeMb: 0, meminfo: '/nowhere/meminfo' })).toBe(true)
+    expect(await hasRoom({ minFreeMb: 1900, meminfo: quiet })).toBe(true)
+    expect(await hasRoom({ minFreeMb: 1900, meminfo: busy })).toBe(false)
+    expect(await hasRoom({ minFreeMb: 1900, meminfo: '/nowhere/meminfo' })).toBe(false)
+  })
+  it('does not even ask for a file while the host is full', async () => {
+    // Nobody answers at this address: asking would throw.
+    const s = (meminfo: string) => settings({ API_URL: 'http://127.0.0.1:9', RUNNER_TOKEN: 'x', MIN_FREE_MB: '1900', MEMINFO_PATH: meminfo })
+    expect(await runOnce(s(busy))).toBe(false)
+    await expect(runOnce(s(quiet))).rejects.toThrow()
   })
 })
 

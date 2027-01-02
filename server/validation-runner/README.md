@@ -13,7 +13,10 @@ It needs `jsdom` installed beside it (`npm i jsdom`) only outside this repo. Wit
 |---|---|---|
 | `POLL_S` | 10 | seconds between questions when idle |
 | `JOB_TIMEOUT_S` | 600 | a file that takes longer is tried again, three times at most |
-| `MAX_FILE_MB` | 3072 | larger files are refused with a reason |
+| `MAX_FILE_MB` | 3072 | larger files are left unchecked, with the reason; never called bad files |
+| `MIN_FREE_MB` | 0 | on a shared computer: takes no file while the host has less memory available |
+| `HOST_FLOOR_MB` | 0 | stops the file it is reading when the host falls under this |
+| `MEMINFO_PATH` | `/proc/meminfo` | where the host's memory is read |
 | `WORK_DIR` | system temp | files are deleted after each job |
 
 Memory: about four times the largest model. `--once` does one job and exits.

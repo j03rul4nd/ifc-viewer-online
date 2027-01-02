@@ -1,0 +1,47 @@
+# Dockge stack on the shared hp-server: /srv/stacks/joel-ifc-validator
+# Next to this file: Dockerfile (server/validation-runner/Dockerfile), dist-runner/
+# (`npm run build:runner`) and .env with API_URL and RUNNER_TOKEN. Steps: README.md.
+# Shared with family: one model at a time, low CPU priority, first to be ended if memory
+# runs out. It takes no model while the host has < MIN_FREE_MB available, which is also
+# what keeps it and joel-ifc-worker from working at the same time.
+services:
+  joel-ifc-validator:
+    build: { context: ., dockerfile: Dockerfile }
+    container_name: joel-ifc-validator
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - MAX_FILE_MB=300
+      - MIN_FREE_MB=1900
+      - HOST_FLOOR_MB=350
+      - POLL_S=30
+      - JOB_TIMEOUT_S=840
+      - WORK_DIR=/work
+      - MEMINFO_PATH=/host/meminfo
+    volumes:
+      - /proc/meminfo:/host/meminfo:ro
+      - work:/work
+    mem_limit: 2g
+    memswap_limit: 3g   # RAM + swap
+    cpus: 1.5
+    cpu_shares: 256
+    oom_score_adj: 800
+    pids_limit: 128
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    labels: { owner: joel }
+    networks: [guarded]
+
+volumes:
+  work:
+
+# The network of joel-ifc-worker, not one of its own: the host firewall lets that range
+# (172.30.230.0/24) reach only DNS and HTTPS on the internet, never the home LAN.
+networks:
+  guarded: { external: true, name: joel-ifc-worker_default }
